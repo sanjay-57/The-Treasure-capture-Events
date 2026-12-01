@@ -1,6 +1,6 @@
 # Night work queue, 2 Dec 2026
 
-Runs in four chunks (about 01:15, 03:10, 05:10, 07:10) and ends by 08:00. Each chunk: do its items, check with `npx tsc --noEmit -p .`, `npx vitest run`, `npx vite build` (never load the site, never run oxfmt), tick the items here, commit on `big-changes`.
+Chunk 1 ran at 01:15. The user then asked for no work before 05:00, so the rest runs at 05:10, 06:10 and 07:10 and ends by 08:00. Each chunk: do its items, check with `npx tsc --noEmit -p .`, `npx vitest run`, `npx vite build` (never load the site, never run oxfmt), tick the items here, commit on `big-changes`.
 
 Known and expected: 6 package tests in `src/lib/pricing.test.ts` fail until the client redoes Silver / Gold prices.
 
@@ -17,14 +17,14 @@ User decisions that shape this queue (2 Dec, ~01:10):
 - [x] Paid tier without a booking: unlock code tied to the customer's phone (`src/lib/inviteUnlock.ts`). Staff make the code at the bottom of `/admin/billing` after the UPI payment arrives. It is a courtesy lock until the server exists.
 - [x] Colourways: ten gradient backgrounds (six light, four deep) any design can wear on its story page; picked in the builder, carried in the link (`g` in the payload). Text contrast measured: ink 7:1 or better, accent 4.5:1 or better.
 
-## Chunk 2 (03:10) — designs from the reels (our own versions, no 3D)
+## Chunk 2 (05:10) — designs from the reels (our own versions, no 3D)
 - [ ] Scratch-to-reveal date card: the story page already has one (see the header comment in `src/pages/invite/story/theme.ts` and `SaveTheDate` in `sections.tsx`). Check it against the reel (gold foil, countdown appears after the scratch) and only polish.
 - [ ] Tamil ceremony event cards: arched cards, "Add to calendar" and "See the route" on each function (from the art-card reel).
 - [ ] New design "Editorial": ivory, gates opener, thin serif (editorial reel).
 - [ ] New design "Relief": embossed single-colour paper, envelope with wax seal (embossed reel).
 - [ ] New design "Landmark": one Tamil Nadu monument photo held still while the words scroll over it (engagement reel, and the Rameswaram reel's photo chapters if time allows).
 
-## Chunk 3 (05:10) — poses and photo QR
+## Chunk 3 (06:10) — poses and photo QR
 - [ ] Redraw the pose cards in `public/poses/` in the flat, grainy pop-art style (warm cream ground, bold flat shapes, soft grain, no faces).
 - [ ] Photo QR: the couple's picture becomes a QR code that still scans; download as a card or a stamp. Lives in the invite share sheet.
 
