@@ -12,13 +12,13 @@ User decisions that shape this queue (2 Dec, ~01:10):
 - **Photo QR**: yes. Competitor-style SaaS features (per-family links, selfie search): no, too expensive.
 - **Maps**: go ahead with free OpenStreetMap venue search.
 
-## Chunk 1 (01:15) — invitations become a product ✅ done 01:40
+## Chunk 1 (01:15) — invitations become a product ✅ done 01:20
 - [x] Public page `/invitations` (`src/pages/Invitations.tsx`): what guests get, the two tiers, the builder with no booking. In the footer, the phone menu, and the desktop bar on wide screens. Pre-rendered for search engines.
 - [x] Paid tier without a booking: unlock code tied to the customer's phone (`src/lib/inviteUnlock.ts`). Staff make the code at the bottom of `/admin/billing` after the UPI payment arrives. It is a courtesy lock until the server exists.
 - [x] Colourways: ten gradient backgrounds (six light, four deep) any design can wear on its story page; picked in the builder, carried in the link (`g` in the payload). Text contrast measured: ink 7:1 or better, accent 4.5:1 or better.
 
 ## Chunk 2 (03:10) — designs from the reels (our own versions, no 3D)
-- [ ] Scratch-to-reveal date card on the story page (from the editorial reel).
+- [ ] Scratch-to-reveal date card: the story page already has one (see the header comment in `src/pages/invite/story/theme.ts` and `SaveTheDate` in `sections.tsx`). Check it against the reel (gold foil, countdown appears after the scratch) and only polish.
 - [ ] Tamil ceremony event cards: arched cards, "Add to calendar" and "See the route" on each function (from the art-card reel).
 - [ ] New design "Editorial": ivory, gates opener, thin serif (editorial reel).
 - [ ] New design "Relief": embossed single-colour paper, envelope with wax seal (embossed reel).
@@ -35,4 +35,6 @@ User decisions that shape this queue (2 Dec, ~01:10):
 - [ ] Morning summary at the top of this file.
 
 ## Left over / notes
-(filled in as chunks finish)
+- Chunk 1: the nav shows "Invitations" on the desktop bar only from 1360px wide (the bar is full below that); it is always in the phone menu and footer.
+- Chunk 1: colourways apply to the story page and story card. A classic design's single card, and the 3D scene, keep their own colours (the builder says so).
+- For chunk 2: a new design needs an entry in `FREE_THEMES` or `PREMIUM_THEMES` and `THEME_META` (`src/lib/invite.ts`), a `themeStyle` entry (`src/pages/invite/themes.ts`), and optionally a `DRAWN` entry (`src/pages/invite/story/theme.ts`). Reel notes: `docs/reels-analysis.md`.
