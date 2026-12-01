@@ -37,3 +37,32 @@ export const PACKAGE_ALBUM_NOTE: Bi = {
   en: PACKAGE_ALBUM_POINTS.map(p => p.en).join(' '),
   ta: PACKAGE_ALBUM_POINTS.map(p => p.ta).join(' '),
 }
+
+/*
+ * Booking terms for the studio's own customers (not the photographer
+ * subscription). Shown on the cart pages; agreed with the client Nov 2026.
+ */
+export const PAYMENT_TERMS_TITLE: Bi = { en: 'Advance, balance and cancellation', ta: 'முன்பணம், மீதித் தொகை, ரத்து' }
+
+export const PAYMENT_TERMS_POINTS: Bi[] = [
+  {
+    en: 'Pay a 40 % advance to confirm your date.',
+    ta: 'உங்கள் தேதியை உறுதி செய்ய 40 % முன்பணம் செலுத்துங்கள்.',
+  },
+  {
+    en: 'The 60 % balance is due on or before the event date.',
+    ta: 'மீதி 60 % தொகையை நிகழ்வு தேதிக்கு முன்போ அன்றோ செலுத்த வேண்டும்.',
+  },
+  {
+    en: 'Cancel before we allocate your team and half of the advance is refunded.',
+    ta: 'எங்கள் குழுவை ஒதுக்குவதற்கு முன் ரத்து செய்தால், முன்பணத்தில் பாதி திருப்பித் தரப்படும்.',
+  },
+  {
+    en: 'After the team is allocated, or within one week of the event, the advance is not refundable.',
+    ta: 'குழு ஒதுக்கிய பிறகோ, நிகழ்வுக்கு ஒரு வாரத்திற்குள்ளோ ரத்து செய்தால் முன்பணம் திருப்பித் தரப்படாது.',
+  },
+  {
+    en: 'Booked with us before? You get 5 % off. Just tell us when we call.',
+    ta: 'முன்பே எங்களிடம் பதிவு செய்தவரா? உங்களுக்கு 5 % தள்ளுபடி. நாங்கள் அழைக்கும்போது சொல்லுங்கள்.',
+  },
+]

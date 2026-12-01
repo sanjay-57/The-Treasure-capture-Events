@@ -12,6 +12,8 @@ import { CROWDS, VENUES, districtName, eventByKey } from '../../lib/data'
 import { CATALOGUE_BY_ID, OVERTIME_NOTE, cartHours, cartTierName } from '../../lib/catalogue'
 import type { Quote, QuoteLine } from '../../lib/pricing'
 import { CartTarget, CartToast } from '../../components/CartFlight'
+import { PackageAlbumNote } from '../../components/PackageAlbumNote'
+import { PAYMENT_TERMS_POINTS, PAYMENT_TERMS_TITLE } from '../../lib/packageNote'
 import { AnimatedINR, hoursLabel, useQuote, useStepAction, useTypingInField } from './shared'
 
 const copy = {
@@ -271,6 +273,7 @@ export function SummaryBody({ compact = false }: { compact?: boolean }) {
           {t.noPay}
         </p>
       </div>
+      <PackageAlbumNote className="mt-4" title={PAYMENT_TERMS_TITLE} points={PAYMENT_TERMS_POINTS} />
       <div className="mt-4 flex items-center justify-between gap-3">
         <p className="text-[11px] leading-snug text-ink/40">{t.gst}</p>
         {quote && (

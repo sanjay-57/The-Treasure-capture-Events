@@ -85,9 +85,9 @@ export function unlockAudio(): void {
   unlocked = true
   if (!audioEl) audioEl = new Audio()
   const silence = new Blob([pcmToWav(new Uint8Array(2400)) as BlobPart], { type: 'audio/wav' })
-  const url = URL.createObjectURL(silence)
-  audioEl.src = url
-  audioEl.play().catch(() => undefined).finally(() => URL.revokeObjectURL(url))
+  // Not revoked: it's ~2 KB once per visit, and revoking when play() settles raced the element's load (ERR_FILE_NOT_FOUND).
+  audioEl.src = URL.createObjectURL(silence)
+  audioEl.play().catch(() => undefined)
   if (canSpeak()) window.speechSynthesis.getVoices()
 }
 const idle = { speaking: false, loading: false, owner: null, engine: null, caption: null, progress: 0 } as const
@@ -132,7 +132,15 @@ function playBlob(blob: Blob, my: number, owner: string, engine: VoiceEngine): P
     if (my !== turn || typeof Audio === 'undefined') return resolve()
     if (!audioEl) audioEl = new Audio()
     const url = URL.createObjectURL(blob)
+    let finished = false
     const done = () => {
+      if (finished) return
+      finished = true
+      // Detach before revoking: a rejected play() leaves the element still loading the URL (Chrome logs ERR_FILE_NOT_FOUND).
+      if (audioEl && audioEl.src === url) {
+        audioEl.removeAttribute('src')
+        audioEl.load()
+      }
       URL.revokeObjectURL(url)
       if (my === turn) setState(idle)
       resolve()

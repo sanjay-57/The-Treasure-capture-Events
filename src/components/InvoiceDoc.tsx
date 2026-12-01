@@ -39,7 +39,7 @@ const copy = {
   balance: { en: 'Balance due', ta: 'நிலுவைத் தொகை' },
   schedule: { en: 'Payment schedule', ta: 'கட்டண அட்டவணை' },
   advance: { en: 'Advance to confirm the date', ta: 'தேதியை உறுதி செய்ய முன்பணம்' },
-  eventDue: { en: 'Before the event', ta: 'நிகழ்வுக்கு முன்' },
+  eventDue: { en: 'Balance, on or before the event date', ta: 'மீதித் தொகை, நிகழ்வு தேதிக்கு முன்போ அன்றோ' },
   deliveryDue: { en: 'Before album delivery', ta: 'ஆல்பம் ஒப்படைப்புக்கு முன்' },
   done: { en: 'Received', ta: 'பெறப்பட்டது' },
   payments: { en: 'Payments received', ta: 'பெறப்பட்ட கட்டணங்கள்' },

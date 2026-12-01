@@ -13,6 +13,7 @@ import { CATALOGUE_BY_ID, TIER_META, cartEntries, cartHours, presetName, tierCar
 import { Button } from '../../components/ui'
 import { CartBuilder } from '../../components/CartBuilder'
 import { PackageAlbumNote } from '../../components/PackageAlbumNote'
+import { PAYMENT_TERMS_POINTS, PAYMENT_TERMS_TITLE } from '../../lib/packageNote'
 import { computeQuote } from '../../lib/pricing'
 import { StepGuard, StepHeader, StepNav, SubHeading } from './shared'
 import { VoiceAssistant } from './VoiceAssistant'
@@ -248,6 +249,7 @@ function PackageStep() {
 
       <SubHeading index={roman(1)} title={t.cart} note={t.cartNote} />
       <CartBuilder cart={cart} spec={ev.tiers} onChange={c => updateDraft({ cart: c, durationHours: cartHours(c) })} />
+      <PackageAlbumNote className="mt-6" defaultOpen title={PAYMENT_TERMS_TITLE} points={PAYMENT_TERMS_POINTS} />
 
       <Ornament className="my-10 md:my-14" />
 

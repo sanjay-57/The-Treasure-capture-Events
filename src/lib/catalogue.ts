@@ -22,7 +22,7 @@ export type CatalogueId =
   | 'candid_couple' | 'candid_family' | 'candid_guests'
   | 'vid_documentary' | 'vid_moments' | 'vid_cinematic'
   // Package-only crew options
-  | 'portrait_hour' | 'candid_individual' | 'couple_portrait_hour'
+  | 'portrait_hour' | 'candid_individual'
   // Add-ons
   | 'drone' | 'drone_fpv' | 'pendrive' | 'semi_candid_video' | 'reels'
   | 'einvite' | 'einvite_premium' | 'ledwall' | 'photobooth' | 'selfie360'
@@ -30,7 +30,7 @@ export type CatalogueId =
   | 'album_25' | 'album_35' | 'album_45'
   | 'album_1028_25' | 'album_1028_35' | 'album_1028_45'
   | 'album_a4_15' | 'album_1028_pkg_25'
-  | 'wooden_box' | 'album_dual'
+  | 'wooden_box' | 'album_dual' | 'album_extra_5'
   // Frames and prints
   | 'frame_a4' | 'frame_a3' | 'frame_12x18' | 'frame_16x24' | 'frame_20x30'
   | 'magazine' | 'minibook' | 'calendar'
@@ -94,7 +94,7 @@ export const CATALOGUE: CatalogueItem[] = [
   { id: 'candid_couple', section: 'crew', unit: 'session', max: 1, bundle: 'candid_photo', price: 6000, icon: 'heart',
     name: { en: 'Candid · couple portraits', ta: 'கேண்டிட் · ஜோடி படங்கள்' }, note: { en: 'The two of you, unposed', ta: 'நீங்கள் இருவரும், இயல்பாக' } },
   { id: 'candid_family', section: 'crew', unit: 'session', max: 1, bundle: 'candid_photo', price: 12000, icon: 'users',
-    name: { en: 'Candid · couple & family moments', ta: 'கேண்டிட் · ஜோடி & குடும்ப தருணங்கள்' }, note: { en: 'Rituals and emotions as they happen', ta: 'சடங்குகளும் உணர்வுகளும் நடக்கும்போதே' } },
+    name: { en: 'Candid · couple & family moments and rituals', ta: 'கேண்டிட் · ஜோடி & குடும்ப தருணங்கள், சடங்குகள்' }, note: { en: 'Rituals and emotions as they happen', ta: 'சடங்குகளும் உணர்வுகளும் நடக்கும்போதே' } },
   { id: 'candid_guests', section: 'crew', unit: 'session', max: 1, bundle: 'candid_photo', price: 7500, icon: 'sparkle',
     name: { en: 'Candid · guests', ta: 'கேண்டிட் · விருந்தினர்கள்' }, note: { en: 'Friends, relatives, the crowd', ta: 'நண்பர்கள், உறவினர்கள், கூட்டம்' } },
   // Candid video styles — any 2: ₹25,000 · all 3: ₹35,000
@@ -105,12 +105,10 @@ export const CATALOGUE: CatalogueItem[] = [
   { id: 'vid_cinematic', section: 'crew', unit: 'session', max: 1, bundle: 'candid_video', price: 15500, icon: 'sparkle',
     name: { en: 'Candid video · cinematic', ta: 'கேண்டிட் வீடியோ · சினிமா பாணி' }, note: { en: 'Film-style highlight with music', ta: 'இசையுடன் சினிமா பாணி ஹைலைட்' } },
   // Package-only crew options
-  { id: 'portrait_hour', section: 'crew', unit: 'each', max: 1, price: 2250, packageOnly: true, pending: true, icon: 'users',
+  { id: 'portrait_hour', section: 'crew', unit: 'each', max: 1, price: 1500, packageOnly: true, icon: 'users',
     name: { en: 'Portrait hour before the event', ta: 'விழாவுக்கு முன் ஒரு மணி நேர படங்கள்' }, note: { en: 'Close family, at the venue', ta: 'நெருங்கிய குடும்பம், மண்டபத்தில்' } },
-  { id: 'candid_individual', section: 'crew', unit: 'each', max: 1, price: 2250, packageOnly: true, pending: true, icon: 'sparkle',
-    name: { en: '20–25 candid individual shots', ta: '20–25 கேண்டிட் தனிப் படங்கள்' } },
-  { id: 'couple_portrait_hour', section: 'crew', unit: 'each', max: 1, price: P, packageOnly: true, pending: true, icon: 'heart',
-    name: { en: '1-hour couple portrait session', ta: 'ஒரு மணி நேர ஜோடி படப்பிடிப்பு' } },
+  { id: 'candid_individual', section: 'crew', unit: 'each', max: 1, price: 2500, packageOnly: true, icon: 'sparkle',
+    name: { en: 'Ritual candid shots · 2 h', ta: 'சடங்கு கேண்டிட் படங்கள் · 2 மணி' }, note: { en: 'Candid shots of the rituals alone', ta: 'சடங்குகளின் கேண்டிட் படங்கள் மட்டும்' } },
   // ── Add-ons ───────────────────────────────────────────────────────────────
   { id: 'drone', section: 'addon', unit: 'session', max: 1, noMini: true, price: 13000, icon: 'drone', excelRow: 5,
     name: { en: 'Drone · slow-motion', ta: 'ட்ரோன் · ஸ்லோ-மோஷன்' }, note: { en: 'Aerial stills & video · no mini session', ta: 'வான்வழி படங்கள் & வீடியோ · மினி அமர்வு இல்லை' } },
@@ -151,8 +149,12 @@ export const CATALOGUE: CatalogueItem[] = [
     name: { en: '10×28 paperback · 25 sheets', ta: '10×28 பேப்பர்பேக் · 25 தாள்' }, note: { en: 'Wooden box · package only', ta: 'மரப் பெட்டி · தொகுப்பில் மட்டும்' } },
   { id: 'wooden_box', section: 'deliverable', unit: 'each', max: 2, price: P, pending: true, icon: 'gem',
     name: { en: 'Wooden box', ta: 'மரப் பெட்டி' }, note: { en: 'For 12×36 or 12×15 albums', ta: '12×36 அல்லது 12×15 ஆல்பங்களுக்கு' } },
-  { id: 'album_dual', section: 'deliverable', unit: 'each', max: 1, price: P, pending: true, icon: 'book',
-    name: { en: 'Dual books, one box', ta: 'இரு புத்தகங்கள், ஒரு பெட்டி' } },
+  // Aura dual book, 25 sheets = ₹20,800 (client, Nov 2026). Other lines and 35 / 45 sheets still to be priced.
+  { id: 'album_dual', section: 'deliverable', unit: 'each', max: 1, price: 20800, icon: 'book',
+    name: { en: 'Dual books, one box · Aura 25 sheets', ta: 'இரு புத்தகங்கள், ஒரு பெட்டி · ஆரா 25 தாள்' }, note: { en: 'Two luxury Aura albums sharing one box', ta: 'ஒரே பெட்டியில் இரண்டு ஆரா சொகுசு ஆல்பங்கள்' } },
+  // Extra sheets come in packs of 5: 5 = ₹1,500, 10 = ₹3,000, 15 = ₹4,500.
+  { id: 'album_extra_5', section: 'deliverable', unit: 'each', max: 3, price: 1500, icon: 'book',
+    name: { en: 'Extra album sheets · pack of 5', ta: 'கூடுதல் ஆல்பத் தாள்கள் · 5 தாள் தொகுப்பு' }, note: { en: '5 sheets ₹1,500 · 10 sheets ₹3,000 · 15 sheets ₹4,500', ta: '5 தாள் ₹1,500 · 10 தாள் ₹3,000 · 15 தாள் ₹4,500' } },
   // ── Frames and prints ─────────────────────────────────────────────────────
   { id: 'frame_a4', section: 'deliverable', unit: 'each', max: 10, price: 750, packageOnly: true, pending: true, icon: 'image',
     name: { en: 'Frame · A4', ta: 'பிரேம் · A4' } },
@@ -192,7 +194,7 @@ export const CATALOGUE: CatalogueItem[] = [
     name: { en: 'Outdoor baby shoot', ta: 'வெளிப்புறக் குழந்தை படப்பிடிப்பு' } },
   { id: 'outdoor_maternity', section: 'special', unit: 'shoot', max: 2, price: 10000, icon: 'heart', excelRow: 28,
     name: { en: 'Outdoor maternity shoot', ta: 'வெளிப்புற வளைகாப்பு படப்பிடிப்பு' } },
-  { id: 'model_portfolio', section: 'special', unit: 'shoot', max: 2, price: 12000, pending: true, icon: 'eye',
+  { id: 'model_portfolio', section: 'special', unit: 'shoot', max: 2, price: 9999, icon: 'eye',
     name: { en: 'Model portfolio shoot', ta: 'மாடல் போர்ட்ஃபோலியோ' }, note: { en: 'Studio or outdoor, half-day', ta: 'ஸ்டுடியோ / வெளிப்புறம், அரை நாள்' } },
   { id: 'commercial_shoot', section: 'special', unit: 'shoot', max: 2, price: 18000, pending: true, icon: 'building',
     name: { en: 'Commercial / ad shoot', ta: 'வணிக / விளம்பரப் படப்பிடிப்பு' }, note: { en: 'Products, interiors, campaigns', ta: 'பொருட்கள், உட்புறம், பிரச்சாரம்' } },
@@ -549,10 +551,10 @@ const PRESETS: Record<PresetKind, Record<FixedTier, TierPreset>> = {
     },
     standard: {
       name: { en: 'Package 2', ta: 'தொகுப்பு 2' },
-      items: { trad_photo: 1, trad_video: 1, look_temple: 1, couple_portrait_hour: 1, frame_a3: 1 },
+      items: { trad_photo: 1, trad_video: 1, look_temple: 1, frame_a3: 1 },
       target: P, pending: true,
       main: ['trad_photo', 'trad_video', 'look_temple'],
-      pitch: { en: 'A full 4-hour outdoor shoot, a couple portrait hour and an A3 frame.', ta: 'முழு 4 மணி நேர வெளிப்புறப் படப்பிடிப்பு, ஜோடி படப்பிடிப்பு, A3 பிரேம்.' },
+      pitch: { en: 'A full 4-hour outdoor shoot and an A3 frame.', ta: 'முழு 4 மணி நேர வெளிப்புறப் படப்பிடிப்பு, A3 பிரேம்.' },
     },
     premium: {
       name: { en: 'Tier 2', ta: 'அடுக்கு 2' },

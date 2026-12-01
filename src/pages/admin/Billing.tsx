@@ -45,6 +45,8 @@ const copy = {
   saveQuote: { en: 'Save & re-quote', ta: 'சேமித்து மறு மதிப்பீடு' },
   requoted: { en: 'Quote revised from the new items', ta: 'புதிய பொருட்களிலிருந்து மதிப்பீடு திருத்தப்பட்டது' },
   adjustments: { en: 'Discounts & extras', ta: 'தள்ளுபடிகள் & கூடுதல்கள்' },
+  returning: { en: 'Returning customer −5 %', ta: 'மீண்டும் வந்த வாடிக்கையாளர் −5 %' },
+  returningLabel: { en: 'Returning customer discount (5 %)', ta: 'மீண்டும் வந்த வாடிக்கையாளர் தள்ளுபடி (5 %)' },
   adjustmentsSub: { en: 'Shown as their own lines on the invoice', ta: 'ரசீதில் தனி வரிகளாகக் காட்டப்படும்' },
   none: { en: 'None yet.', ta: 'இன்னும் இல்லை.' },
   discount: { en: 'Discount', ta: 'தள்ளுபடி' },
@@ -358,8 +360,16 @@ function AdjustmentsPanel({ o }: { o: Order }) {
     setAmount('')
     setErr('')
   }
+  // 5 % off the items for repeat customers, once per order.
+  const hasReturning = o.adjustments.some(a => a.label === t.returningLabel)
+  const returningAmount = Math.round(o.quote.subtotal * 0.05)
   return (
     <Panel title={t.adjustments} subtitle={t.adjustmentsSub} icon="rupee">
+      {!hasReturning && returningAmount > 0 && (
+        <Button variant="outline" size="sm" iconLeft="sparkle" onClick={() => addAdjustment(o.id, t.returningLabel, -returningAmount)} className="mb-3">
+          {t.returning} · {formatINR(returningAmount)}
+        </Button>
+      )}
       {o.adjustments.length === 0 ? (
         <p className="text-[13px] text-ink/45">{t.none}</p>
       ) : (

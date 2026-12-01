@@ -20,6 +20,20 @@ All prices are in ₹. "K" = thousand.
 - **"Ma'am's photos"** are photos the client will supply later. Until then, use free stock photos (Unsplash / Pexels).
 - **Business focus:** Madurai first, for SEO and defaults.
 
+## 0b. Decisions, 27 Nov 2026 (override anything below)
+
+- **Booking terms (studio customers only, not the photographer subscription):** 40 % advance, 60 % balance on or before the event date. Cancelling before team allocation refunds half the advance. After allocation, or within 1 week of the event, the advance is not refunded. Shown on the cart pages (`PAYMENT_TERMS_*` in `src/lib/packageNote.ts`); new invoices default to 40 / 60.
+- **Returning customers: 5 % off.** Shown in the cart note; admin billing has a one-tap "Returning customer −5 %" adjustment.
+- **Extra album sheets:** packs of 5. 5 = 1,500 · 10 = 3,000 · 15 = 4,500 (`album_extra_5`, max 3).
+- **Candid "couple & family moments"** is now "couple & family moments **and rituals**".
+- **Portrait hour before the event:** 1,500. **Ritual candid shots only, 2 h:** 2,500 (replaces "20–25 candid individual shots"). **1-hour couple portrait session removed.**
+- **Package totals out of balance (user will redo prices):** after the portrait-hour and ritual-candid changes, Silver and Gold items add up to ₹500 less than the package price. Not rebalanced on purpose; 6 package tests in `src/lib/pricing.test.ts` fail until the prices are redone.
+- **Aura dual book (2× album), 25 sheets: 20,800.** Client note "Aura: base 5,000, then 2× the sheets price" is still open: 35 / 45 sheets and whether the base applies to a single Aura album.
+- **Model portfolio shoot:** 9,999.
+- **Outdoor venues added:** Ticoon restaurant (spelling to confirm), Jungle resort in Thiruparankundram. Fees TBD.
+- **Home banner:** now mentions this month's muhurtham dates and the free e-invitation and e-album. ❓ **Still to do:** a proper home-page announcement that lists the current month's muhurtham dates automatically.
+- Client price request sheet sent as PDF: `~/Desktop/TCE Price List - Nov 2026.pdf`.
+
 ---
 
 ## 1. Session rules (apply to everything)

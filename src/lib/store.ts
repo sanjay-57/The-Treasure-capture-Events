@@ -93,9 +93,8 @@ export interface Milestone {
 }
 
 export const DEFAULT_SCHEDULE: Milestone[] = [
-  { key: 'advance', pct: 20 },
-  { key: 'event', pct: 50 },
-  { key: 'delivery', pct: 30 },
+  { key: 'advance', pct: 40 },
+  { key: 'event', pct: 60 },
 ]
 
 export interface InvoiceMeta {
@@ -445,8 +444,8 @@ function seedOrders(): Order[] {
 const SEED_CMS: CmsState = {
   banner: {
     enabled: true,
-    en: 'Muhurtham dates for the 2026–27 wedding season are being blessed — reserve your auspicious day with a ₹5,000 advance.',
-    ta: '2026–27 திருமண சீசனின் முகூர்த்த நாட்கள் நிச்சயமாகி வருகின்றன — ₹5,000 முன்பணத்துடன் உங்கள் சுபதினத்தை உறுதிசெய்யுங்கள்.',
+    en: 'This month’s muhurtham dates are filling up — book yours today. A free e-invitation and e-album come with every booking.',
+    ta: 'இந்த மாத முகூர்த்த நாட்கள் வேகமாக நிரம்புகின்றன — இன்றே உங்கள் நாளை உறுதிசெய்யுங்கள். ஒவ்வொரு முன்பதிவிலும் இலவச மின் அழைப்பிதழும் மின் ஆல்பமும் உண்டு.',
     link: '/book',
   },
   heroSlides: {
@@ -793,13 +792,14 @@ export const useStore = create<State & Actions>()(
     },
     {
       name: 'ttc-store-v2',
-      version: 5,
+      version: 6,
       storage: createJSONStorage(() => localStorage),
       // v1: new default hero slides (landscape frames only).
       // v2: billing ids no longer third-party prefixed.
       // v3: hero slides without faces; warmer default banner copy.
       // v4: catalogue-based cart and in-house billing — orders and the draft are reseeded.
       // v5: phase 1 catalogue (hours, candid styles, packages with targets) — orders and the draft are reseeded again.
+      // v6: the old "₹5,000 advance" banner becomes the muhurtham + free e-invite / e-album banner (40 % advance rule).
       migrate: (persisted, version) => {
         const p = persisted as State
         if (version < 4) {
@@ -814,6 +814,7 @@ export const useStore = create<State & Actions>()(
           p.draft = fresh.draft
           p.cms = { ...p.cms, catalogue: { ...fresh.cms.catalogue, gstPct: p.cms?.catalogue?.gstPct ?? 0 } }
         }
+        if (version < 6 && p.cms?.banner?.en?.includes('₹5,000 advance')) p.cms = { ...p.cms, banner: { ...p.cms.banner, en: SEED_CMS.banner.en, ta: SEED_CMS.banner.ta } }
         return p as State & Actions
       },
       partialize: s => {

@@ -528,6 +528,8 @@ export const OUTDOOR_VENUES: { key: string; name: Bi; fee: Bi; pending?: boolean
   { key: 'thiruparankundram', name: { en: 'Thiruparankundram park', ta: 'திருப்பரங்குன்றம் பூங்கா' }, fee: { en: '₹300 per camera', ta: 'ஒரு கேமராவுக்கு ₹300' }, img: 'v_madurai_rock' },
   { key: 'kadambavanam', name: { en: 'Kadambavanam resort', ta: 'கடம்பவனம் ரிசார்ட்' }, fee: { en: 'Fee to be confirmed', ta: 'கட்டணம் உறுதி செய்யப்பட வேண்டும்' }, pending: true, img: 'v_chettinad_court' },
   { key: 'titan', name: { en: 'Titan resort', ta: 'டைட்டன் ரிசார்ட்' }, fee: { en: 'Fee to be confirmed', ta: 'கட்டணம் உறுதி செய்யப்பட வேண்டும்' }, pending: true, img: 'v_resort_lawn' },
+  { key: 'ticoon', name: { en: 'Ticoon restaurant', ta: 'டைகூன் ரெஸ்டாரன்ட்' }, fee: { en: 'Fee to be confirmed', ta: 'கட்டணம் உறுதி செய்யப்பட வேண்டும்' }, pending: true, img: 'v_chettinad_court' },
+  { key: 'jungle_tpk', name: { en: 'Jungle resort, Thiruparankundram', ta: 'ஜங்கிள் ரிசார்ட், திருப்பரங்குன்றம்' }, fee: { en: 'Fee to be confirmed', ta: 'கட்டணம் உறுதி செய்யப்பட வேண்டும்' }, pending: true, img: 'v_resort_lawn' },
 ]
 
 /** Morning or evening slot. Same price until the client confirms the difference. */
