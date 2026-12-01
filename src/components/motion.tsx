@@ -292,7 +292,7 @@ export function AnimatedINR({ value, className = '', flash = true, live = true }
     if (flash && el && was !== value) {
       el.style.color = ''
       const base = getComputedStyle(el).color
-      f = animate(el, { color: [value > was ? '#9b111e' : '#8a8a92', base] }, { duration: 1.1, ease: EASE })
+      f = animate(el, { color: [value > was ? '#9f0a30' : '#8a8a92', base] }, { duration: 1.1, ease: EASE })
     }
     return () => {
       c.stop()

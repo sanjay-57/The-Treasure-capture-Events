@@ -97,7 +97,7 @@ function NotFound() {
   return (
     <div className="pb-[calc(5rem+env(safe-area-inset-bottom))] pt-36 md:pb-28 md:pt-48">
       <Container className="flex max-w-xl flex-col items-center text-center">
-        <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-ink/[0.04] text-ink/40">
+        <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-fg/[0.04] text-ink/40">
           <Icon name="search" size={26} />
         </span>
         <h1 className="t-2 mt-6">{t.notFound}</h1>
@@ -298,7 +298,7 @@ function CheckMoment() {
           cy="60"
           r="56"
           fill="none"
-          stroke="#9b111e"
+          stroke="#9f0a30"
           strokeWidth="2"
           strokeLinecap="round"
           initial={{ pathLength: 0, rotate: -90 }}
@@ -310,7 +310,7 @@ function CheckMoment() {
           cx="60"
           cy="60"
           r="46"
-          fill="#9b111e"
+          fill="#9f0a30"
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.7, delay: 0.55, ease: EASE }}
@@ -428,7 +428,7 @@ function OrderSummary({ order }: { order: Order }) {
           ))}
         </ul>
       </div>
-      <div className="border-t hairline bg-ink/[0.025] p-5 sm:p-7">
+      <div className="border-t hairline bg-fg/[0.025] p-5 sm:p-7">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-[13px] text-ink/50">{t.total}</p>
@@ -633,7 +633,7 @@ function Timeline({ order }: { order: Order }) {
         {/* Connecting line (vertical on mobile, horizontal on desktop) */}
         <motion.div
           aria-hidden="true"
-          className="absolute bottom-6 left-[21px] top-6 w-px origin-top bg-gradient-to-b from-ruby via-ink/15 to-ink/10 lg:bottom-auto lg:left-[7%] lg:right-[7%] lg:top-[21px] lg:h-px lg:w-auto lg:origin-left lg:bg-gradient-to-r"
+          className="absolute bottom-6 left-[21px] top-6 w-px origin-top bg-gradient-to-b from-ruby via-fg/15 to-fg/10 lg:bottom-auto lg:left-[7%] lg:right-[7%] lg:top-[21px] lg:h-px lg:w-auto lg:origin-left lg:bg-gradient-to-r"
           initial={{ scale: 0 }}
           whileInView={{ scale: 1 }}
           viewport={{ once: true, margin: "0px 0px -10% 0px" }}

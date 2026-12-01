@@ -146,7 +146,7 @@ export function UploadTab({ event }: { event: StudioEvent }) {
 
   return (
     <div className="grid gap-6">
-      {archived && <p className="rounded-2xl bg-ink/[0.05] px-4 py-3 text-[13.5px] text-ink/70">{t.archived}</p>}
+      {archived && <p className="rounded-2xl bg-fg/[0.05] px-4 py-3 text-[13.5px] text-ink/70">{t.archived}</p>}
 
       {!archived && (
         <div
@@ -155,7 +155,7 @@ export function UploadTab({ event }: { event: StudioEvent }) {
           onDrop={onDrop}
           className={`rounded-[26px] border-2 border-dashed px-5 py-10 text-center transition md:py-14 ${drag ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-ink/15 bg-white'}`}
         >
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-ink/[0.05] text-ink/60"><Icon name="image" size={22} /></span>
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-fg/[0.05] text-ink/60"><Icon name="image" size={22} /></span>
           <p className="mt-4 text-[17px] font-semibold text-ink">{t.dropH}</p>
           <p className="mx-auto mt-2 max-w-xl text-[13.5px] leading-relaxed text-ink/55">{t.dropB}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -208,13 +208,13 @@ export function UploadTab({ event }: { event: StudioEvent }) {
           <ul className="mt-4 max-h-[360px] divide-y divide-ink/[0.05] overflow-y-auto" data-lenis-prevent>
             {shownItems.map(i => (
               <li key={i.id} className="flex items-center gap-3 py-2">
-                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${i.status === 'done' ? 'bg-emerald-100 text-emerald-800' : i.status === 'failed' ? 'bg-ruby/10 text-ruby' : i.status === 'skipped' ? 'bg-ink/[0.05] text-ink/45' : 'bg-ink/[0.05] text-ink/60'}`}>
+                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${i.status === 'done' ? 'bg-emerald-100 text-emerald-800' : i.status === 'failed' ? 'bg-ruby/10 text-ruby' : i.status === 'skipped' ? 'bg-fg/[0.05] text-ink/45' : 'bg-fg/[0.05] text-ink/60'}`}>
                   <Icon name={i.status === 'done' ? 'check' : i.status === 'failed' ? 'x' : i.status === 'skipped' ? 'minus' : i.status === 'working' ? 'refresh' : 'clock'} size={13} />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 truncate text-[13px] text-ink">
                     <span className="truncate">{i.name}</span>
-                    {i.kind === 'raw' && <span className="rounded bg-ink/[0.06] px-1 text-[10px] font-semibold text-ink/55">RAW</span>}
+                    {i.kind === 'raw' && <span className="rounded bg-fg/[0.06] px-1 text-[10px] font-semibold text-ink/55">RAW</span>}
                     {i.spaces && <span className="rounded bg-amber-100 px-1 text-[10px] font-semibold text-amber-900">{t.spaceFlag}</span>}
                   </p>
                   <p className={`truncate text-[11.5px] ${i.status === 'failed' ? 'text-ruby' : 'text-ink/45'}`}>{chapterName(i.chapter)} · {formatBytes(i.size)} · {statusText(i)}</p>
@@ -242,8 +242,8 @@ export function UploadTab({ event }: { event: StudioEvent }) {
                 className="h-10 min-w-0 flex-1 rounded-xl border border-ink/10 px-3 text-[15px] outline-none focus:border-ruby md:text-[14px]"
               />
               <span className="w-20 text-right text-[12px] tabular-nums text-ink/45">{counts.get(c.key) ?? 0} {t.photos}</span>
-              <button type="button" aria-label={t.up} disabled={i === 0} onClick={() => updateEvent(event.id, { chapters: moveChapter(event.chapters, c.key, -1) })} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-ink/[0.05] disabled:opacity-30"><Icon name="chevronDown" size={15} className="rotate-180" /></button>
-              <button type="button" aria-label={t.down} disabled={i === chapters.length - 1} onClick={() => updateEvent(event.id, { chapters: moveChapter(event.chapters, c.key, 1) })} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-ink/[0.05] disabled:opacity-30"><Icon name="chevronDown" size={15} /></button>
+              <button type="button" aria-label={t.up} disabled={i === 0} onClick={() => updateEvent(event.id, { chapters: moveChapter(event.chapters, c.key, -1) })} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] disabled:opacity-30"><Icon name="chevronDown" size={15} className="rotate-180" /></button>
+              <button type="button" aria-label={t.down} disabled={i === chapters.length - 1} onClick={() => updateEvent(event.id, { chapters: moveChapter(event.chapters, c.key, 1) })} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] disabled:opacity-30"><Icon name="chevronDown" size={15} /></button>
               {chapters.length > 1 && (
                 <select aria-label={t.mergeInto} value="" onChange={e => e.target.value && setMerge({ from: c.key, into: e.target.value })} className="h-9 max-w-[9rem] cursor-pointer rounded-full border border-ink/10 bg-white px-3 text-[12.5px] text-ink/70">
                   <option value="">{t.mergeInto}</option>
@@ -251,7 +251,7 @@ export function UploadTab({ event }: { event: StudioEvent }) {
                 </select>
               )}
               {!counts.get(c.key) && chapters.length > 1 && (
-                <button type="button" aria-label={t.delete} title={t.delete} onClick={() => updateEvent(event.id, { chapters: dropChapter(event.chapters, c.key) })} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/45 hover:bg-ink/[0.05] hover:text-ruby"><Icon name="trash" size={15} /></button>
+                <button type="button" aria-label={t.delete} title={t.delete} onClick={() => updateEvent(event.id, { chapters: dropChapter(event.chapters, c.key) })} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/45 hover:bg-fg/[0.05] hover:text-ruby"><Icon name="trash" size={15} /></button>
               )}
             </li>
           ))}

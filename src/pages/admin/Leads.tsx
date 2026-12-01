@@ -130,7 +130,7 @@ export default function Leads() {
             <EmptyState icon="search" title={AC.noResults[lang]} action={<Button variant="outline" size="sm" onClick={() => { setQ(''); setSrc('all') }}>{AC.clearFilters[lang]}</Button>} />
           ) : (
             <div className="overflow-hidden rounded-[22px] border hairline bg-white shadow-[0_1px_2px_rgba(10,10,11,0.04)] sm:rounded-[26px]">
-              <div className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-4 border-b hairline bg-ink/[0.015] px-6 py-3 md:grid">
+              <div className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-4 border-b hairline bg-fg/[0.015] px-6 py-3 md:grid">
                 {[t.name, t.phone, t.source, t.when, t.actions].map((h, i) => <span key={i} className={`t-label text-ink/40 ${i === 4 ? 'text-right' : ''}`}>{h}</span>)}
               </div>
               <ul>
@@ -153,7 +153,7 @@ export default function Leads() {
                             </div>
                           </div>
                           <p className="hidden items-center gap-0.5 text-[13.5px] tabular-nums text-ink md:flex">{l.contact}<CopyButton text={l.contact} label={t.copy} /></p>
-                          <span className="hidden md:block"><span className="rounded-full bg-ink/[0.05] px-2.5 py-1 text-[11.5px] font-medium text-ink/65">{sourceLabel(l.source, lang)}</span></span>
+                          <span className="hidden md:block"><span className="rounded-full bg-fg/[0.05] px-2.5 py-1 text-[11.5px] font-medium text-ink/65">{sourceLabel(l.source, lang)}</span></span>
                           <div className="hidden md:block">
                             <p className="text-[13px] font-medium text-ink">{relTime(l.at, lang)}</p>
                             <p className="text-[11.5px] text-ink/40">{formatDateTime(l.at, lang)}</p>

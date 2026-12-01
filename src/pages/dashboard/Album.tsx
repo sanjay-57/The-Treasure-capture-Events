@@ -317,14 +317,14 @@ function Studio({ order }: { order: Order }) {
                 {ALBUM.layouts.map(l => (
                   <ChoiceCard key={l.key} active={(spec.layout ?? 'classic') === l.key} onClick={() => set('layout', l.key)}>
                     <div className="p-3 pr-10 sm:p-4 sm:pr-11">
-                      <span className="relative block aspect-[2/1] overflow-hidden rounded-md bg-ink/[0.05]">
-                        <span className="absolute inset-y-0 left-1/2 w-px bg-ink/10" />
+                      <span className="relative block aspect-[2/1] overflow-hidden rounded-md bg-fg/[0.05]">
+                        <span className="absolute inset-y-0 left-1/2 w-px bg-fg/10" />
                         {l.cells.map(([x, y, w, h], n) => (
                           <span key={n} className="absolute overflow-hidden rounded-[2px] bg-cover bg-center" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%`, backgroundImage: photos[n] ? `url(${photoUrl(photos[n], 240)})` : undefined }} />
                         ))}
                       </span>
                       <span className="mt-2 block text-[12.5px] font-medium leading-snug text-ink/70">{l.name[lang]}</span>
-                      {l.sample && <span className="mt-1 inline-block rounded-full bg-ink/[0.06] px-2 py-0.5 text-[11.5px] font-semibold text-ink/50 md:text-[10.5px]">{t.sample}</span>}
+                      {l.sample && <span className="mt-1 inline-block rounded-full bg-fg/[0.06] px-2 py-0.5 text-[11.5px] font-semibold text-ink/50 md:text-[10.5px]">{t.sample}</span>}
                     </div>
                   </ChoiceCard>
                 ))}
@@ -432,7 +432,7 @@ function Preview({ spec, photos, view, onView }: { spec: AlbumSpec; photos: ImgK
   return (
     <div
       ref={ref}
-      className="relative isolate overflow-hidden rounded-[28px] border hairline sm:rounded-[32px]"
+      className="theme-light relative isolate overflow-hidden rounded-[28px] border hairline sm:rounded-[32px]"
       style={{ background: 'radial-gradient(120% 80% at 50% 0%, #ffffff 0%, #f4f4f5 55%, #e9e9eb 100%)' }}
     >
       {lang === 'ta' && (

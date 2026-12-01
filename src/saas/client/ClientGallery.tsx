@@ -182,7 +182,7 @@ function Workspace({ studio, event, project, swipe, proofs, picks, name, onLang,
             </div>
           </div>
           {swipe && canChoose && proofs.length > 0 && (
-            <div role="group" aria-label={t.gallery} className="inline-flex shrink-0 self-start rounded-full bg-ink/[0.05] p-1 text-[13px] font-medium md:self-auto">
+            <div role="group" aria-label={t.gallery} className="inline-flex shrink-0 self-start rounded-full bg-fg/[0.05] p-1 text-[13px] font-medium md:self-auto">
               {(
                 [
                   ['gallery', t.gallery, 'grid'],
@@ -206,7 +206,7 @@ function Workspace({ studio, event, project, swipe, proofs, picks, name, onLang,
 
         {event.status === 'submitted' && <Submitted studio={studio} event={event} count={count} />}
         {event.status === 'closed' && (
-          <div className="mt-4 flex items-start gap-3 rounded-2xl bg-ink/[0.04] p-4 text-[13.5px] text-ink/65" role="status">
+          <div className="mt-4 flex items-start gap-3 rounded-2xl bg-fg/[0.04] p-4 text-[13.5px] text-ink/65" role="status">
             <Icon name="lock" size={16} className="mt-0.5 shrink-0" />
             <span>
               <strong className="font-semibold text-ink">{g.closedTitle}.</strong> {g.closedBody}

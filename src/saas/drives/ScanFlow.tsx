@@ -160,7 +160,7 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
   return (
     <Modal open={open} onClose={close} label={stepTitle}>
       <div className="p-6 pt-7 md:p-8">
-        <span className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-ink/[0.06] text-ink">
+        <span className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-fg/[0.06] text-ink">
           <Icon name={step === 'done' ? 'check' : verify ? 'eye' : 'refresh'} size={20} />
         </span>
         <h2 className="pr-10 text-[20px] font-semibold tracking-tight text-ink">{stepTitle}</h2>
@@ -316,7 +316,7 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
 
 function Choice({ active, onClick, title, sub }: { active: boolean; onClick: () => void; title: string; sub?: string }) {
   return (
-    <button type="button" onClick={onClick} className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${active ? 'border-ink bg-ink/[0.03]' : 'border-ink/10 hover:border-ink/30'}`}>
+    <button type="button" onClick={onClick} className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${active ? 'border-ink bg-fg/[0.03]' : 'border-ink/10 hover:border-ink/30'}`}>
       <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${active ? 'border-ink' : 'border-ink/25'}`}>{active && <span className="h-2 w-2 rounded-full bg-ink" />}</span>
       <span className="min-w-0">
         <span className="block truncate text-[14px] font-medium text-ink">{title}</span>

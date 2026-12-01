@@ -8,6 +8,7 @@ import { EASE } from '../motion'
 import { Thoranam } from '../tamil'
 import { COMMON, useLang, useT } from '../../lib/i18n'
 import { requestLang, useUi } from '../../lib/ui'
+import { ThemeToggle } from '../ThemeToggle'
 import { useMyOrder, useStore } from '../../lib/store'
 import { STATUS_META, statusName } from '../../lib/data'
 
@@ -37,7 +38,7 @@ export function Logo({ light = false, compact = false }: { light?: boolean; comp
 export function LangToggle({ dark = false, className = '' }: { dark?: boolean; className?: string }) {
   const lang = useLang()
   return (
-    <div role="radiogroup" aria-label="Language / மொழி" className={`relative inline-flex items-center rounded-full p-[3px] ${dark ? 'bg-white/12' : 'bg-ink/[0.06]'} ${className}`}>
+    <div role="radiogroup" aria-label="Language / மொழி" className={`relative inline-flex items-center rounded-full p-[3px] ${dark ? 'bg-white/12' : 'bg-fg/[0.06]'} ${className}`}>
       {(['en', 'ta'] as const).map(l => {
         const active = lang === l
         return (
@@ -185,7 +186,7 @@ export function Nav() {
         <div className="pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pt-2 md:pl-[max(0.75rem,env(safe-area-inset-left))] md:pr-[max(0.75rem,env(safe-area-inset-right))] md:pt-3">
           <nav
             className={`relative mx-auto flex h-[60px] max-w-6xl items-center justify-between rounded-full pl-3 pr-1.5 transition-all duration-500 md:pl-5 md:pr-2 ${
-              solidDark ? 'glass-ruby-dark' : onDark ? 'bg-ruby-deep/15 border border-white/15 backdrop-blur-xl' : 'glass-strong'
+              solidDark ? 'glass-ruby-dark' : onDark ? 'theme-fixed bg-ruby-deep/15 border border-white/15 backdrop-blur-xl' : 'glass-strong'
             }`}
             aria-label="Main"
           >
@@ -207,7 +208,7 @@ export function Nav() {
                   >
                     {({ isActive }) => (
                       <>
-                        {isActive && <motion.span layoutId="nav-active" className={`absolute inset-0 -z-10 rounded-full ${onDark ? 'bg-white/15' : 'bg-ink/[0.06]'}`} transition={{ type: 'spring', stiffness: 380, damping: 34 }} />}
+                        {isActive && <motion.span layoutId="nav-active" className={`absolute inset-0 -z-10 rounded-full ${onDark ? 'bg-white/15' : 'bg-fg/[0.06]'}`} transition={{ type: 'spring', stiffness: 380, damping: 34 }} />}
                         {l.label[lang]}
                       </>
                     )}
@@ -218,11 +219,12 @@ export function Nav() {
 
             <div className="flex shrink-0 items-center gap-1.5">
               <LangToggle dark={onDark} className="max-sm:hidden" />
+              <ThemeToggle onDark={onDark || solidDark} />
               <Link
                 to={accountTo}
                 aria-label={accountLabel}
                 title={accountLabel}
-                className={`hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full border text-[13.5px] font-medium transition md:flex ${ta ? 'w-10 justify-center' : 'w-10 justify-center xl:w-auto xl:px-4'} ${onDark ? 'border-white/25 text-white/90 hover:bg-white/10 hover:text-white' : 'border-ink/15 text-ink/75 hover:bg-ink/[0.05] hover:text-ink'}`}
+                className={`hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full border text-[13.5px] font-medium transition md:flex ${ta ? 'w-10 justify-center' : 'w-10 justify-center xl:w-auto xl:px-4'} ${onDark ? 'border-white/25 text-white/90 hover:bg-white/10 hover:text-white' : 'border-ink/15 text-ink/75 hover:bg-fg/[0.05] hover:text-ink'}`}
               >
                 <Icon name={session?.role === 'client' ? 'dashboard' : 'users'} size={16} />
                 {!ta && <span className="hidden xl:inline">{accountLabel}</span>}
@@ -235,7 +237,7 @@ export function Nav() {
                 onClick={() => setOpen(o => !o)}
                 aria-label={open ? (lang === 'ta' ? 'மூடு' : 'Close menu') : lang === 'ta' ? 'பட்டியல்' : 'Menu'}
                 aria-expanded={open}
-                className={`flex h-11 w-11 items-center justify-center rounded-full transition cursor-pointer ${ta ? 'xl:hidden' : 'lg:hidden'} ${onDark ? 'text-white hover:bg-white/10' : 'text-ink hover:bg-ink/5'}`}
+                className={`flex h-11 w-11 items-center justify-center rounded-full transition cursor-pointer ${ta ? 'xl:hidden' : 'lg:hidden'} ${onDark ? 'text-white hover:bg-white/10' : 'text-ink hover:bg-fg/5'}`}
               >
                 <Icon name={open ? 'x' : 'menu'} size={20} />
               </button>

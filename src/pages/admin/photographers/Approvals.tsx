@@ -68,13 +68,13 @@ export default function Approvals() {
               const exp = expiredOn(s)
               return (
                 <li key={s.id}>
-                  <Link to={`/admin/photographers/${s.id}`} className="flex items-center gap-3 px-5 py-3.5 transition hover:bg-ink/[0.02] md:px-6">
+                  <Link to={`/admin/photographers/${s.id}`} className="flex items-center gap-3 px-5 py-3.5 transition hover:bg-fg/[0.02] md:px-6">
                     <StudioMark studio={s} size={34} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-medium text-ink">{s.name}</span>
                       <span className="block truncate text-[12px] text-ink/45">{s.ownerName} · {exp ? `${t.expired} ${relTime(exp, lang)}` : `${t.revoked} ${relTime(s.sub.changedAt, lang)}`}</span>
                     </span>
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-semibold tabular-nums ${left > 0 ? 'bg-ruby-soft text-ruby-deep' : 'bg-ink/[0.06] text-ink/55'}`}>
+                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-semibold tabular-nums ${left > 0 ? 'bg-ruby-soft text-ruby-deep' : 'bg-fg/[0.06] text-ink/55'}`}>
                       {left > 0 ? `${left} ${t.daysLeft}` : t.graceOver}
                     </span>
                   </Link>

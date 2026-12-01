@@ -101,7 +101,7 @@ export function InvoiceDoc({ order, print = false, showPayments = true }: { orde
         </div>
 
         {/* Meta */}
-        <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 rounded-2xl bg-ink/[0.025] p-4 text-[13px] sm:mt-8 sm:gap-x-6 sm:p-5 md:grid-cols-4">
+        <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 rounded-2xl bg-fg/[0.025] p-4 text-[13px] sm:mt-8 sm:gap-x-6 sm:p-5 md:grid-cols-4">
           <Meta label={t.issued} value={formatDate(order.invoice.issuedAt, lang)} />
           <Meta label={order.invoice.revisedAt ? t.revised : t.orderRef} value={order.invoice.revisedAt ? formatDate(order.invoice.revisedAt, lang) : <span className="font-mono">{order.id}</span>} />
           <Meta label={t.customer} value={<span className="font-mono">{order.customerId}</span>} />
@@ -231,7 +231,7 @@ export function InvoiceDoc({ order, print = false, showPayments = true }: { orde
         )}
 
         {/* Pay to + notes */}
-        <div className="mt-8 grid gap-4 rounded-2xl bg-ink/[0.025] p-4 text-[12.5px] text-ink/60 sm:grid-cols-2 sm:p-5">
+        <div className="mt-8 grid gap-4 rounded-2xl bg-fg/[0.025] p-4 text-[12.5px] text-ink/60 sm:grid-cols-2 sm:p-5">
           <div>
             <p className="t-label text-ink/45">{t.payTo}</p>
             <p className="mt-1.5 font-medium text-ink/80">{bank.name}</p>

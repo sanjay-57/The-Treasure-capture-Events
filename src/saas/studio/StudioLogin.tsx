@@ -136,7 +136,7 @@ export default function StudioLogin() {
                   <button type="button" onClick={() => { setStep('phone'); setOtp('') }} className="cursor-pointer text-[13px] text-ink/55 hover:text-ink">{t.change}</button>
                 )}
               </form>
-              <div className="mt-6 rounded-2xl bg-ink/[0.04] px-4 py-3 text-[13px] text-ink/60">
+              <div className="mt-6 rounded-2xl bg-fg/[0.04] px-4 py-3 text-[13px] text-ink/60">
                 {isLan() ? t.lanOtp : <>{t.demo}{' '}
                 <button type="button" className="cursor-pointer font-medium text-ink underline underline-offset-2" onClick={() => { setPhone(DEMO_STUDIO_PHONE); setStep('phone') }}>{DEMO_STUDIO_PHONE}</button>{' '}
                 {t.demoOtp} {t.mock}</>}
@@ -185,7 +185,7 @@ export default function StudioLogin() {
                   <legend className="t-label mb-1.5 text-ink/50">{t.plan}</legend>
                   <div className="grid gap-2">
                     {plans.map(p => (
-                      <label key={p.key} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition ${plan === p.key ? 'border-ink bg-ink/[0.03]' : 'border-ink/10 hover:border-ink/30'}`}>
+                      <label key={p.key} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition ${plan === p.key ? 'border-ink bg-fg/[0.03]' : 'border-ink/10 hover:border-ink/30'}`}>
                         <input type="radio" name="plan" value={p.key} checked={plan === p.key} onChange={() => setPlan(p.key)} className="accent-ink" />
                         <span className="flex-1 text-[14px] font-medium text-ink">{p.name}</span>
                         <span className="text-right text-[12.5px] tabular-nums text-ink/55">₹{p.pricePerMonth.toLocaleString('en-IN')}{t.perMonth}<span className="block font-semibold text-ink">₹{planTotal(p).toLocaleString('en-IN')} {t.total}</span></span>

@@ -503,7 +503,7 @@ export function VoiceGuide() {
                 <p className="truncate font-display text-[1.12rem] font-semibold leading-tight text-ink">{t.title}</p>
                 <p className="truncate text-[11.5px] text-ink/50" aria-live="polite">{status}</p>
               </div>
-              <div className="flex items-center rounded-full bg-ink/[0.06] p-0.5" role="group" aria-label={t.language}>
+              <div className="flex items-center rounded-full bg-fg/[0.06] p-0.5" role="group" aria-label={t.language}>
                 {(['en', 'ta'] as Lang[]).map(l => (
                   <button
                     key={l}
@@ -516,7 +516,7 @@ export function VoiceGuide() {
                   </button>
                 ))}
               </div>
-              <button type="button" onClick={() => setOpen(false)} aria-label={t.close} className="flex h-9 w-9 items-center justify-center rounded-full text-ink/50 transition hover:bg-ink/[0.06] hover:text-ink cursor-pointer">
+              <button type="button" onClick={() => setOpen(false)} aria-label={t.close} className="flex h-9 w-9 items-center justify-center rounded-full text-ink/50 transition hover:bg-fg/[0.06] hover:text-ink cursor-pointer">
                 <Icon name="x" size={17} />
               </button>
             </div>
@@ -633,7 +633,7 @@ export function VoiceGuide() {
                 )}
               </AnimatePresence>
               <div className="grid grid-cols-[1fr_auto_1fr] items-center">
-                <button type="button" onClick={() => setTyping(v => !v)} aria-pressed={typing} className={`justify-self-start inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium transition cursor-pointer ${typing ? 'bg-ink text-white' : 'text-ink/55 hover:bg-ink/[0.05] hover:text-ink'}`}>
+                <button type="button" onClick={() => setTyping(v => !v)} aria-pressed={typing} className={`justify-self-start inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium transition cursor-pointer ${typing ? 'bg-ink text-white' : 'text-ink/55 hover:bg-fg/[0.05] hover:text-ink'}`}>
                   <Icon name="edit" size={14} />
                   {t.type}
                 </button>
@@ -644,7 +644,7 @@ export function VoiceGuide() {
                   aria-label={listener.listening ? t.stopMic : t.micLabel}
                   aria-pressed={listener.listening}
                   title={listener.supported ? t.micLabel : t.noMic}
-                  className={`relative flex h-16 w-16 items-center justify-center rounded-full text-white transition-all duration-300 cursor-pointer active:scale-95 disabled:cursor-not-allowed disabled:bg-ink/15 disabled:shadow-none ${listener.listening ? 'bg-ruby-deep scale-105' : 'bg-ruby shadow-ruby hover:bg-ruby-bright'}`}
+                  className={`relative flex h-16 w-16 items-center justify-center rounded-full text-white transition-all duration-300 cursor-pointer active:scale-95 disabled:cursor-not-allowed disabled:bg-fg/15 disabled:shadow-none ${listener.listening ? 'bg-ruby-deep scale-105' : 'bg-ruby shadow-ruby hover:bg-ruby-bright'}`}
                 >
                   {listener.listening && (
                     <>

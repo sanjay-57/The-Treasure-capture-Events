@@ -128,7 +128,7 @@ export default function PoseLibrary() {
             <PoseImage pose={open} eager className="md:h-full" />
             <div className="p-6 md:p-8">
               {open.faith && (
-                <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-ink/[0.06] px-2.5 py-1 text-[11px] font-semibold text-ink/70">
+                <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-fg/[0.06] px-2.5 py-1 text-[11px] font-semibold text-ink/70">
                   <Icon name="eye" size={12} />
                   {FAITHS.find(f => f.key === open.faith)?.label[lang]} · {t.clientHidden}
                 </p>
@@ -155,7 +155,7 @@ function ShotRow({ o }: { o: Order }) {
   const rated = plan.ids.filter(id => plan.picks[id]).length
   return (
     <li>
-      <Link to={`/admin/poses/${o.id}`} className="flex items-center gap-3 rounded-2xl px-3 py-3 transition hover:bg-ink/[0.03]">
+      <Link to={`/admin/poses/${o.id}`} className="flex items-center gap-3 rounded-2xl px-3 py-3 transition hover:bg-fg/[0.03]">
         <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${plan.submittedAt ? 'bg-ink text-white' : 'bg-ruby-soft text-ruby'}`}>
           <Icon name={plan.submittedAt ? 'check' : 'clock'} size={15} />
         </span>

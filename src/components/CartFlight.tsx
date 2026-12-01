@@ -233,7 +233,7 @@ function Sprite({ f }: { f: Flight }) {
         transition={{ x: path, y: path, scale: shape, rotate: shape, opacity: shape }}
         onAnimationComplete={() => land(f.key, f.direction)}
       >
-        <span className="block h-full w-full overflow-hidden rounded-full border-2 border-white bg-ruby shadow-[0_14px_34px_-8px_rgba(155,17,30,0.65)]">
+        <span className="block h-full w-full overflow-hidden rounded-full border-2 border-white bg-ruby shadow-[0_14px_34px_-8px_rgba(159,10,48,0.65)]">
           {f.src ? <img src={f.src} alt="" className="h-full w-full object-cover" /> : <Icon name={f.icon} size={24} className="m-auto h-full text-white" />}
         </span>
         <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-gold shadow-[0_0_12px_2px_rgba(201,162,39,0.75)]" />

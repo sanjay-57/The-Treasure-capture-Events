@@ -230,7 +230,7 @@ function Chooser({ studio, project, plan, wa }: { studio: Studio; project: Proje
           <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4">
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-semibold">{fill(t.answered, { n: prog.answered, total: prog.total })}</p>
-              <div className="mt-1.5 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-ink/[0.08]">
+              <div className="mt-1.5 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-fg/[0.08]">
                 <div className="h-full rounded-full bg-[var(--accent)] transition-[width]" style={{ width: `${prog.total ? (prog.answered / prog.total) * 100 : 0}%` }} />
               </div>
               {!prog.complete && <p className="mt-1 text-[12px] text-ink/45">{t.submitHint}</p>}
@@ -266,7 +266,7 @@ function PoseCard({ pose, value, onAnswer }: { pose: PoseDef; value?: PoseAnswer
               aria-pressed={value === k}
               onClick={() => onAnswer(k)}
               className={`flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full text-[14px] font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent-ring)] ${
-                value === k ? (k === 'yes' ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'bg-ink text-white') : 'border border-ink/15 text-ink hover:bg-ink/[0.04]'
+                value === k ? (k === 'yes' ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'bg-ink text-white') : 'border border-ink/15 text-ink hover:bg-fg/[0.04]'
               }`}
             >
               <Icon name={icon} size={16} />

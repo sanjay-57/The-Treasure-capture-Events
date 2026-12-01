@@ -676,7 +676,7 @@ function Packages() {
                 <Tilt className="h-full rounded-[26px] md:rounded-[30px]" max={5}>
                 <div
                   className={`relative flex h-full flex-col overflow-hidden rounded-[26px] p-6 transition-transform md:rounded-[30px] duration-500 hover:-translate-y-1 md:p-9 ${
-                    hi ? 'glass-ruby-dark text-white shadow-[0_40px_80px_-30px_rgba(110,11,26,0.65)]' : 'glass-strong text-ink hover:ring-ruby-glow'
+                    hi ? 'glass-ruby-dark text-white shadow-[0_40px_80px_-30px_rgba(104,2,28,0.65)]' : 'glass-strong text-ink hover:ring-ruby-glow'
                   }`}
                 >
                   {hi && <div className="ambient-dark pointer-events-none absolute inset-0 -z-10 opacity-70" />}
@@ -971,7 +971,7 @@ function AlbumCraft() {
                           <div key={s.key} className="flex flex-col">
                             <div className="flex h-24 items-end">
                               <span className="block rounded-md border border-ink/15 bg-gradient-to-br from-white to-mist shadow-soft" style={{ width: `${(w / 36) * 100}%`, aspectRatio: `${w} / ${h}` }}>
-                                <span className="mx-auto block h-full w-px bg-ink/10" />
+                                <span className="mx-auto block h-full w-px bg-fg/10" />
                               </span>
                             </div>
                             <p className="mt-3 font-display text-xl text-ink">{s.name}</p>

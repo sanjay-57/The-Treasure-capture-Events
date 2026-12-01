@@ -112,7 +112,7 @@ export function CopyChosen({ groups, drives, folderName }: { groups: CopyGroup[]
                 </div>
                 {dest && !r && <p className="text-[12px] text-ink/45">{t.cpPickHint(label(g.driveId))}</p>}
                 {r?.state === 'running' && (
-                  <div className="h-1.5 overflow-hidden rounded-full bg-ink/10">
+                  <div className="h-1.5 overflow-hidden rounded-full bg-fg/10">
                     <div className="h-full rounded-full bg-ruby transition-[width]" style={{ width: `${(r.done / Math.max(1, r.total)) * 100}%` }} />
                   </div>
                 )}

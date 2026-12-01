@@ -132,7 +132,7 @@ export default function Projects() {
                 {rows.map(({ p, gallery }) => {
                   const ps = posesState(p, t)
                   return (
-                    <tr key={p.id} onClick={() => navigate(`/studio/projects/${p.id}`)} className="cursor-pointer border-b border-ink/[0.04] transition last:border-0 hover:bg-ink/[0.02]">
+                    <tr key={p.id} onClick={() => navigate(`/studio/projects/${p.id}`)} className="cursor-pointer border-b border-ink/[0.04] transition last:border-0 hover:bg-fg/[0.02]">
                       <td className="px-4 py-3">
                         <Link to={`/studio/projects/${p.id}`} onClick={e => e.stopPropagation()} className="font-medium text-ink hover:underline">{p.name}</Link>
                         <p className="text-[12px] text-ink/50">{p.clientNames}</p>
@@ -263,7 +263,7 @@ function ImportModal({ open, onClose, studioId }: { open: boolean; onClose: () =
       <div className="p-6 pt-8">
         <h2 className="pr-10 text-[20px] font-semibold tracking-tight text-ink">{t.impTitle}</h2>
         <p className="mt-3 text-[13.5px] text-ink/60">{t.impHelp}</p>
-        <p className="mt-1.5 rounded-xl bg-ink/[0.04] px-3 py-2 font-mono text-[12.5px] text-ink/75">{IMPORT_COLUMNS.join(',')}</p>
+        <p className="mt-1.5 rounded-xl bg-fg/[0.04] px-3 py-2 font-mono text-[12.5px] text-ink/75">{IMPORT_COLUMNS.join(',')}</p>
         <p className="mt-2 text-[12.5px] leading-relaxed text-ink/50">{t.impReq}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button variant="ink" iconLeft="plus" onClick={() => input.current?.click()}>{t.choose}</Button>

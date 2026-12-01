@@ -6,7 +6,7 @@ import type { Proof } from '../types'
 export function ProofThumb({ proof, children, className = '' }: { proof: Proof; children?: ReactNode; className?: string }) {
   const src = useProofSrc(proof, 'thumb')
   return (
-    <figure className={`group relative overflow-hidden rounded-xl bg-ink/[0.05] ${className}`}>
+    <figure className={`group relative overflow-hidden rounded-xl bg-fg/[0.05] ${className}`}>
       <div className="aspect-square">
         {src ? <img src={src} alt={proof.filename} loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-[11px] text-ink/35">{proof.ext}</div>}
       </div>

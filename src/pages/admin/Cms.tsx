@@ -288,9 +288,9 @@ function BannerEditor({ value, onChange }: { value: CmsState['banner']; onChange
                 </div>
                 <div className="flex items-center gap-2 bg-gradient-to-b from-mist to-white px-4 py-3">
                   <span className="h-5 w-5 rounded-md bg-ruby/80" />
-                  <span className="h-2 w-20 rounded-full bg-ink/10" />
-                  <span className="ml-auto hidden h-2 w-10 rounded-full bg-ink/10 min-[400px]:block" />
-                  <span className="h-2 w-10 rounded-full bg-ink/10 max-[399px]:ml-auto" />
+                  <span className="h-2 w-20 rounded-full bg-fg/10" />
+                  <span className="ml-auto hidden h-2 w-10 rounded-full bg-fg/10 min-[400px]:block" />
+                  <span className="h-2 w-10 rounded-full bg-fg/10 max-[399px]:ml-auto" />
                   <span className="h-6 w-16 rounded-full bg-ruby/80" />
                 </div>
               </div>
@@ -495,7 +495,7 @@ function HeroEditor() {
             <AnimatePresence initial={false}>
               {list.map((s, i) => (
                 <motion.li key={s} layout initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ type: 'spring', stiffness: 380, damping: 32 }} className="group relative">
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-ink/5">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-fg/5">
                     <SlideImg src={s} w={360} className="absolute inset-0 h-full w-full" />
                     <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-ink/20" />
                     <span className="absolute left-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-white/90 px-1.5 text-[11px] font-bold text-ink">{i + 1}</span>
@@ -627,7 +627,7 @@ function GalleryManager() {
             const off = hidden.has(r.id)
             return (
               <motion.li key={r.id} layout="position" className="group">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-ink/5">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-fg/5">
                   <div className={`absolute inset-0 transition duration-500 ${off ? 'scale-[0.97] opacity-35 grayscale' : ''}`}>
                     {r.img ? <Img k={r.img} w={320} ratio={4 / 5} sizes="200px" className="h-full w-full" /> : <Img src={r.url} className="h-full w-full" />}
                   </div>
@@ -693,7 +693,7 @@ function AddImageForm({ onClose }: { onClose: () => void }) {
     <div className="grid gap-5 p-5 pt-6 sm:gap-6 sm:p-6 sm:pt-7 md:grid-cols-[220px_1fr] md:p-8">
       <div>
         <h2 className="mb-4 pr-10 text-[20px] font-semibold tracking-tight text-ink md:hidden">{t.newImage}</h2>
-        <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden rounded-2xl border border-dashed md:aspect-[4/5] border-ink/15 bg-ink/[0.02]">
+        <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden rounded-2xl border border-dashed md:aspect-[4/5] border-ink/15 bg-fg/[0.02]">
           {isUrl(url) && !broken ? (
             <img src={url.trim()} alt="" onError={() => setBroken(true)} className="absolute inset-0 h-full w-full object-cover" />
           ) : (
@@ -786,14 +786,14 @@ function RateCardEditor() {
       <Panel title={t.rateCard} subtitle={t.rateCardSub} icon="rupee" bodyClass="p-0">
         <div className="flex flex-wrap gap-2 border-b hairline px-5 py-3 md:px-6">
           {[false, true].map(v => (
-            <button key={String(v)} type="button" onClick={() => setOnlyPending(v)} className={`h-9 rounded-full px-4 text-[12.5px] font-medium transition cursor-pointer ${onlyPending === v ? 'bg-ink text-white' : 'bg-ink/[0.05] text-ink/65 hover:bg-ink/[0.09]'}`}>
+            <button key={String(v)} type="button" onClick={() => setOnlyPending(v)} className={`h-9 rounded-full px-4 text-[12.5px] font-medium transition cursor-pointer ${onlyPending === v ? 'bg-ink text-white' : 'bg-fg/[0.05] text-ink/65 hover:bg-fg/[0.09]'}`}>
               {v ? `${t.toConfirm} · ${pendingIds.size}` : t.allItems}
             </button>
           ))}
         </div>
         {SECTIONS.filter(sec => !onlyPending || CATALOGUE.some(i => i.section === sec && pendingIds.has(i.id))).map(sec => (
           <div key={sec} className="border-b hairline last:border-b-0">
-            <div className="flex items-center gap-2.5 bg-ink/[0.025] px-5 py-2.5 md:px-6">
+            <div className="flex items-center gap-2.5 bg-fg/[0.025] px-5 py-2.5 md:px-6">
               <Icon name={SECTION_META[sec].icon} size={14} className="text-ruby" />
               <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-ink/55">{SECTION_META[sec].name[lang]}</p>
               <p className="hidden text-[12px] text-ink/40 sm:block">· {SECTION_META[sec].blurb[lang]}</p>
@@ -960,7 +960,7 @@ function PriceRow({ id, name, unit, pending, included, value, edited, onChange }
               className="w-full bg-transparent text-right text-[14px] font-semibold tabular-nums text-ink outline-none"
             />
           </label>
-          <button type="button" onClick={() => onChange(null)} disabled={!edited} aria-label={t.resetPrice} title={t.resetPrice} className="flex h-9 w-9 items-center justify-center rounded-full text-ink/35 transition hover:bg-ink/[0.06] hover:text-ruby disabled:opacity-0 cursor-pointer">
+          <button type="button" onClick={() => onChange(null)} disabled={!edited} aria-label={t.resetPrice} title={t.resetPrice} className="flex h-9 w-9 items-center justify-center rounded-full text-ink/35 transition hover:bg-fg/[0.06] hover:text-ruby disabled:opacity-0 cursor-pointer">
             <Icon name="refresh" size={14} />
           </button>
         </>

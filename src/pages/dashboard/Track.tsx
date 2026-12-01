@@ -140,7 +140,7 @@ function Stepper({ order, onJump }: { order: Order; onJump: (s: OrderStatus) => 
               return (
                 <li key={s} className="relative flex flex-1 flex-col items-center px-1 text-center">
                   {i < STATUS_ORDER.length - 1 && (
-                    <span className="absolute left-1/2 top-[15px] h-[2px] w-full overflow-hidden bg-ink/10" aria-hidden="true">
+                    <span className="absolute left-1/2 top-[15px] h-[2px] w-full overflow-hidden bg-fg/10" aria-hidden="true">
                       <motion.span
                         className="absolute inset-y-0 left-0 bg-ruby"
                         initial={{ width: '0%' }}
@@ -255,7 +255,7 @@ function Timeline({ order }: { order: Order }) {
   return (
     <div ref={railRef} className="relative mt-10 md:mt-16">
       {/* rail + animated fill */}
-      <span className="absolute bottom-6 left-[19px] top-6 w-[2px] rounded-full bg-ink/[0.08] md:left-[27px]" aria-hidden="true" />
+      <span className="absolute bottom-6 left-[19px] top-6 w-[2px] rounded-full bg-fg/[0.08] md:left-[27px]" aria-hidden="true" />
       <motion.span className="absolute left-[19px] top-6 w-[2px] origin-top rounded-full bg-gradient-to-b from-ruby-bright to-ruby md:left-[27px]" style={{ height: fill }} aria-hidden="true" />
 
       <ol className="relative space-y-3 md:space-y-4">
@@ -290,7 +290,7 @@ function Timeline({ order }: { order: Order }) {
                     <h3 className={`min-w-0 text-[17px] font-semibold leading-snug sm:text-[18px] md:text-[20px] ${done || now ? 'text-ink' : 'text-ink/45'}`}>{statusName(s, order.eventType, lang)}</h3>
                     <span
                       className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                        now ? 'bg-ruby text-white' : done ? 'bg-ink/[0.06] text-ink/65' : 'text-ink/35'
+                        now ? 'bg-ruby text-white' : done ? 'bg-fg/[0.06] text-ink/65' : 'text-ink/35'
                       }`}
                     >
                       {now ? t.now : done ? t.done : t.upcoming}
@@ -319,7 +319,7 @@ function Extra({ children }: { children: ReactNode }) {
 }
 
 function Pill({ children }: { children: ReactNode }) {
-  return <span className="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 break-words rounded-full bg-ink/[0.04] px-3 py-1.5">{children}</span>
+  return <span className="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 break-words rounded-full bg-fg/[0.04] px-3 py-1.5">{children}</span>
 }
 
 /** Stage-specific facts: who's on the team, how many photos, courier details… */

@@ -136,7 +136,7 @@ function Body({ s }: { s: StudioService }) {
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             {others.map(o => (
               <Link key={o.slug} to={studioServicePath(o.slug)} className="group flex items-start gap-4 rounded-[26px] border border-ink/[0.08] bg-white p-6 transition hover:-translate-y-0.5 hover:border-ink/20">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-ink/[0.05] text-ink"><Icon name={o.icon} size={20} /></span>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-fg/[0.05] text-ink"><Icon name={o.icon} size={20} /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[18px] font-semibold tracking-tight text-ink">{o.name[lang]}</span>
                   <span className="mt-1.5 block text-[14px] leading-relaxed text-ink/60">{o.tagline[lang]}</span>

@@ -22,12 +22,12 @@ export const STATUS_LABEL: Record<EventStatus, Bi> = {
 }
 
 const STATUS_TONE: Record<EventStatus, string> = {
-  draft: 'bg-ink/[0.06] text-ink/60',
+  draft: 'bg-fg/[0.06] text-ink/60',
   uploading: 'bg-amber-100 text-amber-900',
   open: 'bg-emerald-100 text-emerald-900',
   submitted: 'bg-sky-100 text-sky-900',
   closed: 'bg-ink text-white',
-  archived: 'bg-ink/[0.04] text-ink/45',
+  archived: 'bg-fg/[0.04] text-ink/45',
 }
 
 export function StatusBadge({ status }: { status: EventStatus }) {

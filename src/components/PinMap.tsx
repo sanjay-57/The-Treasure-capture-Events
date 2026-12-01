@@ -31,7 +31,7 @@ const TILES = {
   },
 } as const
 
-const PIN_SVG = `<svg width="34" height="46" viewBox="0 0 34 46" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17 45c0 0 15-15.6 15-27.5C32 8.4 25.3 1.5 17 1.5S2 8.4 2 17.5C2 29.4 17 45 17 45z" fill="#9b111e" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="17" r="6" fill="#fff"/></svg>`
+const PIN_SVG = `<svg width="34" height="46" viewBox="0 0 34 46" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17 45c0 0 15-15.6 15-27.5C32 8.4 25.3 1.5 17 1.5S2 8.4 2 17.5C2 29.4 17 45 17 45z" fill="#9f0a30" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="17" r="6" fill="#fff"/></svg>`
 
 export function PinMap({ value, center, onPick, label, className = '' }: {
   /** The pin, if one is set. */
@@ -132,7 +132,7 @@ export function PinMap({ value, center, onPick, label, className = '' }: {
   }
 
   return (
-    <div className={`relative isolate overflow-hidden rounded-[22px] border hairline bg-ink/[0.04] ${className}`}>
+    <div className={`relative isolate overflow-hidden rounded-[22px] border hairline bg-fg/[0.04] ${className}`}>
       <MapGate>
         <div ref={box} role="application" aria-label={label} className="absolute inset-0 z-0" data-lenis-prevent />
       </MapGate>

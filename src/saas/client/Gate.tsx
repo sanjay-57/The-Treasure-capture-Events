@@ -117,7 +117,7 @@ export function Gate({ studio, event, cover, count, defaultName, graceDays, onEn
     <GateFrame studio={studio} onLang={onLang}>
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="w-full max-w-md px-5 py-8">
         {cover && (
-          <div className="relative mb-7 overflow-hidden rounded-[24px] bg-ink/[0.05]" style={{ aspectRatio: '4 / 3' }}>
+          <div className="relative mb-7 overflow-hidden rounded-[24px] bg-fg/[0.05]" style={{ aspectRatio: '4 / 3' }}>
             <ProofImg proof={cover} size="full" className="h-full w-full object-cover" />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
             <span className="absolute bottom-3 left-4 text-[12px] font-medium text-white/90">

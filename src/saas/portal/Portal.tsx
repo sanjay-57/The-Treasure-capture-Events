@@ -251,7 +251,7 @@ function useNav(project: Project) {
 }
 
 function navCls(active: boolean) {
-  return `flex h-11 items-center gap-3 rounded-2xl px-3.5 text-[14px] font-medium transition ${active ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'text-ink/70 hover:bg-ink/[0.04] hover:text-ink'}`
+  return `flex h-11 items-center gap-3 rounded-2xl px-3.5 text-[14px] font-medium transition ${active ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'text-ink/70 hover:bg-fg/[0.04] hover:text-ink'}`
 }
 
 const selectionLabel: Bi = { en: 'Photo selection', ta: 'புகைப்படத் தேர்வு' }
@@ -274,7 +274,7 @@ function NavList({ project, base, onPick }: { project: Project; base: string; on
           {selectionLabel[lang]}
         </NavLink>
       )}
-      {(project.documents.length > 0 || project.whatsappGroup) && <div className="my-3 h-px bg-ink/[0.07]" />}
+      {(project.documents.length > 0 || project.whatsappGroup) && <div className="my-3 h-px bg-fg/[0.07]" />}
       {project.documents.length > 0 && (
         <>
           <p className="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/40">{t.documents}</p>
@@ -325,7 +325,7 @@ function Shell({ onLock }: { onLock: () => void }) {
         </div>
         <div className="mt-6 flex items-center justify-between px-2">
           <LangToggle />
-          <button type="button" onClick={onLock} aria-label={t.lock} title={t.lock} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-ink/[0.05] hover:text-ink">
+          <button type="button" onClick={onLock} aria-label={t.lock} title={t.lock} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] hover:text-ink">
             <Icon name="lock" size={16} />
           </button>
         </div>
@@ -334,7 +334,7 @@ function Shell({ onLock }: { onLock: () => void }) {
       {/* Mobile header */}
       <header className={`${picker ? '' : 'sticky top-0'} z-30 flex items-center justify-between gap-3 border-b border-ink/[0.07] bg-white/90 px-4 py-3 backdrop-blur lg:hidden print:hidden`}>
         {brand}
-        <button type="button" onClick={() => setMenu(true)} aria-label={t.menu} className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-ink/[0.05]">
+        <button type="button" onClick={() => setMenu(true)} aria-label={t.menu} className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-fg/[0.05]">
           <Icon name="menu" size={18} />
         </button>
       </header>
@@ -384,7 +384,7 @@ function Shell({ onLock }: { onLock: () => void }) {
           <NavList project={project} base={base} onPick={() => setMenu(false)} />
           <div className="mt-5 flex items-center justify-between px-2">
             <LangToggle />
-            <button type="button" onClick={onLock} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3 text-[13px] font-semibold text-ink/60 hover:bg-ink/[0.05]">
+            <button type="button" onClick={onLock} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3 text-[13px] font-semibold text-ink/60 hover:bg-fg/[0.05]">
               <Icon name="lock" size={15} />
               {t.lock}
             </button>

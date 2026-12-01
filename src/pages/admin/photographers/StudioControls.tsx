@@ -95,7 +95,7 @@ export function CustomersPanel({ studio }: { studio: Studio }) {
             const picker = p.pickerOverride ?? studio.pickerVersion ?? 'normal'
             return (
               <li key={p.id}>
-                <Link to={`/admin/photographers/${studio.id}/customers/${p.code}`} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-5 py-3.5 hover:bg-ink/[0.02] md:px-6">
+                <Link to={`/admin/photographers/${studio.id}/customers/${p.code}`} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-5 py-3.5 hover:bg-fg/[0.02] md:px-6">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14px] font-medium text-ink">{p.name}</p>
                     <p className="truncate text-[12px] text-ink/45">

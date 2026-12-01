@@ -134,7 +134,7 @@ function LanPanels() {
               <p className="text-[12.5px] text-ink/50">{a.lastLoginAt ? t.lastIn.replace('{when}', relTime(a.lastLoginAt, lang)) : t.never}</p>
             </div>
             {a.disabled ? (
-              <span className="rounded-full bg-ink/[0.06] px-2.5 py-1 text-[11.5px] font-semibold text-ink/55">{t.disabled}</span>
+              <span className="rounded-full bg-fg/[0.06] px-2.5 py-1 text-[11.5px] font-semibold text-ink/55">{t.disabled}</span>
             ) : (
               <Button size="sm" variant="ghost" onClick={() => setToDisable(a)}>{t.disable}</Button>
             )}

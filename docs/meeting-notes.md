@@ -34,6 +34,18 @@ All prices are in ₹. "K" = thousand.
 - **Home banner:** now mentions this month's muhurtham dates and the free e-invitation and e-album. ❓ **Still to do:** a proper home-page announcement that lists the current month's muhurtham dates automatically.
 - Client price request sheet sent as PDF: `~/Desktop/TCE Price List - Nov 2026.pdf`.
 
+## 0c. Decisions, 2 Dec 2026
+
+- **Work order:** look and feel → finishing the product → internet (VPS, login, WhatsApp, subscription). Full plan in `docs/roadmap.md`.
+- **Dark mode** follows the phone's setting. **Ruby red** changed to `#9f0a30`.
+- **About page:** the studio is owned by a married couple. Two halves, one portrait each; hovering one slides that person's story over the other half. ❓ Names, roles, bios and portraits to come from the client.
+- **Invitations** become their own product on the same site (no sub-brand, no separate domain). Anyone can buy one without booking; guests can RSVP. Purpose: bring visitors to the site.
+- **Maps:** no paid APIs.
+- **Tutorials:** the client records the videos.
+- **Photographer subscription:** manual payment only, 1-month trial.
+- **Login OTP and support:** WhatsApp only. The user owns the Meta business account; the client pays the running costs. VPS + Backblaze B2 agreed.
+- **Client and admin scope:** no additions beyond the listed gaps.
+
 ---
 
 ## 1. Session rules (apply to everything)

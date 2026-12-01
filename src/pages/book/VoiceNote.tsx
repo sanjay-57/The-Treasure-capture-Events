@@ -137,7 +137,7 @@ export function VoiceNote() {
             <div className="mt-5 flex flex-wrap items-center gap-3 border-t hairline pt-4">
               <audio controls src={note.url} className="h-10 min-w-0 flex-1" />
               <span className="text-[12px] tabular-nums text-ink/50">{clock(note.seconds)}</span>
-              <button type="button" onClick={() => updateDraft({ voiceNote: undefined })} className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink/55 transition hover:bg-ink/[0.05] hover:text-ruby cursor-pointer">
+              <button type="button" onClick={() => updateDraft({ voiceNote: undefined })} className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink/55 transition hover:bg-fg/[0.05] hover:text-ruby cursor-pointer">
                 <Icon name="trash" size={14} />
                 {t.remove}
               </button>

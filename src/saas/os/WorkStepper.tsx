@@ -26,16 +26,16 @@ export function WorkStepper({ stage, onSet, tone = 'ink' }: { stage: WorkStage; 
         const done = i < cur
         const now = i === cur
         const dot = (
-          <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${done || now ? on : 'bg-ink/[0.07] text-ink/45'} ${now ? 'ring-4 ring-ink/10' : ''}`}>
+          <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${done || now ? on : 'bg-fg/[0.07] text-ink/45'} ${now ? 'ring-4 ring-ink/10' : ''}`}>
             {done ? <Icon name="check" size={13} strokeWidth={2.6} /> : i + 1}
           </span>
         )
         const label = <span className={`mt-1.5 block text-center text-[11.5px] leading-tight ${now ? 'font-semibold text-ink' : done ? 'text-ink/70' : 'text-ink/40'}`}>{STAGE_LABEL[s][lang]}</span>
         return (
           <li key={s} className="relative flex min-w-[88px] flex-1 flex-col items-center" aria-current={now ? 'step' : undefined}>
-            {i > 0 && <span className={`absolute right-1/2 top-3.5 -z-0 h-0.5 w-full ${i <= cur ? line : 'bg-ink/[0.08]'}`} aria-hidden />}
+            {i > 0 && <span className={`absolute right-1/2 top-3.5 -z-0 h-0.5 w-full ${i <= cur ? line : 'bg-fg/[0.08]'}`} aria-hidden />}
             {onSet ? (
-              <button type="button" onClick={() => onSet(s)} className="relative z-10 flex cursor-pointer flex-col items-center rounded-xl px-1 py-0.5 hover:bg-ink/[0.04]">
+              <button type="button" onClick={() => onSet(s)} className="relative z-10 flex cursor-pointer flex-col items-center rounded-xl px-1 py-0.5 hover:bg-fg/[0.04]">
                 {dot}
                 {label}
               </button>

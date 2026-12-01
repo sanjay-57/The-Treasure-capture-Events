@@ -68,7 +68,7 @@ export default function PosesTab({ p }: { p: Project }) {
   const prog = poseProgress(plan)
   const link = posesLink(p.code)
 
-  if (p.features?.poses === false) return <p className="rounded-2xl bg-ink/[0.04] px-4 py-3 text-[13.5px] text-ink/60">{t.off}</p>
+  if (p.features?.poses === false) return <p className="rounded-2xl bg-fg/[0.04] px-4 py-3 text-[13.5px] text-ink/60">{t.off}</p>
 
   const setReligionBoth = (v: string) => {
     const f = (v || undefined) as Faith | undefined
@@ -109,7 +109,7 @@ export default function PosesTab({ p }: { p: Project }) {
       <section>
         <SectionTitle action={<span className="text-[12.5px] text-ink/45">{poses.length}</span>}>{t.list}</SectionTitle>
         {poses.length === 0 ? (
-          <p className="rounded-2xl bg-ink/[0.04] px-4 py-3 text-[13.5px] text-ink/60">{t.empty}</p>
+          <p className="rounded-2xl bg-fg/[0.04] px-4 py-3 text-[13.5px] text-ink/60">{t.empty}</p>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {poses.map(x => (
@@ -126,7 +126,7 @@ export default function PosesTab({ p }: { p: Project }) {
             <summary className="cursor-pointer text-[13.5px] font-semibold text-ink">{t.addMore} · {library.length}</summary>
             <div className="mt-3 flex flex-wrap gap-2">
               {library.map(x => (
-                <button key={x.id} type="button" onClick={() => setIds([...plan.ids, x.id])} className="h-9 cursor-pointer rounded-full border border-ink/10 px-3.5 text-[13px] text-ink/75 hover:bg-ink/[0.04]">
+                <button key={x.id} type="button" onClick={() => setIds([...plan.ids, x.id])} className="h-9 cursor-pointer rounded-full border border-ink/10 px-3.5 text-[13px] text-ink/75 hover:bg-fg/[0.04]">
                   + {x.title[lang]}
                 </button>
               ))}
@@ -140,7 +140,7 @@ export default function PosesTab({ p }: { p: Project }) {
         <div className="rounded-[22px] border border-ink/[0.08] bg-white p-4 md:p-5">
           <p className="text-[12.5px] text-ink/50">{plan.sentAt ? t.sendB : t.notSent}</p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-2xl bg-ink/[0.04] py-1 pl-3.5 pr-1">
+            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-2xl bg-fg/[0.04] py-1 pl-3.5 pr-1">
               <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink/80">{link}</span>
               <CopyButton text={link} label={t.copy} />
             </div>

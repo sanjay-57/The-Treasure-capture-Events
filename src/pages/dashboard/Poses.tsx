@@ -197,12 +197,12 @@ function Rater({ order, plan }: { order: Order; plan: PosePlan }) {
             </div>
 
             <div className="mt-3 flex items-center justify-between">
-              <button type="button" onClick={() => go(i - 1)} className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink/55 transition hover:bg-ink/[0.04] hover:text-ink cursor-pointer">
+              <button type="button" onClick={() => go(i - 1)} className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink/55 transition hover:bg-fg/[0.04] hover:text-ink cursor-pointer">
                 <Icon name="chevronLeft" size={16} />
                 {t.prev}
               </button>
               <p className="hidden text-[11.5px] text-ink/35 md:block">{t.keys}</p>
-              <button type="button" onClick={() => go(i + 1)} className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink/55 transition hover:bg-ink/[0.04] hover:text-ink cursor-pointer">
+              <button type="button" onClick={() => go(i + 1)} className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink/55 transition hover:bg-fg/[0.04] hover:text-ink cursor-pointer">
                 {t.next}
                 <Icon name="chevronRight" size={16} />
               </button>
@@ -259,7 +259,7 @@ function Rater({ order, plan }: { order: Order; plan: PosePlan }) {
         <div className="glass-strong pointer-events-auto flex w-full max-w-xl items-center gap-3 rounded-full py-2 pl-5 pr-2 shadow-[0_18px_50px_-20px_rgba(10,10,11,0.45)]">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13.5px] font-semibold text-ink">{fill(t.progress, { r: rated, n: poses.length, l: liked })}</p>
-            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-ink/[0.08]">
+            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-fg/[0.08]">
               <motion.div className="h-full rounded-full bg-ruby" animate={{ width: `${(rated / poses.length) * 100}%` }} transition={{ duration: 0.5, ease: EASE }} />
             </div>
           </div>
@@ -304,7 +304,7 @@ function VerdictButton({ tone, active, onClick, label }: { tone: 'yes' | 'no'; a
     : active ? 'bg-ink text-white' : 'border border-ink/15 bg-white text-ink hover:border-ink/40'
   return (
     <button type="button" onClick={onClick} aria-pressed={active} className={`${base} ${look}`}>
-      <span className={`grid h-7 w-7 place-items-center rounded-full ${yes ? 'bg-white/20' : active ? 'bg-white/15' : 'bg-ink/[0.06]'}`}>
+      <span className={`grid h-7 w-7 place-items-center rounded-full ${yes ? 'bg-white/20' : active ? 'bg-white/15' : 'bg-fg/[0.06]'}`}>
         <Icon name={yes ? 'plus' : 'minus'} size={16} strokeWidth={2.4} />
       </span>
       {label}

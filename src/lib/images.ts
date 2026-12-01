@@ -231,6 +231,9 @@ export const IMG = {
   v_madurai_rock: { id: "1696566904668-753b716e44d2", w: 6000, h: 4000, alt: "A rocky temple hill above the trees, Madurai" },
   v_chettinad_court: { id: "1660915223003-7df0db2e57d8", w: 4928, h: 3264, alt: "A Chettinad-style courtyard with red tiled roofs and pillared verandas" },
   v_resort_lawn: { id: "1717403129691-09ef4110c4b1", w: 3376, h: 6000, alt: "A green resort lawn with a tiled-roof cottage among trees" },
+  // About page founders: placeholders until the client sends her and his own portraits (replace in admin CMS).
+  founder_her: { id: "1780504862918-4af793b70852", w: 6000, h: 4000, alt: "Co-founder of the studio, smiling with her camera" },
+  founder_him: { id: "1603574670812-d24560880210", w: 2624, h: 2624, alt: "Co-founder of the studio, holding his camera" },
 } satisfies Record<string, Photo>
 
 export type ImgKey = keyof typeof IMG

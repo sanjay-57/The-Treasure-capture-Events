@@ -226,7 +226,7 @@ function DurationSlider() {
 
         <div className="relative mt-6 h-11 sm:mt-8 sm:h-10">
           {/* Track */}
-          <div className="absolute inset-x-[14px] top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-ink/[0.08]">
+          <div className="absolute inset-x-[14px] top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-fg/[0.08]">
             <motion.div className="h-full rounded-full bg-gradient-to-r from-ruby-deep to-ruby" initial={false} animate={{ width: `${pct * 100}%` }} transition={{ type: 'spring', stiffness: 380, damping: 38 }} />
           </div>
           {/* Hour ticks */}
@@ -234,7 +234,7 @@ function DurationSlider() {
             {ticks.map(h => (
               <span
                 key={h}
-                className={`absolute top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors duration-300 ${h <= hours ? 'bg-white/80' : 'bg-ink/20'}`}
+                className={`absolute top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors duration-300 ${h <= hours ? 'bg-white/80' : 'bg-fg/20'}`}
                 style={{ left: `${((h - MIN_HOURS) / (MAX_HOURS - MIN_HOURS)) * 100}%` }}
               />
             ))}
@@ -255,7 +255,7 @@ function DurationSlider() {
           {/* Thumb */}
           <div className="pointer-events-none absolute inset-x-[14px] top-1/2" aria-hidden="true">
             <motion.div
-              className={`absolute top-0 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_2px_6px_rgba(10,10,11,0.18),0_8px_24px_-6px_rgba(155,17,30,0.45)] ring-ruby/30 transition-[box-shadow] ${focus ? 'ring-4' : 'ring-0'}`}
+              className={`absolute top-0 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_2px_6px_rgba(10,10,11,0.18),0_8px_24px_-6px_rgba(159,10,48,0.45)] ring-ruby/30 transition-[box-shadow] ${focus ? 'ring-4' : 'ring-0'}`}
               initial={false}
               animate={{ left: `${pct * 100}%` }}
               transition={{ type: 'spring', stiffness: 380, damping: 38 }}

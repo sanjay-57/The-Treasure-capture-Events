@@ -677,7 +677,7 @@ function Review() {
               key={r.label}
               className="flex items-start gap-3 px-4 py-4 sm:gap-4 sm:px-6"
             >
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink/[0.04] text-ruby">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-fg/[0.04] text-ruby">
                 <Icon name={r.icon} size={17} />
               </span>
               <div className="min-w-0 flex-1">
@@ -694,7 +694,7 @@ function Review() {
               <Link
                 to={r.to}
                 aria-label={`${t.edit} · ${r.label}`}
-                className="-mr-2 -mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1 rounded-full text-[12.5px] font-medium text-ink/55 transition hover:bg-ink/[0.05] hover:text-ruby sm:mr-0 sm:mt-0 sm:w-auto sm:px-3 md:h-8"
+                className="-mr-2 -mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1 rounded-full text-[12.5px] font-medium text-ink/55 transition hover:bg-fg/[0.05] hover:text-ruby sm:mr-0 sm:mt-0 sm:w-auto sm:px-3 md:h-8"
               >
                 <Icon name="edit" size={13} />
                 <span className="hidden sm:inline">{t.edit}</span>

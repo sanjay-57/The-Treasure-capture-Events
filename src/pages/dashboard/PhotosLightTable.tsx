@@ -530,7 +530,7 @@ function QuotaRing({ value, over, children }: { value: number; over: boolean; ch
           cy={size / 2}
           r={r}
           fill="none"
-          stroke={over ? '#ffffff' : '#c41e3a'}
+          stroke={over ? '#ffffff' : '#d31d46'}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}

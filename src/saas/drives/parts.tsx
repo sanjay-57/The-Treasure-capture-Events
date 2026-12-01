@@ -7,7 +7,7 @@ import { isStale, nf } from './data'
 export function StatusTag({ drive }: { drive: Drive }) {
   const t = useT(DRV)
   const label = drive.status === 'ok' ? t.status_ok : drive.status === 'missing' ? t.status_missing : t.status_retired
-  const tone = drive.status === 'ok' ? 'bg-ink/[0.06] text-ink' : drive.status === 'missing' ? 'bg-ruby-soft text-ruby-deep' : 'border border-ink/15 text-ink/50'
+  const tone = drive.status === 'ok' ? 'bg-fg/[0.06] text-ink' : drive.status === 'missing' ? 'bg-ruby-soft text-ruby-deep' : 'border border-ink/15 text-ink/50'
   return <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-[11.5px] font-semibold ${tone}`}>{label}</span>
 }
 
@@ -24,7 +24,7 @@ export function CapacityBar({ drive }: { drive: Drive }) {
   const v = Math.min(1, drive.usedBytes / drive.capacityBytes)
   return (
     <div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink/[0.07]">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-fg/[0.07]">
         <div className={`h-full rounded-full ${v > 0.9 ? 'bg-ruby' : 'bg-ink'}`} style={{ width: `${v * 100}%` }} />
       </div>
       <p className="mt-1.5 text-[12.5px] tabular-nums text-ink/50">

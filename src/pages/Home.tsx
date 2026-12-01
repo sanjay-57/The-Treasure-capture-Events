@@ -504,7 +504,7 @@ function Process() {
       <Container>
         <SectionHeading eyebrow={t.processEyebrow} title={t.processTitle} align="center" />
         <div ref={ref} className="relative mt-12 md:mt-16">
-          <div className="absolute left-[27px] top-0 h-full w-px bg-ink/10 md:left-0 md:right-0 md:top-[27px] md:h-px md:w-full" />
+          <div className="absolute left-[27px] top-0 h-full w-px bg-fg/10 md:left-0 md:right-0 md:top-[27px] md:h-px md:w-full" />
           <motion.div style={{ scaleY: line }} className="absolute left-[27px] top-0 h-full w-px origin-top bg-ruby md:hidden" />
           <motion.div style={{ scaleX: line }} className="absolute left-0 right-0 top-[27px] hidden h-px origin-left bg-ruby md:block" />
           <ol className="relative grid gap-8 md:grid-cols-5 md:gap-6">

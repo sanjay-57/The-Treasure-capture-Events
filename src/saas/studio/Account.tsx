@@ -86,14 +86,14 @@ export default function Account() {
           <p className="mb-3 text-[12.5px] text-ink/50">{t.pick}</p>
           <div className="grid gap-2 sm:grid-cols-3">
             {plans.map(p => (
-              <button key={p.key} type="button" aria-pressed={p.key === plan.key} onClick={() => changePlan(studio.id, p.key)} className={`cursor-pointer rounded-2xl border px-4 py-3 text-left transition ${p.key === plan.key ? 'border-ink bg-ink/[0.03]' : 'border-ink/[0.08] hover:border-ink/30'}`}>
+              <button key={p.key} type="button" aria-pressed={p.key === plan.key} onClick={() => changePlan(studio.id, p.key)} className={`cursor-pointer rounded-2xl border px-4 py-3 text-left transition ${p.key === plan.key ? 'border-ink bg-fg/[0.03]' : 'border-ink/[0.08] hover:border-ink/30'}`}>
                 <p className="text-[14px] font-semibold text-ink">{p.name}</p>
                 <p className="mt-1 text-[12.5px] tabular-nums text-ink/60">{formatINR(p.pricePerMonth)} {t.perMonth}</p>
                 <p className="mt-0.5 text-[12.5px] font-medium tabular-nums text-ink">{formatINR(planTotal(p))} {t.total}</p>
               </button>
             ))}
           </div>
-          <div className="mt-5 flex flex-col gap-4 rounded-2xl bg-ink/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-5 flex flex-col gap-4 rounded-2xl bg-fg/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-xl text-[12.5px] leading-relaxed text-ink/55">{t.howPay}</p>
             <a href={waHref(TTC_SUPPORT_WA, payMsg)} target="_blank" rel="noreferrer" className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-3">
               <Icon name="whatsapp" size={17} />{t.renew}

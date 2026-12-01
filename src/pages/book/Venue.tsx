@@ -321,9 +321,9 @@ function VenueSearch() {
                       void pick(p)
                     }}
                     onMouseEnter={() => setActive(i)}
-                    className={`flex min-h-12 cursor-pointer items-center gap-3 px-4 py-2.5 ${i === active ? 'bg-ink/[0.04]' : ''}`}
+                    className={`flex min-h-12 cursor-pointer items-center gap-3 px-4 py-2.5 ${i === active ? 'bg-fg/[0.04]' : ''}`}
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink/[0.06]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-fg/[0.06]">
                       <Icon name="mapPin" size={15} className="text-ink/55" />
                     </span>
                     <span className="min-w-0">
@@ -591,7 +591,7 @@ function DistanceMeter() {
       {/* Meter */}
       <div className="relative mt-7" aria-hidden="true">
         <div className="relative h-2.5 overflow-hidden rounded-full bg-white/80">
-          <div className="absolute inset-y-0 left-0 bg-ink/[0.07]" style={{ width: `${freePos * 100}%` }} />
+          <div className="absolute inset-y-0 left-0 bg-fg/[0.07]" style={{ width: `${freePos * 100}%` }} />
           <motion.div className="absolute inset-y-0 left-0 rounded-full bg-ink" initial={false} animate={{ width: `${(has ? Math.min(pos, freePos) : 0) * 100}%` }} transition={{ duration: 0.9, ease: EASE }} />
           <motion.div
             className="absolute inset-y-0 rounded-r-full bg-gradient-to-r from-ruby to-ruby-bright"

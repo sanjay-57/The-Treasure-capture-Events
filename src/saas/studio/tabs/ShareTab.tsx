@@ -77,12 +77,12 @@ export function ShareTab({ event: ev, studio, link: linkOverride }: { event: Stu
           )}
         </div>
       )}
-      {(ev.status === 'closed' || ev.status === 'submitted') && <p className="rounded-2xl bg-ink/[0.05] px-4 py-3 text-[13.5px] text-ink/70">{t.closedNote}</p>}
+      {(ev.status === 'closed' || ev.status === 'submitted') && <p className="rounded-2xl bg-fg/[0.05] px-4 py-3 text-[13.5px] text-ink/70">{t.closedNote}</p>}
 
       <div className={`grid gap-6 lg:grid-cols-[1fr_280px] ${notYetOpen ? 'pointer-events-none opacity-45' : ''}`} aria-disabled={notYetOpen}>
         <div className="grid gap-6">
           <Panel title={t.link} icon="globe">
-            <div className="flex items-center gap-2 rounded-2xl bg-ink/[0.04] px-4 py-3">
+            <div className="flex items-center gap-2 rounded-2xl bg-fg/[0.04] px-4 py-3">
               <span className="min-w-0 flex-1 truncate font-mono text-[13.5px] text-ink">{link}</span>
               <CopyButton text={link} label={t.copyLink} />
             </div>

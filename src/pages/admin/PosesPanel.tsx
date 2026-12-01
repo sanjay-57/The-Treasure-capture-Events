@@ -116,7 +116,7 @@ function Status({ o }: { o: Order }) {
 
 function Stat({ label, value, ruby }: { label: string; value: string; ruby?: boolean }) {
   return (
-    <div className="rounded-2xl bg-ink/[0.035] px-3.5 py-3">
+    <div className="rounded-2xl bg-fg/[0.035] px-3.5 py-3">
       <p className="t-label text-ink/40">{label}</p>
       <p className={`mt-1 text-[18px] font-semibold tabular-nums ${ruby ? 'text-ruby' : 'text-ink'}`}>{value}</p>
     </div>

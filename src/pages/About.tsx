@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { AnimatePresence, motion, useInView } from 'motion/react'
 import { Icon, type IconName } from '../components/Icon'
 import { Container, Eyebrow, IconButton, Img, LangImg, SectionHeading } from '../components/ui'
@@ -285,6 +285,7 @@ export default function About() {
     <>
       <Hero />
       <Story />
+      <Founders />
       <Numbers />
       <Values />
       <Rituals />
@@ -307,7 +308,7 @@ function Hero() {
         <LangImg pair={{ en: 'm_cam_silhouette', ta: 't_meenakshi' }} className="h-full w-full" w={2200} priority dark imgClassName="animate-kenburns" />
       </Parallax>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/50 to-ink/40" />
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_12%_0%,rgba(155,17,30,0.32),transparent_70%)]" />
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_12%_0%,rgba(159,10,48,0.32),transparent_70%)]" />
       <TamilOnly>
         <GopuramSkyline className="pointer-events-none absolute inset-x-0 bottom-0 -z-10" color="var(--color-ruby)" opacity={0.3} />
       </TamilOnly>
@@ -330,6 +331,124 @@ function Hero() {
             </span>
           </Reveal>
         </div>
+      </Container>
+    </section>
+  )
+}
+
+// ─── Founders: the couple behind the studio ──────────────────────────────────
+// Two halves, one photo each. Hovering (or tapping) one founder slides their
+// story out from the seam over the other half, so each side reads as a reply.
+// ❓ Names, roles and bios are placeholders until the client sends them.
+
+type Founder = { img: ImgKey; name: Bi; role: Bi; bio: Bi; craft: Bi[]; line: Bi }
+
+const FOUNDERS: [Founder, Founder] = [
+  {
+    img: 'founder_her',
+    name: { en: 'Co-founder', ta: 'இணை நிறுவனர்' },
+    role: { en: 'Photography · Albums', ta: 'புகைப்படம் · ஆல்பங்கள்' },
+    bio: {
+      en: 'She reads a room before she raises the camera: who the elders are, where the light falls, which cousin will cry first. Every album that leaves the studio passes through her hands, spread by spread.',
+      ta: 'கேமராவை உயர்த்தும் முன்பே அந்த இடத்தைப் புரிந்துகொள்வார்: பெரியவர்கள் யார், வெளிச்சம் எங்கே விழுகிறது, யார் முதலில் கண் கலங்குவார்கள். ஸ்டுடியோவிலிருந்து வெளியேறும் ஒவ்வொரு ஆல்பமும் பக்கம் பக்கமாக அவர் கைகளைக் கடந்தே செல்கிறது.',
+    },
+    craft: [
+      { en: 'Bridal portraits', ta: 'மணப்பெண் படங்கள்' },
+      { en: 'Family rituals', ta: 'குடும்பச் சடங்குகள்' },
+      { en: 'Album design', ta: 'ஆல்ப வடிவமைப்பு' },
+    ],
+    line: { en: 'The quiet frames are the ones families keep.', ta: 'அமைதியான தருணங்களையே குடும்பங்கள் பொக்கிஷமாக வைத்திருக்கின்றன.' },
+  },
+  {
+    img: 'founder_him',
+    name: { en: 'Co-founder', ta: 'இணை நிறுவனர்' },
+    role: { en: 'Films · The crew', ta: 'திரைப்படங்கள் · குழு' },
+    bio: {
+      en: 'He plans the day like a director and shoots it like a guest. He leads the crew on the ground, keeps the timeline honest, and cuts the films that families replay at every anniversary.',
+      ta: 'ஒரு இயக்குநரைப் போல நாளைத் திட்டமிட்டு, ஒரு விருந்தினரைப் போலப் படம்பிடிப்பார். களத்தில் குழுவை வழிநடத்தி, நேரத்தைச் சரியாகக் காத்து, ஒவ்வொரு ஆண்டுவிழாவிலும் குடும்பங்கள் மீண்டும் பார்க்கும் படங்களைத் தொகுக்கிறார்.',
+    },
+    craft: [
+      { en: 'Cinematic films', ta: 'சினிமா பாணி படங்கள்' },
+      { en: 'Drone & outdoor', ta: 'ட்ரோன் & வெளிப்புறம்' },
+      { en: 'Crew & timeline', ta: 'குழு & நேர அட்டவணை' },
+    ],
+    line: { en: 'If you noticed us, we were standing in the wrong place.', ta: 'நாங்கள் கண்ணில் பட்டால், தவறான இடத்தில் நின்றிருக்கிறோம் என்று அர்த்தம்.' },
+  },
+]
+
+const founderCopy = {
+  eyebrow: { en: 'The two of us', ta: 'நாங்கள் இருவர்' },
+  title: { en: 'One studio,\ntwo ways of seeing', ta: 'ஒரே ஸ்டுடியோ,\nஇரு பார்வைகள்' },
+  lead: { en: 'Husband and wife, partners behind every frame. Hover or tap either of us to hear our side.', ta: 'கணவன் மனைவி, ஒவ்வொரு படத்துக்கும் பின்னால் இணைந்த கைகள். எங்கள் பக்கத்தைக் கேட்க ஒருவர் மேல் தொடுங்கள்.' },
+  tap: { en: 'Tap to read', ta: 'படிக்கத் தட்டவும்' },
+}
+
+function Founders() {
+  const t = useT(founderCopy)
+  const lang = useLang()
+  const [active, setActive] = useState<0 | 1 | null>(null)
+  // Mouse opens on hover. Touch and keyboard toggle with a tap or Enter, so a scroll never opens a panel.
+  const enter = (i: 0 | 1) => (e: ReactPointerEvent) => { if (e.pointerType === 'mouse') setActive(i) }
+  return (
+    <section className="relative isolate overflow-hidden bg-ink py-24 text-white md:py-36">
+      <Container wide>
+        <div className="grid gap-8 md:grid-cols-2 md:items-end">
+          <SectionHeading eyebrow={t.eyebrow} title={t.title} size="t-1" dark />
+          <Reveal delay={0.2}>
+            <p className="t-lead max-w-md text-white/60 md:ml-auto">{t.lead}</p>
+          </Reveal>
+        </div>
+
+        <Reveal delay={0.1} className="mt-12 md:mt-20">
+          <div className="relative grid grid-rows-2 overflow-hidden rounded-[28px] md:grid-cols-2 md:grid-rows-1" onPointerLeave={e => { if (e.pointerType === 'mouse') setActive(null) }}>
+            {FOUNDERS.map((f, i) => {
+              const idx = i as 0 | 1
+              const on = active === idx
+              return (
+                <button
+                  key={f.img}
+                  type="button"
+                  aria-expanded={on}
+                  aria-controls={`founder-bio-${i}`}
+                  onPointerEnter={enter(idx)}
+                  onClick={e => { if ((e.nativeEvent as PointerEvent).pointerType !== 'mouse') setActive(on ? null : idx) }}
+                  className="group relative block h-[48svh] min-h-[340px] cursor-pointer overflow-hidden text-left outline-offset-[-4px] md:h-[78svh] md:max-h-[820px]"
+                >
+                  <Img k={f.img} ratio={3 / 4} w={1100} sizes="(min-width: 768px) 50vw, 100vw" dark className="absolute inset-0 h-full w-full" imgClassName={`transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] ${on ? 'scale-[1.04]' : 'scale-100'}`} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-6 md:p-10">
+                    <p className="t-label text-white/60">{f.role[lang]}</p>
+                    <p className="mt-2 font-display text-3xl md:text-5xl">{f.name[lang]}</p>
+                    <span className="mt-3 inline-block text-[13px] text-white/50 [@media(hover:hover)]:hidden">{t.tap}</span>
+                  </div>
+                </button>
+              )
+            })}
+
+            {/* Each bio lives over the OTHER founder's half and slides out from the seam. */}
+            {FOUNDERS.map((f, i) => {
+              const on = active === i
+              const place = i === 0 ? 'bottom-0 left-0 right-0 h-1/2 md:inset-y-0 md:left-1/2 md:h-auto' : 'top-0 left-0 right-0 h-1/2 md:inset-y-0 md:right-1/2 md:left-0 md:h-auto'
+              const hidden = i === 0 ? '-translate-y-full md:translate-y-0 md:-translate-x-full' : 'translate-y-full md:translate-y-0 md:translate-x-full'
+              return (
+                <div key={f.img} className={`pointer-events-none absolute overflow-hidden ${place}`}>
+                  <div
+                    id={`founder-bio-${i}`}
+                    aria-hidden={!on}
+                    className={`flex h-full flex-col justify-center gap-4 bg-ruby-deep p-6 transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] md:gap-8 md:p-12 ${on ? 'translate-x-0 translate-y-0' : hidden}`}
+                  >
+                    <p className="t-label text-white/60">{f.role[lang]}</p>
+                    <p className="max-w-lg text-[15px] leading-relaxed text-white/90 md:text-xl md:leading-relaxed">{f.bio[lang]}</p>
+                    <ul className="hidden flex-wrap gap-2 min-[400px]:flex">
+                      {f.craft.map(c => <li key={c.en} className="rounded-full border border-white/25 px-3 py-1.5 text-[13px] text-white/80">{c[lang]}</li>)}
+                    </ul>
+                    <p className="hidden max-w-md font-display text-xl italic text-white/70 md:block md:text-2xl">“{f.line[lang]}”</p>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </Reveal>
       </Container>
     </section>
   )
@@ -417,7 +536,7 @@ function TimelineItem({ i, active, onActive }: { i: number; active: boolean; onA
   }, [inView, onActive, i])
   return (
     <li ref={ref} className="relative border-l border-ink/10 pb-16 pl-8 last:pb-0 md:pl-12 lg:flex lg:min-h-[60svh] lg:flex-col lg:justify-center lg:pb-0">
-      <span className={`absolute -left-[6px] top-2 h-[11px] w-[11px] rounded-full ring-4 ring-white transition-colors duration-500 lg:top-1/2 ${active ? 'bg-ruby' : 'bg-ink/20'}`} aria-hidden="true" />
+      <span className={`absolute -left-[6px] top-2 h-[11px] w-[11px] rounded-full ring-4 ring-white transition-colors duration-500 lg:top-1/2 ${active ? 'bg-ruby' : 'bg-fg/20'}`} aria-hidden="true" />
       <ImageReveal className="mb-6 aspect-[16/10] rounded-[22px] lg:hidden">
         <LangImg pair={it.img} className="h-full w-full" w={900} />
       </ImageReveal>
@@ -869,7 +988,7 @@ function Testimonials() {
                     aria-label={`${k + 1} / ${n}`}
                     aria-current={k === i}
                     onClick={() => setI(k)}
-                    className={`relative h-1.5 cursor-pointer rounded-full transition-all duration-500 before:absolute before:-inset-x-1 before:-inset-y-4 ${k === i ? 'w-8 bg-ruby' : 'w-1.5 bg-ink/20 hover:bg-ink/40'}`}
+                    className={`relative h-1.5 cursor-pointer rounded-full transition-all duration-500 before:absolute before:-inset-x-1 before:-inset-y-4 ${k === i ? 'w-8 bg-ruby' : 'w-1.5 bg-fg/20 hover:bg-ink/40'}`}
                   />
                 ))}
               </div>

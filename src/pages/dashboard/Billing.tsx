@@ -150,7 +150,7 @@ function CopyRow({ label, value, mono = true }: { label: string; value: string; 
         type="button"
         onClick={() => navigator.clipboard?.writeText(value.replace(/\s/g, mono ? '' : ' ')).then(() => toast(`${t.copied} · ${label}`), () => {})}
         aria-label={`${t.copy} ${label}`}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/45 md:h-9 md:w-9 transition hover:bg-ink/[0.05] hover:text-ruby cursor-pointer"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/45 md:h-9 md:w-9 transition hover:bg-fg/[0.05] hover:text-ruby cursor-pointer"
       >
         <Icon name="copy" size={15} />
       </button>

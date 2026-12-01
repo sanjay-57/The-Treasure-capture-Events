@@ -30,7 +30,7 @@ export const STUDIO_STATUS: Record<StudioStatus, Bi> = {
 
 const TONE: Record<StudioStatus, string> = {
   pending: 'bg-ruby text-white',
-  active: 'bg-ink/[0.06] text-ink',
+  active: 'bg-fg/[0.06] text-ink',
   paused: 'bg-ruby-soft text-ruby-deep',
   cancelled: 'border border-ink/15 text-ink/50',
 }
@@ -39,7 +39,7 @@ export function StudioStatusPill({ status, className = '' }: { status: StudioSta
   const lang = useLang()
   return (
     <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-[5px] text-[11.5px] font-semibold leading-none ${TONE[status]} ${className}`}>
-      {status === 'active' ? <Icon name="check" size={12} strokeWidth={2.4} /> : <span className={`h-1.5 w-1.5 rounded-full ${status === 'pending' ? 'bg-white' : status === 'paused' ? 'bg-ruby' : 'bg-ink/30'}`} />}
+      {status === 'active' ? <Icon name="check" size={12} strokeWidth={2.4} /> : <span className={`h-1.5 w-1.5 rounded-full ${status === 'pending' ? 'bg-white' : status === 'paused' ? 'bg-ruby' : 'bg-fg/30'}`} />}
       {STUDIO_STATUS[status][lang]}
     </span>
   )

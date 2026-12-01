@@ -144,7 +144,7 @@ function TableRow({ r }: { r: StudioRow }) {
   const s = r.studio
   const to = `/admin/photographers/${s.id}`
   return (
-    <tr className="group border-t hairline transition hover:bg-ink/[0.02]">
+    <tr className="group border-t hairline transition hover:bg-fg/[0.02]">
       <td className="px-6 py-3.5">
         <Link to={to} className="flex items-center gap-3">
           <StudioMark studio={s} size={36} />
@@ -172,7 +172,7 @@ function CardRow({ r }: { r: StudioRow }) {
   const s = r.studio
   return (
     <li>
-      <Link to={`/admin/photographers/${s.id}`} className="flex gap-3 px-5 py-4 transition hover:bg-ink/[0.02]">
+      <Link to={`/admin/photographers/${s.id}`} className="flex gap-3 px-5 py-4 transition hover:bg-fg/[0.02]">
         <StudioMark studio={s} size={40} />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">

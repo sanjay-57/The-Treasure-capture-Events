@@ -85,7 +85,7 @@ export function SelectionTab({ event: ev }: { event: StudioEvent }) {
                   <p className="text-[13px] font-medium text-ink">{groups.length > 1 ? g.label : `${g.proofs.length} ${t.photos}`}{groups.length > 1 && <span className="font-normal text-ink/45"> · {g.proofs.length} {t.photos}</span>}</p>
                   <Button size="sm" variant="ink" iconLeft="copy" onClick={() => copyLine(g.line)}>{t.lr}</Button>
                 </div>
-                <p className="max-h-28 overflow-y-auto break-words rounded-xl bg-ink/[0.04] px-3 py-2 font-mono text-[12px] leading-relaxed text-ink/80" data-lenis-prevent>{g.line}</p>
+                <p className="max-h-28 overflow-y-auto break-words rounded-xl bg-fg/[0.04] px-3 py-2 font-mono text-[12px] leading-relaxed text-ink/80" data-lenis-prevent>{g.line}</p>
               </div>
             ))}
           </div>

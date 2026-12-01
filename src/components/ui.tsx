@@ -29,9 +29,9 @@ const VARIANTS: Record<Variant, string> = {
   'glass-dark': 'glass-dark text-white hover:bg-white/10',
   'glass-ruby': 'glass-ruby glass-ruby-hover text-white',
   'glass-ruby-clear': 'glass-ruby-clear glass-ruby-hover text-white',
-  outline: 'border border-ink/15 text-ink hover:border-ink/40 hover:bg-ink/[0.03]',
+  outline: 'border border-ink/15 text-ink hover:border-ink/40 hover:bg-fg/[0.03]',
   'outline-light': 'border border-white/25 text-white hover:border-white/60 hover:bg-white/5',
-  ghost: 'text-ink/70 hover:text-ink hover:bg-ink/[0.04]',
+  ghost: 'text-ink/70 hover:text-ink hover:bg-fg/[0.04]',
 }
 
 const SIZES: Record<Size, string> = {
@@ -287,7 +287,7 @@ export function Select({ label, value, onChange, options, required }: { label: s
 export function Segmented<T extends string>({ value, onChange, options, dark = false, size = 'md', className = '' }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode }[]; dark?: boolean; size?: 'sm' | 'md'; className?: string }) {
   const id = useId()
   return (
-    <div role="radiogroup" className={`relative inline-flex rounded-full p-1 ${dark ? 'bg-white/10' : 'bg-ink/[0.05]'} ${className}`}>
+    <div role="radiogroup" className={`relative inline-flex rounded-full p-1 ${dark ? 'bg-white/10' : 'bg-fg/[0.05]'} ${className}`}>
       {options.map(o => {
         const active = o.value === value
         return (
@@ -351,7 +351,7 @@ export function Badge({ children, tone = 'muted', className = '' }: { children: 
   const tones = {
     ruby: 'glass-ruby text-white',
     ink: 'bg-ink text-white',
-    muted: 'bg-ink/[0.06] text-ink/70',
+    muted: 'bg-fg/[0.06] text-ink/70',
     outline: 'border border-ink/15 text-ink/70',
     white: 'bg-white/90 text-ink',
   }
@@ -424,8 +424,8 @@ export function Modal({ open, onClose, children, className = '', label }: { open
             exit={sheet ? { y: '100%' } : { opacity: 0, y: 30, scale: 0.98 }}
             transition={{ duration: 0.5, ease: EASE }}
           >
-            <span className="pointer-events-none absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-ink/15 sm:hidden" aria-hidden="true" />
-            <button type="button" onClick={onClose} aria-label={lang === 'ta' ? 'மூடு' : 'Close'} className="absolute right-3 top-3 z-10 flex h-11 w-11 sm:right-4 sm:top-4 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-ink/[0.06] text-ink/60 transition hover:bg-ink/10 hover:text-ink cursor-pointer">
+            <span className="pointer-events-none absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-fg/15 sm:hidden" aria-hidden="true" />
+            <button type="button" onClick={onClose} aria-label={lang === 'ta' ? 'மூடு' : 'Close'} className="absolute right-3 top-3 z-10 flex h-11 w-11 sm:right-4 sm:top-4 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-fg/[0.06] text-ink/60 transition hover:bg-fg/10 hover:text-ink cursor-pointer">
               <Icon name="x" size={16} />
             </button>
             {children}
@@ -464,7 +464,7 @@ export function ListenButton({ text, dark = false, className = '' }: { text: Bi;
 export function EmptyState({ icon, title, body, action }: { icon: IconName; title: string; body?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-ink/15 px-6 py-16 text-center">
-      <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-ink/[0.04] text-ink/40">
+      <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-fg/[0.04] text-ink/40">
         <Icon name={icon} size={22} />
       </span>
       <p className="t-3">{title}</p>
@@ -502,7 +502,7 @@ export function Steps({ steps, current, onStep }: { steps: string[]; current: nu
                 className="-my-[18px] flex h-10 w-full items-center disabled:cursor-default cursor-pointer sm:my-0 sm:h-1"
                 aria-label={s}
               >
-                <span className="block h-1 w-full overflow-hidden rounded-full bg-ink/10">
+                <span className="block h-1 w-full overflow-hidden rounded-full bg-fg/10">
                   <motion.span
                     className="block h-full rounded-full bg-ruby"
                     initial={false}
@@ -580,7 +580,7 @@ export function DatePicker({ value, onChange, min, lang = 'en', className = '', 
   quick.push({ label: lang === 'ta' ? 'ஞாயிறு' : 'Sunday', d: nextDow(0) })
 
   return (
-    <div className={`flex flex-col rounded-[22px] border border-ruby/12 bg-white p-3 shadow-[0_1px_2px_rgba(155,17,30,0.04),0_14px_36px_-20px_rgba(155,17,30,0.25)] sm:p-4 ${className}`}>
+    <div className={`flex flex-col rounded-[22px] border border-ruby/12 bg-white p-3 shadow-[0_1px_2px_rgba(159,10,48,0.04),0_14px_36px_-20px_rgba(159,10,48,0.25)] sm:p-4 ${className}`}>
       <div className="flex items-center justify-between px-1">
         <button type="button" onClick={() => shift(-1)} disabled={!canPrev} aria-label="Previous month" className="flex h-11 w-11 items-center justify-center rounded-full text-ink/60 transition hover:bg-ruby-soft sm:h-9 sm:w-9 hover:text-ruby disabled:opacity-25 cursor-pointer disabled:cursor-default"><Icon name="chevronLeft" size={18} /></button>
         <AnimatePresence mode="wait" initial={false}>
@@ -629,7 +629,7 @@ export function DatePicker({ value, onChange, min, lang = 'en', className = '', 
         {[...quick.map(q => ({ label: q.label, iso: toISO(q.d) })), ...extraQuick].map(q => {
           const on = q.iso === value
           const special = extraQuick.includes(q)
-          return <button key={q.label} type="button" onClick={() => onChange(q.iso)} className={`h-9 whitespace-nowrap rounded-full px-2 text-[12.5px] font-medium transition cursor-pointer ${on ? 'bg-ruby text-white shadow-ruby' : special ? 'bg-gold-soft text-gold-deep hover:bg-ruby-soft hover:text-ruby' : 'bg-ink/[0.04] text-ink/70 hover:bg-ruby-soft hover:text-ruby'}`}>{q.label}</button>
+          return <button key={q.label} type="button" onClick={() => onChange(q.iso)} className={`h-9 whitespace-nowrap rounded-full px-2 text-[12.5px] font-medium transition cursor-pointer ${on ? 'bg-ruby text-white shadow-ruby' : special ? 'bg-gold-soft text-gold-deep hover:bg-ruby-soft hover:text-ruby' : 'bg-fg/[0.04] text-ink/70 hover:bg-ruby-soft hover:text-ruby'}`}>{q.label}</button>
         })}
       </div>
     </div>
@@ -679,7 +679,7 @@ export function TimePicker({ value, onChange, lang = 'en', className = '' }: { v
   ]
   const box = 'h-14 w-full min-w-0 max-w-[4.6rem] flex-1 rounded-2xl border border-ruby/15 bg-mist/60 text-center font-display text-[1.75rem] font-semibold tabular-nums text-ink outline-none transition placeholder:text-ink/25 focus:border-ruby focus:bg-white focus:ring-4 focus:ring-ruby/10'
   return (
-    <div className={`rounded-[22px] border border-ruby/12 bg-white p-3 shadow-[0_1px_2px_rgba(155,17,30,0.04),0_14px_36px_-20px_rgba(155,17,30,0.25)] sm:p-4 ${className}`}>
+    <div className={`rounded-[22px] border border-ruby/12 bg-white p-3 shadow-[0_1px_2px_rgba(159,10,48,0.04),0_14px_36px_-20px_rgba(159,10,48,0.25)] sm:p-4 ${className}`}>
       <div className="flex items-center gap-2 sm:gap-3">
         <input
           type="text" inputMode="numeric" pattern="[0-9]*" placeholder="9" maxLength={2} aria-label="Hour"
@@ -693,7 +693,7 @@ export function TimePicker({ value, onChange, lang = 'en', className = '' }: { v
           value={mText} onChange={e => onMinute(e.target.value)} onBlur={() => { if (mText.length === 1) setMText(pad2(Number(mText))); commit(hText, mText, period) }} onKeyDown={onKey} onFocus={e => e.target.select()}
           className={box}
         />
-        <div role="radiogroup" aria-label="AM or PM" className="ml-auto flex h-14 shrink-0 items-center rounded-2xl bg-ink/[0.05] p-1">
+        <div role="radiogroup" aria-label="AM or PM" className="ml-auto flex h-14 shrink-0 items-center rounded-2xl bg-fg/[0.05] p-1">
           {(['AM', 'PM'] as const).map(p => {
             const on = period === p && !!value
             return (
@@ -707,7 +707,7 @@ export function TimePicker({ value, onChange, lang = 'en', className = '' }: { v
       <div className={`mt-3 grid gap-1.5 border-t border-ruby/10 pt-3 ${lang === 'ta' ? 'grid-cols-2' : 'grid-cols-3'}`}>
         {slots.map(sl => {
           const on = sl.v === value
-          return <button key={sl.v} type="button" onClick={() => onChange(sl.v)} className={`h-9 whitespace-nowrap rounded-full px-2 text-[12.5px] font-medium tabular-nums transition cursor-pointer ${on ? 'bg-ruby text-white shadow-ruby' : 'bg-ink/[0.04] text-ink/70 hover:bg-ruby-soft hover:text-ruby'}`}>{sl.label}</button>
+          return <button key={sl.v} type="button" onClick={() => onChange(sl.v)} className={`h-9 whitespace-nowrap rounded-full px-2 text-[12.5px] font-medium tabular-nums transition cursor-pointer ${on ? 'bg-ruby text-white shadow-ruby' : 'bg-fg/[0.04] text-ink/70 hover:bg-ruby-soft hover:text-ruby'}`}>{sl.label}</button>
         })}
       </div>
       <button type="button" onClick={() => { onChange(''); setHText(''); setMText('') }} className={`mt-2 h-7 w-full rounded-full text-[12px] font-medium text-ink/45 transition hover:text-ruby cursor-pointer ${value ? '' : 'invisible'}`}>{lang === 'ta' ? 'நேரத்தை அழி' : 'Clear time'}</button>

@@ -77,7 +77,7 @@ function PlanCard({ plan, count }: { plan: Plan; count: number }) {
       <div className="space-y-3">
         <TextInput label={t.name} value={name} onChange={v => { setName(v); setErr('') }} />
         <TextInput label={t.price} value={price} onChange={v => { setPrice(v.replace(/[^\d]/g, '')); setErr('') }} inputMode="numeric" prefix="₹" />
-        <div className="flex items-center justify-between gap-3 rounded-2xl bg-ink/[0.03] p-3 text-[13.5px]">
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-fg/[0.03] p-3 text-[13.5px]">
           <span className="text-ink/60">{t.total}</span>
           <span className="font-semibold tabular-nums text-ink">₹{planTotal({ ...plan, pricePerMonth: pr }).toLocaleString('en-IN')}</span>
         </div>

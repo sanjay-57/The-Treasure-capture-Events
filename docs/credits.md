@@ -225,3 +225,9 @@ Generated from `src/lib/images.ts` on 21 Oct 2026; 216 photos.
 | `v_chettinad_court` | A Chettinad-style courtyard with red tiled roofs and pillared verandas | Nakkeeran Raveendran | [photo-1660915223003-7df0db2e57d8](https://images.unsplash.com/photo-1660915223003-7df0db2e57d8) |
 | `v_resort_lawn` | A green resort lawn with a tiled-roof cottage among trees | Vizag Explore | [photo-1717403129691-09ef4110c4b1](https://images.unsplash.com/photo-1717403129691-09ef4110c4b1) |
 
+
+## About page founders (placeholders, 2 Dec 2026)
+
+- `founder_her`: Anurag Jamwal (@aj4xo), https://unsplash.com/photos/smiling-woman-holding-a-camera-in-a-vibrant-outdoor-market-72PU5KtP6Fw
+- `founder_him`: same photo as `m_cam_eye` (photographer not looked up yet)
+- Both are replaced by the client's own portraits through the admin CMS.

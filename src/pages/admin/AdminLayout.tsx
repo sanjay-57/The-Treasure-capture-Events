@@ -1,3 +1,4 @@
+import { useTheme } from '../../lib/theme'
 import { useEffect, useMemo, useRef, useState, Suspense } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
@@ -22,6 +23,8 @@ const copy = {
   noMatch: { en: 'No orders match', ta: 'பொருந்தும் ஆர்டர் இல்லை' },
   ordersHdr: { en: 'Orders', ta: 'ஆர்டர்கள்' },
   signOut: { en: 'Sign out', ta: 'வெளியேறு' },
+  darkMode: { en: 'Dark mode', ta: 'இருண்ட நிறம்' },
+  lightMode: { en: 'Light mode', ta: 'வெளிச்ச நிறம்' },
   reset: { en: 'Reset demo data', ta: 'டெமோ தரவை மீட்டமை' },
   resetTitle: { en: 'Reset all demo data?', ta: 'அனைத்து டெமோ தரவையும் மீட்டமைக்கவா?' },
   resetBody: {
@@ -259,7 +262,7 @@ function GlobalSearch() {
           aria-controls="admin-search-list"
           className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-[16px] outline-none placeholder:text-ink/35 md:text-[14px]"
         />
-        <kbd className="hidden shrink-0 rounded-md border border-ink/10 bg-ink/[0.03] px-1.5 py-0.5 font-sans text-[11px] font-medium text-ink/40 md:block">⌘K</kbd>
+        <kbd className="hidden shrink-0 rounded-md border border-ink/10 bg-fg/[0.03] px-1.5 py-0.5 font-sans text-[11px] font-medium text-ink/40 md:block">⌘K</kbd>
       </label>
 
       <AnimatePresence>
@@ -283,7 +286,7 @@ function GlobalSearch() {
                 aria-selected={i === hi}
                 onMouseEnter={() => setHi(i)}
                 onClick={() => go(o.id)}
-                className={`flex min-h-[52px] w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition cursor-pointer ${i === hi ? 'bg-ink/[0.05]' : ''}`}
+                className={`flex min-h-[52px] w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition cursor-pointer ${i === hi ? 'bg-fg/[0.05]' : ''}`}
               >
                 <Avatar name={o.client.name} size={34} tone={i === hi ? 'ink' : 'muted'} />
                 <span className="min-w-0 flex-1">
@@ -309,6 +312,7 @@ function AccountMenu({ onReset }: { onReset: () => void }) {
   const t = useT(copy)
   const session = useStore(s => s.session)
   const logout = useStore(s => s.logout)
+  const theme = useTheme()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -328,7 +332,7 @@ function AccountMenu({ onReset }: { onReset: () => void }) {
 
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={t.account} className="flex h-10 items-center gap-2 rounded-full pl-1 pr-1 transition hover:bg-ink/[0.05] md:pr-3 cursor-pointer">
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={t.account} className="flex h-10 items-center gap-2 rounded-full pl-1 pr-1 transition hover:bg-fg/[0.05] md:pr-3 cursor-pointer">
         <Avatar name={name} size={32} tone="ruby" />
         <span className="hidden max-w-[120px] truncate text-[13.5px] font-medium text-ink md:block">{name}</span>
         <Icon name="chevronDown" size={14} className={`hidden text-ink/40 transition-transform md:block ${open ? 'rotate-180' : ''}`} />
@@ -349,8 +353,9 @@ function AccountMenu({ onReset }: { onReset: () => void }) {
                 <p className="truncate text-[12px] text-ink/50">{t.role}</p>
               </div>
             </div>
-            <div className="h-px bg-ink/[0.06]" />
+            <div className="h-px bg-fg/[0.06]" />
             <MenuRow icon="external" label={t.viewSite} onClick={() => { setOpen(false); navigate('/') }} />
+            <MenuRow icon={theme.dark ? 'sun' : 'moon'} label={theme.dark ? t.lightMode : t.darkMode} onClick={theme.toggle} />
             <MenuRow icon="refresh" label={t.reset} onClick={() => { setOpen(false); onReset() }} />
             <MenuRow
               icon="logout"
@@ -372,7 +377,7 @@ function AccountMenu({ onReset }: { onReset: () => void }) {
 
 function MenuRow({ icon, label, onClick, danger }: { icon: IconName; label: string; onClick: () => void; danger?: boolean }) {
   return (
-    <button type="button" onClick={onClick} className={`mt-1 flex min-h-11 w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[13.5px] md:min-h-0 font-medium transition cursor-pointer ${danger ? 'text-ruby hover:bg-ruby-soft' : 'text-ink/75 hover:bg-ink/[0.05] hover:text-ink'}`}>
+    <button type="button" onClick={onClick} className={`mt-1 flex min-h-11 w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[13.5px] md:min-h-0 font-medium transition cursor-pointer ${danger ? 'text-ruby hover:bg-ruby-soft' : 'text-ink/75 hover:bg-fg/[0.05] hover:text-ink'}`}>
       <Icon name={icon} size={16} />
       {label}
     </button>
@@ -450,7 +455,7 @@ export default function AdminLayout() {
       <div className="lg:pl-[272px]">
         <header className="sticky top-0 z-30 border-b border-ink/[0.06] bg-mist/80 backdrop-blur-xl backdrop-saturate-150">
           <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-2.5 px-4 sm:gap-3 md:h-16 md:px-8">
-            <button type="button" onClick={() => setDrawer(true)} aria-label={t.menu} className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition hover:bg-ink/[0.05] md:flex lg:hidden cursor-pointer">
+            <button type="button" onClick={() => setDrawer(true)} aria-label={t.menu} className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition hover:bg-fg/[0.05] md:flex lg:hidden cursor-pointer">
               <Icon name="menu" size={20} />
             </button>
             <Link to="/admin" className="shrink-0 lg:hidden" aria-label={COMMON.brand[lang]}>
@@ -458,7 +463,7 @@ export default function AdminLayout() {
             </Link>
             <GlobalSearch />
             <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-              <Link to="/" className="hidden h-10 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-ink/60 transition hover:bg-ink/[0.05] hover:text-ink md:flex">
+              <Link to="/" className="hidden h-10 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-ink/60 transition hover:bg-fg/[0.05] hover:text-ink md:flex">
                 <Icon name="external" size={15} />
                 {t.viewSite}
               </Link>

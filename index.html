@@ -6,6 +6,8 @@
     <title>The Treasure Capture Events · Photography &amp; Albums, Tamil Nadu</title>
     <meta name="theme-color" content="#0a0a0b" />
     <meta name="color-scheme" content="light" />
+    <!-- Sets dark mode before first paint so the page never flashes white. Keep in step with src/lib/theme.ts. -->
+    <script>(function(){try{var p=localStorage.getItem("ttc-theme"),d=p==="dark"||(p!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches),own=/\/(i|s|p|poses)\/[^\/]+|\/gallery\/[^\/]+/.test(location.pathname);if(d&&!own){document.documentElement.setAttribute("data-theme","dark");document.querySelector('meta[name="color-scheme"]').setAttribute("content","dark")}}catch(e){}})()</script>
     <meta name="format-detection" content="telephone=no" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

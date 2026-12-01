@@ -181,12 +181,12 @@ function Header({ order, onSignOut }: { order: Order; onSignOut: () => void }) {
             <Icon name="sparkle" size={14} className="text-ruby" />
             {ev?.name[lang] ?? order.eventType}
           </span>
-          <span className="hidden h-1 w-1 rounded-full bg-ink/20 md:block" aria-hidden="true" />
+          <span className="hidden h-1 w-1 rounded-full bg-fg/20 md:block" aria-hidden="true" />
           <span className="inline-flex items-center gap-1.5">
             <Icon name="calendar" size={14} className="text-ink/40" />
             {formatDate(order.date, lang, { day: 'numeric', month: 'long', year: 'numeric' })}
           </span>
-          <span className="hidden h-1 w-1 rounded-full bg-ink/20 md:block" aria-hidden="true" />
+          <span className="hidden h-1 w-1 rounded-full bg-fg/20 md:block" aria-hidden="true" />
           <span className="inline-flex items-center gap-1.5">
             <Icon name="mapPin" size={14} className="text-ink/40" />
             {districtName(order.district, lang)}
@@ -299,7 +299,7 @@ function TabBar({ order, label }: { order: Order; label: string }) {
           </div>
         </nav>
         {/* Thin pipeline progress under the bar */}
-        <div className="mx-auto mt-2 hidden h-[2px] max-w-6xl overflow-hidden rounded-full bg-ink/[0.05] px-6 md:block" aria-hidden="true">
+        <div className="mx-auto mt-2 hidden h-[2px] max-w-6xl overflow-hidden rounded-full bg-fg/[0.05] px-6 md:block" aria-hidden="true">
           <motion.div className="h-full origin-left rounded-full bg-ruby/70" initial={{ scaleX: 0 }} animate={{ scaleX: (cur + 1) / 8 }} transition={{ duration: 1.2, ease: EASE, delay: 0.4 }} />
         </div>
       </motion.div>

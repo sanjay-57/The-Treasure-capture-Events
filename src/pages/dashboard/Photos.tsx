@@ -174,9 +174,9 @@ export function CoverMasthead({ order, compact = false }: { order: Order; compac
         {ev && <p className={`t-label text-ruby ${compact ? 'mt-3' : 'mt-5'}`}>{ev.name[lang]}</p>}
         <Name className={`${compact ? 'mt-1 font-display text-[28px] font-medium leading-tight' : 't-1 mt-2'} max-w-4xl text-balance px-2`}>{cover.name}</Name>
         <div className={`flex items-center justify-center gap-4 text-ink/60 ${compact ? 'mt-2' : 'mt-4'}`}>
-          <span className="h-px w-8 bg-ink/20 md:w-14" />
+          <span className="h-px w-8 bg-fg/20 md:w-14" />
           <p className={`font-display italic ${compact ? 'text-[15px]' : 'text-[18px] md:text-[22px]'}`}>{cover.date}</p>
-          <span className="h-px w-8 bg-ink/20 md:w-14" />
+          <span className="h-px w-8 bg-fg/20 md:w-14" />
         </div>
         {!compact && (
           <p className="mt-2 text-[12.5px] text-ink/45">
@@ -599,7 +599,7 @@ function Lightbox({ ids, index, onIndex, selected, onToggle, readOnly = false }:
                     src={photoUrl(id, 1400)}
                     alt={IMG[id].alt}
                     draggable={false}
-                    className={`h-full w-full rounded-xl object-contain transition-shadow duration-500 ${isSel ? 'shadow-[0_0_0_3px_#c41e3a]' : ''}`}
+                    className={`h-full w-full rounded-xl object-contain transition-shadow duration-500 ${isSel ? 'shadow-[0_0_0_3px_#d31d46]' : ''}`}
                   />
                   <Watermark size="md" />
                 </div>

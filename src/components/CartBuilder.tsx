@@ -333,7 +333,7 @@ function PackageBadge({ name, on, delay = 0 }: { name: Bi; on: boolean; delay?: 
       initial={{ scale: 0.6, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 460, damping: 20, delay }}
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${on ? 'bg-gold text-white' : 'bg-ink/[0.06] text-ink/55'}`}>
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${on ? 'bg-gold text-white' : 'bg-fg/[0.06] text-ink/55'}`}>
       <Icon name={on ? 'gem' : 'minus'} size={10} strokeWidth={2.4} />
       {label[lang]}
     </motion.span>
@@ -355,7 +355,7 @@ function OptionCard({ item, n, price, pkgName, note, disabled, onChange }: { ite
       data-in-package={pkgName && n > 0 ? 'true' : undefined}
       className={`flex scroll-mt-40 items-center gap-3.5 rounded-[22px] border p-3 transition-colors duration-300 sm:p-3.5 ${gold ? 'border-gold/50 bg-gold-soft' : n ? 'border-ruby/40 bg-ruby-soft/50' : 'border-ink/[0.08] bg-white/70'} ${disabled ? 'opacity-60' : ''}`}
     >
-      <Pluck n={n} className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-ink/[0.05] sm:h-16 sm:w-16">
+      <Pluck n={n} className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-fg/[0.05] sm:h-16 sm:w-16">
         {photo ? <Img k={photo} w={160} ratio={1} sizes="64px" className="absolute inset-0" /> : <Icon name={item.icon} size={22} className="absolute inset-0 m-auto text-ink/40" />}
       </Pluck>
       <span className="min-w-0 flex-1">
@@ -408,7 +408,7 @@ function CandidGroup({ group, title, cart, prices, mult, saving, pkgName, inPkg,
               onClick={() => onToggle(item.id, !on)}
               className={`group relative flex w-[72%] shrink-0 snap-start scroll-mt-40 flex-col overflow-hidden rounded-[22px] border text-left sm:w-auto transition-all duration-300 cursor-pointer active:scale-[0.99] ${gold ? 'border-gold bg-gold-soft' : on ? 'border-ruby bg-ruby-soft/60 shadow-ruby' : 'border-ink/[0.08] bg-white/70 hover:border-ink/20'}`}
             >
-              <Pluck n={on ? 1 : 0} depth={0.92} className="relative block aspect-[16/10] w-full overflow-hidden bg-ink/[0.05]">
+              <Pluck n={on ? 1 : 0} depth={0.92} className="relative block aspect-[16/10] w-full overflow-hidden bg-fg/[0.05]">
                 {photo && <Img k={photo} w={400} ratio={1.6} sizes="(min-width: 640px) 30vw, 100vw" className="absolute inset-0" />}
                 <span className={`absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-300 ${gold ? 'border-gold bg-gold text-white' : on ? 'border-ruby bg-ruby text-white' : 'border-white/70 bg-white/80 text-transparent'}`} aria-hidden="true">
                   <Icon name="check" size={15} strokeWidth={2.4} />
@@ -437,7 +437,7 @@ function CandidGroup({ group, title, cart, prices, mult, saving, pkgName, inPkg,
               transition={{ type: 'spring', stiffness: 420, damping: 22 }}
               className="relative mt-3 flex items-center justify-between gap-3 overflow-hidden rounded-2xl border border-ruby/25 bg-white/80 px-4 py-3 text-[13.5px] font-medium text-ruby"
             >
-              <Sweep trigger={saving} tone="rgba(155,17,30,0.16)" />
+              <Sweep trigger={saving} tone="rgba(159,10,48,0.16)" />
               <span className="flex items-center gap-2">
                 <motion.span key={saving} className="inline-flex" initial={{ rotate: -180, scale: 0.5 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 16 }}>
                   <Icon name="sparkle" size={15} />
@@ -593,7 +593,7 @@ function AlbumPicker({ cart, prices, pkgItems, pkgName, apply, onSpec }: {
                     </p>
                   ) : (
                     BOX_SIZES.includes(choice.size) && (
-                      <div className="flex items-center justify-between gap-3 rounded-2xl bg-ink/[0.03] px-4 py-3">
+                      <div className="flex items-center justify-between gap-3 rounded-2xl bg-fg/[0.03] px-4 py-3">
                         <span className="text-[13.5px] font-medium text-ink">
                           {t.box} <span className="font-semibold tabular-nums text-ink/60">+{formatINR(prices.wooden_box)}</span>
                           <Pending label={t.pending} />
@@ -666,7 +666,7 @@ function AlbumCard({ active, gold = false, title, sub, price, onClick, cover }: 
       onClick={onClick}
       className={`flex flex-col items-start overflow-hidden rounded-[20px] border text-left transition-all duration-300 cursor-pointer ${g ? 'border-gold bg-gold-soft' : active ? 'border-ruby bg-ruby-soft/60 shadow-ruby' : 'border-ink/[0.08] bg-white/70 hover:border-ink/20'}`}
     >
-      <span className="relative block h-16 w-full overflow-hidden bg-ink/[0.04]">
+      <span className="relative block h-16 w-full overflow-hidden bg-fg/[0.04]">
         {cover ?? <Icon name="book" size={20} className="absolute inset-0 m-auto text-ink/35" />}
       </span>
       <span className="block w-full p-3">
@@ -686,7 +686,7 @@ function Stepper({ value, min, max, onChange, label, big = false, unit }: { valu
   const btn = `${big ? 'h-11 w-11' : "h-9 w-9 before:absolute before:-inset-1 before:content-['']"} relative flex items-center justify-center rounded-full transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-25`
   const active = value > min
   return (
-    <div className={`inline-flex shrink-0 items-center rounded-full p-1 transition-colors duration-300 ${active ? 'bg-ruby-soft ring-1 ring-ruby/25' : 'bg-ink/[0.05]'}`} role="group" aria-label={label}>
+    <div className={`inline-flex shrink-0 items-center rounded-full p-1 transition-colors duration-300 ${active ? 'bg-ruby-soft ring-1 ring-ruby/25' : 'bg-fg/[0.05]'}`} role="group" aria-label={label}>
       <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={`${t.less} · ${label}`} className={`${btn} bg-white text-ink shadow-[0_1px_2px_rgba(10,10,11,0.08)] hover:text-ruby`}>
         <Icon name="minus" size={15} strokeWidth={2.4} />
       </button>
@@ -714,7 +714,7 @@ function Toggle({ on, onToggle, label, disabled }: { on: boolean; onToggle: () =
       aria-label={label}
       disabled={disabled}
       onClick={onToggle}
-      className={`relative flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors duration-300 cursor-pointer before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] disabled:cursor-not-allowed ${on ? 'justify-end bg-ruby' : 'justify-start bg-ink/15'}`}
+      className={`relative flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors duration-300 cursor-pointer before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] disabled:cursor-not-allowed ${on ? 'justify-end bg-ruby' : 'justify-start bg-fg/15'}`}
     >
       {/* A tick in the knob so "on" reads without relying on colour */}
       <motion.span layout transition={{ type: 'spring', stiffness: 520, damping: 34 }} className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-ruby shadow-[0_2px_6px_rgba(10,10,11,0.25)]">

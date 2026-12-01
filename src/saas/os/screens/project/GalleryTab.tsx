@@ -48,7 +48,7 @@ export default function GalleryTab({ p }: { p: Project }) {
   const pickCount = useStudioStore(s => (p.galleryEventId ? (s.picks[p.galleryEventId] ?? []).length : 0))
   const [sub, setSub] = useState<Sub | null>(null)
 
-  if (p.features?.gallery === false) return <p className="rounded-2xl bg-ink/[0.04] px-4 py-3 text-[13.5px] text-ink/60">{t.off}</p>
+  if (p.features?.gallery === false) return <p className="rounded-2xl bg-fg/[0.04] px-4 py-3 text-[13.5px] text-ink/60">{t.off}</p>
 
   if (!raw)
     return (
@@ -71,7 +71,7 @@ export default function GalleryTab({ p }: { p: Project }) {
           <p className="text-[13.5px] font-semibold text-ink">{t.link}</p>
           <p className="mt-0.5 text-[12.5px] text-ink/50">{t.linkB}</p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-2xl bg-ink/[0.04] py-1 pl-3.5 pr-1">
+            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-2xl bg-fg/[0.04] py-1 pl-3.5 pr-1">
               <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink/80">{link}</span>
               <CopyButton text={link} label={t.copy} />
             </div>

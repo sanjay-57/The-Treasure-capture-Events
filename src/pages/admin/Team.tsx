@@ -112,7 +112,7 @@ export default function Team() {
       <div className="mb-5 grid grid-cols-2 gap-2.5 md:mb-6 md:grid-cols-4 md:gap-3">
         {stats.map((s, i) => (
           <motion.div key={s.l} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05, duration: 0.6, ease: EASE }} className="flex min-w-0 items-center gap-3 rounded-[22px] border hairline bg-white px-3.5 py-3 md:px-4 md:py-3.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink/[0.045] text-ink/60"><Icon name={s.icon} size={16} /></span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-fg/[0.045] text-ink/60"><Icon name={s.icon} size={16} /></span>
             <div className="min-w-0">
               <p className="font-display text-[26px] font-medium leading-none text-ink">{s.v}</p>
               <p className="mt-1 truncate text-[12px] text-ink/50">{s.l}</p>
@@ -183,7 +183,7 @@ function WorkerCard({ w, active, onToggle, onEdit, onRemove, onDispatch }: { w: 
       <div className="flex items-start gap-3.5">
         <span className="relative">
           <Avatar name={w.name[lang]} size={52} tone={w.available ? 'ruby' : 'muted'} />
-          <span className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-[2.5px] border-white ${w.available ? 'bg-ruby-bright' : 'bg-ink/25'}`} />
+          <span className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-[2.5px] border-white ${w.available ? 'bg-ruby-bright' : 'bg-fg/25'}`} />
         </span>
         <div className="min-w-0 flex-1 pt-0.5">
           <h3 className="truncate text-[16px] font-semibold tracking-tight text-ink">{w.name[lang]}</h3>
@@ -202,7 +202,7 @@ function WorkerCard({ w, active, onToggle, onEdit, onRemove, onDispatch }: { w: 
 
       <div className="mt-auto flex items-center gap-1.5 border-t hairline pt-4">
         <Button variant={w.available ? 'ink' : 'outline'} size="sm" iconLeft="send" onClick={onDispatch} className="flex-1 max-md:!h-10">{t.dispatch}</Button>
-        <button type="button" onClick={onEdit} aria-label={`${t.edit} ${w.name[lang]}`} title={t.edit} className="flex h-10 w-10 shrink-0 items-center md:h-9 md:w-9 justify-center rounded-full text-ink/45 transition hover:bg-ink/[0.05] hover:text-ink cursor-pointer"><Icon name="edit" size={16} /></button>
+        <button type="button" onClick={onEdit} aria-label={`${t.edit} ${w.name[lang]}`} title={t.edit} className="flex h-10 w-10 shrink-0 items-center md:h-9 md:w-9 justify-center rounded-full text-ink/45 transition hover:bg-fg/[0.05] hover:text-ink cursor-pointer"><Icon name="edit" size={16} /></button>
         <button type="button" onClick={onRemove} aria-label={`${t.remove} ${w.name[lang]}`} title={t.remove} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/45 transition hover:bg-ruby-soft md:h-9 md:w-9 hover:text-ruby cursor-pointer"><Icon name="trash" size={16} /></button>
       </div>
     </article>
@@ -347,7 +347,7 @@ function DispatchBody({ worker, onClose, lang }: { worker: Worker; onClose: () =
                   const on = o.workerIds.includes(worker.id)
                   const d = daysUntil(o.date)
                   return (
-                    <li key={o.id} className={`flex flex-wrap items-center gap-3 rounded-2xl border p-3 transition sm:flex-nowrap ${on ? 'border-ink/10 bg-ink/[0.03]' : 'border-ink/[0.08] bg-white hover:border-ink/20'}`}>
+                    <li key={o.id} className={`flex flex-wrap items-center gap-3 rounded-2xl border p-3 transition sm:flex-nowrap ${on ? 'border-ink/10 bg-fg/[0.03]' : 'border-ink/[0.08] bg-white hover:border-ink/20'}`}>
                       <div className="min-w-0 flex-1 basis-[12rem] sm:basis-auto">
                         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <Link to={`/admin/orders/${o.id}`} onClick={onClose} className="truncate text-[14px] font-semibold text-ink hover:text-ruby">{o.client.name}</Link>

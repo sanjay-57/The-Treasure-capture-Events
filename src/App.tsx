@@ -14,6 +14,7 @@ import About from './pages/About'
 import Contact from './pages/Contact'
 import { Privacy, Terms } from './pages/Legal'
 import NotFound from './pages/NotFound'
+import { ThemeSync } from './lib/theme'
 import Landing, { DistrictRedirect, PhotographyIndex } from './pages/Landing'
 // Booking, dashboard and login aren't prerendered, so they load on demand and
 // keep the first download small for phones landing on the public pages.
@@ -94,6 +95,7 @@ export default function App() {
     <ReactLenis root options={{ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true }}>
       <MotionConfig reducedMotion="user">
         <LangSync />
+        <ThemeSync />
         <Routes>
           <Route element={<SiteLayout />}>
             <Route index element={<Home />} />

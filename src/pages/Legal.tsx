@@ -166,7 +166,7 @@ function LegalPage({ doc }: { doc: LegalDoc }) {
             <button
               type="button"
               onClick={() => window.print()}
-              className="legal-noprint hidden h-[38px] cursor-pointer items-center sm:inline-flex gap-2 rounded-full border border-ink/15 px-4 text-[13px] font-medium text-ink transition hover:border-ink/40 hover:bg-ink/[0.03]"
+              className="legal-noprint hidden h-[38px] cursor-pointer items-center sm:inline-flex gap-2 rounded-full border border-ink/15 px-4 text-[13px] font-medium text-ink transition hover:border-ink/40 hover:bg-fg/[0.03]"
             >
               <PrinterIcon />
               {t.print}
@@ -193,7 +193,7 @@ function LegalPage({ doc }: { doc: LegalDoc }) {
                   <Icon name="chevronDown" size={16} className={`shrink-0 transition-transform duration-300 ${tocOpen ? 'rotate-180' : ''}`} />
                 </span>
               </button>
-              <div className="mx-4 h-[2px] overflow-hidden rounded-full bg-ink/[0.06] sm:mx-5 md:hidden">
+              <div className="mx-4 h-[2px] overflow-hidden rounded-full bg-fg/[0.06] sm:mx-5 md:hidden">
                 <motion.div style={{ scaleX: progress }} className="h-full origin-left rounded-full bg-ruby" />
               </div>
               <AnimatePresence initial={false}>
@@ -216,7 +216,7 @@ function LegalPage({ doc }: { doc: LegalDoc }) {
                     {String(doc.sections.findIndex(s => s.id === active) + 1).padStart(2, '0')} / {String(doc.sections.length).padStart(2, '0')}
                   </span>
                 </div>
-                <div className="mx-3 mb-2 h-[2px] overflow-hidden rounded-full bg-ink/[0.06]">
+                <div className="mx-3 mb-2 h-[2px] overflow-hidden rounded-full bg-fg/[0.06]">
                   <motion.div style={{ scaleX: progress }} className="h-full origin-left rounded-full bg-ruby" />
                 </div>
                 <nav data-lenis-prevent className="max-h-[calc(100svh-15rem)] overflow-y-auto">{toc('d')}</nav>
@@ -312,7 +312,7 @@ function ContactBlock() {
     { icon: 'mail' as const, k: t.email, v: studio.email, href: `mailto:${studio.email}` },
   ]
   return (
-    <dl className="grid gap-px overflow-hidden rounded-[22px] border border-ink/10 bg-ink/10 sm:grid-cols-3">
+    <dl className="grid gap-px overflow-hidden rounded-[22px] border border-ink/10 bg-fg/10 sm:grid-cols-3">
       {rows.map(r => (
         <div key={r.k} className="bg-white p-5">
           <dt className="t-label flex items-center gap-2 text-ink/45">

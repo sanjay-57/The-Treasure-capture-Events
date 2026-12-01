@@ -61,7 +61,7 @@ const TONE: Record<Tone, string> = {
   warn: 'bg-amber-50 text-amber-800 ring-amber-600/20',
   bad: 'bg-red-50 text-red-700 ring-red-600/15',
   accent: 'bg-[var(--accent-soft)] text-[var(--accent)] ring-[var(--accent-ring)]',
-  muted: 'bg-ink/[0.04] text-ink/60 ring-ink/10',
+  muted: 'bg-fg/[0.04] text-ink/60 ring-ink/10',
 }
 
 export function Chip({ tone = 'muted', children }: { tone?: Tone; children: ReactNode }) {
@@ -92,7 +92,7 @@ export const REQUEST_CHIP: Record<RequestStatus, { tone: Tone; label: Bi }> = {
 export function Bar({ ratio, className = '' }: { ratio: number; className?: string }) {
   const pct = Math.round(Math.max(0, Math.min(1, ratio)) * 100)
   return (
-    <div className={`h-2 overflow-hidden rounded-full bg-ink/[0.07] ${className}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+    <div className={`h-2 overflow-hidden rounded-full bg-fg/[0.07] ${className}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
       <div className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-700" style={{ width: `${pct}%` }} />
     </div>
   )
@@ -105,7 +105,7 @@ export function PillLink({ href, icon, children, external = true, tone = 'outlin
       ? 'bg-[var(--accent)] text-[var(--accent-ink)] hover:brightness-110'
       : tone === 'wa'
         ? 'bg-[#25D366] text-white hover:brightness-105'
-        : 'border border-ink/12 text-ink/80 hover:bg-ink/[0.04]'
+        : 'border border-ink/12 text-ink/80 hover:bg-fg/[0.04]'
   return (
     <a
       href={href}

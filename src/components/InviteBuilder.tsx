@@ -390,7 +390,7 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
                     <Field label={t.date} value={e.date} onChange={v => edit({ date: v })} type="date" />
                     <Field label={t.time} value={e.time} onChange={v => edit({ time: v })} type="time" />
                     <button type="button" aria-label={t.remove} onClick={() => set('events', d.events.filter((_, j) => j !== i))}
-                      className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-ink/50 hover:bg-ink/5 hover:text-ink cursor-pointer">
+                      className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-ink/50 hover:bg-fg/5 hover:text-ink cursor-pointer">
                       <Icon name="trash" size={15} />
                     </button>
                   </div>

@@ -694,7 +694,7 @@ function TitlePage({ spec, W }: { spec: AlbumSpec; W: number }) {
             {spec.subtitle}
           </p>
         )}
-        <span className="mt-[8%] block h-px bg-ink/15" style={{ width: W * 0.08 }} />
+        <span className="mt-[8%] block h-px bg-fg/15" style={{ width: W * 0.08 }} />
         <p className="mt-[4%] text-ink/40" style={{ fontSize: Math.max(8, W * 0.022), letterSpacing: '0.16em' }}>
           {t.studio.toUpperCase()}
         </p>
@@ -714,7 +714,7 @@ function Colophon({ spec, W, count }: { spec: AlbumSpec; W: number; count: numbe
         <p className="mt-[4%] text-ink/55" style={{ fontSize: Math.max(9, W * 0.03), letterSpacing: '0.14em' }}>
           {count} {t.photographs}
         </p>
-        <span className="mt-[8%] block h-px bg-ink/15" style={{ width: W * 0.08 }} />
+        <span className="mt-[8%] block h-px bg-fg/15" style={{ width: W * 0.08 }} />
         <p className="mt-[5%] text-ink/40" style={{ fontSize: Math.max(8, W * 0.022), letterSpacing: '0.16em' }}>
           {t.colophon.toUpperCase()}
         </p>
@@ -747,8 +747,8 @@ function PhotoHalf({ spread, n, side, spec, W, H, view, onCell }: { spread: Phot
               tabIndex={view ? 0 : -1}
               onClick={() => onCell(i)}
               aria-label={`${n}.${i + 1}`}
-              className={`absolute overflow-hidden bg-ink/5 ${view ? 'cursor-pointer' : 'cursor-default'}`}
-              style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%`, boxShadow: focused === i ? '0 0 0 2px rgba(155,17,30,0.6)' : '0 1px 2px rgba(0,0,0,0.08)', transition: 'box-shadow 0.4s' }}
+              className={`absolute overflow-hidden bg-fg/5 ${view ? 'cursor-pointer' : 'cursor-default'}`}
+              style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%`, boxShadow: focused === i ? '0 0 0 2px rgba(159,10,48,0.6)' : '0 1px 2px rgba(0,0,0,0.08)', transition: 'box-shadow 0.4s' }}
             >
               <img src={photoUrl(k, big ? 1400 : 900)} alt="" draggable={false} className="h-full w-full object-cover" style={{ filter }} loading="eager" decoding="async" />
               {spec.paper !== 'matte' && <span className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(125deg, transparent 40%, rgba(255,255,255,0.14) 52%, transparent 64%)' }} />}

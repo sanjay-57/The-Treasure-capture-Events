@@ -100,7 +100,7 @@ export default function Landing() {
               <StaggerItem key={s.slug}>
                 <Link to={studioServicePath(s.slug)} className="group flex h-full flex-col rounded-[26px] border border-ink/[0.08] bg-white p-6 transition hover:-translate-y-0.5 hover:border-ink/20 md:p-8">
                   <div className="flex items-start justify-between gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-ink/[0.05] text-ink"><Icon name={s.icon} size={20} /></span>
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-fg/[0.05] text-ink"><Icon name={s.icon} size={20} /></span>
                     {s.planned && <Badge tone="outline">{t.planned}</Badge>}
                   </div>
                   <h2 className="mt-5 text-[20px] font-semibold tracking-tight text-ink">{s.name[lang]}</h2>

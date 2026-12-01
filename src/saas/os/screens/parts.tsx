@@ -31,7 +31,7 @@ const TONES: Record<Tone, string> = {
   amber: 'bg-amber-100 text-amber-900',
   green: 'bg-emerald-100 text-emerald-900',
   ink: 'bg-ink text-white',
-  muted: 'bg-ink/[0.06] text-ink/65',
+  muted: 'bg-fg/[0.06] text-ink/65',
   blue: 'bg-sky-100 text-sky-900',
 }
 export function Pill({ tone = 'muted', children, title }: { tone?: Tone; children: ReactNode; title?: string }) {
@@ -60,7 +60,7 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
 }
 
 export function IconBtn({ icon, label, onClick, href, tone }: { icon: IconName; label: string; onClick?: () => void; href?: string; tone?: 'red' }) {
-  const cls = `inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${tone === 'red' ? 'text-ruby/70 hover:bg-ruby/10 hover:text-ruby' : 'text-ink/50 hover:bg-ink/[0.06] hover:text-ink'}`
+  const cls = `inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${tone === 'red' ? 'text-ruby/70 hover:bg-ruby/10 hover:text-ruby' : 'text-ink/50 hover:bg-fg/[0.06] hover:text-ink'}`
   if (href) return <a href={href} target="_blank" rel="noreferrer" aria-label={label} title={label} className={cls}><Icon name={icon} size={16} /></a>
   return <button type="button" onClick={onClick} aria-label={label} title={label} className={cls}><Icon name={icon} size={16} /></button>
 }

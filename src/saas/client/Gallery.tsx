@@ -128,7 +128,7 @@ export function Gallery({ event, proofs, picks, picked, readOnly, onToggle, onNo
           })}
         </nav>
         <div className="mt-2 flex items-center justify-between gap-3">
-          <div role="group" aria-label={t.selected} className="inline-flex rounded-full bg-ink/[0.05] p-1 text-[12.5px] font-medium">
+          <div role="group" aria-label={t.selected} className="inline-flex rounded-full bg-fg/[0.05] p-1 text-[12.5px] font-medium">
             {filters.map(f => (
               <button
                 key={f.key}
@@ -263,7 +263,7 @@ function Tile({ proof, selected, readOnly, selectMode, labels, onToggle, onOpen,
 
   return (
     <figure className="group relative">
-      <div className={`relative overflow-hidden rounded-md bg-ink/[0.05] transition-[box-shadow] duration-300 ${selected ? 'ring-[3px] ring-[var(--accent)] ring-offset-2 ring-offset-white' : ''}`} style={{ aspectRatio: `${proof.w} / ${proof.h}` }}>
+      <div className={`relative overflow-hidden rounded-md bg-fg/[0.05] transition-[box-shadow] duration-300 ${selected ? 'ring-[3px] ring-[var(--accent)] ring-offset-2 ring-offset-white' : ''}`} style={{ aspectRatio: `${proof.w} / ${proof.h}` }}>
         <button
           type="button"
           onClick={onClick}

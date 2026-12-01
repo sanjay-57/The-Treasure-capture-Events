@@ -31,7 +31,7 @@ export function HowToPose({ pose, compact = false, dark = false }: { pose: PoseD
         ))}
       </dl>
       {pose.props && (
-        <div className={`mt-4 flex items-start gap-2.5 rounded-2xl px-3.5 py-3 ${dark ? 'bg-white/[0.06]' : 'bg-ink/[0.035]'}`}>
+        <div className={`mt-4 flex items-start gap-2.5 rounded-2xl px-3.5 py-3 ${dark ? 'bg-white/[0.06]' : 'bg-fg/[0.035]'}`}>
           <Icon name="sparkle" size={15} className={`mt-0.5 shrink-0 ${dark ? 'text-gold-bright' : 'text-gold'}`} />
           <p className={`text-[13px] leading-relaxed ${body}`}>
             <span className={`font-semibold ${dark ? 'text-white' : 'text-ink'}`}>{ITEMS[lang]}: </span>

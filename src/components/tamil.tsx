@@ -53,7 +53,7 @@ export function Kolam({ size = 120, className = '', color = 'currentColor', anim
 /** Section divider: ruby diamond in English, a small kolam between rules in Tamil. */
 export function Ornament({ className = '', dark = false }: { className?: string; dark?: boolean }) {
   const lang = useLang()
-  const rule = dark ? 'bg-white/20' : 'bg-ink/15'
+  const rule = dark ? 'bg-white/20' : 'bg-fg/15'
   return (
     <div className={`flex items-center justify-center gap-4 ${className}`} aria-hidden="true">
       <span className={`h-px w-16 md:w-24 ${rule}`} />

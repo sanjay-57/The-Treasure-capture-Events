@@ -17,7 +17,7 @@ export function AccentButton({ icon, variant = 'accent', className = '', childre
     variant === 'accent'
       ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-[0_10px_30px_-12px_var(--accent-ring)] hover:brightness-110'
       : variant === 'outline'
-        ? 'border border-ink/15 text-ink hover:bg-ink/[0.04]'
+        ? 'border border-ink/15 text-ink hover:bg-fg/[0.04]'
         : 'border border-white/20 text-white hover:bg-white/10'
   return (
     <button
@@ -34,7 +34,7 @@ export function AccentButton({ icon, variant = 'accent', className = '', childre
 /** Proof image with soft protection: no right-click save, no drag, no iOS long-press callout. */
 export function ProofImg({ proof, size = 'thumb', className = '', alt = '' }: { proof: Proof; size?: 'thumb' | 'full'; className?: string; alt?: string }) {
   const src = useProofSrc(proof, size)
-  if (!src) return <span className={`block animate-pulse bg-ink/[0.06] ${className}`} aria-hidden="true" />
+  if (!src) return <span className={`block animate-pulse bg-fg/[0.06] ${className}`} aria-hidden="true" />
   return (
     <img
       src={src}
@@ -128,7 +128,7 @@ export function LangToggle({ onPick, dark = false }: { onPick?: (l: Lang) => voi
     onPick?.(l)
   }
   return (
-    <div role="group" aria-label={gateCopy.language[lang]} className={`inline-flex rounded-full p-1 text-[12.5px] font-semibold ${dark ? 'bg-white/10' : 'bg-ink/[0.05]'}`}>
+    <div role="group" aria-label={gateCopy.language[lang]} className={`inline-flex rounded-full p-1 text-[12.5px] font-semibold ${dark ? 'bg-white/10' : 'bg-fg/[0.05]'}`}>
       {(['en', 'ta'] as const).map(l => (
         <button
           key={l}

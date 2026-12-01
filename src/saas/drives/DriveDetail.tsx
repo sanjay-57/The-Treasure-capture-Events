@@ -211,7 +211,7 @@ function Row({ name, files, bytes, depth, open, onToggle }: { name: string; file
       type="button"
       onClick={onToggle}
       disabled={!onToggle}
-      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left transition enabled:cursor-pointer enabled:hover:bg-ink/[0.035] disabled:cursor-default"
+      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left transition enabled:cursor-pointer enabled:hover:bg-fg/[0.035] disabled:cursor-default"
       style={{ paddingLeft: 12 + depth * 18 }}
     >
       <Icon name={onToggle ? (open ? 'chevronDown' : 'chevronRight') : 'minus'} size={14} className="shrink-0 text-ink/35" />

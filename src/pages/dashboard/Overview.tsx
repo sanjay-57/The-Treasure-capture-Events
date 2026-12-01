@@ -232,7 +232,7 @@ function EventPhotos({ order }: { order: Order }) {
           {shown.map((id, i) => (
             <motion.div
               key={id}
-              className={`group relative aspect-square overflow-hidden rounded-xl bg-ink/[0.04] sm:rounded-2xl ${i >= 3 ? 'max-lg:hidden' : ''}`}
+              className={`group relative aspect-square overflow-hidden rounded-xl bg-fg/[0.04] sm:rounded-2xl ${i >= 3 ? 'max-lg:hidden' : ''}`}
               initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -326,7 +326,7 @@ function TeamCard({ order }: { order: Order }) {
         <TamilCorners />
         <p className="t-label text-ink/50">{t.team}</p>
         {team.length === 0 ? (
-          <div className="mt-6 flex items-start gap-3 rounded-2xl bg-ink/[0.03] p-4">
+          <div className="mt-6 flex items-start gap-3 rounded-2xl bg-fg/[0.03] p-4">
             <Icon name="users" size={18} className="mt-0.5 text-ink/40" />
             <p className="text-[14px] leading-relaxed text-ink/60">{t.noTeam}</p>
           </div>
@@ -340,7 +340,7 @@ function TeamCard({ order }: { order: Order }) {
                 .slice(0, 2)
               return (
                 <StaggerItem key={w.id} y={12}>
-                  <div className="flex items-center gap-3.5 rounded-2xl p-2 transition hover:bg-ink/[0.03]">
+                  <div className="flex items-center gap-3.5 rounded-2xl p-2 transition hover:bg-fg/[0.03]">
                     <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-display text-[18px] font-semibold text-white ${w.role === 'lead' ? 'bg-ruby' : 'bg-ink'}`}>
                       {initials}
                     </span>
@@ -403,7 +403,7 @@ function Shortcuts({ order }: { order: Order }) {
               >
                 <span
                   className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-colors duration-300 ${
-                    st === 'action' ? 'bg-ruby text-white' : st === 'locked' ? 'bg-ink/[0.04] text-ink/35' : 'bg-ink text-white group-hover:bg-ruby'
+                    st === 'action' ? 'bg-ruby text-white' : st === 'locked' ? 'bg-fg/[0.04] text-ink/35' : 'bg-ink text-white group-hover:bg-ruby'
                   }`}
                 >
                   <Icon name={st === 'locked' ? 'lock' : tile.icon} size={20} />
@@ -414,7 +414,7 @@ function Shortcuts({ order }: { order: Order }) {
                     {st && st !== 'open' && (
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${
-                          st === 'action' ? 'bg-ruby text-white' : st === 'done' ? 'bg-ink text-white' : 'bg-ink/[0.06] text-ink/50'
+                          st === 'action' ? 'bg-ruby text-white' : st === 'done' ? 'bg-ink text-white' : 'bg-fg/[0.06] text-ink/50'
                         }`}
                       >
                         {t[STATE_LABEL[st]] as string}

@@ -39,7 +39,7 @@ export default function How() {
           <ol className="grid gap-4 sm:grid-cols-2">
             {ALBUM.map(s => (
               <li key={s.h.en} className="flex gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink/[0.05] text-ink/70"><Icon name={s.icon} size={16} /></span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-fg/[0.05] text-ink/70"><Icon name={s.icon} size={16} /></span>
                 <span><span className="block text-[14px] font-semibold text-ink">{pick(lang, s.h)}</span><span className="mt-1 block text-[13px] leading-relaxed text-ink/60">{pick(lang, s.b)}</span></span>
               </li>
             ))}

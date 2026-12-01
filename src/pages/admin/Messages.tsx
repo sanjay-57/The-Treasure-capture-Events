@@ -125,8 +125,8 @@ export default function Messages() {
                 const on = c.key === active
                 return (
                   <li key={c.key}>
-                    <button type="button" onClick={() => setActive(c.key)} className={`relative flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition cursor-pointer ${on ? '' : 'hover:bg-ink/[0.03]'}`}>
-                      {on && <motion.span layoutId="msg-active" className="absolute inset-0 rounded-2xl bg-ink/[0.05]" transition={{ type: 'spring', stiffness: 420, damping: 38 }} />}
+                    <button type="button" onClick={() => setActive(c.key)} className={`relative flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition cursor-pointer ${on ? '' : 'hover:bg-fg/[0.03]'}`}>
+                      {on && <motion.span layoutId="msg-active" className="absolute inset-0 rounded-2xl bg-fg/[0.05]" transition={{ type: 'spring', stiffness: 420, damping: 38 }} />}
                       <span className="relative">
                         <Avatar name={c.name} size={44} tone={c.audience === 'client' ? 'ink' : 'soft'} />
                         <span className="absolute -bottom-0.5 -right-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full border-2 border-white bg-white text-ink/60"><Icon name={c.audience === 'client' ? 'heart' : 'camera'} size={10} /></span>
@@ -137,7 +137,7 @@ export default function Messages() {
                           <span className="ml-auto shrink-0 text-[11px] text-ink/40">{relTime(last.at, lang)}</span>
                         </span>
                         <span className="mt-0.5 flex items-center gap-1.5">
-                          <span className="shrink-0 rounded bg-ink/[0.05] px-1 font-mono text-[9.5px] text-ink/50">{last.template}</span>
+                          <span className="shrink-0 rounded bg-fg/[0.05] px-1 font-mono text-[9.5px] text-ink/50">{last.template}</span>
                           <span className="truncate text-[12.5px] text-ink/50">{last.body.replace(/\n/g, ' ')}</span>
                         </span>
                       </span>
@@ -152,7 +152,7 @@ export default function Messages() {
           <section className={`min-w-0 flex-1 flex-col ${current && !phone ? 'flex' : 'hidden lg:flex'}`}>
             {current && !phone ? <Thread key={current.key} c={current} onBack={() => setActive(null)} /> : (
               <div className="flex flex-1 flex-col items-center justify-center p-10 text-center">
-                <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-ink/[0.04] text-ink/35"><Icon name="whatsapp" size={24} /></span>
+                <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-fg/[0.04] text-ink/35"><Icon name="whatsapp" size={24} /></span>
                 <p className="text-[16px] font-semibold text-ink">{t.pick}</p>
                 <p className="mt-1.5 max-w-xs text-[13px] text-ink/50">{t.pickBody}</p>
               </div>
@@ -233,7 +233,7 @@ function Thread({ c, onBack }: { c: Convo; onBack: () => void }) {
   return (
     <>
       <header className="flex items-center gap-2.5 border-b hairline px-2 py-2.5 md:gap-3 md:px-5 md:py-3">
-        <button type="button" onClick={onBack} aria-label={t.back} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/60 transition hover:bg-ink/[0.05] md:h-9 md:w-9 lg:hidden cursor-pointer"><Icon name="arrowLeft" size={18} /></button>
+        <button type="button" onClick={onBack} aria-label={t.back} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/60 transition hover:bg-fg/[0.05] md:h-9 md:w-9 lg:hidden cursor-pointer"><Icon name="arrowLeft" size={18} /></button>
         <Avatar name={c.name} size={40} tone={c.audience === 'client' ? 'ink' : 'soft'} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold text-ink">{c.name}</p>
@@ -246,7 +246,7 @@ function Thread({ c, onBack }: { c: Convo; onBack: () => void }) {
             <Link key={id} to={`/admin/orders/${id}`} className="rounded-full border border-ink/10 px-2.5 py-1 font-mono text-[11px] text-ink/60 transition hover:border-ruby/40 hover:text-ruby">{id}</Link>
           ))}
         </div>
-        <a href={telHref(c.phone)} aria-label={t.call} title={t.call} className="flex h-10 w-10 shrink-0 items-center md:h-9 md:w-9 justify-center rounded-full text-ink/55 transition hover:bg-ink/[0.05] hover:text-ink"><Icon name="phone" size={16} /></a>
+        <a href={telHref(c.phone)} aria-label={t.call} title={t.call} className="flex h-10 w-10 shrink-0 items-center md:h-9 md:w-9 justify-center rounded-full text-ink/55 transition hover:bg-fg/[0.05] hover:text-ink"><Icon name="phone" size={16} /></a>
       </header>
 
       <div ref={scroller} className="relative flex-1 overscroll-contain overflow-y-auto bg-mist px-3 py-5 md:px-8" data-lenis-prevent>
@@ -288,7 +288,7 @@ function Thread({ c, onBack }: { c: Convo; onBack: () => void }) {
             placeholder={t.placeholder}
             className="max-h-40 min-h-[44px] min-w-0 flex-1 resize-none rounded-[22px] border border-ink/10 bg-mist/60 px-4 py-2.5 text-[16px] md:text-[14px] leading-relaxed text-ink outline-none transition placeholder:text-ink/35 focus:border-ruby focus:bg-white focus:ring-4 focus:ring-ruby/10"
           />
-          <button type="button" onClick={submit} disabled={!text.trim()} aria-label={t.send} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ruby text-white shadow-ruby transition hover:bg-ruby-bright active:scale-95 disabled:bg-ink/15 disabled:shadow-none cursor-pointer disabled:cursor-default">
+          <button type="button" onClick={submit} disabled={!text.trim()} aria-label={t.send} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ruby text-white shadow-ruby transition hover:bg-ruby-bright active:scale-95 disabled:bg-fg/15 disabled:shadow-none cursor-pointer disabled:cursor-default">
             <Icon name="send" size={18} />
           </button>
         </div>

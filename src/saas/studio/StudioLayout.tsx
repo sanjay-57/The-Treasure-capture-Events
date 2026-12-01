@@ -186,7 +186,7 @@ export default function StudioLayout() {
             const on = navActive(n, pathname)
             return (
               <li key={n.to}>
-                <Link to={n.to} aria-current={on ? 'page' : undefined} className={`flex h-10 items-center gap-2.5 rounded-full px-3 text-[13.5px] font-medium transition ${on ? 'bg-ink text-white' : 'text-ink/60 hover:bg-ink/[0.05] hover:text-ink'}`}>
+                <Link to={n.to} aria-current={on ? 'page' : undefined} className={`flex h-10 items-center gap-2.5 rounded-full px-3 text-[13.5px] font-medium transition ${on ? 'bg-ink text-white' : 'text-ink/60 hover:bg-fg/[0.05] hover:text-ink'}`}>
                   <Icon name={n.icon} size={16} />
                   <span className="min-w-0 flex-1 truncate">{t[n.label]}</span>
                 </Link>
@@ -213,7 +213,7 @@ export default function StudioLayout() {
           </Link>
           <div className="ml-auto flex items-center gap-2">
             <LangToggle />
-            <button type="button" onClick={signOut} aria-label={t.signOut} title={t.signOut} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/55 hover:bg-ink/[0.05] hover:text-ink">
+            <button type="button" onClick={signOut} aria-label={t.signOut} title={t.signOut} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/55 hover:bg-fg/[0.05] hover:text-ink">
               <Icon name="logout" size={17} />
             </button>
           </div>
@@ -298,7 +298,7 @@ function PageError({ error, where }: { error: Error; where?: string }) {
       <Icon name="info" size={22} className="mx-auto text-ruby" />
       <h1 className="mt-3 text-[18px] font-semibold text-ink">{t.crashH}</h1>
       <p className="mt-1.5 text-[13.5px] text-ink/55">{t.crashB}</p>
-      <p className="mt-4 break-words rounded-xl bg-ink/[0.04] px-3 py-2 text-left font-mono text-[12px] text-ink/70">
+      <p className="mt-4 break-words rounded-xl bg-fg/[0.04] px-3 py-2 text-left font-mono text-[12px] text-ink/70">
         {error.message}
         {where && <span className="mt-1 block text-ink/45">in {where}</span>}
       </p>

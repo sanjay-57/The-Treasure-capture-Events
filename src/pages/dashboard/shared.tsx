@@ -154,8 +154,8 @@ export function ProgressRing({ value, size = 136, stroke = 10, children, classNa
       <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
         <defs>
           <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#c41e3a" />
-            <stop offset="1" stopColor="#6e0b1a" />
+            <stop offset="0" stopColor="#d31d46" />
+            <stop offset="1" stopColor="#68021c" />
           </linearGradient>
         </defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeWidth={stroke} className={track} />
@@ -185,7 +185,7 @@ export function StageBar({ order, dark = false, className = '' }: { order: Order
   return (
     <div className={`flex items-center gap-1 ${className}`} aria-hidden="true">
       {STATUS_ORDER.map((s, i) => (
-        <span key={s} className={`relative h-1.5 flex-1 overflow-hidden rounded-full ${dark ? 'bg-white/15' : 'bg-ink/[0.08]'}`}>
+        <span key={s} className={`relative h-1.5 flex-1 overflow-hidden rounded-full ${dark ? 'bg-white/15' : 'bg-fg/[0.08]'}`}>
           <motion.span
             className={`absolute inset-y-0 left-0 rounded-full ${i === cur ? 'bg-ruby-bright' : 'bg-ruby'}`}
             initial={{ width: '0%' }}
@@ -268,7 +268,7 @@ export function Stars({ value, size = 16, className = '' }: { value: number; siz
 export function Fact({ icon, label, value, sub }: { icon: IconName; label: string; value: ReactNode; sub?: ReactNode }) {
   return (
     <div className="flex min-w-0 gap-3.5">
-      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink/[0.04] text-ink/55">
+      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-fg/[0.04] text-ink/55">
         <Icon name={icon} size={17} />
       </span>
       <div className="min-w-0">

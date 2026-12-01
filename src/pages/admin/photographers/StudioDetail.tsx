@@ -221,7 +221,7 @@ function PaymentPanel({ studio }: { studio: Studio }) {
   }
   const m = confirm ? map[confirm] : null
   const seg = (k: PaymentStatus, label: string, onClick: () => void) => (
-    <button type="button" onClick={onClick} aria-pressed={pay === k} className={`flex-1 cursor-pointer rounded-xl px-3 py-2 text-[13px] font-semibold transition ${pay === k ? 'bg-ink text-white' : 'text-ink/60 hover:bg-ink/[0.05]'}`}>
+    <button type="button" onClick={onClick} aria-pressed={pay === k} className={`flex-1 cursor-pointer rounded-xl px-3 py-2 text-[13px] font-semibold transition ${pay === k ? 'bg-ink text-white' : 'text-ink/60 hover:bg-fg/[0.05]'}`}>
       {label}
     </button>
   )
@@ -229,7 +229,7 @@ function PaymentPanel({ studio }: { studio: Studio }) {
   return (
     <Panel title={t.payment} icon="rupee">
       <div className="flex items-center gap-2"><StudioStatusPill status={status} />{status === 'active' && <span className="text-[12.5px] tabular-nums text-ink/55">{left} {t.daysLeft}</span>}</div>
-      <div className="mt-4 flex gap-1 rounded-2xl bg-ink/[0.04] p-1" role="group" aria-label={t.payment}>
+      <div className="mt-4 flex gap-1 rounded-2xl bg-fg/[0.04] p-1" role="group" aria-label={t.payment}>
         {seg('pending', t.pending, () => pay !== 'pending' && open('pending'))}
         {seg('paid', `👍 ${t.paid}`, () => setPaying(true))}
         {seg('revoked', t.revoke, () => pay !== 'revoked' && open('revoke'))}
@@ -274,7 +274,7 @@ function UsagePanel({ studio }: { studio: Studio }) {
             return (
               <div key={s.month} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
                 <span className={`text-[12px] font-semibold tabular-nums ${s.count ? 'text-ink' : 'text-ink/30'}`}>{s.count}</span>
-                <div className={`w-full max-w-[44px] rounded-t-md ${last ? 'bg-ink' : 'bg-ink/25'}`} style={{ height: `${(s.count / max) * 100}%`, minHeight: 2 }} />
+                <div className={`w-full max-w-[44px] rounded-t-md ${last ? 'bg-ink' : 'bg-fg/25'}`} style={{ height: `${(s.count / max) * 100}%`, minHeight: 2 }} />
                 <span className={`text-[11px] ${last ? 'font-semibold text-ink' : 'text-ink/45'}`}>{monthLabel(s.month, true)}</span>
               </div>
             )
@@ -317,7 +317,7 @@ function EventsPanel({ studio }: { studio: Studio }) {
                   {e.status === 'open' ? ` · ${t.deadline} ${formatDate(e.deadline, lang)}` : ''}
                 </p>
               </div>
-              <span className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${e.status === 'open' ? 'bg-ruby-soft text-ruby-deep' : e.status === 'submitted' ? 'bg-ink text-white' : 'bg-ink/[0.06] text-ink/60'}`}>{EVENT_STATUS[e.status]}</span>
+              <span className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${e.status === 'open' ? 'bg-ruby-soft text-ruby-deep' : e.status === 'submitted' ? 'bg-ink text-white' : 'bg-fg/[0.06] text-ink/60'}`}>{EVENT_STATUS[e.status]}</span>
             </li>
           ))}
         </ul>
@@ -500,7 +500,7 @@ function ProfilePanel({ studio }: { studio: Studio }) {
   return (
     <Panel title={t.profile} icon="edit">
       <div className="space-y-3">
-        <div className="flex items-center gap-3 rounded-2xl bg-ink/[0.03] p-3">
+        <div className="flex items-center gap-3 rounded-2xl bg-fg/[0.03] p-3">
           <StudioMark studio={{ name: d.name || studio.name, accent: d.accent, logoUrl: d.logoUrl || studio.logoUrl }} size={40} />
           <span className="min-w-0 truncate text-[12px] text-ink/50">{d.watermark}</span>
         </div>

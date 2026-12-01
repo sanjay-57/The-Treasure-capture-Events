@@ -107,7 +107,7 @@ function StatePill({ o }: { o: Order }) {
   const s = invoiceState(o)
   return (
     <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${stateTone[s]}`}>
-      {s === 'paid' ? <Icon name="check" size={12} strokeWidth={2.4} /> : <span className={`h-1.5 w-1.5 rounded-full ${s === 'draft' ? 'bg-ink/30' : s === 'sent' ? 'bg-ruby' : 'bg-white'}`} />}
+      {s === 'paid' ? <Icon name="check" size={12} strokeWidth={2.4} /> : <span className={`h-1.5 w-1.5 rounded-full ${s === 'draft' ? 'bg-fg/30' : s === 'sent' ? 'bg-ruby' : 'bg-white'}`} />}
       {t[s]}
     </span>
   )
@@ -177,13 +177,13 @@ export default function Billing() {
               const due = balanceDue(o)
               return (
                 <motion.li key={o.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25, ease: EASE }} className="border-b hairline last:border-b-0">
-                  <Link to={`/admin/billing/${o.id}`} className="group grid gap-x-4 gap-y-2 px-4 py-3.5 transition hover:bg-ink/[0.02] md:px-5 lg:grid-cols-[1.1fr_1.4fr_1.2fr_0.8fr_0.8fr_0.9fr_20px] lg:items-center">
+                  <Link to={`/admin/billing/${o.id}`} className="group grid gap-x-4 gap-y-2 px-4 py-3.5 transition hover:bg-fg/[0.02] md:px-5 lg:grid-cols-[1.1fr_1.4fr_1.2fr_0.8fr_0.8fr_0.9fr_20px] lg:items-center">
                     <div className="flex items-center justify-between gap-3 lg:block">
                       <p className="font-mono text-[13px] font-semibold text-ink">{o.invoiceId}</p>
                       <p className="text-[11.5px] text-ink/40">{o.invoice.sentAt ? `${t.sent} · ${relTime(o.invoice.sentAt, lang)}` : t.neverSent}</p>
                     </div>
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink/[0.05] text-[11.5px] font-semibold text-ink/70">{initials(o.client.name)}</span>
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-fg/[0.05] text-[11.5px] font-semibold text-ink/70">{initials(o.client.name)}</span>
                       <div className="min-w-0">
                         <p className="truncate text-[14px] font-semibold text-ink">{o.client.name}</p>
                         <p className="truncate text-[12px] text-ink/45">{o.client.contact}</p>
@@ -285,7 +285,7 @@ function Detail({ o }: { o: Order }) {
             <ol className="space-y-3">
               {[...o.quoteHistory].reverse().map((r, i) => (
                 <li key={i} className="flex items-start gap-3 text-[13px]">
-                  <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${i === 0 ? 'bg-ruby' : 'bg-ink/20'}`} />
+                  <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${i === 0 ? 'bg-ruby' : 'bg-fg/20'}`} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-ink/80">{r.note}</span>
                     <span className="block text-[11.5px] text-ink/40">{formatDateTime(r.at, lang)}</span>
@@ -379,7 +379,7 @@ function AdjustmentsPanel({ o }: { o: Order }) {
               <span className="min-w-0 truncate text-ink/80">{a.label}</span>
               <span className="flex shrink-0 items-center gap-1">
                 <span className={`font-semibold tabular-nums ${a.amount < 0 ? 'text-ruby' : 'text-ink'}`}>{a.amount < 0 ? '−' : '+'}{formatINR(Math.abs(a.amount))}</span>
-                <button type="button" onClick={() => removeAdjustment(o.id, a.id)} aria-label={t.remove} className="flex h-8 w-8 items-center justify-center rounded-full text-ink/35 transition hover:bg-ink/[0.06] hover:text-ruby cursor-pointer">
+                <button type="button" onClick={() => removeAdjustment(o.id, a.id)} aria-label={t.remove} className="flex h-8 w-8 items-center justify-center rounded-full text-ink/35 transition hover:bg-fg/[0.06] hover:text-ruby cursor-pointer">
                   <Icon name="x" size={14} />
                 </button>
               </span>
@@ -387,7 +387,7 @@ function AdjustmentsPanel({ o }: { o: Order }) {
           ))}
         </ul>
       )}
-      <div className="mt-4 space-y-3 rounded-2xl bg-ink/[0.025] p-3.5">
+      <div className="mt-4 space-y-3 rounded-2xl bg-fg/[0.025] p-3.5">
         <Segmented<'discount' | 'extra'> value={kind} onChange={setKind} size="sm" options={[{ value: 'discount', label: t.discount }, { value: 'extra', label: t.extra }]} />
         <div className="grid gap-3 sm:grid-cols-[1fr_140px_auto] sm:items-end">
           <TextInput label={t.reason} value={label} onChange={v => { setLabel(v); setErr('') }} placeholder={t.reasonPh} />
@@ -482,7 +482,7 @@ function PaymentsPanel({ o }: { o: Order }) {
               key={p.id}
               p={p}
               action={
-                <button type="button" onClick={() => setRemoving(p)} aria-label={t.remove} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink/35 transition hover:bg-ink/[0.06] hover:text-ruby cursor-pointer">
+                <button type="button" onClick={() => setRemoving(p)} aria-label={t.remove} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink/35 transition hover:bg-fg/[0.06] hover:text-ruby cursor-pointer">
                   <Icon name="trash" size={14} />
                 </button>
               }
@@ -490,7 +490,7 @@ function PaymentsPanel({ o }: { o: Order }) {
           ))}
         </ul>
       )}
-      <div className="space-y-3 rounded-2xl bg-ink/[0.025] p-3.5">
+      <div className="space-y-3 rounded-2xl bg-fg/[0.025] p-3.5">
         <p className="text-[13px] font-semibold text-ink">{t.record}</p>
         <TextInput label={t.amount} value={amount} onChange={v => { setAmount(v.replace(/[^\d]/g, '')); setErr('') }} inputMode="numeric" prefix="₹" placeholder="0" />
         {due > 0 && (

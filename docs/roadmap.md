@@ -273,3 +273,36 @@ Before the rest: one finished premium invite (Temple Gopuram Night) with made-up
 5. Allura and Acroluxe catalogues (sizes, colours).
 6. A Google Maps API key (optional; the fallback works without it).
 7. Later: client photos, frame screenshots, Canvera layouts, business details for SEO, the caricature AI prompt, the couple's WhatsApp number format for RSVP.
+
+
+---
+
+## Remaining works plan (2 Dec 2026)
+
+The user's 14-point to-do (`~/Desktop/TTC Website To-Do.pdf`), ordered A → B → C. Reel references are in `docs/reels-analysis.md`.
+
+### A. Look and feel
+| Item | Status |
+|---|---|
+| Better ruby red | **Done 2 Dec.** One-hue family in `src/index.css`: ruby `#9f0a30`, deep `#68021c`, bright `#d31d46`. The old `#9b111e` leaned orange. |
+| Dark / light mode | **Built 2 Dec, not yet seen in a browser.** Follows the device; sun/moon button in the header and the admin menu. How it works is written at the top of `src/index.css`; the switch is `src/lib/theme.ts`. Invitations and white-label customer pages never go dark. The photographer studio panel stays light for now (its `bg-[#f6f5f2]` shell is a fixed colour). |
+| About page: the couple | **Built 2 Dec** (`Founders` in `src/pages/About.tsx`). ❓ Needs their names, roles, bios and two portraits; placeholders until then. |
+| 3D ideas from Instagram | Analysed; see `docs/reels-analysis.md`. Nothing built yet. |
+
+### B. Finishing the product
+- Invitations as their own product: public catalogue + builder with no booking needed, free basic tier and ₹1,500 caricature tier, guest RSVP. Same site, no sub-brand.
+- New invitation themes from the reels (our own versions): 3D temple walk-through, Rameswaram scroll chapters, embossed envelope, editorial site with scratch-to-reveal date.
+- Maps with free tools only (no Google Places key).
+- Client side: shareable family link for the e-album, commercial plans as enquiries, outdoor venues page, home muhurtham-dates announcement.
+- Admin side: all photo slots editable, outdoor venues manager, travel distance on showroom quotes, picker version per order.
+- Tutorials: pages that hold videos the client records.
+- Pose illustrations in a flat, grainy pop-art style. ❓ Source of the base photos and how they are converted is not settled.
+
+### C. On the internet (needs the VPS first)
+- Server to VPS + Backblaze B2, domain, HTTPS.
+- Login by WhatsApp OTP only (no SMS). The user owns the Meta business account; the client pays.
+- WhatsApp Business API behind `/admin/messages`.
+- Photographer subscription: 1-month trial, manual payment (UPI + admin approval), storage limits from `docs/album-selection-costs.pdf`.
+
+### Waiting on the client
+Prices still at ₹786, Silver / Gold rebalance (6 failing tests in `pricing.test.ts`), founders' details and portraits, tutorial videos.

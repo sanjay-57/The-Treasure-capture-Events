@@ -58,8 +58,8 @@ function LineList({ lines, plus = false, gold = false }: { lines: QuoteLine[]; p
           >
             {/* A freshly added line glows ruby for a moment, so the eye finds where the item landed */}
             <motion.div
-              initial={{ backgroundColor: 'rgba(155,17,30,0.12)', x: 10 }}
-              animate={{ backgroundColor: 'rgba(155,17,30,0)', x: 0 }}
+              initial={{ backgroundColor: 'rgba(159,10,48,0.12)', x: 10 }}
+              animate={{ backgroundColor: 'rgba(159,10,48,0)', x: 0 }}
               transition={{ backgroundColor: { duration: 1.4, delay: 0.5 }, x: { duration: 0.5, ease: EASE } }}
               className="-mx-1.5 flex items-start justify-between gap-4 rounded-lg px-1.5 py-0.5 text-[13px]"
             >
@@ -177,7 +177,7 @@ function SummaryChips() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
             transition={{ duration: 0.4, ease: EASE }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-ink/[0.05] px-2.5 py-1 text-[12px] font-medium text-ink/70"
+            className="inline-flex items-center gap-1.5 rounded-full bg-fg/[0.05] px-2.5 py-1 text-[12px] font-medium text-ink/70"
           >
             <Icon name={c.icon} size={13} className="text-ruby" />
             {c.label}
@@ -283,7 +283,7 @@ export function SummaryBody({ compact = false }: { compact?: boolean }) {
               resetDraft()
               navigate('/book')
             }}
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full text-[12px] font-medium text-ink/50 transition hover:bg-ink/[0.05] hover:text-ink cursor-pointer ${compact ? 'h-10 px-3' : 'px-2 py-1'}`}
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full text-[12px] font-medium text-ink/50 transition hover:bg-fg/[0.05] hover:text-ink cursor-pointer ${compact ? 'h-10 px-3' : 'px-2 py-1'}`}
           >
             <Icon name="refresh" size={13} />
             {t.startOver}
@@ -301,7 +301,7 @@ export function QuotePanel() {
     <div className="relative">
       {/* Soft colour behind the glass so the blur has something to refract */}
       <div aria-hidden="true" className="pointer-events-none absolute -right-10 top-10 -z-10 h-56 w-56 rounded-full bg-ruby/20 blur-3xl animate-float" />
-      <div aria-hidden="true" className="pointer-events-none absolute -left-8 bottom-4 -z-10 h-40 w-40 rounded-full bg-ink/10 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -left-8 bottom-4 -z-10 h-40 w-40 rounded-full bg-fg/10 blur-3xl" />
       <aside className="glass-strong relative overflow-hidden rounded-[28px] p-6" aria-label={lang === 'ta' ? 'மதிப்பீடு' : 'Quote summary'}>
         {lang === 'ta' && (
           <>
@@ -370,7 +370,7 @@ export function MobileQuoteBar() {
                     onClick={() => setOpen(true)}
                     aria-expanded={open}
                     aria-haspopup="dialog"
-                    className="flex min-h-12 min-w-0 flex-1 flex-col justify-center rounded-[20px] px-3.5 text-left transition active:bg-ink/[0.05] cursor-pointer"
+                    className="flex min-h-12 min-w-0 flex-1 flex-col justify-center rounded-[20px] px-3.5 text-left transition active:bg-fg/[0.05] cursor-pointer"
                   >
                     <span className="flex items-center gap-1 text-[11px] font-medium text-ink/50">
                       {count > 0 && (
@@ -392,7 +392,7 @@ export function MobileQuoteBar() {
                     onClick={() => !action.busy && action.onNext()}
                     disabled={action.disabled}
                     aria-label={action.label}
-                    className={`inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ruby px-5 text-[15px] font-medium text-white shadow-ruby transition active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-ink/15 disabled:text-ink/45 disabled:shadow-none cursor-pointer ${quote ? 'shrink-0' : 'flex-1'}`}
+                    className={`inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ruby px-5 text-[15px] font-medium text-white shadow-ruby transition active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-fg/15 disabled:text-ink/45 disabled:shadow-none cursor-pointer ${quote ? 'shrink-0' : 'flex-1'}`}
                   >
                     {action.busy ? (
                       <motion.span className="h-4 w-4 rounded-full border-2 border-white/40 border-t-white" animate={{ rotate: 360 }} transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }} />
@@ -462,10 +462,10 @@ export function MobileQuoteBar() {
               transition={{ duration: 0.55, ease: EASE }}
               className="glass-strong relative max-h-[86dvh] w-full overflow-y-auto overscroll-contain rounded-t-[30px] px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3"
             >
-              <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-ink/15" aria-hidden="true" />
+              <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-fg/15" aria-hidden="true" />
               <div className="mb-4 flex items-center justify-between gap-3">
                 <p className="t-3">{t.sheet}</p>
-                <button type="button" onClick={() => setOpen(false)} className="flex h-10 shrink-0 items-center gap-1 rounded-full bg-ink/[0.06] px-4 text-[13px] font-medium text-ink/70 cursor-pointer">
+                <button type="button" onClick={() => setOpen(false)} className="flex h-10 shrink-0 items-center gap-1 rounded-full bg-fg/[0.06] px-4 text-[13px] font-medium text-ink/70 cursor-pointer">
                   {t.hide}
                   <Icon name="chevronDown" size={15} />
                 </button>
@@ -482,7 +482,7 @@ export function MobileQuoteBar() {
                       action.onNext()
                     }}
                     disabled={action.disabled}
-                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ruby px-5 text-[15px] font-medium text-white shadow-ruby transition active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-ink/15 disabled:text-ink/45 disabled:shadow-none cursor-pointer"
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ruby px-5 text-[15px] font-medium text-white shadow-ruby transition active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-fg/15 disabled:text-ink/45 disabled:shadow-none cursor-pointer"
                   >
                     {action.label}
                     <Icon name={action.icon ?? 'arrowRight'} size={17} />

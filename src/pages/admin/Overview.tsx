@@ -165,7 +165,7 @@ export default function Overview() {
           <p className="mt-1 font-display text-[34px] font-medium leading-none tracking-tight text-ink">
             <Counter to={stats.booked} prefix="₹" />
           </p>
-          <div className="mt-5 flex h-2.5 w-full gap-[2px] overflow-hidden rounded-full bg-ink/[0.06]">
+          <div className="mt-5 flex h-2.5 w-full gap-[2px] overflow-hidden rounded-full bg-fg/[0.06]">
             <motion.span className="h-full rounded-l-full bg-ink" initial={{ width: 0 }} animate={{ width: `${stats.booked ? (stats.collected / Math.max(stats.booked, stats.collected)) * 100 : 0}%` }} transition={{ duration: 1.2, ease: EASE }} />
             <motion.span className="h-full rounded-r-full bg-ruby" initial={{ width: 0 }} animate={{ width: `${stats.booked ? (stats.pending / Math.max(stats.booked, stats.collected)) * 100 : 0}%` }} transition={{ duration: 1.2, delay: 0.15, ease: EASE }} />
           </div>
@@ -177,7 +177,7 @@ export default function Overview() {
             <p className="t-label mb-3 text-ink/40">{t.invoices}</p>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { l: t.draft, n: stats.invoices.draft, c: 'bg-ink/[0.04] text-ink' },
+                { l: t.draft, n: stats.invoices.draft, c: 'bg-fg/[0.04] text-ink' },
                 { l: t.partial, n: stats.invoices.partial, c: 'bg-ruby-soft text-ruby-deep' },
                 { l: t.paidFull, n: stats.invoices.paid, c: 'bg-ink text-white' },
               ].map(x => (
@@ -199,7 +199,7 @@ export default function Overview() {
             <ul>
               {stats.upcoming.slice(0, 5).map(({ o, d }, i) => (
                 <motion.li key={o.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.05, duration: 0.6, ease: EASE }}>
-                  <Link to={`/admin/orders/${o.id}`} className="group flex items-center gap-3 rounded-2xl p-3 transition hover:bg-ink/[0.03] md:gap-4">
+                  <Link to={`/admin/orders/${o.id}`} className="group flex items-center gap-3 rounded-2xl p-3 transition hover:bg-fg/[0.03] md:gap-4">
                     <DateTile date={o.date} soon={d <= 7} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14.5px] font-semibold text-ink">{o.client.name}</p>
@@ -225,7 +225,7 @@ export default function Overview() {
         <Panel title={t.activity} subtitle={t.activitySub} icon="whatsapp" action={<Link to="/admin/messages" className="text-[13px] font-medium text-ink/50 transition hover:text-ruby">{t.openOutbox}</Link>}>
           {outbox.length === 0 ? (
             <div className="flex flex-col items-center py-6 text-center">
-              <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-ink/[0.04] text-ink/35"><Icon name="send" size={19} /></span>
+              <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-fg/[0.04] text-ink/35"><Icon name="send" size={19} /></span>
               <p className="max-w-[260px] text-[13px] leading-relaxed text-ink/50">{t.noActivity}</p>
             </div>
           ) : (
@@ -256,7 +256,7 @@ export default function Overview() {
             { icon: 'image' as const, label: t.qBanner, to: '/admin/cms' },
           ].map(q => (
             <Link key={q.to} to={q.to} className="group flex min-h-[60px] items-center gap-3 rounded-2xl border hairline bg-white px-3.5 py-3 text-[13.5px] md:min-h-0 md:px-4 md:py-3.5 font-medium text-ink/75 transition hover:-translate-y-0.5 hover:border-ink/15 hover:text-ink hover:shadow-soft">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-ink/[0.045] text-ink/60 transition group-hover:bg-ruby group-hover:text-white"><Icon name={q.icon} size={15} /></span>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-fg/[0.045] text-ink/60 transition group-hover:bg-ruby group-hover:text-white"><Icon name={q.icon} size={15} /></span>
               <span className="min-w-0 flex-1 leading-snug">{q.label}</span>
             </Link>
           ))}
@@ -272,7 +272,7 @@ function Kpi({ i, icon, label, value, sub, money, highlight, to, display }: { i:
     <>
       {highlight && <div className="pointer-events-none absolute -right-10 -top-16 h-44 w-44 rounded-full bg-ruby-bright/40 blur-3xl" />}
       {lang === 'ta' && <KolamCorner className={`pointer-events-none absolute right-2 top-2 ${highlight ? 'opacity-40 [&_*]:stroke-white [&_circle]:fill-white' : 'opacity-50'}`} />}
-      <span className={`relative flex h-8 w-8 items-center justify-center rounded-xl md:h-9 md:w-9 ${highlight ? 'bg-white/10 text-white' : 'bg-ink/[0.045] text-ink/65'}`}>
+      <span className={`relative flex h-8 w-8 items-center justify-center rounded-xl md:h-9 md:w-9 ${highlight ? 'bg-white/10 text-white' : 'bg-fg/[0.045] text-ink/65'}`}>
         <Icon name={icon} size={17} />
       </span>
       <p className={`relative mt-4 line-clamp-2 min-h-[2.75em] text-[12.5px] font-medium leading-snug md:mt-5 md:min-h-0 ${highlight ? 'text-white/65' : 'text-ink/55'}`}>{label}</p>
@@ -306,14 +306,14 @@ function Pipeline({ data, unit }: { data: { s: (typeof STATUS_ORDER)[number]; n:
             to={`/admin/orders?status=${d.s}`}
             onMouseEnter={() => setHover(i)}
             onFocus={() => setHover(i)}
-            className={`grid grid-cols-[minmax(0,8.5rem)_1fr_auto] items-center gap-2.5 rounded-xl px-1.5 py-2 transition min-[400px]:grid-cols-[minmax(0,9.5rem)_1fr_auto] md:grid-cols-[minmax(0,12rem)_1fr_auto] md:gap-3 md:px-2 md:py-1.5 ${hover === i ? 'bg-ink/[0.03]' : ''}`}
+            className={`grid grid-cols-[minmax(0,8.5rem)_1fr_auto] items-center gap-2.5 rounded-xl px-1.5 py-2 transition min-[400px]:grid-cols-[minmax(0,9.5rem)_1fr_auto] md:grid-cols-[minmax(0,12rem)_1fr_auto] md:gap-3 md:px-2 md:py-1.5 ${hover === i ? 'bg-fg/[0.03]' : ''}`}
             aria-label={`${statusName(d.s, undefined, lang)}: ${d.n} ${unit}`}
           >
             <span className="flex min-w-0 items-center gap-2 text-[12.5px] text-ink/65">
               <span className="w-4 shrink-0 text-right font-mono text-[10.5px] text-ink/30">{i + 1}</span>
               <span className={`truncate ${hover === i ? 'text-ink' : ''}`}>{statusName(d.s, undefined, lang)}</span>
             </span>
-            <span className="relative h-[14px] rounded-[4px] bg-ink/[0.035]">
+            <span className="relative h-[14px] rounded-[4px] bg-fg/[0.035]">
               <motion.span
                 className={`absolute inset-y-0 left-0 rounded-[4px] ${d.s === 'DELIVERED' ? 'bg-ink' : d.s === 'ENQUIRY' ? 'bg-ruby-bright' : 'bg-ruby'} ${hover !== null && hover !== i ? 'opacity-40' : ''} transition-opacity`}
                 initial={{ width: 0 }}
@@ -333,7 +333,7 @@ function DateTile({ date, soon }: { date: string; soon: boolean }) {
   const lang = useLang()
   const d = new Date(date + 'T00:00:00')
   return (
-    <span className={`flex h-[52px] w-[52px] shrink-0 flex-col items-center justify-center rounded-2xl ${soon ? 'bg-ruby text-white shadow-ruby' : 'bg-ink/[0.045] text-ink'}`}>
+    <span className={`flex h-[52px] w-[52px] shrink-0 flex-col items-center justify-center rounded-2xl ${soon ? 'bg-ruby text-white shadow-ruby' : 'bg-fg/[0.045] text-ink'}`}>
       <span className={`text-[10px] font-semibold uppercase leading-none ${soon ? 'text-white/75' : 'text-ink/45'}`}>{d.toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', { month: 'short' })}</span>
       <span className="mt-1 font-display text-[22px] font-medium leading-none">{d.getDate()}</span>
     </span>

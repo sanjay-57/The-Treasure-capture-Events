@@ -288,7 +288,7 @@ function Stepper({ o, onPick }: { o: Order; onPick: (s: OrderStatus) => void }) 
             return (
               <li key={s} ref={current ? currentRef : undefined} className="relative flex flex-1 snap-center flex-col items-center px-1 text-center">
                 {i < STATUS_ORDER.length - 1 && (
-                  <span className="absolute left-1/2 top-[15px] h-[2px] w-full bg-ink/10" aria-hidden="true">
+                  <span className="absolute left-1/2 top-[15px] h-[2px] w-full bg-fg/10" aria-hidden="true">
                     <motion.span className="block h-full bg-ruby" initial={false} animate={{ width: i < idx ? '100%' : '0%' }} transition={{ duration: 0.6, ease: EASE, delay: i * 0.04 }} />
                   </span>
                 )}
@@ -341,7 +341,7 @@ function DetailsPanel({ o }: { o: Order }) {
         </Meta>
         <Meta label={t.district}>{districtName(o.district, lang)}</Meta>
         <Meta label={t.venue} className="col-span-2">
-          {venue && <span className="mr-1.5 inline-flex rounded-full bg-ink/[0.05] px-2 py-0.5 text-[11px] font-semibold text-ink/60">{tx(venue.name)}</span>}
+          {venue && <span className="mr-1.5 inline-flex rounded-full bg-fg/[0.05] px-2 py-0.5 text-[11px] font-semibold text-ink/60">{tx(venue.name)}</span>}
           {o.venueName ? `${o.venueName}, ` : ''}{o.venueAddress || '—'}
         </Meta>
         <Meta label={t.distance}>
@@ -352,7 +352,7 @@ function DetailsPanel({ o }: { o: Order }) {
         <Meta label={t.package}>{tx(cartLabel(o.cart))}</Meta>
         {o.notes && (
           <Meta label={t.notes} className="col-span-2 md:col-span-3">
-            <span className="block rounded-2xl bg-ink/[0.03] px-4 py-3 text-[13.5px] font-normal leading-relaxed text-ink/70">{o.notes}</span>
+            <span className="block rounded-2xl bg-fg/[0.03] px-4 py-3 text-[13.5px] font-normal leading-relaxed text-ink/70">{o.notes}</span>
           </Meta>
         )}
         {o.voiceNote && (
@@ -433,14 +433,14 @@ function QuotePanel({ o }: { o: Order }) {
         ))}
       </div>
 
-      <div className="border-t hairline bg-ink/[0.02] px-5 py-4 md:px-6">
+      <div className="border-t hairline bg-fg/[0.02] px-5 py-4 md:px-6">
         <Row label={t.subtotal} value={formatINR(q.subtotal)} muted />
         {o.adjustments.map(a => (
           <div key={a.id} className="flex items-center justify-between gap-2 py-1 text-[13px]">
             <span className="min-w-0 truncate text-ink/60">{a.label}</span>
             <span className="flex shrink-0 items-center gap-1">
               <span className={`tabular-nums font-semibold ${a.amount < 0 ? 'text-ruby' : 'text-ink'}`}>{a.amount < 0 ? '−' : '+'}{formatINR(Math.abs(a.amount))}</span>
-              <button type="button" onClick={() => removeAdjustment(o.id, a.id)} aria-label={t.remove} className="flex h-7 w-7 items-center justify-center rounded-full text-ink/35 transition hover:bg-ink/[0.06] hover:text-ruby cursor-pointer">
+              <button type="button" onClick={() => removeAdjustment(o.id, a.id)} aria-label={t.remove} className="flex h-7 w-7 items-center justify-center rounded-full text-ink/35 transition hover:bg-fg/[0.06] hover:text-ruby cursor-pointer">
                 <Icon name="x" size={13} />
               </button>
             </span>
@@ -547,7 +547,7 @@ function PaymentsPanel({ o }: { o: Order }) {
         <p className="mt-2 text-[12px] text-ink/45">{due === 0 ? AC.fullyPaid[lang] : `${Math.round((paid / Math.max(1, o.quote.total)) * 100)}% · ${AC.due[lang]} ${formatINR(due)}`}</p>
       </div>
 
-      <div className="border-t hairline bg-ink/[0.015] px-5 py-5 md:px-6">
+      <div className="border-t hairline bg-fg/[0.015] px-5 py-5 md:px-6">
         <p className="mb-3 text-[13px] font-semibold text-ink">{t.record}</p>
         <div className="space-y-3">
           <TextInput label={t.amount} value={amount} onChange={v => { setAmount(v.replace(/[^\d]/g, '')); setErr('') }} inputMode="numeric" prefix="₹" placeholder="0" />
@@ -575,8 +575,8 @@ function PaymentsPanel({ o }: { o: Order }) {
             <AnimatePresence initial={false}>
               {[...o.payments].reverse().map(p => (
                 <motion.li key={p.id} layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.35, ease: EASE }} className="overflow-hidden">
-                  <div className="group flex items-center gap-3 rounded-2xl px-2 py-2.5 transition hover:bg-ink/[0.03]">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink/[0.05] text-[10.5px] font-bold text-ink/60">{p.mode === 'upi' ? 'UPI' : p.mode === 'cash' ? '₹' : <Icon name="building" size={15} />}</span>
+                  <div className="group flex items-center gap-3 rounded-2xl px-2 py-2.5 transition hover:bg-fg/[0.03]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-fg/[0.05] text-[10.5px] font-bold text-ink/60">{p.mode === 'upi' ? 'UPI' : p.mode === 'cash' ? '₹' : <Icon name="building" size={15} />}</span>
                     <div className="min-w-0 flex-1">
                       <p className="text-[14px] font-semibold tabular-nums text-ink">{formatINR(p.amount)}</p>
                       <p className="truncate text-[11.5px] text-ink/45">{MODE_LABEL[p.mode][lang]} · {formatDate(p.at, lang)}{p.note ? ` · ${p.note}` : ''}</p>
@@ -607,7 +607,7 @@ function PaymentsPanel({ o }: { o: Order }) {
 
 function Figure({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className={`min-w-0 rounded-2xl px-2.5 py-2.5 sm:px-3 ${strong ? 'bg-ruby-soft' : 'bg-ink/[0.035]'}`}>
+    <div className={`min-w-0 rounded-2xl px-2.5 py-2.5 sm:px-3 ${strong ? 'bg-ruby-soft' : 'bg-fg/[0.035]'}`}>
       <p className={`text-[11px] font-medium ${strong ? 'text-ruby-deep/70' : 'text-ink/45'}`}>{label}</p>
       <p className={`mt-0.5 truncate text-[14px] font-semibold tabular-nums sm:text-[15px] ${strong ? 'text-ruby-deep' : 'text-ink'}`}>{value}</p>
     </div>
@@ -645,7 +645,7 @@ function InvoicePanel({ o }: { o: Order }) {
         <ZRow label={t.invoice}><span className="font-mono">{o.invoiceId}</span><CopyButton text={o.invoiceId} label={t.copy} /></ZRow>
         <ZRow label={t.state}>
           <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${state === 'paid' ? 'bg-ink text-white' : state === 'partial' || state === 'sent' ? 'bg-ruby-soft text-ruby-deep' : 'border border-ink/15 text-ink/60'}`}>
-            {state === 'paid' ? <Icon name="check" size={12} strokeWidth={2.4} /> : <span className={`h-1.5 w-1.5 rounded-full ${state === 'partial' || state === 'sent' ? 'bg-ruby' : 'bg-ink/30'}`} />}
+            {state === 'paid' ? <Icon name="check" size={12} strokeWidth={2.4} /> : <span className={`h-1.5 w-1.5 rounded-full ${state === 'partial' || state === 'sent' ? 'bg-ruby' : 'bg-fg/30'}`} />}
             {stateLabel}
           </span>
         </ZRow>
@@ -725,7 +725,7 @@ function CrewPanel({ o }: { o: Order }) {
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-semibold text-ink">
                       <span className="truncate">{w.name[lang]}</span>
                       {same && <span className="rounded-full bg-ruby-soft px-2 py-0.5 text-[10.5px] font-semibold text-ruby-deep">{t.sameDistrict}</span>}
-                      {!w.available && <span className="rounded-full bg-ink/[0.06] px-2 py-0.5 text-[10.5px] font-semibold text-ink/55">{AC.busy[lang]}</span>}
+                      {!w.available && <span className="rounded-full bg-fg/[0.06] px-2 py-0.5 text-[10.5px] font-semibold text-ink/55">{AC.busy[lang]}</span>}
                     </p>
                     <p className="mt-0.5 truncate text-[12px] text-ink/45">
                       {ROLES[w.role][lang]} · {districtName(w.district, lang)} · ★ {w.rating.toFixed(1)} · {w.jobs} {t.jobs}
@@ -787,7 +787,7 @@ function DeliveryPanel({ o, onDelivered }: { o: Order; onDelivered: () => void }
     <Panel title={t.delivery} subtitle={t.deliverySub} icon="truck" action={o.delivery && !editing ? <Button variant="ghost" size="sm" iconLeft="edit" onClick={() => setEditing(true)}>{t.edit}</Button> : undefined}>
       {o.delivery && !editing ? (
         <div>
-          <div className="flex items-center gap-3 rounded-2xl bg-ink/[0.035] p-4">
+          <div className="flex items-center gap-3 rounded-2xl bg-fg/[0.035] p-4">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-white"><Icon name="truck" size={18} /></span>
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-semibold text-ink">{o.delivery.courier}</p>
@@ -858,9 +858,9 @@ function CoverPanel({ o }: { o: Order }) {
       title={t.cover}
       subtitle={t.coverSub}
       icon="image"
-      action={<span className={`rounded-full px-2.5 py-1 text-[11.5px] font-medium ${o.cover ? 'bg-ruby-soft text-ruby-deep' : 'bg-ink/[0.05] text-ink/50'}`}>{o.cover ? t.customCover : t.defaultCover}</span>}
+      action={<span className={`rounded-full px-2.5 py-1 text-[11.5px] font-medium ${o.cover ? 'bg-ruby-soft text-ruby-deep' : 'bg-fg/[0.05] text-ink/50'}`}>{o.cover ? t.customCover : t.defaultCover}</span>}
     >
-      <div className="rounded-2xl bg-ink/[0.025] p-3 pb-5">
+      <div className="rounded-2xl bg-fg/[0.025] p-3 pb-5">
         <CoverMasthead order={{ ...o, cover: { ...draft, name: draft.name || '—', date: draft.date || '—' } }} compact />
       </div>
 
@@ -962,11 +962,11 @@ function ProgressPanel({ o }: { o: Order }) {
 
 function Tile({ icon, title, state, on, children }: { icon: 'heart' | 'book' | 'star'; title: string; state: string; on: boolean; children: React.ReactNode }) {
   return (
-    <div className={`rounded-[20px] border p-4 ${on ? 'border-ink/10 bg-white' : 'border-dashed border-ink/12 bg-ink/[0.015]'}`}>
+    <div className={`rounded-[20px] border p-4 ${on ? 'border-ink/10 bg-white' : 'border-dashed border-ink/12 bg-fg/[0.015]'}`}>
       <div className="mb-3 flex items-center gap-2">
         <Icon name={icon} size={15} className={on ? 'text-ruby' : 'text-ink/35'} />
         <p className="flex-1 truncate text-[13px] font-semibold text-ink">{title}</p>
-        <span className={`truncate rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${on ? 'bg-ink text-white' : 'bg-ink/[0.05] text-ink/45'}`}>{state}</span>
+        <span className={`truncate rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${on ? 'bg-ink text-white' : 'bg-fg/[0.05] text-ink/45'}`}>{state}</span>
       </div>
       {children}
     </div>

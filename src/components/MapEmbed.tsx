@@ -45,7 +45,7 @@ export function MapEmbed({ query, title, className = '' }: { query: string; titl
   }, [query])
   if (!shown) return null
   return (
-    <div className={`relative overflow-hidden rounded-[22px] border hairline bg-ink/[0.04] ${className}`}>
+    <div className={`relative overflow-hidden rounded-[22px] border hairline bg-fg/[0.04] ${className}`}>
       <MapGate>
         <iframe key={shown} src={mapsEmbedUrl(shown)} title={title} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0 h-full w-full border-0" />
       </MapGate>

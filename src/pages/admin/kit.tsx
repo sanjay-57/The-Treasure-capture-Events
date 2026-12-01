@@ -163,7 +163,7 @@ export function Panel({
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 border-b hairline px-5 py-4 md:flex-nowrap md:px-6">
           <div className="flex min-w-[min(100%,11rem)] flex-1 items-center gap-3 md:min-w-0">
             {icon && (
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-ink/[0.045] text-ink/70">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-fg/[0.045] text-ink/70">
                 <Icon name={icon} size={16} />
               </span>
             )}
@@ -187,7 +187,7 @@ function statusTone(s: OrderStatus) {
   const i = stageIndex(s)
   if (s === 'ENQUIRY') return { pill: 'bg-ruby text-white', dot: 'bg-white' }
   if (i <= 2) return { pill: 'bg-ruby-soft text-ruby-deep', dot: 'bg-ruby' }
-  if (i <= 5) return { pill: 'bg-ink/[0.06] text-ink', dot: 'bg-ruby' }
+  if (i <= 5) return { pill: 'bg-fg/[0.06] text-ink', dot: 'bg-ruby' }
   if (s === 'BILLED') return { pill: 'bg-ink text-white', dot: 'bg-ruby-bright' }
   return { pill: 'border border-ink/15 text-ink/60', dot: '' }
 }
@@ -209,7 +209,7 @@ export function StageMeter({ status, className = '' }: { status: OrderStatus; cl
   return (
     <span className={`flex items-center gap-[3px] ${className}`} aria-label={`${idx + 1}/${STATUS_ORDER.length}`}>
       {STATUS_ORDER.map((s, i) => (
-        <span key={s} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${i <= idx ? (idx === STATUS_ORDER.length - 1 ? 'bg-ink' : 'bg-ruby') : 'bg-ink/10'}`} />
+        <span key={s} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${i <= idx ? (idx === STATUS_ORDER.length - 1 ? 'bg-ink' : 'bg-ruby') : 'bg-fg/10'}`} />
       ))}
     </span>
   )
@@ -222,7 +222,7 @@ export function Avatar({ name, size = 36, tone = 'ink', className = '', title }:
     ink: 'bg-ink text-white',
     ruby: 'bg-gradient-to-br from-ruby-bright to-ruby-deep text-white',
     soft: 'bg-ruby-soft text-ruby-deep',
-    muted: 'bg-ink/[0.07] text-ink/60',
+    muted: 'bg-fg/[0.07] text-ink/60',
   }
   return (
     <span
@@ -244,7 +244,7 @@ export function AvatarStack({ names, max = 3, size = 28, empty }: { names: strin
         <Avatar key={n + i} name={n} size={size} tone={i === 0 ? 'ink' : 'soft'} className="ring-2 ring-white [&:not(:first-child)]:-ml-2" />
       ))}
       {names.length > max && (
-        <span className="-ml-2 inline-flex items-center justify-center rounded-full bg-ink/[0.07] text-[10.5px] font-semibold text-ink/60 ring-2 ring-white" style={{ width: size, height: size }}>
+        <span className="-ml-2 inline-flex items-center justify-center rounded-full bg-fg/[0.07] text-[10.5px] font-semibold text-ink/60 ring-2 ring-white" style={{ width: size, height: size }}>
           +{names.length - max}
         </span>
       )}
@@ -267,7 +267,7 @@ export function SearchInput({ value, onChange, placeholder, className = '', auto
         className="h-full w-full min-w-0 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink/35 md:text-[14px]"
       />
       {value && (
-        <button type="button" onClick={() => onChange('')} aria-label="Clear" className="-mr-1 ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink/[0.06] md:mr-0 md:h-6 md:w-6 text-ink/50 transition hover:bg-ink/10 hover:text-ink cursor-pointer">
+        <button type="button" onClick={() => onChange('')} aria-label="Clear" className="-mr-1 ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-fg/[0.06] md:mr-0 md:h-6 md:w-6 text-ink/50 transition hover:bg-fg/10 hover:text-ink cursor-pointer">
           <Icon name="x" size={12} />
         </button>
       )}
@@ -308,7 +308,7 @@ export function Switch({ checked, onChange, label, dark = false, size = 'md' }: 
       aria-label={label}
       title={label}
       onClick={() => onChange(!checked)}
-      className={`relative shrink-0 rounded-full transition-colors duration-300 cursor-pointer ${checked ? 'bg-ruby' : dark ? 'bg-white/15' : 'bg-ink/15'}`}
+      className={`relative shrink-0 rounded-full transition-colors duration-300 cursor-pointer ${checked ? 'bg-ruby' : dark ? 'bg-white/15' : 'bg-fg/15'}`}
       style={{ width: w, height: h }}
     >
       <motion.span
@@ -326,7 +326,7 @@ export function Switch({ checked, onChange, label, dark = false, size = 'md' }: 
 export function Progress({ value, className = '', dark = false }: { value: number; className?: string; dark?: boolean }) {
   const v = Math.max(0, Math.min(1, value))
   return (
-    <div className={`h-1.5 w-full overflow-hidden rounded-full ${dark ? 'bg-white/15' : 'bg-ink/[0.07]'} ${className}`}>
+    <div className={`h-1.5 w-full overflow-hidden rounded-full ${dark ? 'bg-white/15' : 'bg-fg/[0.07]'} ${className}`}>
       <motion.div className={`h-full rounded-full ${v >= 1 ? (dark ? 'bg-white' : 'bg-ink') : 'bg-ruby'}`} initial={{ width: 0 }} animate={{ width: `${v * 100}%` }} transition={{ duration: 1, ease: EASE }} />
     </div>
   )
@@ -346,13 +346,13 @@ export function Tabs<T extends string>({ value, onChange, options, className = '
             role="tab"
             aria-selected={active}
             onClick={() => onChange(o.value)}
-            className={`relative flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[13.5px] font-medium transition-colors duration-300 cursor-pointer ${active ? 'text-white' : 'text-ink/60 hover:bg-ink/[0.04] hover:text-ink'}`}
+            className={`relative flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[13.5px] font-medium transition-colors duration-300 cursor-pointer ${active ? 'text-white' : 'text-ink/60 hover:bg-fg/[0.04] hover:text-ink'}`}
           >
             {active && <motion.span layoutId={`tab-${id}`} className="absolute inset-0 -z-0 rounded-full bg-ink shadow-[0_8px_20px_-10px_rgba(10,10,11,0.6)]" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
             {o.icon && <Icon name={o.icon} size={15} className="relative" />}
             <span className="relative whitespace-nowrap">{o.label}</span>
             {o.count !== undefined && (
-              <span className={`relative rounded-full px-1.5 py-px text-[10.5px] font-semibold tabular-nums ${active ? 'bg-white/15 text-white' : 'bg-ink/[0.06] text-ink/50'}`}>{o.count}</span>
+              <span className={`relative rounded-full px-1.5 py-px text-[10.5px] font-semibold tabular-nums ${active ? 'bg-white/15 text-white' : 'bg-fg/[0.06] text-ink/50'}`}>{o.count}</span>
             )}
           </button>
         )
@@ -370,7 +370,7 @@ export function ConfirmModal({
   return (
     <Modal open={open} onClose={onClose} label={title}>
       <div className="p-6 pt-7 md:p-8">
-        <span className={`mb-5 flex h-11 w-11 items-center justify-center rounded-2xl ${tone === 'ruby' ? 'glass-ruby-tint text-ruby' : 'bg-ink/[0.06] text-ink'}`}>
+        <span className={`mb-5 flex h-11 w-11 items-center justify-center rounded-2xl ${tone === 'ruby' ? 'glass-ruby-tint text-ruby' : 'bg-fg/[0.06] text-ink'}`}>
           <Icon name={icon} size={20} />
         </span>
         <h2 className="pr-10 text-[20px] font-semibold tracking-tight text-ink">{title}</h2>
@@ -489,7 +489,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
         window.clearTimeout(timer.current)
         timer.current = window.setTimeout(() => setDone(false), 1400)
       }}
-      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink/40 md:h-7 md:w-7 transition hover:bg-ink/[0.05] hover:text-ink cursor-pointer"
+      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink/40 md:h-7 md:w-7 transition hover:bg-fg/[0.05] hover:text-ink cursor-pointer"
     >
       <Icon name={done ? 'check' : 'copy'} size={13} className={done ? 'text-ruby' : ''} />
     </button>

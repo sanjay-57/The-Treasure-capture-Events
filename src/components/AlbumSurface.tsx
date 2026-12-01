@@ -76,13 +76,13 @@ export function Surface({ cover, hex, photo, children, mini = false }: { cover: 
 
 function SilkLayers({ hex, mini }: { hex: string; mini: boolean }) {
   const redBase = hex === '#9e1233' || hex === '#5a0a1c'
-  const band = redBase ? '#ffffff' : '#9b111e'
+  const band = redBase ? '#ffffff' : '#9f0a30'
   const motif = redBase ? '#9e1233' : '#ffffff'
   const bandH = mini ? 8 : 30
   return (
     <>
       {/* buttas across the body */}
-      <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: `radial-gradient(circle, ${isLight(hex) ? 'rgba(155,17,30,0.35)' : 'rgba(255,255,255,0.28)'} 1.1px, transparent 1.6px)`, backgroundSize: mini ? '8px 8px' : '22px 22px' }} />
+      <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: `radial-gradient(circle, ${isLight(hex) ? 'rgba(159,10,48,0.35)' : 'rgba(255,255,255,0.28)'} 1.1px, transparent 1.6px)`, backgroundSize: mini ? '8px 8px' : '22px 22px' }} />
       {/* moving silk sheen */}
       <motion.div
         className="pointer-events-none absolute inset-0"

@@ -144,7 +144,7 @@ function ReviewForm({ order, onDone, onCancel }: { order: Order; onDone: (copied
     <Card className="relative p-5 sm:p-6 md:p-9">
       <TamilCorners />
       {order.status !== 'DELIVERED' && (
-        <div className="mb-6 flex items-start gap-3 rounded-2xl bg-ink/[0.03] p-4 text-[13.5px] leading-relaxed text-ink/60 sm:mb-7">
+        <div className="mb-6 flex items-start gap-3 rounded-2xl bg-fg/[0.03] p-4 text-[13.5px] leading-relaxed text-ink/60 sm:mb-7">
           <Icon name="info" size={17} className="mt-0.5 shrink-0 text-ink/40" />
           {t.early}
         </div>

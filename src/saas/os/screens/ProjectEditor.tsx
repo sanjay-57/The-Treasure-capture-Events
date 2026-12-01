@@ -96,7 +96,7 @@ function Editor({ p, studioName }: { p: Project; studioName: string }) {
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-2 text-[14.5px] font-semibold text-ink"><Icon name="share" size={16} />{t.share}</p>
             <p className="mt-1 text-[12.5px] text-ink/50">{t.shareB}</p>
-            <div className="mt-3 flex items-center gap-1 rounded-2xl bg-ink/[0.04] py-1 pl-3.5 pr-1">
+            <div className="mt-3 flex items-center gap-1 rounded-2xl bg-fg/[0.04] py-1 pl-3.5 pr-1">
               <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink/80">{link}</span>
               <CopyButton text={link} label={t.copy} />
             </div>
@@ -129,8 +129,8 @@ function Editor({ p, studioName }: { p: Project; studioName: string }) {
           const on = x === tab
           const done = tabDone(p, x, { galleryStatus })
           return (
-            <button key={x} type="button" role="tab" aria-selected={on} onClick={() => setTab(x)} className={`flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3.5 text-[13.5px] font-medium transition ${on ? 'bg-ink text-white' : 'text-ink/60 hover:bg-ink/[0.05] hover:text-ink'}`}>
-              <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10.5px] font-semibold ${done ? (on ? 'bg-white text-ink' : 'bg-emerald-600 text-white') : on ? 'bg-white/20' : 'bg-ink/[0.07]'}`}>
+            <button key={x} type="button" role="tab" aria-selected={on} onClick={() => setTab(x)} className={`flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3.5 text-[13.5px] font-medium transition ${on ? 'bg-ink text-white' : 'text-ink/60 hover:bg-fg/[0.05] hover:text-ink'}`}>
+              <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10.5px] font-semibold ${done ? (on ? 'bg-white text-ink' : 'bg-emerald-600 text-white') : on ? 'bg-white/20' : 'bg-fg/[0.07]'}`}>
                 {done ? <Icon name="check" size={11} strokeWidth={2.6} /> : n + 1}
               </span>
               {pick(lang, TAB_LABEL[x])}

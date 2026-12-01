@@ -344,7 +344,7 @@ export function VoiceAssistant() {
       {/* Colour field behind the glass */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[26px] md:rounded-[32px]">
         <div className="absolute -left-16 -top-20 h-72 w-72 rounded-full bg-ruby/35 blur-3xl" />
-        <div className="absolute -bottom-24 right-0 h-72 w-72 rounded-full bg-ink/25 blur-3xl" />
+        <div className="absolute -bottom-24 right-0 h-72 w-72 rounded-full bg-fg/25 blur-3xl" />
         <div className="absolute left-1/2 top-1/3 h-40 w-40 rounded-full bg-ruby-bright/25 blur-3xl animate-float" />
       </div>
 
@@ -371,7 +371,7 @@ export function VoiceAssistant() {
               aria-pressed={voiceReplies}
               aria-label={voiceReplies ? t.voiceOn : t.voiceOff}
               title={voiceReplies ? t.voiceOn : t.voiceOff}
-              className={`flex h-10 w-10 items-center justify-center rounded-full transition cursor-pointer ${voiceReplies ? 'bg-ink text-white' : 'bg-ink/[0.06] text-ink/50 hover:text-ink'}`}
+              className={`flex h-10 w-10 items-center justify-center rounded-full transition cursor-pointer ${voiceReplies ? 'bg-ink text-white' : 'bg-fg/[0.06] text-ink/50 hover:text-ink'}`}
             >
               <Icon name={voiceReplies ? 'volume' : 'x'} size={17} />
             </button>
@@ -413,7 +413,7 @@ export function VoiceAssistant() {
               <motion.div key="typing" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex">
                 <span className="flex items-center gap-1 rounded-[20px] rounded-bl-md bg-white/85 px-4 py-3.5" aria-hidden="true">
                   {[0, 1, 2].map(i => (
-                    <motion.span key={i} className="h-1.5 w-1.5 rounded-full bg-ink/40" animate={{ y: [0, -4, 0] }} transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.12 }} />
+                    <motion.span key={i} className="h-1.5 w-1.5 rounded-full bg-fg/40" animate={{ y: [0, -4, 0] }} transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.12 }} />
                   ))}
                 </span>
               </motion.div>
@@ -444,7 +444,7 @@ export function VoiceAssistant() {
             aria-label={listener.listening ? t.stopMic : t.mic}
             aria-pressed={listener.listening}
             title={listener.supported ? t.mic : t.noMic}
-            className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white transition-all duration-300 cursor-pointer active:scale-95 disabled:cursor-not-allowed disabled:bg-ink/15 disabled:shadow-none ${
+            className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white transition-all duration-300 cursor-pointer active:scale-95 disabled:cursor-not-allowed disabled:bg-fg/15 disabled:shadow-none ${
               listener.listening ? 'bg-ruby-deep' : 'bg-ruby shadow-ruby hover:bg-ruby-bright'
             }`}
           >

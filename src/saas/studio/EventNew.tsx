@@ -102,9 +102,9 @@ export default function EventNew() {
             {chapters.map((c, i) => (
               <li key={c.key} className="flex items-center gap-2">
                 <input value={c.name} onChange={e => setChapters(chapters.map(x => (x.key === c.key ? { ...x, name: e.target.value } : x)))} className="h-10 min-w-0 flex-1 rounded-xl border border-ink/10 px-3 text-[15px] outline-none focus:border-ruby md:text-[14px]" />
-                <button type="button" aria-label={t.up} disabled={i === 0} onClick={() => setChapters(moveChapter(chapters, c.key, -1))} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-ink/[0.05] disabled:opacity-30"><Icon name="chevronDown" size={15} className="rotate-180" /></button>
-                <button type="button" aria-label={t.down} disabled={i === chapters.length - 1} onClick={() => setChapters(moveChapter(chapters, c.key, 1))} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-ink/[0.05] disabled:opacity-30"><Icon name="chevronDown" size={15} /></button>
-                <button type="button" aria-label={t.remove} onClick={() => setChapters(chapters.filter(x => x.key !== c.key))} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-ink/[0.05] hover:text-ruby"><Icon name="x" size={15} /></button>
+                <button type="button" aria-label={t.up} disabled={i === 0} onClick={() => setChapters(moveChapter(chapters, c.key, -1))} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] disabled:opacity-30"><Icon name="chevronDown" size={15} className="rotate-180" /></button>
+                <button type="button" aria-label={t.down} disabled={i === chapters.length - 1} onClick={() => setChapters(moveChapter(chapters, c.key, 1))} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] disabled:opacity-30"><Icon name="chevronDown" size={15} /></button>
+                <button type="button" aria-label={t.remove} onClick={() => setChapters(chapters.filter(x => x.key !== c.key))} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] hover:text-ruby"><Icon name="x" size={15} /></button>
               </li>
             ))}
           </ul>

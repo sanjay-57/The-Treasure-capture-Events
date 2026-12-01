@@ -124,7 +124,7 @@ export default function Orders() {
               {active && <motion.span layoutId="orders-status-chip" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
               {!active && <span className="absolute inset-0 rounded-full border border-ink/[0.08] bg-white" />}
               <span className="relative whitespace-nowrap">{s === 'all' ? t.allStatus : statusName(s, undefined, lang)}</span>
-              <span className={`relative rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${active ? 'bg-white/15' : s === 'ENQUIRY' && n > 0 ? 'bg-ruby text-white' : 'bg-ink/[0.06] text-ink/50'}`}>{n}</span>
+              <span className={`relative rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${active ? 'bg-white/15' : s === 'ENQUIRY' && n > 0 ? 'bg-ruby text-white' : 'bg-fg/[0.06] text-ink/50'}`}>{n}</span>
             </button>
           )
         })}
@@ -175,7 +175,7 @@ function OrderTable({ orders, workers }: { orders: Order[]; workers: Worker[] })
   const lang = useLang()
   return (
     <div className="overflow-hidden rounded-[22px] border hairline bg-white shadow-[0_1px_2px_rgba(10,10,11,0.04)] sm:rounded-[26px]">
-      <div className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.5fr)_90px_minmax(0,1fr)_20px] gap-4 border-b hairline bg-ink/[0.015] px-6 py-3 lg:grid">
+      <div className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.5fr)_90px_minmax(0,1fr)_20px] gap-4 border-b hairline bg-fg/[0.015] px-6 py-3 lg:grid">
         {[t.colOrder, t.colEvent, t.colDate, t.colStage, t.colCrew, t.colBalance, ''].map((h, i) => (
           <span key={i} className={`t-label text-ink/40 ${i === 5 ? 'text-right' : ''}`}>{h}</span>
         ))}
@@ -195,10 +195,10 @@ function OrderTable({ orders, workers }: { orders: Order[]; workers: Worker[] })
                 exit={{ opacity: 0 }}
                 className="border-b hairline last:border-0"
               >
-                <Link to={`/admin/orders/${o.id}`} className="group block px-4 py-4 transition hover:bg-ink/[0.02] md:px-6 lg:grid lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.5fr)_90px_minmax(0,1fr)_20px] lg:items-center lg:gap-4">
+                <Link to={`/admin/orders/${o.id}`} className="group block px-4 py-4 transition hover:bg-fg/[0.02] md:px-6 lg:grid lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.5fr)_90px_minmax(0,1fr)_20px] lg:items-center lg:gap-4">
                   {/* Client */}
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-[12px] font-semibold ${o.status === 'ENQUIRY' ? 'bg-ruby text-white' : 'bg-ink/[0.05] text-ink/70'}`}>
+                    <span className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-[12px] font-semibold ${o.status === 'ENQUIRY' ? 'bg-ruby text-white' : 'bg-fg/[0.05] text-ink/70'}`}>
                       {initials(o.client.name)}
                       {o.status === 'ENQUIRY' && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-ruby-bright" />}
                     </span>
@@ -283,7 +283,7 @@ function Board({ orders, focus, workers }: { orders: Order[]; focus: OrderStatus
                   setOver(null)
                   setDragId(null)
                 }}
-                className={`flex w-[82vw] max-w-[320px] shrink-0 snap-start flex-col rounded-[24px] p-2 sm:w-[278px] sm:max-w-none transition-all duration-300 ${over === s ? 'bg-ruby-soft ring-2 ring-ruby/30' : 'bg-ink/[0.035]'} ${dim ? 'opacity-45' : ''}`}
+                className={`flex w-[82vw] max-w-[320px] shrink-0 snap-start flex-col rounded-[24px] p-2 sm:w-[278px] sm:max-w-none transition-all duration-300 ${over === s ? 'bg-ruby-soft ring-2 ring-ruby/30' : 'bg-fg/[0.035]'} ${dim ? 'opacity-45' : ''}`}
               >
                 <header className="flex items-center gap-2 px-2.5 pb-2.5 pt-2">
                   <span className={`h-2 w-2 rounded-full ${s === 'ENQUIRY' ? 'bg-ruby-bright' : s === 'DELIVERED' || s === 'BILLED' ? 'bg-ink' : 'bg-ruby'}`} />
@@ -328,7 +328,7 @@ function BoardCard({ o, workers, dragging, onDragStart, onDragEnd, onAdvance }: 
           </div>
           <p className="mt-0.5 truncate text-[12px] text-ink/50">{eventByKey(o.eventType)?.name[lang]} · {districtName(o.district, lang)}</p>
           <div className="mt-3 flex items-center gap-2 text-[11.5px]">
-            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${d !== null && d >= 0 && d <= 7 ? 'bg-ruby-soft text-ruby-deep' : 'bg-ink/[0.04] text-ink/55'}`}>
+            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${d !== null && d >= 0 && d <= 7 ? 'bg-ruby-soft text-ruby-deep' : 'bg-fg/[0.04] text-ink/55'}`}>
               <Icon name="calendar" size={11} />
               {o.date ? formatDate(o.date, lang, { day: 'numeric', month: 'short' }) : AC.tbc[lang]}
             </span>
