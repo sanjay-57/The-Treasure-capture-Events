@@ -1,12 +1,14 @@
 import type { Colourway, InviteTheme } from '../../../lib/invite'
-import { themeStyle, type ThemeStyle } from '../themes'
+import { photoUrl } from '../../../lib/images'
+import { svgUrl, themeStyle, type ThemeStyle } from '../themes'
 
 /*
  * The story invite (layout "story"): an opening ritual (doors, an arch, silk
  * curtains, a gatefold or a sealed envelope) gives way to a scrolling page:
  * invocation and names, scratch-to-reveal date and countdown, the functions on
- * a timeline, the venue, RSVP and a closing blessing. Eleven designs are drawn
- * for it here; every other theme borrows its colours and fonts from
+ * a timeline, the venue, RSVP and a closing blessing. Fourteen designs are drawn
+ * for it here (three of them after the reels of Dec 2026: Ivory Gates, Sandal
+ * Relief and Landmark); every other theme borrows its colours and fonts from
  * `themes.ts` and opens from an envelope.
  *
  * `art` holds optional painted assets (generated outside the app and dropped
@@ -18,6 +20,7 @@ export type OpenerKind = 'doors' | 'arch' | 'curtains' | 'strings' | 'gates' | '
 export type Bloom = 'lotus' | 'rose' | 'marigold' | 'jasmine' | 'bougainvillea' | 'peony'
 export type Finale = 'lanterns' | 'petals' | 'stars' | 'diyas' | 'confetti'
 export type GatePattern = 'lotus' | 'peacock' | 'kolam' | 'none'
+export type EventCards = 'timeline' | 'arches'
 
 export interface StoryArt {
   /** Still of the closed opener, 9:16. Doors and gates are cut down the middle from it. */
@@ -62,6 +65,16 @@ export interface StoryTheme {
   serif: string
   ta: string
   art: StoryArt
+  /** The functions on a timeline (default) or as arched cards. */
+  eventCards?: EventCards
+  /** A photo held still behind the page while the words scroll over it in dark panels. */
+  backdrop?: string
+  /** More photos of the same place; the backdrop moves on to the next as the guest scrolls. The first is `backdrop`. */
+  chapters?: { photo: string; label: { en: string; ta: string } }[]
+  /** Embossed paper: the names pressed into the page, the cards raised off it. */
+  emboss?: boolean
+  /** Names are set at 3.3em; wide display faces need less. */
+  nameScale?: number
 }
 
 /** Painted assets as they arrive: `ASSETS.lotus = { frame: '/invite/lotus/frame.webp' }`. */
@@ -171,11 +184,59 @@ const DRAWN: Partial<Record<InviteTheme, Drawn>> = {
     finale: 'diyas', fx: ['#f0b545', '#ffd98a', '#ff9a3c'],
     script: 'Pinyon Script', serif: 'Cinzel', ta: 'Noto Serif Tamil',
   },
+  // Ivory gates, a quiet page in thin serif; no blooms.
+  editorial: {
+    opener: 'gates', gate: 'none',
+    bg: 'linear-gradient(180deg, #fbf8f1 0%, #f3ede1 100%)', paper: '#fffdf8',
+    ink: '#23201b', muted: 'rgba(35,32,27,0.68)', accent: '#7a5a2b', onAccent: '#fffdf8', line: 'rgba(35,32,27,0.2)', dark: false,
+    shell: ['#efe8da', '#d9cfbb', '#fbf8f1'], trim: '#a98a55', seal: '#a98a55',
+    blooms: [], petal: ['#ffffff', '#f1ece0', '#c9b58a'], leaf: '#8a9a7a',
+    finale: 'petals', fx: ['#e9dfc8', '#ffffff', '#c9b58a'],
+    script: 'Italiana', serif: 'Cormorant Garamond', ta: 'Noto Serif Tamil',
+    eventCards: 'arches', nameScale: 0.82,
+  },
+  // One colour of paper; everything is pressed into it or raised off it.
+  relief: {
+    opener: 'envelope', gate: 'none',
+    bg: `url("${reliefTile()}") center top / 92px 92px, linear-gradient(180deg, #f3e2d8 0%, #ecd5c8 100%)`, paper: '#f1dfd4',
+    ink: '#4a2a22', muted: 'rgba(74,42,34,0.74)', accent: '#8a3b2e', onAccent: '#fff5ee', line: 'rgba(138,59,46,0.22)', dark: false,
+    shell: ['#ecd5c8', '#d9bcab', '#f7e9e0'], trim: '#c79a6a', seal: '#8a3b2e',
+    blooms: [], petal: ['#f7e9e0', '#ecd5c8', '#c79a6a'], leaf: '#b79a86',
+    finale: 'petals', fx: ['#f7e9e0', '#e2c4b4', '#c79a6a'],
+    script: 'Marcellus', serif: 'Marcellus', ta: 'Noto Serif Tamil',
+    eventCards: 'arches', emboss: true, nameScale: 0.74,
+  },
+  // A temple photo stays put while the invitation scrolls over it; further down it gives way to the tank, then the hall.
+  landmark: {
+    opener: 'doors', gate: 'none',
+    bg: 'linear-gradient(180deg, #1a120c 0%, #0d0906 100%)', paper: 'rgba(255,255,255,0.07)',
+    ink: '#fff6e6', muted: 'rgba(255,246,230,0.8)', accent: '#f2c877', onAccent: '#1a120c', line: 'rgba(242,200,119,0.34)', dark: true,
+    shell: ['#5a3214', '#2e180a', '#7d4a22'], trim: '#e8b04a', seal: '#e8b04a',
+    blooms: [], petal: ['#fffaf0', '#f3e7cf', GOLD], leaf: '#4f7a3a',
+    finale: 'diyas', fx: ['#f0b545', '#ffd98a', '#ff9a3c'],
+    script: 'Italiana', serif: 'Cormorant Garamond', ta: 'Noto Serif Tamil',
+    eventCards: 'arches', nameScale: 0.82, backdrop: photoUrl('d_madurai', 1080),
+    chapters: [
+      { photo: photoUrl('d_madurai', 1080), label: { en: 'The gopuram', ta: 'கோபுரம்' } },
+      { photo: photoUrl('t_meenakshi_corridor', 1080), label: { en: 'The temple tank', ta: 'கோயில் குளம்' } },
+      { photo: photoUrl('t_temple_pillars', 1080), label: { en: 'The pillared hall', ta: 'தூண் மண்டபம்' } },
+    ],
+  },
+}
+
+/** A four-petal kolam knot with its pulli, as a relief: a light edge up-left, a shadow down-right. */
+function reliefTile(): string {
+  const knot = 'M46 14C58 14 58 32 46 46C34 60 34 78 46 78C58 78 58 60 46 46C34 32 34 14 46 14ZM14 46C14 34 32 34 46 46C60 58 78 58 78 46C78 34 60 34 46 46C32 58 14 58 14 46Z'
+  const dots = [[0, 0], [92, 0], [0, 92], [92, 92]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3"/>`).join('')
+  const layer = (c: string, o: number, d: number) => `<g transform="translate(${d} ${d})" opacity="${o}"><path d="${knot}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/><g fill="${c}">${dots}</g></g>`
+  return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="92" height="92" viewBox="0 0 92 92">${layer('#ffffff', 0.8, -0.9)}${layer('#7a4030', 0.2, 0.9)}</svg>`)
 }
 
 /** Designs drawn for the story page (the old "3D" set). */
 export const STORY_THEMES = Object.keys(DRAWN) as InviteTheme[]
 export const isStoryTheme = (t: InviteTheme) => t in DRAWN
+/** Designs that sit on a photo keep their own colours; a colourway would not read on it. */
+export const keepsOwnColours = (t: InviteTheme) => !!DRAWN[t]?.backdrop
 
 const FINALE: Record<ThemeStyle['fx'], Finale> = {
   petals: 'petals', twinkle: 'stars', rain: 'stars', sway: 'petals', confetti: 'confetti', float: 'lanterns', none: 'petals',
@@ -222,7 +283,7 @@ const cache = new Map<string, StoryTheme>()
 export function storyTheme(id: InviteTheme, colourway?: Colourway): StoryTheme {
   const key = colourway ? `${id}/${colourway}` : id
   let t = cache.get(key)
-  if (!t) cache.set(key, (t = { ...(DRAWN[id] ?? fromClassic(id)), ...(colourway ? COLOURWAY[colourway].palette : null), id, art: ASSETS[id] ?? {} }))
+  if (!t) cache.set(key, (t = { ...(DRAWN[id] ?? fromClassic(id)), ...(colourway && !keepsOwnColours(id) ? COLOURWAY[colourway].palette : null), id, art: ASSETS[id] ?? {} }))
   return t
 }
 

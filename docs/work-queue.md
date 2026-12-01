@@ -17,12 +17,12 @@ User decisions that shape this queue (2 Dec, ~01:10):
 - [x] Paid tier without a booking: unlock code tied to the customer's phone (`src/lib/inviteUnlock.ts`). Staff make the code at the bottom of `/admin/billing` after the UPI payment arrives. It is a courtesy lock until the server exists.
 - [x] Colourways: ten gradient backgrounds (six light, four deep) any design can wear on its story page; picked in the builder, carried in the link (`g` in the payload). Text contrast measured: ink 7:1 or better, accent 4.5:1 or better.
 
-## Chunk 2 (05:10) — designs from the reels (our own versions, no 3D)
-- [ ] Scratch-to-reveal date card: the story page already has one (see the header comment in `src/pages/invite/story/theme.ts` and `SaveTheDate` in `sections.tsx`). Check it against the reel (gold foil, countdown appears after the scratch) and only polish.
-- [ ] Tamil ceremony event cards: arched cards, "Add to calendar" and "See the route" on each function (from the art-card reel).
-- [ ] New design "Editorial": ivory, gates opener, thin serif (editorial reel).
-- [ ] New design "Relief": embossed single-colour paper, envelope with wax seal (embossed reel).
-- [ ] New design "Landmark": one Tamil Nadu monument photo held still while the words scroll over it (engagement reel, and the Rameswaram reel's photo chapters if time allows).
+## Chunk 2 (05:10) — designs from the reels (our own versions, no 3D) ✅ done 05:20
+- [x] Scratch-to-reveal date card: it was already there with a gold foil. Polished: the countdown and "Add to calendar" now appear only after the scratch (as in the reel), and there is a "tap here to show the date" link and keyboard support for guests who cannot scratch.
+- [x] Tamil ceremony event cards: arched cards with "Add to calendar", "See the route" and "N days to go" on each function. The three new designs use the arches; every older design keeps its timeline and gains the two links on each function. The builder offers Nichayathartham, Nalangu, Mappillai Azhaippu and Reception as one-tap additions (typed in the builder's language).
+- [x] New design **Ivory Gates** (`editorial`, premium): ivory gates, thin serif, no flowers.
+- [x] New design **Sandal Relief** (`relief`, premium): one-colour paper with a kolam pressed in, names pressed into the page, raised cards, envelope with a kumkum wax seal.
+- [x] New design **Landmark** (`landmark`, free): a temple gopuram photo held still while the words scroll over it in dark panels; as the guest scrolls it gives way to the temple tank and then the pillared hall (the Rameswaram reel's chapters), with a "2/3 · The temple tank" chip at the top.
 
 ## Chunk 3 (06:10) — poses and photo QR
 - [ ] Redraw the pose cards in `public/poses/` in the flat, grainy pop-art style (warm cream ground, bold flat shapes, soft grain, no faces).
@@ -38,3 +38,7 @@ User decisions that shape this queue (2 Dec, ~01:10):
 - Chunk 1: the nav shows "Invitations" on the desktop bar only from 1360px wide (the bar is full below that); it is always in the phone menu and footer.
 - Chunk 1: colourways apply to the story page and story card. A classic design's single card, and the 3D scene, keep their own colours (the builder says so).
 - For chunk 2: a new design needs an entry in `FREE_THEMES` or `PREMIUM_THEMES` and `THEME_META` (`src/lib/invite.ts`), a `themeStyle` entry (`src/pages/invite/themes.ts`), and optionally a `DRAWN` entry (`src/pages/invite/story/theme.ts`). Reel notes: `docs/reels-analysis.md`.
+- Chunk 2: found and fixed a fault in the single-card layout of the dark designs (Kanjivaram, Moonlit, Peacock, Temple Doors): dark brown words sat on a dark panel. They now use the design's own light ink. Worth a look when you next open one as a card.
+- Chunk 2: Landmark keeps its own colours (the builder says so); colourways apply to the other two new designs.
+- Chunk 2: Landmark's photos are stock (Unsplash, already in `src/lib/images.ts`: `d_madurai`, `t_meenakshi_corridor`, `t_temple_pillars`). A different monument is a three-line change in `DRAWN.landmark` in `src/pages/invite/story/theme.ts`; other monuments could become more Landmark designs later.
+- Chunk 2: none of this has been seen in a browser (by rule). To look: `/invitations`, pick Landmark, Ivory Gates or Sandal Relief, and add two functions to see the arched cards.

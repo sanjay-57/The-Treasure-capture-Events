@@ -1,7 +1,7 @@
 /*
  * E-invites without a server: the whole invite travels in the URL fragment as
- * base64url JSON, `/i/<theme>#<payload>`. Twenty-nine designs, twelve free
- * and seventeen premium, each in two layouts: the story page (an opening
+ * base64url JSON, `/i/<theme>#<payload>`. Thirty-two designs, thirteen free
+ * and nineteen premium, each in two layouts: the story page (an opening
  * ritual, then a scroll through the day) and the single card (also the PNG).
  * Eleven of them also have a 3D cinematic scene (pages/invite/cinematic).
  * Old links with the retired `gopuram` id open as Lantern Night. When the backend lands, the same page reads
@@ -22,6 +22,7 @@ export const FREE_THEMES = [
   "moonlit",
   "rose",
   "paisley",
+  "landmark",
 ] as const
 
 export const PREMIUM_THEMES = [
@@ -42,6 +43,8 @@ export const PREMIUM_THEMES = [
   "rangoli",
   "emerald",
   "confetti",
+  "editorial",
+  "relief",
 ] as const
 
 export type InviteTheme = typeof FREE_THEMES[number] | typeof PREMIUM_THEMES[number]
@@ -316,6 +319,13 @@ export const mapEmbedUrl = (i: Invite) =>
 export const directionsUrl = (i: Invite) =>
   `https://www.google.com/maps/dir/?api=1&destination=${where(i)}`
 
+/** Directions to one function: its own venue if it has one, else the wedding venue. */
+
+export const eventDirectionsUrl = (i: Invite, e: InviteEvent) =>
+  e.venue && e.venue !== i.venue
+    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.venue)}`
+    : directionsUrl(i)
+
 /** "Add to Google Calendar" for the muhurtham (or another function), three hours long, India time. */
 
 export function calendarUrl(i: Invite, e?: InviteEvent): string {
@@ -486,6 +496,15 @@ export const THEME_META: Record<InviteTheme, {
     swatch: ["#f8f0e0", "#a8791c"],
   },
 
+  landmark: {
+    name: { en: "Landmark", ta: "கோபுரம்" },
+    blurb: {
+      en: "A temple gopuram held still while your words scroll over it; the tank and the pillared hall follow",
+      ta: "கோயில் கோபுரம் பின்னணியில் நிலைக்க, அழைப்பு மேலே நகரும்; பின் குளம், தூண் மண்டபம்",
+    },
+    swatch: ["#1a120c", "#f2c877"],
+  },
+
   lantern: {
     name: { en: "Lantern Night", ta: "லாந்தர் இரவு" },
     blurb: {
@@ -634,6 +653,24 @@ export const THEME_META: Record<InviteTheme, {
       ta: "இளஞ்சிவப்பு, பறக்கும் துகள்கள், வெள்ளை அட்டை",
     },
     swatch: ["#ff3e8a", "#ffe14d"],
+  },
+
+  editorial: {
+    name: { en: "Ivory Gates", ta: "ஐவரி வாயில்" },
+    blurb: {
+      en: "Ivory gates open to a quiet page in thin serif, arched event cards",
+      ta: "ஐவரி வாயில் திறந்து, மெல்லிய எழுத்தில் அமைதியான பக்கம்",
+    },
+    swatch: ["#f6f1e6", "#7a5a2b"],
+  },
+
+  relief: {
+    name: { en: "Sandal Relief", ta: "சந்தனப் புடைப்பு" },
+    blurb: {
+      en: "One-colour embossed paper, a kolam pressed in, a kumkum wax seal",
+      ta: "ஒற்றை நிறப் புடைப்புத் தாள், பதிந்த கோலம், குங்கும முத்திரை",
+    },
+    swatch: ["#f0ddd2", "#8a3b2e"],
   },
 }
 

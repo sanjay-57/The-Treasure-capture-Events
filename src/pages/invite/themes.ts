@@ -611,6 +611,12 @@ const DESIGNS: Record<InviteTheme, () => ThemeStyle> = {
     ink: '#3b2a12', muted: 'rgba(59,42,18,0.62)', accent: '#a8791c', onAccent: '#fffaf0', card: 'rgba(168,121,28,0.07)', line: 'rgba(168,121,28,0.28)',
     name: { family: 'Bodoni Moda', weight: 500, italic: false }, taName: { family: 'Noto Serif Tamil', weight: 600 },
   }),
+  landmark: () => base({
+    base: 'linear-gradient(180deg, #1a120c 0%, #0d0906 100%)', tone: '#1a120c', top: rule('#f2c877', 50), bottom: rule('#f2c877', 50),
+    ink: '#fff6e6', muted: 'rgba(255,246,230,0.72)', accent: '#f2c877', onAccent: '#1a120c', card: 'rgba(255,255,255,0.06)', line: 'rgba(242,200,119,0.32)', dark: true,
+    qr: ['#1a120c', '#fbecd0'], name: { family: 'Italiana', weight: 400, italic: false }, taName: { family: 'Noto Serif Tamil', weight: 600 },
+    fx: 'float', fxColors: ['#ffcf6b', '#ffe9b0'],
+  }),
 
   // Premium
   lantern: () => legacy(lantern(), { portrait: 'oval' }),
@@ -697,6 +703,16 @@ const DESIGNS: Record<InviteTheme, () => ThemeStyle> = {
     ink: '#2a0b4a', muted: 'rgba(42,11,74,0.6)', accent: '#ff3e8a', onAccent: '#ffffff', line: 'rgba(42,11,74,0.18)',
     name: { family: 'Unbounded', weight: 700, italic: false }, taName: { family: 'Catamaran', weight: 800 },
     fx: 'confetti', fxColors: ['#ffe14d', '#38e0ff', '#ffffff', '#7c3aed'], portrait: 'circle',
+  }),
+  editorial: () => base({
+    base: 'linear-gradient(180deg, #fbf8f1 0%, #f3ede1 100%)', tone: '#f6f1e6', texture: 'paper', frame: { inset: 14, lines: 1, color: 'rgba(35,32,27,0.3)' },
+    ink: '#23201b', muted: 'rgba(35,32,27,0.64)', accent: '#7a5a2b', onAccent: '#fffdf8', card: 'rgba(35,32,27,0.04)', line: 'rgba(35,32,27,0.2)',
+    name: { family: 'Italiana', weight: 400, italic: false }, taName: { family: 'Noto Serif Tamil', weight: 500 }, portrait: 'arch',
+  }),
+  relief: () => base({
+    base: '#f0ddd2', tone: '#f0ddd2', texture: 'paper', frame: { inset: 14, lines: 2, color: 'rgba(138,59,46,0.3)' },
+    ink: '#4a2a22', muted: 'rgba(74,42,34,0.7)', accent: '#8a3b2e', onAccent: '#fff5ee', card: 'rgba(138,59,46,0.06)', line: 'rgba(138,59,46,0.26)',
+    name: { family: 'Marcellus', weight: 400, italic: false }, taName: { family: 'Noto Serif Tamil', weight: 600 }, portrait: 'oval',
   }),
 }
 

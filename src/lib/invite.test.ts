@@ -169,6 +169,26 @@ describe('studio JSON-LD', () => {
 
 })
 
+describe('designs from the reels', () => {
+  it('draws Ivory Gates, Sandal Relief and Landmark for the story page', async () => {
+    const { isStoryTheme, keepsOwnColours, storyTheme } = await import('../pages/invite/story/theme')
+    for (const t of ['editorial', 'relief', 'landmark'] as const) {
+      expect(isStoryTheme(t)).toBe(true)
+      expect(storyTheme(t).eventCards).toBe('arches')
+    }
+    expect(storyTheme('relief').emboss).toBe(true)
+    // The photo design ignores colourways: a light palette would not read on the photo.
+    expect(keepsOwnColours('landmark')).toBe(true)
+    expect(storyTheme('landmark', 'dawn').ink).toBe(storyTheme('landmark').ink)
+    expect(storyTheme('editorial', 'dawn').ink).not.toBe(storyTheme('editorial').ink)
+  })
+  it('routes each function to its own venue, and to the wedding venue when it has none', async () => {
+    const { eventDirectionsUrl } = await import('./invite')
+    expect(eventDirectionsUrl(SAMPLE, { name: 'Reception', date: SAMPLE.date, time: '18:00', venue: 'Hotel Park, Madurai' })).toContain('destination=Hotel%20Park%2C%20Madurai')
+    expect(eventDirectionsUrl(SAMPLE, { name: 'Nalangu', date: SAMPLE.date, time: '' })).toBe(directionsUrl(SAMPLE))
+  })
+})
+
 describe('colourways and paid unlock', () => {
   it('carries the colourway in the link and drops unknown ones', async () => {
     const { toColourway } = await import('./invite')

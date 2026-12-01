@@ -53,9 +53,15 @@ export function StoryInvite({ invite, lang, sample = false, size, still = false,
   const [round, setRound] = useState(0)
   const [sheet, setSheet] = useState<'map' | 'cookie' | 'share' | null>(null)
   const [dock, setDock] = useState(false)
+  const [chapter, setChapter] = useState(0)
   const scroller = useRef<HTMLDivElement>(null)
   const { scrollY } = useScroll({ container: scroller })
-  useMotionValueEvent(scrollY, 'change', y => setDock(y > (scroller.current?.clientHeight ?? 600) * 0.7))
+  const photos = card ? [] : th.chapters ?? []
+  useMotionValueEvent(scrollY, 'change', y => {
+    const el = scroller.current
+    setDock(y > (el?.clientHeight ?? 600) * 0.7)
+    if (photos.length > 1 && el) setChapter(Math.min(photos.length - 1, Math.floor((y / Math.max(1, el.scrollHeight - el.clientHeight)) * photos.length)))
+  })
   const t = labels(lang)
   const s = sheetStyle(th)
 
@@ -72,6 +78,7 @@ export function StoryInvite({ invite, lang, sample = false, size, still = false,
   useEffect(() => {
     setOpened(card || reduce)
     setStarted(card || reduce)
+    setChapter(0)
     scroller.current?.scrollTo({ top: 0 })
   }, [invite.theme, card, reduce])
 
@@ -93,6 +100,17 @@ export function StoryInvite({ invite, lang, sample = false, size, still = false,
         className="absolute inset-y-0 left-1/2 -translate-x-1/2 overflow-hidden"
         style={{ width: stageW, containerType: 'size', background: th.bg, color: th.ink, boxShadow: size ? undefined : '0 0 80px rgba(0,0,0,0.5)' }}
       >
+        {/* Landmark: the photo stays put behind the scroller; darker at the top and foot where small words sit on it. */}
+        {th.backdrop && (
+          <>
+            <img src={th.backdrop} alt="" crossOrigin="anonymous" className="absolute inset-0 h-full w-full object-cover" />
+            {/* The later chapters load once the invite is open and fade in over the first. */}
+            {opened && photos.slice(1).map((c, i) => (
+              <img key={c.photo} src={c.photo} alt="" className="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out" style={{ opacity: chapter >= i + 1 ? 1 : 0 }} />
+            ))}
+            <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(12,8,5,0.72) 0%, rgba(12,8,5,0.34) 26%, rgba(12,8,5,0.34) 66%, rgba(12,8,5,0.88) 100%)' }} />
+          </>
+        )}
         <div
           ref={scroller}
           data-lenis-prevent
@@ -171,6 +189,11 @@ export function StoryInvite({ invite, lang, sample = false, size, still = false,
           <header className="absolute inset-x-0 top-0 z-50 flex items-center justify-between px-3 pt-[calc(env(safe-area-inset-top)+10px)]">
             <div className="flex items-center gap-2">
               {sample && <span className="rounded-full border border-white/25 bg-black/45 px-3 py-1 text-[10.5px] uppercase tracking-[0.18em] text-white/85 backdrop-blur-md">{chrome.sample[lang]}</span>}
+              {opened && photos.length > 1 && (
+                <span className="rounded-full border border-white/25 bg-black/45 px-3 py-1 text-[10.5px] uppercase tracking-[0.18em] text-white/85 backdrop-blur-md">
+                  <span className="tabular-nums">{chapter + 1}/{photos.length}</span> · {photos[chapter].label[lang]}
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-2">
               {!card && opened && !reduce && (
@@ -200,7 +223,9 @@ function Card({ th, invite, lang, still }: { th: StoryTheme; invite: Invite; lan
   const p = dateParts(invite.date, lang)
   const live = !still
   const names = invite[lang]
-  const paper = th.dark ? shade(th.shell[1], -0.2) : th.paper.startsWith('rgba') ? '#fffaf2' : th.paper
+  // Dark designs get a deep panel so their light ink reads; a light design wearing a deep colourway has a pale shell, so it is taken much further down.
+  const deep = /^#[0-9a-f]{6}$/i.test(th.shell[1]) && Math.max(...[1, 3, 5].map(i => parseInt(th.shell[1].slice(i, i + 2), 16))) < 110
+  const paper = th.dark ? shade(th.shell[1], deep ? -0.2 : -0.78) : th.paper.startsWith('rgba') ? '#fffaf2' : th.paper
   const enter = (delay: number) => live ? { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { delay, duration: 0.9 } } : {}
   const name = (n: string, delay: number) => (
     <motion.p {...enter(delay)} className={live ? 'st-foil leading-[1.12]' : 'leading-[1.12]'}
@@ -228,24 +253,24 @@ function Card({ th, invite, lang, still }: { th: StoryTheme; invite: Invite; lan
           <Cluster th={th} size="28cqw" corner="bl" seed={4} live={live} delay={0.8} style={{ bottom: '9cqh' }} />
         </>
       )}
-      <div className="absolute inset-[11cqw_14cqw_18cqh] flex flex-col items-center justify-center text-center" style={{ color: th.dark ? '#2a1c10' : th.ink }}>
+      <div className="absolute inset-[11cqw_14cqw_18cqh] flex flex-col items-center justify-center text-center" style={{ color: th.ink }}>
         <motion.div {...enter(0.2)} className="mb-[0.9em]">
-          <Invocation tradition={invite.tradition} lang={lang} color={th.accent} muted={th.dark ? '#6b5a48' : th.muted} serif={th.serif} />
+          <Invocation tradition={invite.tradition} lang={lang} color={th.accent} muted={th.muted} serif={th.serif} />
         </motion.div>
-        <motion.p {...enter(0.35)} className="mb-[0.8em] max-w-[20em] text-[0.82em] leading-snug" style={{ color: th.dark ? '#6b5a48' : th.muted, fontFamily: lang === 'ta' ? undefined : `${th.serif}, serif` }}>
+        <motion.p {...enter(0.35)} className="mb-[0.8em] max-w-[20em] text-[0.82em] leading-snug" style={{ color: th.muted, fontFamily: lang === 'ta' ? undefined : `${th.serif}, serif` }}>
           {chrome.request[lang]}
         </motion.p>
         {name(names[0], 0.5)}
-        <motion.p {...enter(0.7)} style={{ fontFamily: `${th.script}, cursive`, fontSize: '1.8em', color: th.dark ? '#2a1c10' : th.ink }}>&amp;</motion.p>
+        <motion.p {...enter(0.7)} style={{ fontFamily: `${th.script}, cursive`, fontSize: '1.8em', color: th.ink }}>&amp;</motion.p>
         {name(names[1], 0.85)}
-        {invite.parents?.[lang] && <motion.p {...enter(1)} className="mt-[0.6em] max-w-[20em] text-[0.78em] leading-snug" style={{ color: th.dark ? '#6b5a48' : th.muted }}>{invite.parents[lang]}</motion.p>}
+        {invite.parents?.[lang] && <motion.p {...enter(1)} className="mt-[0.6em] max-w-[20em] text-[0.78em] leading-snug" style={{ color: th.muted }}>{invite.parents[lang]}</motion.p>}
         <motion.div {...enter(1.15)} className="mt-[0.9em] flex flex-col items-center gap-[0.35em]">
           <Rule color={th.accent} width="7em" />
           <p className="text-[0.92em] uppercase tracking-[0.2em]" style={{ fontFamily: `${th.serif}, serif` }}>{p.weekday}</p>
           <p className="text-[1.05em] uppercase tracking-[0.16em]" style={{ fontFamily: `${th.serif}, serif`, color: th.accent }}>{p.day} {p.month} {p.year}</p>
           {invite.time && <p className="text-[0.8em]">{chrome.muhurtham[lang]} · {timeLabel(invite.time, lang)}</p>}
           <p className="mt-[0.3em] text-[0.92em] font-semibold" style={{ fontFamily: `${th.serif}, serif` }}>{invite.venue}</p>
-          {invite.address && <p className="max-w-[20em] text-[0.74em] leading-snug" style={{ color: th.dark ? '#6b5a48' : th.muted }}>{invite.address}</p>}
+          {invite.address && <p className="max-w-[20em] text-[0.74em] leading-snug" style={{ color: th.muted }}>{invite.address}</p>}
         </motion.div>
       </div>
       {still && (
@@ -273,6 +298,12 @@ export function StoryThumb({ theme, initials }: { theme: Invite['theme']; initia
   return (
     <span className="absolute inset-0 overflow-hidden" style={{ background: th.bg, containerType: 'size' }}>
       <span className="absolute inset-0" style={face[th.opener]} />
+      {th.backdrop && (
+        <>
+          <img src={th.backdrop.replace('w=1080', 'w=240')} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <span className="absolute inset-0 bg-black/30" />
+        </>
+      )}
       {th.opener === 'envelope' && <span className="absolute inset-x-0 top-0 h-[55%]" style={{ background: `linear-gradient(180deg, ${light}, ${base})`, clipPath: 'polygon(0 0, 100% 0, 50% 100%)', filter: 'brightness(1.08)' }} />}
       <Cluster th={th} size="62cqw" corner="tl" seed={2} live={false} />
       <span className="absolute left-1/2 top-1/2 flex h-[34cqw] w-[34cqw] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full"

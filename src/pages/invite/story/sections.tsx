@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react'
 import { Icon, type IconName } from '../../../components/Icon'
 import type { Lang } from '../../../lib/i18n'
 import {
-  calendarUrl, countdown, dateParts, directionsUrl, inviteDay, isPremium, rsvpUrl, timeLabel,
+  calendarUrl, countdown, dateParts, directionsUrl, eventDirectionsUrl, inviteDay, isPremium, rsvpUrl, timeLabel,
   type Invite, type InviteEvent,
 } from '../../../lib/invite'
 import { coupleUrl } from '../caricature'
@@ -28,6 +28,9 @@ const copy = {
   story: { en: 'Our story', ta: 'எங்கள் கதை' },
   save: { en: 'Save the date', ta: 'நாளைக் குறித்துக்கொள்ளுங்கள்' },
   scratch: { en: 'Scratch to reveal', ta: 'தேய்த்துப் பாருங்கள்' },
+  tapReveal: { en: 'or tap here to show the date', ta: 'அல்லது இங்கே தொட்டுப் பாருங்கள்' },
+  route: { en: 'See the route', ta: 'வழியைப் பார்க்க' },
+  today: { en: 'Today', ta: 'இன்று' },
   countdown: { en: 'Counting down to forever', ta: 'நாள் எண்ணிக்கை' },
   units: { en: ['Days', 'Hours', 'Mins', 'Secs'], ta: ['நாள்', 'மணி', 'நிமி', 'விநா'] },
   married: { en: 'Just married!', ta: 'திருமணம் இனிதே நடந்தது!' },
@@ -72,7 +75,23 @@ function Heading({ th, children }: { th: StoryTheme; children: ReactNode }) {
   )
 }
 
+/** A card's paper: flat with a hairline on most designs, raised off the page on embossed paper. */
+function paper(th: StoryTheme, edge = th.line): CSSProperties {
+  if (th.emboss) return { background: th.paper, boxShadow: '-0.3em -0.3em 0.7em rgba(255,255,255,0.72), 0.35em 0.4em 0.9em rgba(110,60,40,0.2)' }
+  return { background: th.paper, border: `1px solid ${edge}` }
+}
+
+/** Over a photo, words sit in a dark panel so they read whatever is behind them. */
+const panel = (th: StoryTheme): CSSProperties => ({ background: 'rgba(14,10,7,0.72)', border: `1px solid ${th.line}` })
+
 function Section({ th, children, className = '', style }: { th: StoryTheme; children: ReactNode; className?: string; style?: CSSProperties }) {
+  if (th.backdrop) {
+    return (
+      <section className={`relative px-[0.9em] py-[2.4em] ${className}`} style={style}>
+        <div className="rounded-[1.4em] px-[0.9em] py-[2.2em]" style={panel(th)}>{children}</div>
+      </section>
+    )
+  }
   return (
     <section className={`relative px-[1.6em] py-[3.2em] ${className}`} style={style}>
       {children}
@@ -95,10 +114,14 @@ function Button({ th, href, onClick, icon, children, ghost = false }: { th: Stor
 /** Names in a moving foil, revealed left to right like ink. */
 function Name({ th, children, delay }: { th: StoryTheme; children: string; delay: number }) {
   const foil = `linear-gradient(100deg, ${th.accent} 0%, ${shade(th.accent, 0.45)} 22%, ${th.accent} 40%, ${shade(th.accent, -0.2)} 70%, ${th.accent} 100%)`
+  // Embossed paper has no foil: the name is pressed in, lit from above.
+  const look: CSSProperties = th.emboss
+    ? { color: th.accent, textShadow: '0 0.035em 0 rgba(255,255,255,0.85), 0 -0.02em 0.03em rgba(74,42,34,0.4)' }
+    : { backgroundImage: foil, backgroundSize: '220% 100%', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', filter: th.dark ? 'drop-shadow(0 2px 10px rgba(0,0,0,0.5))' : undefined }
   return (
     <motion.span
-      className="st-foil block px-[0.2em] leading-[1.15]"
-      style={{ fontFamily: `${th.script}, ${th.ta}, cursive`, fontSize: '3.3em', backgroundImage: foil, backgroundSize: '220% 100%', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', filter: th.dark ? 'drop-shadow(0 2px 10px rgba(0,0,0,0.5))' : undefined }}
+      className={`${th.emboss ? '' : 'st-foil '}block max-w-full px-[0.2em] leading-[1.15] [overflow-wrap:anywhere]`}
+      style={{ fontFamily: `${th.script}, ${th.ta}, cursive`, fontSize: `${3.3 * (th.nameScale ?? 1)}em`, ...look }}
       initial={{ clipPath: 'inset(0 100% 0 0)', opacity: 0 }}
       animate={{ clipPath: 'inset(0 0% 0 0)', opacity: 1 }}
       transition={{ duration: 1.6, delay, ease: [0.5, 0, 0.2, 1] }}
@@ -127,7 +150,7 @@ export function Hero({ th, invite, lang, play }: { th: StoryTheme; invite: Invit
         </>
       ) : null}
       {play && (
-        <div className="relative flex flex-col items-center">
+        <div className={`relative flex max-w-full flex-col items-center ${th.backdrop ? 'rounded-[1.4em] px-[1.1em] py-[2em]' : ''}`} style={th.backdrop ? panel(th) : undefined}>
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: d }} className="mb-[1.4em]">
             <Invocation tradition={invite.tradition} lang={lang} color={th.accent} muted={th.muted} serif={th.serif} />
           </motion.div>
@@ -248,6 +271,8 @@ function Scratch({ th, label, onDone }: { th: StoryTheme; label: string; onDone:
     <canvas
       ref={ref}
       className="absolute inset-0 h-full w-full touch-none cursor-grab rounded-[inherit]"
+      role="button" tabIndex={0} aria-label={label}
+      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onDone() } }}
       onPointerDown={e => { drawing.current = true; e.currentTarget.setPointerCapture(e.pointerId); scratch(e) }}
       onPointerMove={scratch}
       onPointerUp={() => { drawing.current = false }}
@@ -304,7 +329,7 @@ export function SaveTheDate({ th, invite, lang, still }: { th: StoryTheme; invit
     <Section th={th}>
       <Heading th={th}>{copy.save[lang]}</Heading>
       <Reveal className="relative mx-auto w-[78%]">
-        <div className="relative overflow-hidden rounded-[1.2em] px-[1em] py-[1.4em] text-center" style={{ background: th.paper, border: `1px solid ${th.line}`, boxShadow: '0 20px 40px -24px rgba(0,0,0,0.45)' }}>
+        <div className="relative overflow-hidden rounded-[1.2em] px-[1em] py-[1.4em] text-center" style={{ boxShadow: '0 20px 40px -24px rgba(0,0,0,0.45)', ...paper(th) }}>
           <p className="text-[0.78em] uppercase tracking-[0.26em]" style={{ color: th.muted }}>{p.weekday} · {p.month}</p>
           <p className="my-[0.1em] text-[4.2em] leading-none" style={{ fontFamily: `${th.serif}, serif`, color: th.accent }}>{p.day}</p>
           <p className="text-[0.95em] tracking-[0.3em]" style={{ color: th.ink }}>{p.year}</p>
@@ -319,13 +344,20 @@ export function SaveTheDate({ th, invite, lang, still }: { th: StoryTheme; invit
         </div>
         {burst && <Burst colors={th.fx} />}
       </Reveal>
+      {!shown && (
+        <p className="mt-[0.6em] text-center">
+          <button type="button" onClick={reveal} className="min-h-11 px-[1em] text-[0.74em] underline underline-offset-4 cursor-pointer" style={{ color: th.muted }}>{copy.tapReveal[lang]}</button>
+        </p>
+      )}
 
-      <Reveal delay={0.1} className="mt-[2.2em] text-center">
+      {/* The countdown and the calendar button wait for the scratch, so the date stays a surprise. */}
+      {shown && (
+      <motion.div className="mt-[2.2em] text-center" initial={still ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: still ? 0 : 0.35, ease: EASE }}>
         <p className="mb-[0.8em] text-[0.74em] uppercase tracking-[0.28em]" style={{ color: th.muted }}>{cd.done ? copy.married[lang] : copy.countdown[lang]}</p>
         {!cd.done && (
           <div className="mx-auto grid max-w-[20em] grid-cols-4 gap-[0.5em]">
             {[cd.days, cd.hours, cd.minutes, cd.seconds].map((n, i) => (
-              <div key={i} className="rounded-[0.8em] py-[0.6em]" style={{ background: th.paper, border: `1px solid ${th.line}` }}>
+              <div key={i} className="rounded-[0.8em] py-[0.6em]" style={paper(th)}>
                 <div className="text-[1.7em] leading-none" style={{ fontFamily: `${th.serif}, serif`, color: th.ink }}>{i === 0 ? <span className="tabular-nums">{n}</span> : <Flip value={n} />}</div>
                 <div className="mt-[0.3em] text-[0.6em] uppercase tracking-[0.18em]" style={{ color: th.muted }}>{copy.units[lang][i]}</div>
               </div>
@@ -333,12 +365,52 @@ export function SaveTheDate({ th, invite, lang, still }: { th: StoryTheme; invit
           </div>
         )}
         <div className="mt-[1.4em]"><Button th={th} href={calendarUrl(invite)} icon="calendar" ghost>{copy.calendar[lang]}</Button></div>
-      </Reveal>
+      </motion.div>
+      )}
     </Section>
   )
 }
 
 // ─── Events timeline ────────────────────────────────────────────────────────
+
+/** Whole days until a function (India time); null once it has passed. */
+function daysTo(date: string): number | null {
+  const t = new Date(`${date}T00:00:00+05:30`).getTime()
+  if (Number.isNaN(t)) return null
+  const n = Math.ceil((t - Date.now()) / 86_400_000)
+  return n >= 0 ? n : null
+}
+
+const daysLabel = (n: number, lang: Lang) =>
+  n === 0 ? copy.today[lang] : lang === 'ta' ? `இன்னும் ${n} ${n === 1 ? 'நாள்' : 'நாட்கள்'}` : `${n} ${n === 1 ? 'day' : 'days'} to go`
+
+/** Each function carries its own "Add to calendar" and "See the route". */
+function EventLinks({ th, invite, lang, e, main, center = false }: { th: StoryTheme; invite: Invite; lang: Lang; e: InviteEvent; main: boolean; center?: boolean }) {
+  const cls = 'inline-flex min-h-11 items-center gap-[0.35em] text-[0.76em] font-semibold underline-offset-4 hover:underline'
+  return (
+    <div className={`flex flex-wrap gap-x-[1.2em] ${center ? 'justify-center' : ''}`}>
+      <a href={calendarUrl(invite, main ? undefined : e)} target="_blank" rel="noreferrer" className={cls} style={{ color: th.accent }}><Icon name="calendar" size={14} />{copy.calendar[lang]}</a>
+      <a href={main ? directionsUrl(invite) : eventDirectionsUrl(invite, e)} target="_blank" rel="noreferrer" className={cls} style={{ color: th.accent }}><Icon name="mapPin" size={14} />{copy.route[lang]}</a>
+    </div>
+  )
+}
+
+/** An arch-topped card for one function, in the manner of a painted ceremony card. */
+function ArchCard({ th, invite, lang, e, main }: { th: StoryTheme; invite: Invite; lang: Lang; e: InviteEvent; main: boolean }) {
+  const n = daysTo(e.date)
+  return (
+    <div className="relative w-[16em] max-w-full px-[1.2em] pb-[0.7em] pt-[3.2em] text-center" style={{ borderRadius: '8em 8em 1.1em 1.1em', ...paper(th, main ? th.accent : th.line) }}>
+      {!th.emboss && <div className="pointer-events-none absolute inset-[0.4em]" style={{ borderRadius: '7.6em 7.6em 0.8em 0.8em', border: `1px solid ${th.line}` }} />}
+      <span className="mx-auto mb-[0.9em] block h-[0.55em] w-[0.55em] rotate-45" style={{ background: th.accent }} />
+      <p className="text-[1.4em] leading-tight" style={{ fontFamily: `${th.serif}, ${th.ta}, serif`, color: main ? th.accent : th.ink }}>{e.name}</p>
+      <p className="mt-[0.5em] text-[0.86em]" style={{ color: th.ink }}>{inviteDay(e.date, lang)}</p>
+      {e.time && <p className="text-[0.86em]" style={{ color: th.muted }}>{timeLabel(e.time, lang)}</p>}
+      {e.venue && <p className="mx-auto mt-[0.2em] max-w-[13em] text-[0.8em] leading-snug" style={{ color: th.muted }}>{e.venue}</p>}
+      {n !== null && <p className="mt-[0.8em] inline-block rounded-full px-[0.9em] py-[0.3em] text-[0.68em] font-semibold uppercase tracking-[0.14em]" style={{ background: th.line, color: th.ink }}>{daysLabel(n, lang)}</p>}
+      <div className="relative mt-[0.3em]"><EventLinks th={th} invite={invite} lang={lang} e={e} main={main} center /></div>
+    </div>
+  )
+}
 
 export function Events({ th, invite, lang }: { th: StoryTheme; invite: Invite; lang: Lang }) {
   const root = useContext(ScrollRoot)
@@ -348,6 +420,20 @@ export function Events({ th, invite, lang }: { th: StoryTheme; invite: Invite; l
   const main: InviteEvent = { name: copy.muhurtham[lang], date: invite.date, time: invite.time, venue: invite.venue }
   const list = [...(invite.events ?? []), main].sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))
   if (list.length < 2) return null
+  if (th.eventCards === 'arches') {
+    return (
+      <Section th={th}>
+        <Heading th={th}>{copy.events[lang]}</Heading>
+        <div className="flex flex-col items-center gap-[1.5em]">
+          {list.map((e, i) => (
+            <Reveal key={i} delay={0.05} y={20} className="flex max-w-full justify-center">
+              <ArchCard th={th} invite={invite} lang={lang} e={e} main={e === main} />
+            </Reveal>
+          ))}
+        </div>
+      </Section>
+    )
+  }
   return (
     <Section th={th}>
       <Heading th={th}>{copy.events[lang]}</Heading>
@@ -359,10 +445,11 @@ export function Events({ th, invite, lang }: { th: StoryTheme; invite: Invite; l
             <span className="absolute -left-[2.2em] top-[0.9em] flex h-[1.5em] w-[1.5em] items-center justify-center rounded-full" style={{ background: th.accent, boxShadow: `0 0 0 4px ${th.dark ? '#00000055' : '#ffffffaa'}` }}>
               <span className="h-[0.45em] w-[0.45em] rotate-45" style={{ background: th.onAccent }} />
             </span>
-            <div className="rounded-[1em] px-[1.1em] py-[0.9em]" style={{ background: th.paper, border: `1px solid ${e === main ? th.accent : th.line}` }}>
+            <div className="rounded-[1em] px-[1.1em] pb-[0.2em] pt-[0.9em]" style={paper(th, e === main ? th.accent : th.line)}>
               <p className="text-[1.05em]" style={{ fontFamily: `${th.serif}, serif`, color: e === main ? th.accent : th.ink }}>{e.name}</p>
               <p className="mt-[0.2em] text-[0.8em]" style={{ color: th.muted }}>{inviteDay(e.date, lang)}{e.time ? ` · ${timeLabel(e.time, lang)}` : ''}</p>
               {e.venue && <p className="text-[0.8em]" style={{ color: th.muted }}>{e.venue}</p>}
+              <EventLinks th={th} invite={invite} lang={lang} e={e} main={e === main} />
             </div>
           </Reveal>
         ))}
@@ -430,7 +517,7 @@ export function Rsvp({ th, invite, lang }: { th: StoryTheme; invite: Invite; lan
   return (
     <Section th={th} className="text-center">
       <Reveal>
-        <div className="relative mx-auto max-w-[22em] overflow-hidden rounded-[1.4em] px-[1.4em] py-[2em]" style={{ background: th.paper, border: `1px solid ${th.line}` }}>
+        <div className="relative mx-auto max-w-[22em] overflow-hidden rounded-[1.4em] px-[1.4em] py-[2em]" style={paper(th)}>
           <div className="pointer-events-none absolute -right-[2em] -top-[2em] opacity-40"><Kolam color={th.accent} size="9em" draw={false} /></div>
           <p className="relative text-[1.9em]" style={{ fontFamily: `${th.script}, ${th.ta}, cursive`, color: th.accent }}>{copy.rsvpTitle[lang]}</p>
           <p className="relative mx-auto mt-[0.6em] max-w-[18em] text-[0.84em] leading-relaxed" style={{ color: th.muted }}>{copy.rsvpLine[lang]}</p>
@@ -450,7 +537,7 @@ export function Finale({ th, invite, lang, onShare, onFortune }: { th: StoryThem
       <motion.div className="pointer-events-none absolute inset-0" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, amount: 0.3, root: root ?? undefined }} transition={{ duration: 1.2 }}>
         <FinaleSky th={th} />
       </motion.div>
-      <Reveal className="relative">
+      <Reveal className={`relative ${th.backdrop ? 'rounded-[1.4em] px-[1.1em] py-[1.8em]' : ''}`} style={th.backdrop ? panel(th) : undefined}>
         <p className="text-[0.74em] uppercase tracking-[0.3em]" style={{ color: th.muted }}>{copy.blessing[lang]}</p>
         <p className="mt-[0.4em] text-[2.6em] leading-tight" style={{ fontFamily: `${th.script}, ${th.ta}, cursive`, color: th.accent }}>{invite[lang][0]} &amp; {invite[lang][1]}</p>
         {invite.parents?.[lang] && <p className="mx-auto mt-[0.8em] max-w-[22em] text-[0.8em] leading-relaxed" style={{ color: th.muted }}>{invite.parents[lang]}</p>}

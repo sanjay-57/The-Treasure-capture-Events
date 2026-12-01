@@ -144,6 +144,8 @@ export function Cluster({ th, size, corner, seed = 1, live = true, delay = 0, st
     { x: 120, y: 30, l: 44, a: -12 }, { x: 30, y: 120, l: 44, a: 102 }, { x: 96, y: 92, l: 40, a: 46 },
   ]
   const pos: CSSProperties = { [corner[0] === 't' ? 'top' : 'bottom']: 0, [corner[1] === 'l' ? 'left' : 'right']: 0 }
+  // A design without blooms (plain paper, a photo) has no corner pieces.
+  if (!th.blooms.length) return null
   return (
     <svg
       viewBox="0 0 200 200" aria-hidden="true"

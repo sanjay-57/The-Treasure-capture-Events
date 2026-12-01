@@ -7,7 +7,7 @@ import { ShareSheet } from '../pages/invite/ShareSheet'
 import { ensureFonts, themeFonts, themeStyle } from '../pages/invite/themes'
 import { coupleUrl } from '../pages/invite/caricature'
 import { CINEMATIC_META, isCinematicTheme } from '../pages/invite/cinematic/types'
-import { COLOURWAY, isStoryTheme } from '../pages/invite/story/theme'
+import { COLOURWAY, isStoryTheme, keepsOwnColours } from '../pages/invite/story/theme'
 import { geminiCaricature, hasGemini } from '../lib/gemini'
 import { formatINR, useLang, useT, type Lang } from '../lib/i18n'
 import { toast } from '../lib/ui'
@@ -45,6 +45,7 @@ const copy = {
   colours: { en: 'Background colours', ta: 'பின்னணி நிறங்கள்' },
   coloursOwn: { en: 'As designed', ta: 'வடிவத்தின் நிறம்' },
   coloursHint: { en: 'Any design can wear these. The opening, flowers and lettering stay the design’s own.', ta: 'எந்த வடிவத்துக்கும் இவை பொருந்தும். திறப்பு, மலர்கள், எழுத்து வடிவம் அப்படியே இருக்கும்.' },
+  coloursPhoto: { en: 'This design sits on a photo and keeps its own colours.', ta: 'இந்த வடிவம் ஒரு புகைப்படத்தின் மேல் அமைகிறது; தன் நிறத்திலேயே இருக்கும்.' },
   coloursCard: { en: 'This design’s single card keeps its own colours. Choose “Story” to change them.', ta: 'இந்த வடிவத்தின் ஒற்றை அட்டை தன் நிறத்திலேயே இருக்கும். நிறம் மாற்ற “கதை” தேர்வு செய்யுங்கள்.' },
   tradition: { en: 'Invocation at the top', ta: 'மேலே வரும் வாழ்த்து' },
   tradHindu: { en: 'Pillaiyar / Ganesha', ta: 'பிள்ளையார் சுழி' },
@@ -54,7 +55,7 @@ const copy = {
   story: { en: 'Our story (optional, a line or two)', ta: 'எங்கள் கதை (விருப்பம், ஓரிரு வரிகள்)' },
   storyPh: { en: 'Met at a cousin’s wedding in Madurai, and never stopped talking since…', ta: 'மதுரையில் ஒரு உறவினர் திருமணத்தில் சந்தித்தோம்…' },
   events: { en: 'Other functions (optional)', ta: 'மற்ற நிகழ்வுகள் (விருப்பம்)' },
-  eventsLead: { en: 'Nichayathartham, Mehendi, Sangeet, Reception… Guests see them on a timeline with the muhurtham.', ta: 'நிச்சயதார்த்தம், மெஹந்தி, வரவேற்பு… முகூர்த்தத்துடன் காலவரிசையில் தெரியும்.' },
+  eventsLead: { en: 'Nichayathartham, Nalangu, Reception… Guests see each one with the muhurtham, with its own "Add to calendar" and "See the route".', ta: 'நிச்சயதார்த்தம், நலங்கு, வரவேற்பு… ஒவ்வொன்றும் முகூர்த்தத்துடன் தெரியும்; நாட்காட்டியில் சேர்க்கவும் வழி பார்க்கவும் முடியும்.' },
   eventName: { en: 'Function', ta: 'நிகழ்வு' },
   eventVenue: { en: 'Venue (if different)', ta: 'இடம் (வேறு என்றால்)' },
   addEvent: { en: 'Add a function', ta: 'நிகழ்வைச் சேர்' },
@@ -119,6 +120,14 @@ const copy = {
   groom: { en: 'Groom', ta: 'மணமகன்' },
   yourVenue: { en: 'Your venue', ta: 'உங்கள் மண்டபம்' },
 }
+
+/** Tamil wedding functions offered as one-tap additions; the couple can still type any name. */
+const CEREMONIES = [
+  { en: 'Nichayathartham', ta: 'நிச்சயதார்த்தம்' },
+  { en: 'Nalangu', ta: 'நலங்கு' },
+  { en: 'Mappillai Azhaippu', ta: 'மாப்பிள்ளை அழைப்பு' },
+  { en: 'Reception', ta: 'வரவேற்பு' },
+]
 
 const ART_MAX = 640
 
@@ -341,7 +350,9 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
           </div>
           <div className="mt-5">
             <p className="t-label mb-2 text-ink/55">{t.colours}</p>
-            {d.layout === 'cinematic' || (d.layout === 'card' && !isStoryTheme(d.theme)) ? (
+            {keepsOwnColours(d.theme) ? (
+              <p className="text-[12px] leading-relaxed text-ink/50">{t.coloursPhoto}</p>
+            ) : d.layout === 'cinematic' || (d.layout === 'card' && !isStoryTheme(d.theme)) ? (
               <p className="text-[12px] leading-relaxed text-ink/50">{t.coloursCard}</p>
             ) : (
               <>
@@ -426,10 +437,18 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
               })}
             </div>
             {d.events.length < 6 && (
-              <button type="button" onClick={() => set('events', [...d.events, { name: '', date: d.date, time: '', venue: '' }])}
-                className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-dashed border-ink/25 px-4 text-[12.5px] font-medium text-ink/70 hover:border-ink/45 cursor-pointer">
-                <Icon name="plus" size={14} /> {t.addEvent}
-              </button>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {CEREMONIES.filter(c => !d.events.some(e => e.name === c.en || e.name === c.ta)).map(c => (
+                  <button key={c.en} type="button" onClick={() => set('events', [...d.events, { name: c[lang], date: d.date, time: '', venue: '' }])}
+                    className="inline-flex min-h-9 items-center gap-1 rounded-full border border-ink/15 bg-white px-3 text-[12.5px] font-medium text-ink/70 hover:border-ink/40 cursor-pointer">
+                    <Icon name="plus" size={13} /> {c[lang]}
+                  </button>
+                ))}
+                <button type="button" onClick={() => set('events', [...d.events, { name: '', date: d.date, time: '', venue: '' }])}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-dashed border-ink/25 px-4 text-[12.5px] font-medium text-ink/70 hover:border-ink/45 cursor-pointer">
+                  <Icon name="plus" size={14} /> {t.addEvent}
+                </button>
+              </div>
             )}
           </div>
         </Section>

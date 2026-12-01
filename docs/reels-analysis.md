@@ -1,7 +1,7 @@
 # Instagram reels: what they show and where they fit
 
 Sent by the user on 2 Dec 2026. Frames pulled with yt-dlp + ffmpeg; captions from the post. These are references: we build **our own** versions, never copies of another studio's design or art.
-Status: analysed, nothing built yet. Items under "Needs permission" wait for the user's go.
+Status (2 Dec, 05:20): built without 3D, as our own versions: scratch card polish, ceremony event cards, and the designs Ivory Gates (editorial reel), Sandal Relief (embossed reel) and Landmark (engagement and Rameswaram reels). The 3D temple walk-through is not built (the user chose no 3D). Art QR is approved and queued; the other items under "Needs permission" were declined or wait for the user's go.
 
 ## Invitation designs (build as new themes or modules)
 
