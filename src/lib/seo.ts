@@ -12,7 +12,7 @@ import { STORIES } from './gallery.ts'
 export const SITE_URL = 'https://treasurecaptureevents.in'
 
 /** Public, crawlable routes. Booking steps, dashboards, admin and invites stay out. */
-export const PUBLIC_ROUTES = ['/', '/gallery', '/services', '/about', '/contact', '/book', '/terms', '/privacy', '/photography']
+export const PUBLIC_ROUTES = ['/', '/gallery', '/services', '/invitations', '/about', '/contact', '/book', '/terms', '/privacy', '/photography']
 /** The photographer product's public pages (src/saas/studio/Landing.tsx, ServicePage.tsx). */
 export const PHOTOGRAPHER_ROUTES = ['/for-photographers', '/for-photographers/gallery', '/for-photographers/storage', '/for-photographers/poses']
 

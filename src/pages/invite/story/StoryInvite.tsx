@@ -44,7 +44,7 @@ export interface StoryProps {
 }
 
 export function StoryInvite({ invite, lang, sample = false, size, still = false, art, share, onReady }: StoryProps) {
-  const th = storyTheme(invite.theme)
+  const th = storyTheme(invite.theme, invite.colourway)
   const reduce = !!useReducedMotion()
   const card = still || invite.layout === 'card'
   const [opened, setOpened] = useState(card || reduce)

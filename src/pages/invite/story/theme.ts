@@ -1,4 +1,4 @@
-import type { InviteTheme } from '../../../lib/invite'
+import type { Colourway, InviteTheme } from '../../../lib/invite'
 import { themeStyle, type ThemeStyle } from '../themes'
 
 /*
@@ -195,11 +195,34 @@ function fromClassic(id: InviteTheme): Drawn {
   }
 }
 
-const cache = new Map<InviteTheme, StoryTheme>()
+type Palette = Pick<StoryTheme, 'bg' | 'paper' | 'ink' | 'muted' | 'accent' | 'onAccent' | 'line' | 'dark'>
+const light = (bg: string, ink: string, accent: string): Palette => ({ bg, paper: 'rgba(255,255,255,0.62)', ink, muted: `${ink}a8`, accent, onAccent: '#ffffff', line: `${accent}47`, dark: false })
+const deep = (bg: string, ink: string, accent: string, onAccent: string): Palette => ({ bg, paper: 'rgba(255,255,255,0.07)', ink, muted: `${ink}b8`, accent, onAccent, line: `${accent}59`, dark: true })
 
-export function storyTheme(id: InviteTheme): StoryTheme {
-  let t = cache.get(id)
-  if (!t) cache.set(id, (t = { ...(DRAWN[id] ?? fromClassic(id)), id, art: ASSETS[id] ?? {} }))
+/**
+ * Colourways: a gradient background with text colours that read on it (ink at 7:1 or better,
+ * accent at 4.5:1). A design keeps its opener, blooms and fonts and wears these colours on the page.
+ */
+export const COLOURWAY: Record<Colourway, { name: { en: string; ta: string }; palette: Palette }> = {
+  dawn: { name: { en: 'Dawn', ta: 'விடியல்' }, palette: light('linear-gradient(180deg, #fff1e6 0%, #ffd9d0 48%, #e9d5f2 100%)', '#4a1f3a', '#a8355f') },
+  sandal: { name: { en: 'Sandal', ta: 'சந்தனம்' }, palette: light('linear-gradient(180deg, #fbf1dc 0%, #f1dcb4 60%, #e7c890 100%)', '#45280f', '#7d430b') },
+  rosewater: { name: { en: 'Rosewater', ta: 'பன்னீர்' }, palette: light('linear-gradient(160deg, #fff5f5 0%, #fbdfe4 55%, #f4c6d0 100%)', '#5b1830', '#a02549') },
+  jasmine: { name: { en: 'Jasmine', ta: 'மல்லிகை' }, palette: light('linear-gradient(180deg, #fbfcf2 0%, #eef3d8 55%, #dbe7bd 100%)', '#23371b', '#3a631d') },
+  mint: { name: { en: 'Mint', ta: 'புதினா' }, palette: light('linear-gradient(165deg, #f0fbf6 0%, #cfeee2 55%, #a9dccd 100%)', '#0f3b33', '#0c5c4d') },
+  sky: { name: { en: 'Sky', ta: 'வானம்' }, palette: light('linear-gradient(180deg, #f2f8ff 0%, #d7e8fb 55%, #bcd3f3 100%)', '#14294d', '#1f4c96') },
+  kumkum: { name: { en: 'Kumkum', ta: 'குங்குமம்' }, palette: deep('radial-gradient(120% 70% at 50% 0%, #a3122f 0%, #6d0a22 55%, #3d0513 100%)', '#fff0e0', '#f2c46a', '#3d0513') },
+  peacock: { name: { en: 'Peacock', ta: 'மயில்' }, palette: deep('linear-gradient(170deg, #0e5a63 0%, #0b3f55 50%, #132a4f 100%)', '#eafaf6', '#f0c060', '#0b2a3a') },
+  plum: { name: { en: 'Plum', ta: 'நாவல்' }, palette: deep('linear-gradient(170deg, #5a2260 0%, #3d174e 55%, #24103a 100%)', '#f8ecff', '#f1b6d8', '#3d174e') },
+  midnight: { name: { en: 'Midnight', ta: 'நள்ளிரவு' }, palette: deep('radial-gradient(120% 80% at 50% 0%, #1f2d5c 0%, #101a3c 55%, #070b1e 100%)', '#eef2ff', '#e8c77a', '#101a3c') },
+}
+
+const cache = new Map<string, StoryTheme>()
+
+/** The design as drawn, or wearing one of the colourways. */
+export function storyTheme(id: InviteTheme, colourway?: Colourway): StoryTheme {
+  const key = colourway ? `${id}/${colourway}` : id
+  let t = cache.get(key)
+  if (!t) cache.set(key, (t = { ...(DRAWN[id] ?? fromClassic(id)), ...(colourway ? COLOURWAY[colourway].palette : null), id, art: ASSETS[id] ?? {} }))
   return t
 }
 

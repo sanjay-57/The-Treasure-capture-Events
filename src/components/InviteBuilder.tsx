@@ -7,12 +7,13 @@ import { ShareSheet } from '../pages/invite/ShareSheet'
 import { ensureFonts, themeFonts, themeStyle } from '../pages/invite/themes'
 import { coupleUrl } from '../pages/invite/caricature'
 import { CINEMATIC_META, isCinematicTheme } from '../pages/invite/cinematic/types'
+import { COLOURWAY, isStoryTheme } from '../pages/invite/story/theme'
 import { geminiCaricature, hasGemini } from '../lib/gemini'
 import { formatINR, useLang, useT, type Lang } from '../lib/i18n'
 import { toast } from '../lib/ui'
 import { usePrices } from '../lib/store'
 import {
-  BLANK_DRAFT, FREE_THEMES, PREMIUM_INVITE_ITEM, PREMIUM_THEMES, THEME_META, draftMissing, draftToInvite, invitePath, isPremium, parseLatLng, themeOpen, toTheme,
+  BLANK_DRAFT, COLOURWAYS, FREE_THEMES, PREMIUM_INVITE_ITEM, PREMIUM_THEMES, THEME_META, draftMissing, draftToInvite, invitePath, isPremium, parseLatLng, themeOpen, toTheme,
   type InviteDraft, type InviteEvent, type InviteTheme,
 } from '../lib/invite'
 
@@ -41,6 +42,10 @@ const copy = {
   layoutCard: { en: 'Single card', ta: 'ஒற்றை அட்டை' },
   layoutCinematicHint: { en: '3D scene: {name}. {blurb}. Guests tap to open it; the picture you download is the single card.', ta: '3D காட்சி: {name}. {blurb}. விருந்தினர் தொட்டுத் திறப்பார்கள்; பதிவிறக்கும் படம் ஒற்றை அட்டை.' },
   layoutHint: { en: 'Story opens with doors, curtains or an envelope, then scrolls through the day. Single card is one still page, best for printing and forwarding as a picture.', ta: 'கதை: கதவு, திரை அல்லது உறை திறந்து, நாளின் விவரங்கள் உருளும். ஒற்றை அட்டை: ஒரே பக்கம், படமாக அனுப்ப ஏற்றது.' },
+  colours: { en: 'Background colours', ta: 'பின்னணி நிறங்கள்' },
+  coloursOwn: { en: 'As designed', ta: 'வடிவத்தின் நிறம்' },
+  coloursHint: { en: 'Any design can wear these. The opening, flowers and lettering stay the design’s own.', ta: 'எந்த வடிவத்துக்கும் இவை பொருந்தும். திறப்பு, மலர்கள், எழுத்து வடிவம் அப்படியே இருக்கும்.' },
+  coloursCard: { en: 'This design’s single card keeps its own colours. Choose “Story” to change them.', ta: 'இந்த வடிவத்தின் ஒற்றை அட்டை தன் நிறத்திலேயே இருக்கும். நிறம் மாற்ற “கதை” தேர்வு செய்யுங்கள்.' },
   tradition: { en: 'Invocation at the top', ta: 'மேலே வரும் வாழ்த்து' },
   tradHindu: { en: 'Pillaiyar / Ganesha', ta: 'பிள்ளையார் சுழி' },
   tradMuslim: { en: 'Bismillah', ta: 'பிஸ்மில்லாஹ்' },
@@ -333,6 +338,29 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
                 ))}
               </div>
             </div>
+          </div>
+          <div className="mt-5">
+            <p className="t-label mb-2 text-ink/55">{t.colours}</p>
+            {d.layout === 'cinematic' || (d.layout === 'card' && !isStoryTheme(d.theme)) ? (
+              <p className="text-[12px] leading-relaxed text-ink/50">{t.coloursCard}</p>
+            ) : (
+              <>
+                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t.colours}>
+                  <button type="button" role="radio" aria-checked={!d.colourway} onClick={() => set('colourway', '')}
+                    className={`min-h-9 rounded-full border px-3 text-[12.5px] font-medium cursor-pointer transition ${!d.colourway ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white text-ink/70 hover:border-ink/40'}`}>
+                    {t.coloursOwn}
+                  </button>
+                  {COLOURWAYS.map(k => (
+                    <button key={k} type="button" role="radio" aria-checked={d.colourway === k} onClick={() => set('colourway', k)} title={COLOURWAY[k].name[lang]}
+                      className={`flex min-h-9 items-center gap-1.5 rounded-full border py-1 pl-1 pr-3 text-[12.5px] font-medium cursor-pointer transition ${d.colourway === k ? 'border-ruby bg-white text-ink ring-4 ring-ruby/10' : 'border-ink/15 bg-white text-ink/70 hover:border-ink/40'}`}>
+                      <span className="h-7 w-7 shrink-0 rounded-full" style={{ background: COLOURWAY[k].palette.bg, boxShadow: 'inset 0 0 0 1px rgba(10,10,11,0.12)' }} />
+                      {COLOURWAY[k].name[lang]}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2 text-[12px] leading-relaxed text-ink/50">{t.coloursHint}</p>
+              </>
+            )}
           </div>
         </Section>
 

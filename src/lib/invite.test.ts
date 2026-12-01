@@ -168,3 +168,24 @@ describe('studio JSON-LD', () => {
   })
 
 })
+
+describe('colourways and paid unlock', () => {
+  it('carries the colourway in the link and drops unknown ones', async () => {
+    const { toColourway } = await import('./invite')
+    const withColour = { ...draftToInvite({ ...BLANK_DRAFT, brideEn: 'A', groomEn: 'B', date: '2027-02-11', venue: 'Hall', colourway: 'peacock' }) }
+    expect(withColour.colourway).toBe('peacock')
+    expect(decodeInvite(encodeInvite(withColour))?.colourway).toBe('peacock')
+    expect(toColourway('neon')).toBeUndefined()
+    expect(draftToInvite({ ...BLANK_DRAFT, brideEn: 'A', groomEn: 'B', date: '2027-02-11', venue: 'Hall' }).colourway).toBeUndefined()
+  })
+
+  it('makes one code per phone number, however the number is typed', async () => {
+    const { inviteUnlockCode, checkInviteUnlock } = await import('./inviteUnlock')
+    const code = inviteUnlockCode('98940 12345')
+    expect(code).toMatch(/^[A-HJ-NP-Z2-9]{6}$/)
+    expect(inviteUnlockCode('+91 9894012345')).toBe(code)
+    expect(inviteUnlockCode('98940')).toBe('')
+    expect(checkInviteUnlock('09894012345', code.toLowerCase())).toBe(true)
+    expect(checkInviteUnlock('9894012346', code)).toBe(false)
+  })
+})

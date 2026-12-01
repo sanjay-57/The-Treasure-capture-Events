@@ -1,0 +1,247 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Icon, type IconName } from '../components/Icon'
+import { Button, Container, Eyebrow, SectionHeading } from '../components/ui'
+import { Reveal, RevealText, Stagger, StaggerItem } from '../components/motion'
+import { InviteBuilder } from '../components/InviteBuilder'
+import { ThemeThumb } from './invite/Invite'
+import { formatINR, useLang, useT, type Bi } from '../lib/i18n'
+import { FREE_THEMES, PREMIUM_INVITE_ITEM, PREMIUM_THEMES, THEME_META, invitePath, type Invite, type InviteTheme } from '../lib/invite'
+import { inviteUnlocked, saveInviteUnlock } from '../lib/inviteUnlock'
+import { usePrices, useStore } from '../lib/store'
+import { toast, useDarkHero, useSeo, useTitle } from '../lib/ui'
+
+/*
+ * E-invitations as their own product: anyone can make and share one, with no
+ * booking. Free designs are open to all. Paid designs are previewed freely and
+ * shared once the customer has paid the studio and entered their unlock code
+ * (src/lib/inviteUnlock.ts). The builder is the same one the dashboard uses.
+ */
+
+const copy = {
+  eyebrow: { en: 'E-invitations · free to make', ta: 'மின் அழைப்பிதழ் · இலவசமாக உருவாக்கலாம்' },
+  title: { en: 'An invitation that\nopens like the day itself', ta: 'அந்த நாளைப் போலவே\nதிறக்கும் அழைப்பிதழ்' },
+  lead: {
+    en: 'Doors swing open, the names write themselves, and your guests get the date, the map and a WhatsApp reply in one link. Make yours in five minutes, in Tamil and English.',
+    ta: 'கதவுகள் திறக்கும், பெயர்கள் தானாக எழுதப்படும்; தேதி, வரைபடம், WhatsApp பதில் எல்லாம் ஒரே இணைப்பில் உங்கள் விருந்தினருக்குக் கிடைக்கும். ஐந்து நிமிடத்தில், தமிழிலும் ஆங்கிலத்திலும் உருவாக்குங்கள்.',
+  },
+  make: { en: 'Make your invitation', ta: 'அழைப்பிதழை உருவாக்குங்கள்' },
+  sample: { en: 'Open a sample', ta: 'மாதிரியைப் பாருங்கள்' },
+
+  getEyebrow: { en: 'What your guests get', ta: 'விருந்தினருக்குக் கிடைப்பவை' },
+  getTitle: { en: 'One link does the work\nof ten phone calls', ta: 'பத்து அழைப்புகளின் வேலையை\nஒரே இணைப்பு செய்யும்' },
+
+  tiersEyebrow: { en: 'Two ways to make one', ta: 'இரண்டு வழிகள்' },
+  tiersTitle: { en: 'Free to share.\nPaid when you want more.', ta: 'பகிர இலவசம்.\nகூடுதல் வேண்டுமானால் கட்டணம்.' },
+  freeName: { en: 'Free', ta: 'இலவசம்' },
+  freePrice: { en: '₹0, always', ta: '₹0, எப்போதும்' },
+  paidName: { en: 'Premium', ta: 'பிரீமியம்' },
+  paidOnce: { en: 'once, for one invitation', ta: 'ஒரு அழைப்பிதழுக்கு, ஒரே முறை' },
+  howPay: {
+    en: 'Message us on WhatsApp and pay by UPI. We send a code for your phone number, and the premium designs open here.',
+    ta: 'WhatsApp-ல் எங்களுக்குச் செய்தி அனுப்பி, UPI-ல் செலுத்துங்கள். உங்கள் எண்ணுக்கான குறியீட்டை அனுப்புவோம்; பிரீமியம் வடிவங்கள் இங்கே திறக்கும்.',
+  },
+  askPaid: { en: 'Ask for premium on WhatsApp', ta: 'WhatsApp-ல் பிரீமியம் கேளுங்கள்' },
+  haveCode: { en: 'Already paid? Enter your code', ta: 'ஏற்கெனவே செலுத்திவிட்டீர்களா? குறியீட்டை இடுங்கள்' },
+  phone: { en: 'Your phone number', ta: 'உங்கள் தொலைபேசி எண்' },
+  code: { en: 'Unlock code', ta: 'திறப்புக் குறியீடு' },
+  unlock: { en: 'Unlock premium designs', ta: 'பிரீமியம் வடிவங்களைத் திற' },
+  unlocked: { en: 'Premium designs are open on this device', ta: 'இந்தக் கருவியில் பிரீமியம் வடிவங்கள் திறந்துள்ளன' },
+  badCode: { en: 'That code does not match this phone number. Check both and try again.', ta: 'இந்தக் குறியீடு இந்த எண்ணுடன் பொருந்தவில்லை. இரண்டையும் சரிபார்த்து மீண்டும் முயலுங்கள்.' },
+
+  buildEyebrow: { en: 'Make yours', ta: 'உங்களுடையதை உருவாக்குங்கள்' },
+  buildTitle: { en: 'Pick a design, fill in the day,\nshare the link', ta: 'வடிவம் தேர்வு செய்து, நாளை நிரப்பி,\nஇணைப்பைப் பகிருங்கள்' },
+  buildLead: {
+    en: 'Nothing to install and no account. Your draft stays on this device until you share it.',
+    ta: 'எதையும் நிறுவ வேண்டாம், கணக்கும் வேண்டாம். பகிரும் வரை உங்கள் வரைவு இந்தக் கருவியிலேயே இருக்கும்.',
+  },
+
+  shootTitle: { en: 'Want the day photographed too?', ta: 'அந்த நாளைப் படம்பிடிக்கவும் வேண்டுமா?' },
+  shootLead: { en: 'Book the shoot and your invitation starts filled in with your names, date and venue.', ta: 'படப்பிடிப்பை முன்பதிவு செய்தால், உங்கள் பெயர், தேதி, மண்டபம் நிரப்பப்பட்டே அழைப்பிதழ் தொடங்கும்.' },
+  shootCta: { en: 'See packages and book', ta: 'பேக்கேஜ்களைப் பார்த்து முன்பதிவு செய்யுங்கள்' },
+}
+
+const GETS: { icon: IconName; title: Bi; body: Bi }[] = [
+  { icon: 'clock', title: { en: 'A countdown to the muhurtham', ta: 'முகூர்த்தம் வரை நேரக் கணக்கு' }, body: { en: 'Days, hours and minutes, with a scratch card that reveals the date.', ta: 'நாட்கள், மணி, நிமிடம்; தேதியைக் காட்டும் சுரண்டும் அட்டையுடன்.' } },
+  { icon: 'mapPin', title: { en: 'The venue, pinned', ta: 'மண்டபம், வரைபடத்தில்' }, body: { en: 'A map, directions from where they are, and a QR for the driver.', ta: 'வரைபடம், அவர்கள் இருக்கும் இடத்திலிருந்து வழி, ஓட்டுநருக்கு QR.' } },
+  { icon: 'whatsapp', title: { en: 'RSVP on WhatsApp', ta: 'WhatsApp-ல் வருகை பதில்' }, body: { en: 'One tap opens WhatsApp with their reply, sent straight to you.', ta: 'ஒரு தட்டலில் WhatsApp திறந்து, அவர்களின் பதில் நேராக உங்களுக்கு வரும்.' } },
+  { icon: 'calendar', title: { en: 'Every function, in order', ta: 'எல்லா நிகழ்வுகளும், வரிசையாக' }, body: { en: 'Nichayathartham, nalangu, muhurtham, reception: each with its time.', ta: 'நிச்சயதார்த்தம், நலங்கு, முகூர்த்தம், வரவேற்பு: ஒவ்வொன்றும் அதன் நேரத்துடன்.' } },
+]
+
+const FREE_POINTS: Bi[] = [
+  { en: `${FREE_THEMES.length} designs, each with its own opening`, ta: `${FREE_THEMES.length} வடிவங்கள், ஒவ்வொன்றுக்கும் தனித் திறப்பு` },
+  { en: 'Ten background colourways', ta: 'பத்து பின்னணி நிறத் தொகுப்புகள்' },
+  { en: 'Share the link, download the card as a picture', ta: 'இணைப்பைப் பகிரலாம், அட்டையைப் படமாகப் பதிவிறக்கலாம்' },
+  { en: 'Tamil and English, guests choose', ta: 'தமிழும் ஆங்கிலமும்; விருந்தினரே தேர்வு செய்யலாம்' },
+]
+const PAID_POINTS: Bi[] = [
+  { en: `${PREMIUM_THEMES.length} more designs: silk curtains, temple doors, lotus gates`, ta: `மேலும் ${PREMIUM_THEMES.length} வடிவங்கள்: பட்டுத் திரைகள், கோயில் கதவுகள், தாமரை வாயில்கள்` },
+  { en: 'Your caricature as the hero of the invite', ta: 'அழைப்பிதழின் நாயகமாக உங்கள் கேரிகேச்சர்' },
+  { en: 'Everything in Free', ta: 'இலவசத்தில் உள்ள அனைத்தும்' },
+]
+
+const HERO_THEMES: InviteTheme[] = ['lotus', 'kanjivaram', 'jasmine']
+
+export default function Invitations() {
+  useTitle({ en: 'E-invitations', ta: 'மின் அழைப்பிதழ்' })
+  useSeo({
+    en: 'Make a free Tamil wedding e-invitation in five minutes: opening animation, countdown, venue map and WhatsApp RSVP in one link. Premium designs with a caricature.',
+    ta: 'ஐந்து நிமிடத்தில் இலவசத் தமிழ்த் திருமண மின் அழைப்பிதழ்: திறக்கும் அசைவு, நேரக் கணக்கு, மண்டப வரைபடம், WhatsApp வருகை பதில் எல்லாம் ஒரே இணைப்பில்.',
+  })
+  useDarkHero()
+  const t = useT(copy)
+  const lang = useLang()
+  const prices = usePrices()
+  const price = prices[PREMIUM_INVITE_ITEM as keyof typeof prices]
+  const wa = useStore(s => s.cms.studio.whatsapp).replace(/\D/g, '')
+  const [premium, setPremium] = useState(false)
+  const [phone, setPhone] = useState('')
+  const [code, setCode] = useState('')
+  const [bad, setBad] = useState(false)
+  // The builder reads the browser (saved draft, page address), so it mounts after the static page.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => { setMounted(true); setPremium(inviteUnlocked()) }, [])
+
+  const ask = `https://wa.me/${wa}?text=${encodeURIComponent('Hi! I would like the premium e-invitation. Please send me the payment details.')}`
+  // A filled-in invite two months out, so "Open a sample" shows a live countdown.
+  const sample = useMemo(() => {
+    const invite: Invite = {
+      en: ['Nila', 'Vikram'], ta: ['நிலா', 'விக்ரம்'],
+      date: new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10), time: '07:30',
+      venue: 'Sri Meenakshi Mahal', address: 'Madurai', lat: 9.9195, lng: 78.1193,
+      theme: 'jasmine', tradition: 'hindu',
+      events: [{ name: 'Nichayathartham', date: new Date(Date.now() + 59 * 864e5).toISOString().slice(0, 10), time: '18:00' }],
+    }
+    return invitePath(invite)
+  }, [])
+
+  const tryUnlock = () => {
+    if (saveInviteUnlock(phone, code)) {
+      setPremium(true)
+      setBad(false)
+      toast(t.unlocked)
+    } else setBad(true)
+  }
+
+  return (
+    <>
+      <section className="relative isolate overflow-hidden bg-ink text-white">
+        <div className="ambient-dark absolute inset-0 -z-10" />
+        <Container wide className="grid items-center gap-12 pb-16 pt-36 md:grid-cols-[1.1fr_0.9fr] md:pb-28 md:pt-48">
+          <div>
+            <Reveal><Eyebrow dark>{t.eyebrow}</Eyebrow></Reveal>
+            <RevealText as="h1" immediate delay={0.1} text={t.title} className="t-1 mt-6 text-white" />
+            <Reveal delay={0.35}><p className="t-lead mt-6 max-w-xl text-white/70">{t.lead}</p></Reveal>
+            <Reveal delay={0.5} className="mt-9 flex flex-wrap items-center gap-3">
+              <Button href="#make" size="lg" icon="arrowRight">{t.make}</Button>
+              <Button href={sample} variant="outline-light" size="md">{t.sample}</Button>
+            </Reveal>
+          </div>
+          {/* Three designs fanned like cards in a hand; the middle one sits highest. */}
+          <Reveal delay={0.3} className="relative mx-auto flex w-full max-w-md items-end justify-center" >
+            {HERO_THEMES.map((k, i) => (
+              <div
+                key={k}
+                className="relative w-[36%] shrink-0 overflow-hidden rounded-[18px] shadow-[0_30px_60px_-24px_rgba(0,0,0,0.7)] ring-1 ring-white/15"
+                style={{ transform: `rotate(${(i - 1) * 7}deg) translateY(${i === 1 ? -18 : 6}px)`, marginInline: '-3%', zIndex: i === 1 ? 2 : 1 }}
+              >
+                <ThemeThumb theme={k} initials="N & V" className="aspect-[9/16] w-full" />
+                <span className="sr-only">{THEME_META[k].name[lang]}</span>
+              </div>
+            ))}
+          </Reveal>
+        </Container>
+      </section>
+
+      <section className="py-20 md:py-32">
+        <Container wide>
+          <SectionHeading eyebrow={t.getEyebrow} title={t.getTitle} size="t-2" />
+          <Stagger className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4" gap={0.06}>
+            {GETS.map(g => (
+              <StaggerItem key={g.icon}>
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ruby-soft text-ruby"><Icon name={g.icon} size={19} /></span>
+                <h3 className="mt-5 text-[17px] font-semibold leading-snug text-ink">{g.title[lang]}</h3>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-ink/60">{g.body[lang]}</p>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </Container>
+      </section>
+
+      <section className="bg-mist py-20 md:py-32">
+        <Container wide>
+          <SectionHeading eyebrow={t.tiersEyebrow} title={t.tiersTitle} size="t-2" />
+          <div className="mt-12 grid gap-5 lg:grid-cols-2">
+            <Reveal className="rounded-[28px] border border-ink/10 bg-white p-7 md:p-10">
+              <p className="t-label text-ink/50">{t.freeName}</p>
+              <p className="mt-3 font-display text-4xl text-ink md:text-5xl">{t.freePrice}</p>
+              <ul className="mt-7 space-y-3">
+                {FREE_POINTS.map(p => (
+                  <li key={p.en} className="flex gap-3 text-[15px] leading-relaxed text-ink/75"><Icon name="check" size={17} className="mt-1 shrink-0 text-ruby" />{p[lang]}</li>
+                ))}
+              </ul>
+              <Button href="#make" variant="outline" className="mt-9">{t.make}</Button>
+            </Reveal>
+            <Reveal delay={0.08} className="rounded-[28px] bg-ink p-7 text-white md:p-10">
+              <p className="t-label flex items-center gap-1.5 text-white/60"><Icon name="gem" size={12} />{t.paidName}</p>
+              <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="font-display text-4xl md:text-5xl">{formatINR(price)}</span>
+                <span className="text-[14px] text-white/55">{t.paidOnce}</span>
+              </p>
+              <ul className="mt-7 space-y-3">
+                {PAID_POINTS.map(p => (
+                  <li key={p.en} className="flex gap-3 text-[15px] leading-relaxed text-white/80"><Icon name="check" size={17} className="mt-1 shrink-0 text-ruby-bright" />{p[lang]}</li>
+                ))}
+              </ul>
+              {premium ? (
+                <p className="mt-9 flex items-center gap-2 text-[15px] font-medium text-white"><Icon name="check" size={17} className="text-ruby-bright" />{t.unlocked}</p>
+              ) : (
+                <>
+                  <p className="mt-7 max-w-md text-[14px] leading-relaxed text-white/60">{t.howPay}</p>
+                  <Button href={ask} variant="ruby" iconLeft="whatsapp" className="mt-5">{t.askPaid}</Button>
+                  <form className="mt-8 border-t border-white/12 pt-6" onSubmit={e => { e.preventDefault(); tryUnlock() }}>
+                    <p className="text-[14px] font-semibold text-white">{t.haveCode}</p>
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                      <label className="block">
+                        <span className="t-label mb-1.5 block text-white/55">{t.phone}</span>
+                        <input value={phone} onChange={e => { setPhone(e.target.value); setBad(false) }} type="tel" inputMode="tel" autoComplete="tel" placeholder="98940 12345"
+                          className="h-11 w-full rounded-xl border border-white/20 bg-white/5 px-3.5 text-[16px] text-white outline-none transition placeholder:text-white/30 focus:border-white/60" />
+                      </label>
+                      <label className="block">
+                        <span className="t-label mb-1.5 block text-white/55">{t.code}</span>
+                        <input value={code} onChange={e => { setCode(e.target.value.toUpperCase()); setBad(false) }} autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={8} placeholder="K7M2QX"
+                          className="h-11 w-full rounded-xl border border-white/20 bg-white/5 px-3.5 font-mono text-[16px] tracking-[0.18em] text-white outline-none transition placeholder:text-white/30 focus:border-white/60" />
+                      </label>
+                    </div>
+                    {bad && <p role="alert" className="mt-3 text-[13.5px] text-ruby-bright">{t.badCode}</p>}
+                    <Button type="submit" variant="white" size="sm" className="mt-4">{t.unlock}</Button>
+                  </form>
+                </>
+              )}
+            </Reveal>
+          </div>
+        </Container>
+      </section>
+
+      <section id="make" className="scroll-mt-24 py-20 md:py-32">
+        <Container wide>
+          <SectionHeading eyebrow={t.buildEyebrow} title={t.buildTitle} lead={t.buildLead} size="t-2" />
+          <div className="mt-12">
+            {mounted ? <InviteBuilder initial={{}} premium={premium} storageKey="public" unlock={{ label: t.askPaid, href: ask }} /> : <div className="min-h-[70svh]" />}
+          </div>
+        </Container>
+      </section>
+
+      <section className="pb-20 md:pb-32">
+        <Container wide>
+          <div className="flex flex-col items-start justify-between gap-6 rounded-[28px] bg-ruby-soft p-8 md:flex-row md:items-center md:p-12">
+            <div>
+              <h2 className="t-3 text-ink">{t.shootTitle}</h2>
+              <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-ink/65">{t.shootLead}</p>
+            </div>
+            <Button to="/book" variant="ink" icon="arrowRight" className="shrink-0">{t.shootCta}</Button>
+          </div>
+        </Container>
+      </section>
+    </>
+  )
+}

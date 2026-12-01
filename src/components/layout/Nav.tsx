@@ -16,6 +16,8 @@ const LINKS = [
   { to: '/', label: COMMON.home },
   { to: '/gallery', label: COMMON.gallery },
   { to: '/services', label: COMMON.services },
+  // `wide`: only on the widest desktop bar; always in the phone menu.
+  { to: '/invitations', label: COMMON.invitations, wide: true },
   { to: '/about', label: COMMON.about },
   { to: '/contact', label: COMMON.contact },
 ]
@@ -196,7 +198,7 @@ export function Nav() {
 
             <ul className={`hidden min-w-0 flex-1 items-center justify-center px-3 ${ta ? 'gap-0 xl:flex' : 'gap-0.5 lg:flex xl:gap-1'}`}>
               {LINKS.map(l => (
-                <li key={l.to}>
+                <li key={l.to} className={'wide' in l && l.wide ? 'max-[1359px]:hidden' : undefined}>
                   <NavLink
                     to={l.to}
                     end={l.to === '/'}

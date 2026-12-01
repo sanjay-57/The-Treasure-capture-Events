@@ -77,6 +77,7 @@ export function Footer({ ctaBar = false }: { ctaBar?: boolean }) {
           <FooterCol title={t.explore} links={[
             { to: '/gallery', label: c.gallery },
             { to: '/services', label: c.services },
+            { to: '/invitations', label: c.invitations },
             { to: '/about', label: c.about },
             { to: '/contact', label: c.contact },
             { to: '/login', label: c.login },

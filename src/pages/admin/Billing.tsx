@@ -12,7 +12,8 @@ import { cartLabel } from '../../lib/catalogue'
 import { formatDate, formatDateTime, formatINR, useLang, useT } from '../../lib/i18n'
 import { toast, useTitle } from '../../lib/ui'
 import { balanceDue, invoiceState, paidTotal, requote, usePrices, useStore, type InvoiceState, type Milestone, type Order, type Payment } from '../../lib/store'
-import { AC, ConfirmModal, MODE_LABEL, PageHeader, Panel, SearchInput, StatusPill, TextInput, initials, relTime } from './kit'
+import { AC, ConfirmModal, CopyButton, MODE_LABEL, PageHeader, Panel, SearchInput, StatusPill, TextInput, initials, relTime } from './kit'
+import { inviteUnlockCode, phoneDigits } from '../../lib/inviteUnlock'
 
 const copy = {
   eyebrow: { en: 'Quotes, invoices & payments', ta: 'மதிப்பீடுகள், ரசீதுகள் & கட்டணங்கள்' },
@@ -205,7 +206,48 @@ export default function Billing() {
           </AnimatePresence>
         </ul>
       )}
+
+      <InviteUnlock />
     </div>
+  )
+}
+
+const unlockCopy = {
+  title: { en: 'E-invite unlock code', ta: 'மின் அழைப்பிதழ் திறப்புக் குறியீடு' },
+  sub: { en: 'For someone who paid for the premium invitation without a booking. The code works only with their phone number.', ta: 'முன்பதிவு இல்லாமல் பிரீமியம் அழைப்பிதழுக்குப் பணம் செலுத்தியவருக்கு. குறியீடு அவர்களின் எண்ணுடன் மட்டுமே வேலை செய்யும்.' },
+  phone: { en: 'Customer’s phone number', ta: 'வாடிக்கையாளரின் தொலைபேசி எண்' },
+  need: { en: 'Type all ten digits to see the code.', ta: 'குறியீட்டைப் பார்க்க பத்து இலக்கங்களையும் தட்டச்சு செய்யுங்கள்.' },
+  code: { en: 'Their code', ta: 'அவர்களின் குறியீடு' },
+  copy: { en: 'Copy the code', ta: 'குறியீட்டை நகலெடு' },
+  send: { en: 'Send it on WhatsApp', ta: 'WhatsApp-ல் அனுப்பு' },
+}
+
+/** Manual payment for a premium invite: staff confirm the money arrived, then hand over this code. */
+function InviteUnlock() {
+  const t = useT(unlockCopy)
+  const [phone, setPhone] = useState('')
+  const code = inviteUnlockCode(phone)
+  const msg = `Thank you! Your premium e-invitation is ready. Open ${window.location.origin}/invitations, enter your phone number and this code: ${code}`
+  return (
+    <Panel title={t.title} subtitle={t.sub} icon="gem" className="mt-8">
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,280px)_1fr] sm:items-end">
+        <TextInput label={t.phone} value={phone} onChange={setPhone} type="tel" inputMode="tel" placeholder="98940 12345" />
+        {code ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <div>
+              <p className="t-label mb-1.5 text-ink/50">{t.code}</p>
+              <p className="flex h-11 items-center gap-1 rounded-2xl bg-ruby-soft pl-4 pr-2 font-mono text-[18px] font-semibold tracking-[0.2em] text-ruby-deep">
+                {code}
+                <CopyButton text={code} label={t.copy} />
+              </p>
+            </div>
+            <Button href={`https://wa.me/91${phoneDigits(phone)}?text=${encodeURIComponent(msg)}`} variant="outline" size="sm" iconLeft="whatsapp" className="self-end">{t.send}</Button>
+          </div>
+        ) : (
+          <p className="pb-3 text-[13.5px] text-ink/50">{t.need}</p>
+        )}
+      </div>
+    </Panel>
   )
 }
 

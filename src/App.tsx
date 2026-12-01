@@ -49,6 +49,7 @@ const AdminCms = lazy(() => import('./pages/admin/Cms'))
 const AdminMessages = lazy(() => import('./pages/admin/Messages'))
 const AdminLeads = lazy(() => import('./pages/admin/Leads'))
 const InvitePage = lazy(() => import('./pages/invite/Invite'))
+const Invitations = lazy(() => import('./pages/Invitations'))
 // Lazy: the builder pulls in the invite page for its live preview.
 const DashInvite = lazy(() => import('./pages/dashboard/Invite'))
 const AdminShowroom = lazy(() => import('./pages/admin/Showroom'))
@@ -103,6 +104,7 @@ export default function App() {
             <Route path="services" element={<Services />} />
             <Route path="about" element={<About />} />
             <Route path="contact" element={<Contact />} />
+            <Route path="invitations" element={<Lazy><Invitations /></Lazy>} />
             <Route path="terms" element={<Terms />} />
             <Route path="privacy" element={<Privacy />} />
             <Route path="photography" element={<PhotographyIndex />} />

@@ -1,0 +1,38 @@
+# Night work queue, 2 Dec 2026
+
+Runs in four chunks (about 01:15, 03:10, 05:10, 07:10) and ends by 08:00. Each chunk: do its items, check with `npx tsc --noEmit -p .`, `npx vitest run`, `npx vite build` (never load the site, never run oxfmt), tick the items here, commit on `big-changes`.
+
+Known and expected: 6 package tests in `src/lib/pricing.test.ts` fail until the client redoes Silver / Gold prices.
+
+User decisions that shape this queue (2 Dec, ~01:10):
+- Dark mode: the user will look at it and report. Do not rework it tonight.
+- Poses: **redraw** the cards by hand in the flat, grainy pop-art style (no Pinterest, no image generator).
+- Invitations: **no 3D**. Build our own versions of the designs in the reels, and add customisation (more gradient backgrounds and similar options).
+- Invite builder has **two tiers**: free (shareable) and paid (shareable once paid). No "pay when you publish". Payment is manual.
+- **Photo QR**: yes. Competitor-style SaaS features (per-family links, selfie search): no, too expensive.
+- **Maps**: go ahead with free OpenStreetMap venue search.
+
+## Chunk 1 (01:15) — invitations become a product ✅ done 01:40
+- [x] Public page `/invitations` (`src/pages/Invitations.tsx`): what guests get, the two tiers, the builder with no booking. In the footer, the phone menu, and the desktop bar on wide screens. Pre-rendered for search engines.
+- [x] Paid tier without a booking: unlock code tied to the customer's phone (`src/lib/inviteUnlock.ts`). Staff make the code at the bottom of `/admin/billing` after the UPI payment arrives. It is a courtesy lock until the server exists.
+- [x] Colourways: ten gradient backgrounds (six light, four deep) any design can wear on its story page; picked in the builder, carried in the link (`g` in the payload). Text contrast measured: ink 7:1 or better, accent 4.5:1 or better.
+
+## Chunk 2 (03:10) — designs from the reels (our own versions, no 3D)
+- [ ] Scratch-to-reveal date card on the story page (from the editorial reel).
+- [ ] Tamil ceremony event cards: arched cards, "Add to calendar" and "See the route" on each function (from the art-card reel).
+- [ ] New design "Editorial": ivory, gates opener, thin serif (editorial reel).
+- [ ] New design "Relief": embossed single-colour paper, envelope with wax seal (embossed reel).
+- [ ] New design "Landmark": one Tamil Nadu monument photo held still while the words scroll over it (engagement reel, and the Rameswaram reel's photo chapters if time allows).
+
+## Chunk 3 (05:10) — poses and photo QR
+- [ ] Redraw the pose cards in `public/poses/` in the flat, grainy pop-art style (warm cream ground, bold flat shapes, soft grain, no faces).
+- [ ] Photo QR: the couple's picture becomes a QR code that still scans; download as a card or a stamp. Lives in the invite share sheet.
+
+## Chunk 4 (07:10) — maps, small gaps, summary
+- [ ] Venue search with suggestions from free OpenStreetMap data (booking venue step and the invite builder).
+- [ ] Home page: this month's muhurtham dates shown automatically (deferred since 27 Nov).
+- [ ] If time: outdoor venues shown on a page; commercial shoots as two enquiry plans.
+- [ ] Morning summary at the top of this file.
+
+## Left over / notes
+(filled in as chunks finish)

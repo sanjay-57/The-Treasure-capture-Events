@@ -185,7 +185,7 @@ export default function InvitePage() {
   const s =
     invite.layout === "card" && !isStoryTheme(invite.theme)
       ? themeStyle(invite.theme)
-      : sheetStyle(storyTheme(invite.theme))
+      : sheetStyle(storyTheme(invite.theme, invite.colourway))
   return (
     <InviteView
       invite={invite}

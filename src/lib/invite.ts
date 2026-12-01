@@ -86,6 +86,29 @@ export type Tradition = "hindu" | "muslim" | "christian" | "none"
 
 export type InviteLayout = "story" | "card" | "cinematic"
 
+/**
+ * Colourways: a background gradient with the text colours that suit it. Any design can wear one
+ * on its story page and story card; the palettes are in pages/invite/story/theme.ts.
+ */
+
+export const COLOURWAYS = [
+  "dawn",
+  "sandal",
+  "rosewater",
+  "jasmine",
+  "mint",
+  "sky",
+  "kumkum",
+  "peacock",
+  "plum",
+  "midnight",
+] as const
+
+export type Colourway = typeof COLOURWAYS[number]
+
+export const toColourway = (s: unknown): Colourway | undefined =>
+  (COLOURWAYS as readonly string[]).includes(s as string) ? (s as Colourway) : undefined
+
 /** One function of the wedding (Nichayathartham, Mehendi, Reception…), as the couple typed it. */
 
 export interface InviteEvent {
@@ -141,6 +164,10 @@ export interface Invite {
   /** A line or two of "our story" for the story page. */
 
   story?: string
+
+  /** Missing means the design's own colours. */
+
+  colourway?: Colourway
 }
 
 // Short keys keep the fragment near 300 bytes.
@@ -161,6 +188,7 @@ type Wire = {
   r?: "h" | "m" | "c"
   y?: "c" | "3"
   s?: string
+  g?: string
 }
 
 const TRAD_WIRE = { hindu: "h", muslim: "m", christian: "c" } as const
@@ -217,6 +245,8 @@ export function encodeInvite(i: Invite): string {
 
   if (i.story) w.s = i.story
 
+  if (i.colourway) w.g = i.colourway
+
   return toB64Url(JSON.stringify(w))
 }
 
@@ -262,6 +292,7 @@ export function decodeInvite(payload: string): Invite | null {
       tradition: w.r && w.r in TRAD_BACK ? TRAD_BACK[w.r] : undefined,
       layout: w.y === "c" ? "card" : w.y === "3" ? "cinematic" : undefined,
       story: typeof w.s === "string" ? w.s : undefined,
+      colourway: toColourway(w.g),
     }
   } catch {
     return null
@@ -721,6 +752,10 @@ export interface InviteDraft {
   layout: InviteLayout
 
   story: string
+
+  /** "" keeps the design's own colours. */
+
+  colourway: Colourway | ""
 }
 
 export const BLANK_DRAFT: InviteDraft = {
@@ -743,6 +778,7 @@ export const BLANK_DRAFT: InviteDraft = {
   tradition: "hindu",
   layout: "story",
   story: "",
+  colourway: "",
 }
 
 /** Fields still needed before the link can be made. */
@@ -801,6 +837,8 @@ export function draftToInvite(d: InviteDraft): Invite {
   if (d.layout === "card" || d.layout === "cinematic") i.layout = d.layout
 
   if (d.story?.trim()) i.story = d.story.trim().slice(0, 280)
+
+  if (toColourway(d.colourway)) i.colourway = toColourway(d.colourway)
 
   // Only hosted images travel in the link; data URLs would blow the fragment up.
 

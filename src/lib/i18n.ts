@@ -78,6 +78,7 @@ export const COMMON = {
   gallery: { en: 'Gallery', ta: 'காட்சியகம்' },
   services: { en: 'Services', ta: 'சேவைகள்' },
   about: { en: 'Studio', ta: 'எங்களைப் பற்றி' },
+  invitations: { en: 'Invitations', ta: 'அழைப்பிதழ்' },
   contact: { en: 'Contact', ta: 'தொடர்புக்கு' },
   book: { en: 'Reserve your day', ta: 'சுபதினம் பதிவு' },
   getQuote: { en: 'Begin your story with us', ta: 'உங்கள் கதையை எங்களுடன் தொடங்குங்கள்' },
