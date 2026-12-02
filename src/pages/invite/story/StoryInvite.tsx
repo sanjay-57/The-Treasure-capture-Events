@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react'
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { Icon } from '../../../components/Icon'
 import { Qr } from '../../../components/Qr'
 import { LangToggle } from '../../../components/layout/Nav'
@@ -7,7 +7,7 @@ import type { Lang } from '../../../lib/i18n'
 import { dateParts, directionsUrl, rsvpUrl, timeLabel, type Invite } from '../../../lib/invite'
 import { FortuneCookie, MapSheet, Sheet, labels } from '../Invite'
 import { ensureFonts, textureUrl } from '../themes'
-import { Cluster, Invocation, Rule } from './motifs'
+import { Cluster, Invocation, RoseWindow, Rule, StarRosette } from './motifs'
 import { Opener } from './openers'
 import { Ambient, Couple, Events, Finale, Hero, Rsvp, SaveTheDate, ScrollRoot, Venue } from './sections'
 import { sheetStyle, shade, storyFonts, storyTheme, type StoryTheme } from './theme'
@@ -55,7 +55,9 @@ export function StoryInvite({ invite, lang, sample = false, size, still = false,
   const [dock, setDock] = useState(false)
   const [chapter, setChapter] = useState(0)
   const scroller = useRef<HTMLDivElement>(null)
-  const { scrollY } = useScroll({ container: scroller })
+  const { scrollY, scrollYProgress } = useScroll({ container: scroller })
+  // Church and mosque designs: their emblem turns slowly behind the page as the guest scrolls.
+  const spin = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 150])
   const photos = card ? [] : th.chapters ?? []
   useMotionValueEvent(scrollY, 'change', y => {
     const el = scroller.current
@@ -110,6 +112,15 @@ export function StoryInvite({ invite, lang, sample = false, size, still = false,
             ))}
             <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(12,8,5,0.72) 0%, rgba(12,8,5,0.34) 26%, rgba(12,8,5,0.34) 66%, rgba(12,8,5,0.88) 100%)' }} />
           </>
+        )}
+        {th.crown && opened && !card && (
+          <motion.div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.6 }}>
+            <motion.div style={{ rotate: spin, opacity: th.crown === 'rose' ? 0.09 : 0.14 }}>
+              {th.crown === 'rose'
+                ? <RoseWindow glass={th.glass ?? [th.accent]} size="150cqw" />
+                : <StarRosette color={th.accent} size="150cqw" />}
+            </motion.div>
+          </motion.div>
         )}
         <div
           ref={scroller}
@@ -294,6 +305,8 @@ export function StoryThumb({ theme, initials }: { theme: Invite['theme']; initia
     strings: { background: `radial-gradient(circle, ${th.petal[0]} 0 40%, transparent 44%) 0 0 / 22% 9%, ${shade(light, 0.4)}` },
     gates: { background: `linear-gradient(90deg, ${base}, ${light} 49%, ${th.trim} 49.5% 50.5%, ${light} 51%, ${base})` },
     envelope: { background: `linear-gradient(160deg, ${light}, ${base})` },
+    chapel: { background: `linear-gradient(90deg, ${dark}, ${light} 48%, ${dark} 50%, ${light} 52%, ${dark})`, clipPath: 'polygon(16% 100%, 16% 46%, 30% 30%, 50% 22%, 70% 30%, 84% 46%, 84% 100%)' },
+    jaali: { background: `radial-gradient(circle, ${th.trim} 0 24%, ${base} 28%) 0 0 / 12cqw 12cqw`, clipPath: 'polygon(14% 100%, 14% 44%, 30% 34%, 44% 24%, 50% 14%, 56% 24%, 70% 34%, 86% 44%, 86% 100%)' },
   }
   return (
     <span className="absolute inset-0 overflow-hidden" style={{ background: th.bg, containerType: 'size' }}>

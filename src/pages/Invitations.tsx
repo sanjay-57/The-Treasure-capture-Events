@@ -27,6 +27,10 @@ const copy = {
   make: { en: 'Make your invitation', ta: 'அழைப்பிதழை உருவாக்குங்கள்' },
   sample: { en: 'Open a sample', ta: 'மாதிரியைப் பாருங்கள்' },
 
+  faithEyebrow: { en: 'Temple · Church · Mosque', ta: 'கோயில் · தேவாலயம் · பள்ளிவாசல்' },
+  faithTitle: { en: 'An opening for\nevery wedding', ta: 'ஒவ்வொரு திருமணத்திற்கும்\nஒரு திறப்பு' },
+  faithLead: { en: 'Three animated invitations: tap, and the doors open into a page your guests scroll through.', ta: 'மூன்று அசையும் அழைப்பிதழ்கள்: தொட்டதும் கதவுகள் திறந்து, விருந்தினர் உருட்டிப் பார்க்கும் பக்கம் வரும்.' },
+  open: { en: 'Open the sample', ta: 'மாதிரியைத் திறக்க' },
   getEyebrow: { en: 'What your guests get', ta: 'விருந்தினருக்குக் கிடைப்பவை' },
   getTitle: { en: 'One link does the work\nof ten phone calls', ta: 'பத்து அழைப்புகளின் வேலையை\nஒரே இணைப்பு செய்யும்' },
 
@@ -81,6 +85,13 @@ const PAID_POINTS: Bi[] = [
 
 const HERO_THEMES: InviteTheme[] = ['lotus', 'kanjivaram', 'jasmine']
 
+/** The three animated scroll invitations, one for each faith, with the invocation that goes with it. */
+const FAITHS: { theme: InviteTheme; tradition: Invite['tradition']; place: Bi; venue: string }[] = [
+  { theme: 'lamp', tradition: 'hindu', place: { en: 'Temple', ta: 'கோயில்' }, venue: 'Sri Meenakshi Mahal' },
+  { theme: 'chapel', tradition: 'christian', place: { en: 'Church', ta: 'தேவாலயம்' }, venue: "St. Mary's Cathedral" },
+  { theme: 'jaali', tradition: 'muslim', place: { en: 'Mosque', ta: 'பள்ளிவாசல்' }, venue: 'Kazimar Big Mosque Hall' },
+]
+
 export default function Invitations() {
   useTitle({ en: 'E-invitations', ta: 'மின் அழைப்பிதழ்' })
   useSeo({
@@ -113,6 +124,12 @@ export default function Invitations() {
     }
     return invitePath(invite)
   }, [])
+  const faithSamples = useMemo(() => FAITHS.map(f => invitePath({
+    en: ['Nila', 'Vikram'], ta: ['நிலா', 'விக்ரம்'],
+    date: new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10), time: '10:30',
+    venue: f.venue, address: 'Madurai', lat: 9.9195, lng: 78.1193,
+    theme: f.theme, tradition: f.tradition, layout: 'story',
+  })), [])
 
   const tryUnlock = () => {
     if (saveInviteUnlock(phone, code)) {
@@ -161,6 +178,27 @@ export default function Invitations() {
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ruby-soft text-ruby"><Icon name={g.icon} size={19} /></span>
                 <h3 className="mt-5 text-[17px] font-semibold leading-snug text-ink">{g.title[lang]}</h3>
                 <p className="mt-2 text-[14.5px] leading-relaxed text-ink/60">{g.body[lang]}</p>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </Container>
+      </section>
+
+      <section className="pb-4 pt-20 md:pt-32">
+        <Container wide>
+          <SectionHeading eyebrow={t.faithEyebrow} title={t.faithTitle} lead={t.faithLead} size="t-2" />
+          <Stagger className="mt-12 grid gap-5 sm:grid-cols-3" gap={0.08}>
+            {FAITHS.map((f, i) => (
+              <StaggerItem key={f.theme}>
+                <a href={faithSamples[i]} className="group block">
+                  <div className="relative overflow-hidden rounded-[22px] ring-1 ring-ink/10 transition duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.55)]">
+                    <ThemeThumb theme={f.theme} initials="N & V" className="aspect-[9/14] w-full transition duration-700 group-hover:scale-[1.03]" />
+                    <span className="t-label absolute left-3 top-3 rounded-full bg-black/55 px-3 py-1 text-white backdrop-blur-md">{f.place[lang]}</span>
+                  </div>
+                  <p className="mt-4 text-[17px] font-semibold text-ink">{THEME_META[f.theme].name[lang]}</p>
+                  <p className="mt-1 text-[14px] leading-relaxed text-ink/60">{THEME_META[f.theme].blurb[lang]}</p>
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-ruby">{t.open}<Icon name="arrowRight" size={15} className="transition-transform duration-300 group-hover:translate-x-1" /></span>
+                </a>
               </StaggerItem>
             ))}
           </Stagger>

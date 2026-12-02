@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { motion } from 'motion/react'
 import type { Lang } from '../../../lib/i18n'
 import type { Invite } from '../../../lib/invite'
-import { rnd } from '../themes'
-import { Cluster, Kolam, Lantern, Toran } from './motifs'
+import { rnd, svgUrl } from '../themes'
+import { Cluster, Fanous, Kolam, Lantern, RoseWindow, Toran } from './motifs'
 import { shade, type StoryTheme } from './theme'
 
 /*
@@ -18,7 +18,7 @@ import { shade, type StoryTheme } from './theme'
 const EASE = [0.65, 0, 0.25, 1] as const
 
 const DURATION: Record<StoryTheme['opener'], number> = {
-  doors: 2900, arch: 2900, curtains: 2300, strings: 2500, gates: 2500, envelope: 3300,
+  doors: 2900, arch: 2900, curtains: 2300, strings: 2500, gates: 2500, envelope: 3300, chapel: 3300, jaali: 3100,
 }
 
 const copy = {
@@ -67,6 +67,8 @@ export function Opener({ th, invite, lang, onStart, onOpened }: { th: StoryTheme
     strings: <Strings th={th} open={open} />,
     gates: <Gatefold th={th} open={open} initials={initials} />,
     envelope: <Envelope th={th} open={open} initials={initials} names={names} lang={lang} />,
+    chapel: <Chapel th={th} open={open} initials={initials} />,
+    jaali: <Jaali th={th} open={open} initials={initials} />,
   }
 
   return (
@@ -498,6 +500,205 @@ function Envelope({ th, open, initials, names, lang }: { th: StoryTheme; open: b
           </div>
         </div>
       </motion.div>
+    </div>
+  )
+}
+
+// ─── Arched doorways: church and mosque ────────────────────────────────────
+
+type Box = { l: number; t: number; w: number; h: number }
+type Shape = 'pointed' | 'ogee'
+
+/** The outline of a doorway on a 100 × 100 box, mapped onto `box` (in % of the stage). Open at the foot when `open`. */
+function archD(shape: Shape, box: Box = { l: 0, t: 0, w: 100, h: 100 }, open = false): string {
+  const m = (x: number, y: number) => `${+(box.l + (x * box.w) / 100).toFixed(2)} ${+(box.t + (y * box.h) / 100).toFixed(2)}`
+  const top = shape === 'pointed'
+    ? `L${m(0, 30)}C${m(0, 13)} ${m(34, 6)} ${m(50, 0)}C${m(66, 6)} ${m(100, 13)} ${m(100, 30)}`
+    : `L${m(0, 40)}C${m(0, 24)} ${m(16, 20)} ${m(30, 14)}C${m(42, 9)} ${m(47, 5)} ${m(50, 0)}C${m(53, 5)} ${m(58, 9)} ${m(70, 14)}C${m(84, 20)} ${m(100, 24)} ${m(100, 40)}`
+  return `M${m(0, 100)}${top}L${m(100, 100)}${open ? '' : 'Z'}`
+}
+
+/** A CSS mask from an SVG path on a 100 × 100 box, stretched to the element. */
+function maskOf(d: string): CSSProperties {
+  const url = `url("${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="#fff" fill-rule="evenodd" d="${d}"/></svg>`)}")`
+  return { maskImage: url, WebkitMaskImage: url, maskSize: '100% 100%', WebkitMaskSize: '100% 100%', maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat' }
+}
+
+/**
+ * A wall with an arched doorway cut through it. The wall is masked around the opening, so the page shows through
+ * once the leaves inside have moved; the moulding is drawn over the edge. `children` are the leaves, in the opening's box.
+ */
+function ArchWall({ shape, box, wall, moulding, trim, glow, open, children }: {
+  shape: Shape; box: Box; wall: string; moulding: string; trim: string; glow: string; open: boolean; children: ReactNode
+}) {
+  const edge = archD(shape, box, true)
+  return (
+    <>
+      <div className="absolute inset-0" style={{ background: wall, ...maskOf(`M0 0H100V100H0Z${archD(shape, box)}`) }} />
+      <div className="absolute overflow-hidden" style={{ left: `${box.l}%`, top: `${box.t}%`, width: `${box.w}%`, height: `${box.h}%`, perspective: '1100px', ...maskOf(archD(shape)) }}>
+        {/* Warm light behind the leaves; it swells as they open. */}
+        <motion.div className="absolute inset-0" style={{ background: `radial-gradient(70% 55% at 50% 45%, #fff6dc, ${glow} 45%, transparent 85%)` }}
+          animate={{ opacity: open ? [0.55, 1, 0.9] : 0.55 }} transition={{ duration: 1.8 }} />
+        {children}
+      </div>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+        <path d={edge} fill="none" stroke="rgba(0,0,0,0.35)" strokeWidth={22} vectorEffect="non-scaling-stroke" transform="translate(0 0.6)" />
+        <path d={edge} fill="none" stroke={moulding} strokeWidth={18} vectorEffect="non-scaling-stroke" />
+        <path d={edge} fill="none" stroke={trim} strokeWidth={1.5} vectorEffect="non-scaling-stroke" opacity={0.9} />
+        <path d={edge} fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth={0.8} vectorEffect="non-scaling-stroke" transform="translate(0 -0.9)" />
+      </svg>
+    </>
+  )
+}
+
+/** The camera walks through the doorway once the leaves are open. */
+function WalkIn({ open, origin, duration, children }: { open: boolean; origin: string; duration: number; children: ReactNode }) {
+  return (
+    <motion.div
+      className="absolute inset-0"
+      style={{ transformOrigin: origin }}
+      animate={open ? { scale: [1, 1.03, 3.2], opacity: [1, 1, 0] } : { scale: 1, opacity: 1 }}
+      transition={{ duration, times: [0, 0.52, 1], ease: 'easeIn' }}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+// ─── Church: the rose window and oak doors ──────────────────────────────────
+
+const STONE = 'repeating-linear-gradient(0deg, rgba(92,72,48,0.2) 0 1px, transparent 1px 6.5cqh), repeating-linear-gradient(90deg, rgba(92,72,48,0.1) 0 1px, transparent 1px 21cqw), radial-gradient(90% 60% at 50% 40%, #f1ebde, #d8ccb4)'
+
+function Chapel({ th, open, initials }: { th: StoryTheme; open: boolean; initials: [string, string] }) {
+  const glass = th.glass ?? [th.accent, th.seal, th.trim]
+  const [base, dark, light] = th.shell
+  const box: Box = { l: 19, t: 39, w: 62, h: 55 }
+  const iron = '#27221d'
+  const leaf = (side: 'left' | 'right') => {
+    const hinge = side
+    return (
+      <motion.div
+        className="absolute inset-y-0 w-1/2"
+        style={{
+          [side]: 0, transformOrigin: `${side} center`, backfaceVisibility: 'hidden',
+          background: `repeating-linear-gradient(90deg, rgba(0,0,0,0.22) 0 1.5px, transparent 1.5px 5.2cqw), linear-gradient(90deg, ${dark}, ${base} 16%, ${light} 50%, ${base} 84%, ${dark})`,
+          boxShadow: `inset ${side === 'left' ? '-' : ''}2px 0 0 rgba(0,0,0,0.55)`,
+        }}
+        animate={{ rotateY: open ? (side === 'left' ? 102 : -102) : 0 }}
+        transition={{ duration: 1.9, delay: 0.75, ease: EASE }}
+      >
+        {/* Iron strap hinges, curling at their ends. */}
+        {[0.3, 0.6, 0.86].map(y => (
+          <div key={y} className="absolute h-[1.5cqh]" style={{ top: `${y * 100}%`, [hinge]: 0, width: '78%', background: iron, borderRadius: hinge === 'left' ? '0 99px 99px 0' : '99px 0 0 99px', boxShadow: '0 1px 1px rgba(255,255,255,0.12), 0 2px 3px rgba(0,0,0,0.45)' }}>
+            {[0.2, 0.5, 0.8].map(x => <span key={x} className="absolute top-1/2 h-[0.6cqh] w-[0.6cqh] -translate-y-1/2 rounded-full" style={{ [hinge]: `${x * 100}%`, background: '#5a514a' }} />)}
+          </div>
+        ))}
+        {/* Ring handle by the meeting edge. */}
+        <div className="absolute top-[47%] h-[7cqw] w-[7cqw] rounded-full" style={{ [side === 'left' ? 'right' : 'left']: '9%', border: `2px solid ${iron}`, boxShadow: '0 3px 4px rgba(0,0,0,0.5)' }} />
+        <HalfMedallion th={th} initials={initials} half={side} size="20cqw" />
+      </motion.div>
+    )
+  }
+  const candle = (side: 'left' | 'right', delay: number) => (
+    <div className="absolute bottom-[4cqh] flex flex-col items-center" style={{ [side]: '5.5cqw' }}>
+      <span className="st-flame block h-[3.4cqw] w-[2.2cqw] rounded-[50%_50%_45%_45%/65%_65%_35%_35%]" style={{ background: 'radial-gradient(circle at 50% 70%, #fff7d6, #ffc24a 60%, #ff8a1e)', boxShadow: '0 0 14px 4px rgba(255,190,90,0.55)', animationDelay: `${delay}s` }} />
+      <span className="block h-[11cqh] w-[3.4cqw] rounded-t-[2px]" style={{ background: 'linear-gradient(90deg, #e9e1cf, #fffdf6 45%, #ddd3bd)' }} />
+      <span className="block h-[1.2cqh] w-[8cqw] rounded-sm" style={{ background: `linear-gradient(180deg, ${shade(th.trim, 0.3)}, ${shade(th.trim, -0.35)})` }} />
+      <span className="block h-[5cqh] w-[1.6cqw]" style={{ background: `linear-gradient(90deg, ${shade(th.trim, -0.4)}, ${th.trim}, ${shade(th.trim, -0.4)})` }} />
+      <span className="block h-[1.4cqh] w-[11cqw] rounded-t-full" style={{ background: `linear-gradient(180deg, ${th.trim}, ${shade(th.trim, -0.45)})` }} />
+    </div>
+  )
+  return (
+    <div className="absolute inset-0" style={{ background: '#cfc2a8' }}>
+      <WalkIn open={open} origin="50% 66%" duration={3.3}>
+        <ArchWall shape="pointed" box={box} wall={STONE} moulding="#efe7d6" trim={th.trim} glow="#ffd98a" open={open}>
+          {leaf('left')}
+          {leaf('right')}
+        </ArchWall>
+        {/* Sunlight through the glass: coloured shafts fall across the porch once the window lights. */}
+        <motion.div className="pointer-events-none absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: open ? 1 : 0.25 }} transition={{ duration: 1.1 }}>
+          {glass.slice(0, 4).map((c, i) => (
+            <div key={i} className="absolute left-1/2 top-[17cqh] h-[80cqh] w-[22cqw] origin-top" style={{
+              transform: `translateX(-50%) rotate(${(i - 1.5) * 13}deg)`,
+              background: `linear-gradient(180deg, ${c}55, ${c}22 55%, transparent)`,
+              clipPath: 'polygon(42% 0, 58% 0, 100% 100%, 0 100%)', mixBlendMode: 'multiply',
+            }} />
+          ))}
+        </motion.div>
+        {/* The rose window in its stone ring. */}
+        <div className="absolute left-1/2 top-[5cqh] -translate-x-1/2 rounded-full p-[2.4cqw]" style={{ background: '#e9e0cc', boxShadow: `inset 0 0 0 1.5px ${th.trim}, 0 10px 26px rgba(60,40,20,0.35), inset 0 -4px 10px rgba(0,0,0,0.18)` }}>
+          <RoseWindow glass={glass} size="34cqw" lit={open} />
+          <motion.div className="pointer-events-none absolute inset-0 rounded-full" style={{ boxShadow: '0 0 60px 18px rgba(255,236,180,0.7)' }} initial={{ opacity: 0 }} animate={{ opacity: open ? 1 : 0 }} transition={{ duration: 0.9 }} />
+        </div>
+        <Cluster th={th} size="36cqw" corner="bl" seed={5} style={{ bottom: 0, left: '-4cqw' }} />
+        <Cluster th={th} size="36cqw" corner="br" seed={11} style={{ bottom: 0, right: '-4cqw' }} />
+        {candle('left', 0)}
+        {candle('right', -0.7)}
+        <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(80% 60% at 50% 55%, transparent 55%, rgba(60,44,26,0.35) 100%)' }} />
+      </WalkIn>
+    </div>
+  )
+}
+
+// ─── Mosque: the marble jaali under an onion arch ──────────────────────────
+
+/** A marble lattice tile with an eight-pointed star pierced through it (the holes are transparent, so the light shows). */
+const JAALI_TILE = (() => {
+  const pts = Array.from({ length: 16 }, (_, i) => {
+    const r = i % 2 ? 6.2 : 12.5
+    const a = (i * Math.PI) / 8 - Math.PI / 2
+    return `${(20 + r * Math.cos(a)).toFixed(2)} ${(20 + r * Math.sin(a)).toFixed(2)}`
+  })
+  const star = `M${pts.join('L')}Z`
+  const corner = (x: number, y: number) => `M${x} ${y - 5}L${x + 5} ${y}L${x} ${y + 5}L${x - 5} ${y}Z`
+  return (marble: string, carve: string) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="${marble}" fill-rule="evenodd" d="M0 0H40V40H0Z${star}${corner(0, 0)}${corner(40, 0)}${corner(0, 40)}${corner(40, 40)}"/><path d="${star}" fill="none" stroke="${carve}" stroke-width="1.1"/></svg>`)
+})()
+
+function Jaali({ th, open, initials }: { th: StoryTheme; open: boolean; initials: [string, string] }) {
+  const [base, dark] = th.shell
+  const box: Box = { l: 17, t: 31, w: 66, h: 63 }
+  const tile = JAALI_TILE(base, dark)
+  const screen = (side: 'left' | 'right') => (
+    <motion.div
+      className="absolute inset-y-0 w-1/2"
+      style={{ [side]: 0, background: `url("${tile}") ${side === 'left' ? 'right' : 'left'} center / 10cqw 10cqw`, boxShadow: `inset ${side === 'left' ? '-' : ''}3px 0 0 ${th.trim}` }}
+      animate={{ x: open ? (side === 'left' ? '-102%' : '102%') : '0%' }}
+      transition={{ duration: 1.6, delay: 0.7, ease: EASE }}
+    >
+      {/* A carved frame round each screen. */}
+      <div className="absolute inset-[2.2cqw]" style={{ border: `1.6cqw solid ${base}`, boxShadow: `inset 0 0 0 1px ${dark}, 0 0 0 1px ${dark}` }} />
+      <HalfMedallion th={th} initials={initials} half={side} size="21cqw" />
+    </motion.div>
+  )
+  const lamp = (side: 'left' | 'right', drop: string, delay: string) => (
+    <div className="st-swing absolute top-0" style={{ [side]: '6cqw', transformOrigin: 'top center', animationDelay: delay }}>
+      <div className="mx-auto w-px" style={{ height: drop, background: th.trim }} />
+      <Fanous size="10cqw" color={th.trim} />
+    </div>
+  )
+  return (
+    <div className="absolute inset-0" style={{ background: '#0a1126' }}>
+      <WalkIn open={open} origin="50% 62%" duration={3.1}>
+        <ArchWall shape="ogee" box={box} wall={th.bg} moulding={th.shell[2]} trim={th.trim} glow="#ffb84a" open={open}>
+          {screen('left')}
+          {screen('right')}
+        </ArchWall>
+        {/* Night sky over the arch: a crescent and a few stars. */}
+        {Array.from({ length: 14 }, (_, i) => (
+          <span key={i} className="st-twinkle absolute rounded-full bg-white" style={{ left: `${4 + rnd(i + 21) * 92}%`, top: `${2 + rnd(i + 44) * 24}%`, width: 2 + rnd(i) * 2, height: 2 + rnd(i) * 2, animationDelay: `${rnd(i + 7) * 4}s` }} />
+        ))}
+        <motion.svg viewBox="0 0 40 40" className="absolute left-1/2 top-[10cqh] h-[14cqw] w-[14cqw] -translate-x-1/2" aria-hidden="true"
+          style={{ overflow: 'visible', filter: `drop-shadow(0 0 10px ${th.trim})` }}
+          animate={{ scale: open ? 1.12 : 1 }} transition={{ duration: 0.8 }}>
+          <path d="M24 4a16 16 0 1 0 0 32 12.5 12.5 0 1 1 0-32z" fill={th.trim} />
+          <path d="M30 13l1.3 2.8 3 .3-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.3z" fill={th.trim} />
+        </motion.svg>
+        {lamp('left', '9cqh', '0s')}
+        {lamp('right', '14cqh', '-1.4s')}
+        {/* A floor of tiles and a low glow at the threshold. */}
+        <div className="absolute inset-x-0 bottom-0 h-[6cqh]" style={{ background: `linear-gradient(180deg, ${shade(th.shell[1], -0.55)}, #0a1126)` }} />
+        <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(80% 60% at 50% 55%, transparent 55%, rgba(4,8,20,0.55) 100%)' }} />
+      </WalkIn>
     </div>
   )
 }

@@ -97,7 +97,7 @@ export function Thoranam({ className = '', dark = false }: { className?: string;
   return (
     <div className={`pointer-events-none flex overflow-hidden ${className}`} aria-hidden="true">
       {Array.from({ length: 64 }, (_, i) => (
-        <ThoranamUnit key={i} i={i} leaf="var(--color-ruby)" flower={dark ? '#0a0a0b' : '#ffffff'} />
+        <ThoranamUnit key={i} i={i} leaf="var(--color-ruby)" flower={dark ? 'var(--c-fg)' : '#ffffff'} />
       ))}
     </div>
   )
@@ -118,7 +118,7 @@ function Flame({ x, y, delay }: { x: number; y: number; delay: number }) {
 
 /** Traditional five-faced lamp with flickering flames. */
 export function Vilakku({ height = 160, className = '', tone = 'ink' }: { height?: number; className?: string; tone?: 'ink' | 'white' | 'ruby' }) {
-  const body = tone === 'white' ? '#ffffff' : tone === 'ruby' ? 'var(--color-ruby)' : '#0a0a0b'
+  const body = tone === 'white' ? '#ffffff' : tone === 'ruby' ? 'var(--color-ruby)' : 'var(--c-fg)'
   return (
     <svg height={height} viewBox="0 0 80 160" className={className} aria-hidden="true">
       <defs>

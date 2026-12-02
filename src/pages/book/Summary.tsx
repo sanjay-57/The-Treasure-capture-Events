@@ -117,7 +117,7 @@ function PackageGroups({ quote, hours }: { quote: Quote; hours: number }) {
   return (
     <>
       {/* The package itself, in gold; whatever the customer changes follows as + / − lines */}
-      <motion.section layout="position" className="overflow-hidden rounded-2xl border border-gold/35 bg-gradient-to-b from-gold-soft to-white/60 p-3.5">
+      <motion.section layout="position" className="overflow-hidden rounded-2xl border border-gold/35 bg-gradient-to-b from-gold-soft to-card/60 p-3.5">
         <GroupHead title={`${pkg.name[lang]} ${t.pkgFor}`} amount={sum(own)} sub={`${hours} ${t.hours}`} gold />
         <LineList lines={own} gold />
       </motion.section>
@@ -473,7 +473,7 @@ export function MobileQuoteBar() {
               <SummaryBody compact />
               {/* Phones: carry on straight from the quote instead of closing it first */}
               {action && (
-                <div className="sticky bottom-0 -mx-5 mt-5 bg-gradient-to-t from-white via-white/95 to-white/0 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-4 md:hidden">
+                <div className="sticky bottom-0 -mx-5 mt-5 bg-gradient-to-t from-card via-card/95 to-card/0 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-4 md:hidden">
                   <button
                     type="button"
                     onClick={() => {

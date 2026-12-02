@@ -286,7 +286,7 @@ function BannerEditor({ value, onChange }: { value: CmsState['banner']; onChange
                   <Icon name="arrowRight" size={13} className="shrink-0" />
                   <Icon name="x" size={13} className="absolute right-3 text-white/40" />
                 </div>
-                <div className="flex items-center gap-2 bg-gradient-to-b from-mist to-white px-4 py-3">
+                <div className="flex items-center gap-2 bg-gradient-to-b from-mist to-card px-4 py-3">
                   <span className="h-5 w-5 rounded-md bg-ruby/80" />
                   <span className="h-2 w-20 rounded-full bg-fg/10" />
                   <span className="ml-auto hidden h-2 w-10 rounded-full bg-fg/10 min-[400px]:block" />

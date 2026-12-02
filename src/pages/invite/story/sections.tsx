@@ -8,7 +8,7 @@ import {
 } from '../../../lib/invite'
 import { coupleUrl } from '../caricature'
 import { rnd } from '../themes'
-import { Cluster, Diya, Invocation, Kolam, Lantern, Rule } from './motifs'
+import { Cluster, Diya, Invocation, Kolam, Lantern, RoseWindow, Rule, StarRosette } from './motifs'
 import { shade, type StoryTheme } from './theme'
 
 /*
@@ -151,6 +151,7 @@ export function Hero({ th, invite, lang, play }: { th: StoryTheme; invite: Invit
       ) : null}
       {play && (
         <div className={`relative flex max-w-full flex-col items-center ${th.backdrop ? 'rounded-[1.4em] px-[1.1em] py-[2em]' : ''}`} style={th.backdrop ? panel(th) : undefined}>
+          {th.crown && <Crown th={th} delay={d} />}
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: d }} className="mb-[1.4em]">
             <Invocation tradition={invite.tradition} lang={lang} color={th.accent} muted={th.muted} serif={th.serif} />
           </motion.div>
@@ -182,6 +183,25 @@ export function Hero({ th, invite, lang, play }: { th: StoryTheme; invite: Invit
         </motion.div>
       )}
     </section>
+  )
+}
+
+/** Over the names: the rose window lighting pane by pane in slow-turning sunrays, or the star rosette drawing itself. */
+function Crown({ th, delay }: { th: StoryTheme; delay: number }) {
+  if (th.crown === 'rose') {
+    const glass = th.glass ?? [th.accent]
+    return (
+      <motion.div className="relative mb-[1.2em] flex items-center justify-center" initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.2, delay }}>
+        <div className="st-spin pointer-events-none absolute h-[13em] w-[13em] rounded-full" aria-hidden="true"
+          style={{ background: `repeating-conic-gradient(from 0deg, ${glass[0]}26 0deg 6deg, transparent 6deg 20deg, ${glass[2 % glass.length]}26 20deg 26deg, transparent 26deg 40deg)`, maskImage: 'radial-gradient(circle, #000 20%, transparent 70%)', WebkitMaskImage: 'radial-gradient(circle, #000 20%, transparent 70%)' }} />
+        <RoseWindow glass={glass} size="6.4em" stagger={0.05} style={{ filter: 'drop-shadow(0 6px 14px rgba(40,30,20,0.25))' }} />
+      </motion.div>
+    )
+  }
+  return (
+    <div className="mb-[1.2em]">
+      <StarRosette color={th.accent} size="6em" draw delay={delay} style={{ filter: `drop-shadow(0 0 10px ${th.accent}66)` }} />
+    </div>
   )
 }
 

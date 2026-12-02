@@ -27,7 +27,7 @@ export function EventBackdrop() {
         )}
       </AnimatePresence>
       {/* Wash so the glass panels and text stay legible over any photo */}
-      <div className="absolute inset-0 bg-gradient-to-b from-white/80 via-white/85 to-white/92" />
+      <div className="absolute inset-0 bg-gradient-to-b from-card/80 via-card/85 to-card/92" />
     </div>
   )
 }

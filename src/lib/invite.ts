@@ -1,7 +1,7 @@
 /*
  * E-invites without a server: the whole invite travels in the URL fragment as
- * base64url JSON, `/i/<theme>#<payload>`. Thirty-two designs, thirteen free
- * and nineteen premium, each in two layouts: the story page (an opening
+ * base64url JSON, `/i/<theme>#<payload>`. Thirty-four designs, thirteen free
+ * and twenty-one premium, each in two layouts: the story page (an opening
  * ritual, then a scroll through the day) and the single card (also the PNG).
  * Eleven of them also have a 3D cinematic scene (pages/invite/cinematic).
  * Old links with the retired `gopuram` id open as Lantern Night. When the backend lands, the same page reads
@@ -45,6 +45,8 @@ export const PREMIUM_THEMES = [
   "confetti",
   "editorial",
   "relief",
+  "chapel",
+  "jaali",
 ] as const
 
 export type InviteTheme = typeof FREE_THEMES[number] | typeof PREMIUM_THEMES[number]
@@ -671,6 +673,24 @@ export const THEME_META: Record<InviteTheme, {
       ta: "ஒற்றை நிறப் புடைப்புத் தாள், பதிந்த கோலம், குங்கும முத்திரை",
     },
     swatch: ["#f0ddd2", "#8a3b2e"],
+  },
+
+  chapel: {
+    name: { en: "Rose Window", ta: "ரோஜா சாளரம்" },
+    blurb: {
+      en: "A church porch: the stained-glass rose window lights up and the oak doors swing open",
+      ta: "தேவாலய வாசல்: வண்ணக் கண்ணாடிச் சாளரம் ஒளிர, தேக்குக் கதவுகள் திறக்கும்",
+    },
+    swatch: ["#fbf8f2", "#2b5cc4"],
+  },
+
+  jaali: {
+    name: { en: "Jaali Courtyard", ta: "ஜாலி முற்றம்" },
+    blurb: {
+      en: "A carved marble jaali under an onion arch slides open beneath hanging lanterns; Nikah-ready",
+      ta: "வெங்காய வளைவின் கீழ் செதுக்கிய பளிங்கு ஜாலி, தொங்கும் விளக்குகளின் கீழ் விலகும்",
+    },
+    swatch: ["#121d3a", "#e3c47a"],
   },
 }
 

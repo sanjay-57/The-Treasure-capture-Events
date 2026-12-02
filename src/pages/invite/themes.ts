@@ -714,6 +714,20 @@ const DESIGNS: Record<InviteTheme, () => ThemeStyle> = {
     ink: '#4a2a22', muted: 'rgba(74,42,34,0.7)', accent: '#8a3b2e', onAccent: '#fff5ee', card: 'rgba(138,59,46,0.06)', line: 'rgba(138,59,46,0.26)',
     name: { family: 'Marcellus', weight: 400, italic: false }, taName: { family: 'Noto Serif Tamil', weight: 600 }, portrait: 'oval',
   }),
+  chapel: () => base({
+    base: 'linear-gradient(180deg, #fbf8f2 0%, #f1ebe0 100%)', tone: '#f6f1e8', texture: 'paper', frame: { inset: 14, lines: 2, color: 'rgba(122,90,34,0.4)' },
+    top: rule('#7a5a22', 60), bottom: rule('#7a5a22', 60),
+    ink: '#1f2433', muted: 'rgba(31,36,51,0.64)', accent: '#7a5a22', onAccent: '#fffdf8', card: 'rgba(122,90,34,0.06)', line: 'rgba(122,90,34,0.26)',
+    name: { family: 'Pinyon Script', weight: 400, italic: false }, taName: { family: 'Noto Serif Tamil', weight: 600 },
+    fx: 'petals', fxColors: ['#ffffff', '#efe6d2'], portrait: 'arch',
+  }),
+  jaali: () => base({
+    base: 'radial-gradient(120% 70% at 50% 0%, #1f3057 0%, #121d3a 55%, #0a1126 100%)', tone: '#121d3a', pattern: { ...lattice('#e3c47a'), mask: 'edges' },
+    frame: { inset: 12, lines: 2, color: 'rgba(227,196,122,0.5)' }, top: rule('#e3c47a', 60), bottom: rule('#e3c47a', 60),
+    ink: '#f7f0dd', muted: 'rgba(247,240,221,0.68)', accent: '#e3c47a', onAccent: '#0c1428', card: 'rgba(227,196,122,0.07)', line: 'rgba(227,196,122,0.3)', dark: true,
+    qr: ['#0c1428', '#f4e6bf'], name: { family: 'Pinyon Script', weight: 400, italic: false }, taName: { family: 'Noto Serif Tamil', weight: 600 },
+    fx: 'float', fxColors: ['#ffcf7a', '#fff1c8'], ...gold, portrait: 'arch',
+  }),
 }
 
 const cache = new Map<InviteTheme, ThemeStyle>()

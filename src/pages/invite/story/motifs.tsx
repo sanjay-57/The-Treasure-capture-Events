@@ -309,3 +309,77 @@ export function Lantern({ size, color }: { size: string; color: string }) {
     </svg>
   )
 }
+
+/**
+ * A stained-glass rose window: twelve lancets round a six-petal heart, in lead.
+ * `lit` brightens the glass as if the sun came through it; `stagger` lights the panes one by one.
+ */
+export function RoseWindow({ glass, lead = '#2a2420', size, lit = true, stagger = 0, style }: {
+  glass: string[]; lead?: string; size: string; lit?: boolean; stagger?: number; style?: CSSProperties
+}) {
+  const c = (i: number) => glass[i % glass.length]
+  const pane = (i: number, delay: number) => stagger
+    ? { initial: { opacity: 0.25 }, animate: { opacity: 1 }, transition: { delay: delay + i * stagger, duration: 0.5 } }
+    : {}
+  return (
+    <svg viewBox="-50 -50 100 100" aria-hidden="true" style={{ width: size, height: size, overflow: 'visible', filter: lit ? 'saturate(1.15) brightness(1.08)' : 'saturate(0.55) brightness(0.62)', transition: 'filter 900ms ease-out', ...style }}>
+      <circle r="49" fill={lead} />
+      <circle r="46.5" fill="#f6ecd2" opacity={0.95} />
+      {Array.from({ length: 12 }, (_, i) => (
+        <motion.path key={`l${i}`} {...pane(i, 0)} d="M0 -16C7.5 -22 7.5 -38 0 -45.5C-7.5 -38 -7.5 -22 0 -16Z" fill={c(i)} stroke={lead} strokeWidth={1.4} transform={`rotate(${i * 30})`} />
+      ))}
+      {Array.from({ length: 12 }, (_, i) => (
+        <motion.circle key={`d${i}`} {...pane(i, 0.3)} cx="0" cy="-41" r="3.6" fill={c(i + 2)} stroke={lead} strokeWidth={1.1} transform={`rotate(${i * 30 + 15})`} />
+      ))}
+      <circle r="16" fill={lead} />
+      {Array.from({ length: 6 }, (_, i) => (
+        <motion.path key={`p${i}`} {...pane(i, 0.6)} d="M0 -2.5C4 -5 4 -11 0 -14C-4 -11 -4 -5 0 -2.5Z" fill={c(i + 1)} stroke={lead} strokeWidth={0.9} transform={`rotate(${i * 60})`} />
+      ))}
+      <circle r="3.2" fill="#f3c74f" stroke={lead} strokeWidth={0.9} />
+      <circle r="48" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth={0.8} />
+    </svg>
+  )
+}
+
+/** An eight-pointed star rosette, the root of the jaali's geometry. Strokes draw themselves when `draw`. */
+export function StarRosette({ color, size, draw = false, delay = 0, style }: { color: string; size: string; draw?: boolean; delay?: number; style?: CSSProperties }) {
+  const sq = (s: number) => `M${-s} ${-s}H${s}V${s}H${-s}Z`
+  const line = (i: number) => draw
+    ? { initial: { pathLength: 0, opacity: 0 }, animate: { pathLength: 1, opacity: 1 }, transition: { delay: delay + i * 0.18, duration: 1.4, ease: 'easeInOut' as const } }
+    : {}
+  return (
+    <svg viewBox="-50 -50 100 100" aria-hidden="true" style={{ width: size, height: size, overflow: 'visible', ...style }}>
+      <g fill="none" stroke={color} strokeWidth={0.9} strokeLinejoin="round">
+        <motion.path {...line(0)} d={sq(33)} />
+        <motion.path {...line(1)} d={sq(33)} transform="rotate(45)" />
+        <motion.circle {...line(2)} r="47" />
+        <motion.circle {...line(3)} r="25" />
+        <motion.path {...line(4)} d={sq(17)} />
+        <motion.path {...line(5)} d={sq(17)} transform="rotate(45)" />
+        {Array.from({ length: 8 }, (_, i) => (
+          <motion.path key={i} {...line(6)} d="M0 -25L0 -47" transform={`rotate(${i * 45 + 22.5})`} />
+        ))}
+      </g>
+      <circle r="4" fill={color} />
+    </svg>
+  )
+}
+
+/** A pierced brass fanous: a hanging lantern with star-shaped holes and a warm light inside. */
+export function Fanous({ size, color, glow = '#ffcf7a' }: { size: string; color: string; glow?: string }) {
+  return (
+    <svg viewBox="0 0 30 52" aria-hidden="true" style={{ width: size, height: `calc(${size} * 52 / 30)`, overflow: 'visible' }}>
+      <ellipse cx="15" cy="28" rx="20" ry="22" fill={glow} opacity={0.16} />
+      <path d="M15 0v6" stroke={color} strokeWidth={1} />
+      <path d="M11 6h8l2 4H9z" fill={color} />
+      <path d="M9 10h12l5 10-3 16H7L4 20z" fill={color} />
+      <path d="M9.5 13h11l3.8 7.5-2.3 12.5H8l-2.3-12.5z" fill={glow} />
+      {[[15, 18], [10.5, 24], [19.5, 24], [15, 29]].map(([x, y], i) => (
+        <path key={i} d={`M${x} ${y - 2.6}l0.8 1.8 1.8 0.8-1.8 0.8-0.8 1.8-0.8-1.8-1.8-0.8 1.8-0.8z`} fill={color} opacity={0.75} />
+      ))}
+      <path d="M7 36h16l-3 5h-10z" fill={color} />
+      <path d="M15 41v6" stroke={color} strokeWidth={1} />
+      <circle cx="15" cy="48.5" r="1.6" fill={color} />
+    </svg>
+  )
+}

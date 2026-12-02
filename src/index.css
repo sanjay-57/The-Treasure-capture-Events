@@ -14,7 +14,8 @@
      text-ink, border-ink, divide-ink, ring-ink   → --c-fg        (flips to light)
      bg-ink, from-ink …                           → --c-ink-bg    (always dark)
      bg-fg/5 …                                    → --c-fg        (tints on a surface)
-     bg-white, from-white …                       → --c-white-bg  (flips to a dark card)
+     bg-white                                     → --c-white-bg  (flips to a dark card)
+     from-card, via-card, to-card                 → --c-white-bg  (use these, not from-white)
      text-white                                   → always white
    Rule that keeps dark mode readable: no background ever turns light, and only
    "dark text" (ink) turns light. A block that paints its own fixed background
@@ -45,6 +46,8 @@
   --color-gold-deep: #6f4f0e;
   --color-gold-bright: #d9b26a;
   --color-gold-soft: var(--c-gold-soft);
+  /* Card surface for gradients (from-card, to-card/60): white in light, the dark card in dark. */
+  --color-card: var(--c-white-bg);
 
   /* Roles: the same name resolves differently as text, line or fill. */
   --text-color-ink: var(--c-fg);
@@ -90,18 +93,25 @@
   color-scheme: light;
 }
 
-/* Light values. Islands inside a dark page get exactly these back. */
+/* Light values. Islands inside a dark page get these back so they look as designed.
+   Two kinds of island:
+     DARK  fills (ink, black, ruby, dark hex, dark glass, translucent tints) – the text
+           on them stays LIGHT, but light cards nested inside get dark text again;
+     LIGHT fills (amber / emerald / sky notices, cream hex, theme-light) – dark text.
+   Photo overlays (a child gradient from-ink) only get the white lines back: the box
+   itself still sits on the page, so its text follows the page. */
 :root,
 :root[data-theme='dark'] :where(
   [class~='bg-ink'], [class~='bg-ink-2'], [class~='bg-ink-3'],
-  [class~='bg-ink/60'], [class~='bg-ink/75'], [class~='bg-ink/80'], [class~='bg-ink/85'], [class~='bg-ink/90'], [class~='bg-ink/95'],
+  [class^='bg-ink/'], [class*=' bg-ink/'], [class^='bg-ink-2/'], [class*=' bg-ink-2/'], [class^='bg-ink-3/'], [class*=' bg-ink-3/'],
   [class~='bg-ruby'], [class~='bg-ruby-bright'], [class~='bg-ruby-deep'],
   [class^='bg-black'], [class*=' bg-black'],
   [class^='bg-[#'], [class*=' bg-[#'],
   .glass-dark, .glass-ruby, .glass-ruby-clear, .glass-ruby-dark, .btn-ruby, .ambient-dark,
   [class^='bg-amber-'], [class*=' bg-amber-'], [class^='bg-emerald-'], [class*=' bg-emerald-'], [class^='bg-sky-'], [class*=' bg-sky-'],
-  .theme-light, .theme-fixed,
-  :has(> [class~='from-ink'], > [class*='from-ink/'], > [class*='from-black'], > .ambient-dark)
+  [class^='bg-cyan-'], [class*=' bg-cyan-'], [class^='bg-slate-'], [class*=' bg-slate-'], [class^='bg-stone-'], [class*=' bg-stone-'],
+  [class^='bg-red-'], [class*=' bg-red-'], [class^='bg-rose-'], [class*=' bg-rose-'],
+  .theme-light, .theme-fixed
 ) {
   --c-fg: #0a0a0b;
   --c-paper: #ffffff;
@@ -149,26 +159,63 @@
   --c-smoke: #26262b;
   --c-white-bg: #19191c;
   --c-white-line: #4a4a52;
-  --c-ruby: #9a2f3e;
-  --c-ruby-deep: #67222a;
-  --c-ruby-bright: #be4553;
-  --c-ruby-text: #f47982;
-  --c-ruby-bright-text: #fe949a;
-  --c-ruby-deep-text: #de6771;
-  --c-ruby-line: #dd4c5e;
-  --c-ruby-soft: #361719;
+  --c-ruby: #b3123f;
+  --c-ruby-deep: #7d0a28;
+  --c-ruby-bright: #d42a55;
+  --c-ruby-text: #ff6685;
+  --c-ruby-bright-text: #ff8aa3;
+  --c-ruby-deep-text: #f0567a;
+  --c-ruby-line: #e8395f;
+  --c-ruby-soft: #3a0f1a;
   --c-gold-soft: #2e2614;
   --c-gold-text: #d9b26a;
   --c-gold-deep-text: #d9b26a;
-  --gl-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 45%), linear-gradient(165deg, rgba(36, 28, 31, 0.78), rgba(24, 21, 23, 0.66));
+  --gl-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 45%), linear-gradient(165deg, rgba(34, 24, 28, 0.78), rgba(22, 19, 21, 0.66));
   --gl-strong-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 40%), linear-gradient(165deg, rgba(32, 26, 28, 0.92), rgba(22, 20, 21, 0.86));
-  --gl-tint-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 45%), linear-gradient(165deg, rgba(72, 26, 34, 0.9), rgba(52, 21, 27, 0.78));
+  --gl-tint-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 45%), linear-gradient(165deg, rgba(86, 14, 34, 0.9), rgba(58, 12, 25, 0.8));
   --gl-line: rgba(255, 255, 255, 0.09);
-  --gl-tint-line: rgba(221, 76, 94, 0.32);
+  --gl-tint-line: rgba(232, 57, 95, 0.34);
   --gl-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 28px -12px rgba(0, 0, 0, 0.55);
   --gl-strong-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.24), 0 24px 48px -20px rgba(0, 0, 0, 0.65);
   --gl-tint-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 28px -14px rgba(0, 0, 0, 0.55);
   --skeleton-bg: linear-gradient(90deg, #17171a 0%, #222226 40%, #17171a 80%);
+}
+
+/* DARK islands keep light text: a black or ruby fill never carries black text. */
+:root[data-theme='dark'] :where(
+  [class~='bg-ink'], [class~='bg-ink-2'], [class~='bg-ink-3'],
+  [class^='bg-ink/'], [class*=' bg-ink/'], [class^='bg-ink-2/'], [class*=' bg-ink-2/'], [class^='bg-ink-3/'], [class*=' bg-ink-3/'],
+  [class~='bg-ruby'], [class~='bg-ruby-bright'], [class~='bg-ruby-deep'],
+  [class^='bg-black'], [class*=' bg-black'],
+  [class*='bg-[#0' i], [class*='bg-[#1' i], [class*='bg-[#2' i], [class*='bg-[#3' i], [class*='bg-[#4' i], [class*='bg-[#5' i],
+  [class*='bg-[#6' i], [class*='bg-[#7' i], [class*='bg-[#8' i],
+  [class~='bg-amber-400/10'], [class~='bg-amber-500/10'], [class~='bg-amber-600/30'], [class~='bg-amber-900/40'],
+  [class~='bg-stone-800'], [class~='bg-red-500'], [class~='bg-red-600'], [class~='bg-emerald-600'], [class~='bg-emerald-800'], [class~='bg-amber-600'],
+  .glass-dark, .glass-ruby, .glass-ruby-clear, .glass-ruby-dark, .btn-ruby, .ambient-dark, .theme-fixed
+) {
+  --c-fg: #f1f1f3;
+  --c-ruby-text: #ff8aa3;
+  --c-ruby-bright-text: #ff8aa3;
+  --c-ruby-deep-text: #ff8aa3;
+}
+/* …and a light card or chip set inside one of them takes dark text again. */
+:root[data-theme='dark'] :where(
+  [class~='bg-ink'], [class~='bg-ink-2'], [class~='bg-ink-3'],
+  [class^='bg-ink/'], [class*=' bg-ink/'], [class~='bg-ruby'], [class~='bg-ruby-deep'], [class^='bg-black'], [class*=' bg-black'],
+  [class*='bg-[#0' i], [class*='bg-[#1' i], [class*='bg-[#2' i],
+  .glass-dark, .glass-ruby, .glass-ruby-dark, .btn-ruby, .ambient-dark
+) :where(
+  [class~='bg-white'], [class*='bg-white/8'], [class*='bg-white/9'], [class~='bg-paper'], [class~='bg-mist'], [class~='bg-smoke'],
+  [class~='bg-ruby-soft'], [class~='bg-gold-soft'], .glass, .glass-strong, .glass-ruby-tint
+) {
+  --c-fg: #0a0a0b;
+  --c-ruby-text: #9f0a30;
+  --c-ruby-bright-text: #d31d46;
+  --c-ruby-deep-text: #68021c;
+}
+/* Photo overlays: white hairlines over the picture stay white. */
+:root[data-theme='dark'] :where(:has(> [class~='from-ink'], > [class*='from-ink/'], > [class*='from-black'], > .ambient-dark)) {
+  --c-white-line: #ffffff;
 }
 
 /* A black button or chip on a dark card would vanish, so small ink-filled controls
@@ -183,7 +230,13 @@
   /* Tinted notices (amber, emerald, sky) and hand-picked light fills keep their fill in dark
      mode, so text they would inherit from the page must be the dark ink again. In the base
      layer so any text-* utility on the element still wins. */
-  :root[data-theme='dark'] :where([class^='bg-amber-'], [class*=' bg-amber-'], [class^='bg-emerald-'], [class*=' bg-emerald-'], [class^='bg-sky-'], [class*=' bg-sky-'], .theme-light) { color: var(--c-fg); }
+  :root[data-theme='dark'] :where(
+    [class^='bg-amber-'], [class*=' bg-amber-'], [class^='bg-emerald-'], [class*=' bg-emerald-'], [class^='bg-sky-'], [class*=' bg-sky-'],
+    [class^='bg-cyan-'], [class*=' bg-cyan-'], [class^='bg-slate-'], [class*=' bg-slate-'], [class^='bg-red-'], [class*=' bg-red-'],
+    [class*='bg-[#f' i], [class*='bg-[#e' i], .theme-light
+  ) { color: var(--c-fg); }
+  /* Translucent tints and dark fills: inherited text is the light page text. */
+  :root[data-theme='dark'] :where([class~='bg-amber-400/10'], [class~='bg-amber-500/10'], [class~='bg-amber-600/30'], [class~='bg-amber-900/40'], [class~='bg-red-600'], [class~='bg-emerald-600'], [class~='bg-stone-800']) { color: var(--c-fg); }
 }
 
 :root[lang='ta'] {
@@ -558,9 +611,11 @@ input[type='time']::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: p
 @keyframes st-rise { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(14px, -55cqh); } 90% { opacity: 0.9; } 100% { transform: translate(-10px, -115cqh); opacity: 0; } }
 @keyframes st-fall { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(-22px, 55cqh) rotate(200deg); } 100% { transform: translate(18px, 112cqh) rotate(420deg); opacity: 0; } }
 @keyframes st-glow { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.36; } }
+@keyframes st-spin { to { transform: rotate(360deg); } }
 @keyframes st-flame { 0%, 100% { transform: scale(1, 1) skewX(0); } 33% { transform: scale(0.94, 1.08) skewX(2deg); } 66% { transform: scale(1.04, 0.95) skewX(-2deg); } }
 .st-sway { animation: st-sway 6s ease-in-out infinite; }
 .st-swing { animation: st-swing 3.6s ease-in-out infinite; }
+.st-spin { animation: st-spin 60s linear infinite; }
 .st-pulse { animation: st-pulse 2.2s ease-in-out infinite; }
 .st-float { animation: st-float 5s ease-in-out infinite; }
 .st-twinkle { animation: st-twinkle 3s ease-in-out infinite; }
@@ -571,6 +626,6 @@ input[type='time']::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: p
 .st-glow { animation: st-glow 2.4s ease-in-out infinite; }
 .st-flame { animation: st-flame 0.9s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .st-sway, .st-swing, .st-pulse, .st-float, .st-twinkle, .st-bob, .st-foil, .st-glow, .st-flame { animation: none; }
+  .st-sway, .st-swing, .st-pulse, .st-float, .st-twinkle, .st-bob, .st-foil, .st-glow, .st-flame, .st-spin { animation: none; }
   .st-rise, .st-fall { display: none; }
 }

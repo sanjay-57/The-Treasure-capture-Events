@@ -946,7 +946,7 @@ function AlbumCraft() {
                     <div className="grid grid-cols-2 gap-3">
                       {ALBUM.papers.map(p => (
                         <div key={p.key} className="rounded-[18px] border border-ink/10 bg-white p-4 sm:rounded-[22px] sm:p-5">
-                          <div className="mb-4 h-12 rounded-xl bg-gradient-to-br from-mist via-white to-smoke sm:mb-5 sm:h-16" aria-hidden="true" />
+                          <div className="mb-4 h-12 rounded-xl bg-gradient-to-br from-mist via-card to-smoke sm:mb-5 sm:h-16" aria-hidden="true" />
                           <p className="font-display text-lg leading-tight text-ink sm:text-xl sm:leading-normal">{p.name[lang]}</p>
                           <p className="mt-1 text-[13.5px] text-ink/50">{p.note[lang]}</p>
                         </div>
@@ -970,7 +970,7 @@ function AlbumCraft() {
                         return (
                           <div key={s.key} className="flex flex-col">
                             <div className="flex h-24 items-end">
-                              <span className="block rounded-md border border-ink/15 bg-gradient-to-br from-white to-mist shadow-soft" style={{ width: `${(w / 36) * 100}%`, aspectRatio: `${w} / ${h}` }}>
+                              <span className="block rounded-md border border-ink/15 bg-gradient-to-br from-card to-mist shadow-soft" style={{ width: `${(w / 36) * 100}%`, aspectRatio: `${w} / ${h}` }}>
                                 <span className="mx-auto block h-full w-px bg-fg/10" />
                               </span>
                             </div>

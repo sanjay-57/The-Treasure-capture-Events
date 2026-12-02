@@ -161,7 +161,7 @@ function PackageStep() {
                   }`}
                 >
                   {active && (
-                    <motion.span layoutId="pkg-active" className="absolute inset-0 -z-10 rounded-[22px] bg-gradient-to-b from-gold-soft to-white" transition={{ type: 'spring', stiffness: 360, damping: 34 }} />
+                    <motion.span layoutId="pkg-active" className="absolute inset-0 -z-10 rounded-[22px] bg-gradient-to-b from-gold-soft to-card" transition={{ type: 'spring', stiffness: 360, damping: 34 }} />
                   )}
                   {active && <Sweep trigger={`${tier}-${cart.variant ?? ''}`} tone="rgba(201,162,39,0.35)" />}
                   {lang === 'ta' && active && <KolamCorner className="pointer-events-none absolute bottom-0 right-0 rotate-180 opacity-70" />}

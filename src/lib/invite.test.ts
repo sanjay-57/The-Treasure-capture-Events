@@ -193,6 +193,17 @@ describe('designs from the reels', () => {
     expect(storyTheme('landmark', 'dawn').ink).toBe(storyTheme('landmark').ink)
     expect(storyTheme('editorial', 'dawn').ink).not.toBe(storyTheme('editorial').ink)
   })
+  it('draws a church and a mosque design with their own openings and emblems', async () => {
+    const { isStoryTheme, storyTheme } = await import('../pages/invite/story/theme')
+    const { toTheme, isPremium } = await import('./invite')
+    expect(storyTheme('chapel')).toMatchObject({ opener: 'chapel', crown: 'rose' })
+    expect(storyTheme('jaali')).toMatchObject({ opener: 'jaali', crown: 'star', dark: true })
+    for (const t of ['chapel', 'jaali'] as const) {
+      expect(isStoryTheme(t)).toBe(true)
+      expect(isPremium(t)).toBe(true)
+      expect(toTheme(t)).toBe(t)
+    }
+  })
   it('routes each function to its own venue, and to the wedding venue when it has none', async () => {
     const { eventDirectionsUrl } = await import('./invite')
     expect(eventDirectionsUrl(SAMPLE, { name: 'Reception', date: SAMPLE.date, time: '18:00', venue: 'Hotel Park, Madurai' })).toContain('destination=Hotel%20Park%2C%20Madurai')

@@ -16,7 +16,7 @@ import { svgUrl, themeStyle, type ThemeStyle } from '../themes'
  * so a design is complete before its art arrives. Kept free of React.
  */
 
-export type OpenerKind = 'doors' | 'arch' | 'curtains' | 'strings' | 'gates' | 'envelope'
+export type OpenerKind = 'doors' | 'arch' | 'curtains' | 'strings' | 'gates' | 'envelope' | 'chapel' | 'jaali'
 export type Bloom = 'lotus' | 'rose' | 'marigold' | 'jasmine' | 'bougainvillea' | 'peony'
 export type Finale = 'lanterns' | 'petals' | 'stars' | 'diyas' | 'confetti'
 export type GatePattern = 'lotus' | 'peacock' | 'kolam' | 'none'
@@ -75,6 +75,13 @@ export interface StoryTheme {
   emboss?: boolean
   /** Names are set at 3.3em; wide display faces need less. */
   nameScale?: number
+  /**
+   * A sacred emblem over the names that also turns slowly behind the page as the guest scrolls:
+   * a stained-glass rose window (church) or an eight-pointed star rosette (mosque).
+   */
+  crown?: 'rose' | 'star'
+  /** Stained-glass colours for the rose window. */
+  glass?: string[]
 }
 
 /** Painted assets as they arrive: `ASSETS.lotus = { frame: '/invite/lotus/frame.webp' }`. */
@@ -222,6 +229,34 @@ const DRAWN: Partial<Record<InviteTheme, Drawn>> = {
       { photo: photoUrl('t_temple_pillars', 1080), label: { en: 'The pillared hall', ta: 'தூண் மண்டபம்' } },
     ],
   },
+  // Church: a stone porch with a rose window over oak doors; it lights up, the doors swing in.
+  chapel: {
+    opener: 'chapel', gate: 'none',
+    bg: 'linear-gradient(180deg, #fbf8f2 0%, #f1ebe0 100%)', paper: '#fffdf9',
+    ink: '#1f2433', muted: 'rgba(31,36,51,0.68)', accent: '#7a5a22', onAccent: '#fffdf8', line: 'rgba(122,90,34,0.26)', dark: false,
+    shell: ['#6b4426', '#3d2512', '#8e5d36'], trim: '#c9a35a', seal: '#7a1f2b',
+    blooms: ['rose', 'jasmine'], petal: ['#ffffff', '#f4efe4', '#e6cf8f'], leaf: '#6f8f6a',
+    finale: 'petals', fx: ['#ffffff', '#f4efe4', '#e6cf8f'],
+    script: 'Pinyon Script', serif: 'Cormorant Garamond', ta: 'Noto Serif Tamil',
+    eventCards: 'arches', crown: 'rose', glass: ['#2b5cc4', '#b8322a', '#e0a526', '#2f8a5a', '#7a3fa0', '#2b5cc4'],
+  },
+  // Mosque: a carved marble jaali under an onion arch, lit from behind; the screens slide apart under hanging lanterns.
+  jaali: {
+    opener: 'jaali', gate: 'none',
+    bg: `url("${starTile('#e3c47a')}") center top / 64px 64px, radial-gradient(120% 70% at 50% 0%, #1f3057 0%, #121d3a 55%, #0a1126 100%)`, paper: 'rgba(227,196,122,0.07)',
+    ink: '#f7f0dd', muted: 'rgba(247,240,221,0.72)', accent: '#e3c47a', onAccent: '#0c1428', line: 'rgba(227,196,122,0.34)', dark: true,
+    shell: ['#efe4cf', '#c9b48e', '#fbf5e8'], trim: '#d9b56a', seal: '#d9b56a',
+    blooms: [], petal: ['#fffaf0', '#f3e7cf', GOLD], leaf: '#4f7a5a',
+    finale: 'lanterns', fx: ['#e3c47a', '#fff1c8', '#ffffff'],
+    script: 'Pinyon Script', serif: 'Marcellus', ta: 'Noto Serif Tamil',
+    eventCards: 'arches', crown: 'star',
+  },
+}
+
+/** A faint eight-pointed star lattice for the page behind the mosque design. */
+function starTile(c: string): string {
+  const sq = (s: number) => `M${32 - s} ${32 - s}H${32 + s}V${32 + s}H${32 - s}Z`
+  return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><g fill="none" stroke="${c}" stroke-width="0.7" opacity="0.13"><path d="${sq(14)}"/><path d="${sq(14)}" transform="rotate(45 32 32)"/><path d="M0 0L18 18M64 0L46 18M0 64L18 46M64 64L46 46"/></g></svg>`)
 }
 
 /** A four-petal kolam knot with its pulli, as a relief: a light edge up-left, a shadow down-right. */
