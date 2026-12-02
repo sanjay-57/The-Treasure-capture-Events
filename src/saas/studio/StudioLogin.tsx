@@ -25,6 +25,7 @@ const copy = {
   badOtp: { en: 'Enter the 4 digits', ta: '4 இலக்கங்களை உள்ளிடுங்கள்' },
   demo: { en: 'Demo: use', ta: 'டெமோ:' },
   demoOtp: { en: 'and any 4 digits.', ta: 'மற்றும் ஏதேனும் 4 இலக்கங்கள்.' },
+  waOtp: { en: 'Check WhatsApp for your 4-digit code from The Treasure Capture Events.', ta: 'The Treasure Capture Events அனுப்பிய 4 இலக்கக் குறியீட்டை வாட்ஸ்அப்பில் பாருங்கள்.' },
   lanOtp: { en: 'Your 4-digit code appears on the Treasure Capture admin screen. Ask the team to read it out.', ta: 'உங்கள் 4 இலக்கக் குறியீடு Treasure Capture நிர்வாகத் திரையில் தெரியும். குழுவிடம் கேளுங்கள்.' },
   newH: { en: 'New here? Set up your studio', ta: 'புதியவரா? உங்கள் ஸ்டுடியோவை அமையுங்கள்' },
   newSub: { en: 'This number has no studio yet. Tell us about your studio and pick a plan; you can sign in as soon as our team confirms your payment.', ta: 'இந்த எண்ணுக்கு இன்னும் ஸ்டுடியோ இல்லை. உங்கள் ஸ்டுடியோ விவரமும் திட்டமும் தாருங்கள்; கட்டணத்தை எங்கள் குழு உறுதிசெய்ததும் உள்நுழையலாம்.' },
@@ -63,6 +64,7 @@ export default function StudioLogin() {
   const [form, setForm] = useState({ name: '', ownerName: '', city: '', email: '', logoUrl: '' })
   const [plan, setPlan] = useState<PlanKey>('m12')
   const [busy, setBusy] = useState(false)
+  const [via, setVia] = useState<'whatsapp' | 'staff'>('staff')
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -76,7 +78,7 @@ export default function StudioLogin() {
     if (d.length < 10) return toast(t.badPhone, 'ruby')
     if (isLan()) {
       setBusy(true)
-      requestCode(pretty, 'studio').then(() => setStep('otp'), (e: Error) => toast(e.message, 'ruby')).finally(() => setBusy(false))
+      requestCode(pretty, 'studio').then(r => { setVia(r.via ?? 'staff'); setStep('otp') }, (e: Error) => toast(e.message, 'ruby')).finally(() => setBusy(false))
       return
     }
     setStep('otp')
@@ -137,7 +139,7 @@ export default function StudioLogin() {
                 )}
               </form>
               <div className="mt-6 rounded-2xl bg-fg/[0.04] px-4 py-3 text-[13px] text-ink/60">
-                {isLan() ? t.lanOtp : <>{t.demo}{' '}
+                {isLan() ? (via === 'whatsapp' ? t.waOtp : t.lanOtp) : <>{t.demo}{' '}
                 <button type="button" className="cursor-pointer font-medium text-ink underline underline-offset-2" onClick={() => { setPhone(DEMO_STUDIO_PHONE); setStep('phone') }}>{DEMO_STUDIO_PHONE}</button>{' '}
                 {t.demoOtp} {t.mock}</>}
               </div>

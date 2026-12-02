@@ -1,8 +1,8 @@
 import { buildApp } from '../src/app'
 import { testConfig } from '../src/config'
 
-export async function boot(over: Parameters<typeof testConfig>[0] = {}) {
-  const built = await buildApp(testConfig(over), { seed: 'demo' })
+export async function boot(over: Parameters<typeof testConfig>[0] = {}, opts: { fetch?: typeof fetch } = {}) {
+  const built = await buildApp(testConfig(over), { seed: 'demo', ...opts })
   const { app } = built
   /** A device: keeps its own cookie like a browser. */
   const device = (ip = '192.168.1.20') => {

@@ -300,8 +300,8 @@ The user's 14-point to-do (`~/Desktop/TTC Website To-Do.pdf`), ordered A â†’ B â
 
 ### C. On the internet (needs the VPS first)
 - Server to VPS + Backblaze B2, domain, HTTPS.
-- Login by WhatsApp OTP only (no SMS). The user owns the Meta business account; the client pays.
-- WhatsApp Business API behind `/admin/messages`.
+- Login by WhatsApp OTP only (no SMS). The user owns the Meta business account; the client pays. **Built 2 Dec** (falls back to the admin screen when WhatsApp is off or refuses).
+- WhatsApp Business API behind `/admin/messages`. **Built 2 Dec**: replies, delivery ticks, incoming messages (webhook needs the VPS). Setup: `docs/whatsapp-setup.md`.
 - Photographer subscription: 1-month trial, manual payment (UPI + admin approval), storage limits from `docs/album-selection-costs.pdf`.
 
 ### Waiting on the client

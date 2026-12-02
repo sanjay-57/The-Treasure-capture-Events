@@ -65,9 +65,20 @@ export default async function authRoutes(app: FastifyInstance, ctx: Ctx) {
     const code = digits(4)
     const expiresAt = new Date(Date.now() + CODE_MINUTES * 60_000).toISOString()
     const info = q.insert.run(phone, body.purpose, code, name, now(), expiresAt)
-    hub.toAdmins('code', { id: Number(info.lastInsertRowid), phone, purpose: body.purpose, name, code, expiresAt })
+    // On WhatsApp when it is set up; if Meta refuses, staff can still read the code off the admin screen.
+    let via: 'whatsapp' | 'staff' = 'staff'
+    if (ctx.wa) {
+      try {
+        const wamid = await ctx.wa.sendOtp(phone, code)
+        db.prepare("INSERT INTO wa_messages (id, phone, direction, kind, body, name, status, at) VALUES (?, ?, 'out', 'otp', 'Login code', ?, 'sent', ?)").run(wamid, phone, name, now())
+        via = 'whatsapp'
+      } catch (e) {
+        app.log.warn(`WhatsApp login code to ${phone} failed: ${(e as Error).message}`)
+      }
+    }
+    hub.toAdmins('code', { id: Number(info.lastInsertRowid), phone, purpose: body.purpose, name, code, expiresAt, via })
     if (ctx.cfg.logOtp) app.log.info(`Login code for ${name} (${phone}, ${body.purpose}): ${code}`)
-    return { ok: true, expiresAt }
+    return { ok: true, expiresAt, via }
   })
 
   app.post('/api/auth/code/verify', limit(20), async (req, reply) => {

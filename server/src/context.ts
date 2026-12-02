@@ -5,6 +5,7 @@ import type { Docs } from './docs'
 import type { Engine } from './engine/engine'
 import type { Hub } from './live/hub'
 import type { Media } from './storage/media'
+import type { WhatsApp } from './whatsapp'
 import { Attempts, COOKIE, Sessions, type Auth } from './auth/sessions'
 import { Scope } from './policy/scope'
 import type { Grants } from './auth/grants'
@@ -19,6 +20,8 @@ export interface Ctx {
   hub: Hub
   engine: Engine
   media: Media
+  /** Null when WhatsApp is not set up. */
+  wa: WhatsApp | null
   audit: (actor: string | undefined, action: string, target?: string) => void
 }
 

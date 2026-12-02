@@ -23,6 +23,8 @@ import dataRoutes from './routes/data'
 import mediaRoutes from './routes/media'
 import driveRoutes from './routes/drives'
 import adminRoutes from './routes/admin'
+import whatsappRoutes, { WEBHOOK_PATH } from './routes/whatsapp'
+import { WhatsApp } from './whatsapp'
 
 export interface Built {
   app: FastifyInstance
@@ -31,7 +33,7 @@ export interface Built {
   firstAdmin?: { name: string; password?: string }
 }
 
-export async function buildApp(cfg: Config, opts: { logger?: boolean; seed?: SeedMode } = {}): Promise<Built> {
+export async function buildApp(cfg: Config, opts: { logger?: boolean; seed?: SeedMode; fetch?: typeof fetch } = {}): Promise<Built> {
   const db = openDb(cfg.dataDir)
   const docs = new Docs(db)
   const sessions = new Sessions(db)
@@ -50,7 +52,7 @@ export async function buildApp(cfg: Config, opts: { logger?: boolean; seed?: See
     }
     hub.publish(changes)
   })
-  const ctx: Ctx = { cfg, db, docs, sessions, attempts: new Attempts(db), hub, engine, media, audit: auditor(db) }
+  const ctx: Ctx = { cfg, db, docs, sessions, attempts: new Attempts(db), hub, engine, media, audit: auditor(db), wa: cfg.wa ? new WhatsApp(cfg.wa, opts.fetch) : null }
 
   if (docs.count('cms') === 0) seed(engine, docs, opts.seed ?? 'demo')
   let firstAdmin: Built['firstAdmin']
@@ -63,7 +65,9 @@ export async function buildApp(cfg: Config, opts: { logger?: boolean; seed?: See
   const app = Fastify({ logger: opts.logger ? { level: 'info', transport: undefined } : false, bodyLimit: 12 * 1024 * 1024, trustProxy: false })
 
   app.addHook('onRequest', async (req, reply) => {
-    if (cfg.lanOnly && !isPrivate(req.ip)) {
+    // Meta's webhook comes from the internet; it is checked by signature instead (routes/whatsapp.ts).
+    const webhook = !!cfg.wa && req.url.split('?')[0] === WEBHOOK_PATH
+    if (cfg.lanOnly && !isPrivate(req.ip) && !webhook) {
       reply.code(403).send({ error: 'lan_only', message: 'This server only answers devices on the studio Wi-Fi.' })
       return reply
     }
@@ -84,7 +88,7 @@ export async function buildApp(cfg: Config, opts: { logger?: boolean; seed?: See
     return reply.code(500).send({ error: 'server_error', message: 'Something went wrong on the server.' })
   })
 
-  for (const routes of [authRoutes, dataRoutes, mediaRoutes, driveRoutes, adminRoutes]) await app.register(async a => routes(a, ctx))
+  for (const routes of [authRoutes, dataRoutes, mediaRoutes, driveRoutes, adminRoutes, whatsappRoutes]) await app.register(async a => routes(a, ctx))
 
   const index = path.join(cfg.distDir, 'index.html')
   if (cfg.serveSite && fs.existsSync(index)) {

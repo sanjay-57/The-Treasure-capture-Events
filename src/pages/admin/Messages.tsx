@@ -10,6 +10,7 @@ import { ROLES } from '../../lib/data'
 import { formatDate, useLang, useT, type Lang } from '../../lib/i18n'
 import { toast, useTitle } from '../../lib/ui'
 import { normalizePhone, useStore, type OutboxMessage } from '../../lib/store'
+import { sendWaText, useWhatsApp, windowOpen } from '../../api/whatsapp'
 import { AC, Avatar, FormSelect, PageHeader, SearchInput, WaBubble, relTime, telHref, useIsPhone } from './kit'
 
 const copy = {
@@ -36,6 +37,15 @@ const copy = {
   audience: { en: 'Send to', ta: 'அனுப்ப வேண்டியவர்' },
   open: { en: 'Open chat', ta: 'உரையாடலைத் திற' },
   session: { en: '24-hour session open', ta: '24 மணி நேர அமர்வு திறந்துள்ளது' },
+  sessionClosed: {
+    en: 'No message from them in 24 hours: WhatsApp only allows an approved template now',
+    ta: '24 மணி நேரத்தில் அவரிடமிருந்து செய்தி இல்லை: இப்போது அங்கீகரிக்கப்பட்ட டெம்ப்ளேட் மட்டுமே அனுப்பலாம்',
+  },
+  live: { en: 'Live on WhatsApp', ta: 'வாட்ஸ்அப்பில் நேரடி' },
+  delivered: { en: 'Delivered', ta: 'சேர்ந்தது' },
+  read: { en: 'Read', ta: 'படிக்கப்பட்டது' },
+  failed: { en: 'Not delivered', ta: 'சேரவில்லை' },
+  loginCode: { en: 'Login code', ta: 'உள்நுழைவுக் குறியீடு' },
   msgs: { en: 'messages', ta: 'செய்திகள்' },
   manual: { en: 'You', ta: 'நீங்கள்' },
 }
@@ -54,12 +64,20 @@ const QUICK: Record<'client' | 'worker', { label: { en: string; ta: string }; bo
   ],
 }
 
-interface Convo { key: string; name: string; phone: string; audience: 'client' | 'worker'; msgs: OutboxMessage[]; orderIds: string[] }
+/** Outbox entries, plus real WhatsApp messages from the server when it has WhatsApp set up. */
+type Msg = OutboxMessage & { direction?: 'in' | 'out'; status?: string; error?: string | null }
+
+interface Convo { key: string; name: string; phone: string; audience: 'client' | 'worker'; msgs: Msg[]; orderIds: string[] }
+
+interface WaLink { enabled: boolean; refresh: () => Promise<void> }
 
 export default function Messages() {
   const t = useT(copy)
   const lang = useLang()
   const outbox = useStore(s => s.outbox)
+  const orders = useStore(s => s.orders)
+  const workers = useStore(s => s.workers)
+  const wa = useWhatsApp()
   const [filter, setFilter] = useState<'all' | 'client' | 'worker'>('all')
   const [q, setQ] = useState('')
   const [active, setActive] = useState<string | null>(null)
@@ -78,8 +96,23 @@ export default function Messages() {
       if (m.orderId && !c.orderIds.includes(m.orderId)) c.orderIds.push(m.orderId)
       map.set(key, c)
     }
+    if (wa.enabled) {
+      for (const m of [...wa.messages].reverse()) {
+        const worker = workers.find(w => normalizePhone(w.phone) === m.phone)
+        const order = worker ? undefined : orders.find(o => normalizePhone(o.client.contact) === m.phone)
+        const wName = worker && (typeof worker.name === 'string' ? worker.name : worker.name[lang])
+        const c: Convo = map.get(m.phone) ?? { key: m.phone, name: wName || order?.client.name || m.name || m.phone, phone: m.phone, audience: worker ? 'worker' : 'client', msgs: [], orderIds: order ? [order.id] : [] }
+        c.msgs.push({
+          id: m.id, channel: 'whatsapp', audience: c.audience, to: m.phone, toName: c.name,
+          template: m.kind === 'otp' ? 'login_code' : m.kind === 'template' ? 'template' : 'manual_text',
+          body: m.body, at: m.at, direction: m.direction, status: m.status, error: m.error,
+        })
+        map.set(m.phone, c)
+      }
+      for (const c of map.values()) c.msgs.sort((a, b) => a.at.localeCompare(b.at))
+    }
     return [...map.values()].sort((a, b) => b.msgs[b.msgs.length - 1].at.localeCompare(a.msgs[a.msgs.length - 1].at))
-  }, [outbox])
+  }, [outbox, wa.enabled, wa.messages, orders, workers, lang])
 
   const list = convos.filter(c => (filter === 'all' || c.audience === filter) && (!q.trim() || c.name.toLowerCase().includes(q.trim().toLowerCase()) || c.phone.includes(q.trim())))
   const current = convos.find(c => c.key === active) ?? (draftConvo && draftConvo.key === active ? draftConvo : null)
@@ -106,7 +139,7 @@ export default function Messages() {
 
   return (
     <div>
-      <PageHeader eyebrow={t.eyebrow} title={t.title} subtitle={t.sub} actions={<Button size="sm" iconLeft="edit" onClick={() => setComposing(true)} className="max-md:!h-10 max-md:w-full">{t.compose}</Button>} />
+      <PageHeader eyebrow={wa.enabled ? `${t.eyebrow} · ${t.live}` : t.eyebrow} title={t.title} subtitle={t.sub} actions={<Button size="sm" iconLeft="edit" onClick={() => setComposing(true)} className="max-md:!h-10 max-md:w-full">{t.compose}</Button>} />
 
       {convos.length === 0 && !current ? (
         <EmptyState icon="whatsapp" title={t.noConvos} body={t.noConvosBody} action={<Button variant="ink" size="sm" iconLeft="edit" onClick={() => setComposing(true)}>{t.compose}</Button>} />
@@ -150,7 +183,7 @@ export default function Messages() {
 
           {/* Thread */}
           <section className={`min-w-0 flex-1 flex-col ${current && !phone ? 'flex' : 'hidden lg:flex'}`}>
-            {current && !phone ? <Thread key={current.key} c={current} onBack={() => setActive(null)} /> : (
+            {current && !phone ? <Thread key={current.key} c={current} wa={wa} onBack={() => setActive(null)} /> : (
               <div className="flex flex-1 flex-col items-center justify-center p-10 text-center">
                 <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-fg/[0.04] text-ink/35"><Icon name="whatsapp" size={24} /></span>
                 <p className="text-[16px] font-semibold text-ink">{t.pick}</p>
@@ -176,7 +209,7 @@ export default function Messages() {
                 transition={{ duration: 0.45, ease: EASE }}
                 className="fixed inset-0 z-[75] flex flex-col bg-white pt-[env(safe-area-inset-top)]"
               >
-                <Thread key={current.key} c={current} onBack={() => setActive(null)} />
+                <Thread key={current.key} c={current} wa={wa} onBack={() => setActive(null)} />
               </motion.div>
             )}
           </AnimatePresence>,
@@ -197,12 +230,14 @@ export default function Messages() {
   )
 }
 
-function Thread({ c, onBack }: { c: Convo; onBack: () => void }) {
+function Thread({ c, wa, onBack }: { c: Convo; wa: WaLink; onBack: () => void }) {
   const t = useT(copy)
   const lang = useLang()
   const send = useStore(s => s.sendMessage)
   const workers = useStore(s => s.workers)
   const [text, setText] = useState('')
+  const [sending, setSending] = useState(false)
+  const open = !wa.enabled || windowOpen(c.msgs)
   const scroller = useRef<HTMLDivElement>(null)
   const worker = c.audience === 'worker' ? workers.find(w => normalizePhone(w.phone) === c.key) : undefined
 
@@ -213,14 +248,25 @@ function Thread({ c, onBack }: { c: Convo; onBack: () => void }) {
 
   const submit = () => {
     const body = text.trim()
-    if (!body) return
+    if (!body || sending) return
+    if (wa.enabled) {
+      setSending(true)
+      sendWaText(c.phone, body)
+        .then(() => {
+          setText('')
+          toast(t.sent)
+          return wa.refresh()
+        }, (e: Error) => toast(e.message, 'ruby'))
+        .finally(() => setSending(false))
+      return
+    }
     send({ audience: c.audience, to: c.phone, toName: c.name, template: 'manual_text', body, orderId: c.orderIds[c.orderIds.length - 1] })
     setText('')
     toast(t.sent)
   }
 
   const groups = useMemo(() => {
-    const out: { day: string; items: OutboxMessage[] }[] = []
+    const out: { day: string; items: Msg[] }[] = []
     for (const m of c.msgs) {
       const day = m.at.slice(0, 10)
       const g = out[out.length - 1]
@@ -252,14 +298,23 @@ function Thread({ c, onBack }: { c: Convo; onBack: () => void }) {
       <div ref={scroller} className="relative flex-1 overscroll-contain overflow-y-auto bg-mist px-3 py-5 md:px-8" data-lenis-prevent>
         <div className={`pointer-events-none absolute inset-0 opacity-[0.045] ${lang === 'ta' ? 'kolam-bg' : ''}`} style={lang === 'ta' ? undefined : { backgroundImage: 'radial-gradient(rgba(10,10,11,0.9) 1px, transparent 1px)', backgroundSize: '16px 16px' }} />
         <div className="relative mx-auto max-w-2xl space-y-5">
-          <p className="mx-auto w-fit rounded-full bg-white/80 px-3 py-1 text-center text-[11px] text-ink/45 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"><Icon name="lock" size={11} className="-mt-px mr-1 inline" />{t.session}</p>
+          <p className="mx-auto w-fit rounded-full bg-white/80 px-3 py-1 text-center text-[11px] text-ink/45 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"><Icon name="lock" size={11} className="-mt-px mr-1 inline" />{open ? t.session : t.sessionClosed}</p>
           {groups.map(g => (
             <div key={g.day} className="space-y-2.5">
               <p className="mx-auto w-fit rounded-full bg-white px-3 py-1 text-[11px] font-medium text-ink/50 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">{formatDate(g.day, lang, { weekday: 'short', day: 'numeric', month: 'short' })}</p>
               <AnimatePresence initial={false}>
                 {g.items.map(m => (
-                  <motion.div key={m.id} initial={{ opacity: 0, y: 12, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.4, ease: EASE }} className="origin-bottom-right">
-                    <WaBubble body={m.body} template={m.template} at={m.at} />
+                  <motion.div key={m.id} initial={{ opacity: 0, y: 12, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.4, ease: EASE }} className={m.direction === 'in' ? 'origin-bottom-left' : 'origin-bottom-right'}>
+                    {m.direction === 'in' ? (
+                      <InBubble body={m.body} at={m.at} />
+                    ) : (
+                      <WaBubble body={m.template === 'login_code' ? t.loginCode : m.body} template={m.template} at={m.at} />
+                    )}
+                    {m.direction === 'out' && m.status && m.status !== 'sent' && (
+                      <p className={`mt-1 text-right text-[11px] ${m.status === 'failed' ? 'text-ruby' : 'text-ink/40'}`}>
+                        {m.status === 'read' ? t.read : m.status === 'delivered' ? t.delivered : m.status === 'failed' ? `${t.failed}${m.error ? ` · ${m.error}` : ''}` : m.status}
+                      </p>
+                    )}
                   </motion.div>
                 ))}
               </AnimatePresence>
@@ -288,7 +343,7 @@ function Thread({ c, onBack }: { c: Convo; onBack: () => void }) {
             placeholder={t.placeholder}
             className="max-h-40 min-h-[44px] min-w-0 flex-1 resize-none rounded-[22px] border border-ink/10 bg-mist/60 px-4 py-2.5 text-[16px] md:text-[14px] leading-relaxed text-ink outline-none transition placeholder:text-ink/35 focus:border-ruby focus:bg-white focus:ring-4 focus:ring-ruby/10"
           />
-          <button type="button" onClick={submit} disabled={!text.trim()} aria-label={t.send} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ruby text-white shadow-ruby transition hover:bg-ruby-bright active:scale-95 disabled:bg-fg/15 disabled:shadow-none cursor-pointer disabled:cursor-default">
+          <button type="button" onClick={submit} disabled={!text.trim() || sending} aria-label={t.send} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ruby text-white shadow-ruby transition hover:bg-ruby-bright active:scale-95 disabled:bg-fg/15 disabled:shadow-none cursor-pointer disabled:cursor-default">
             <Icon name="send" size={18} />
           </button>
         </div>
@@ -334,4 +389,17 @@ function recipients(aud: 'client' | 'worker', orders: ReturnType<typeof useStore
     return workers.map(w => ({ value: w.id, label: `${w.name[lang]} · ${ROLES[w.role][lang]}`, convo: { key: normalizePhone(w.phone), name: w.name.en, phone: w.phone, audience: 'worker' as const, msgs: [], orderIds: [] } }))
   }
   return orders.map(o => ({ value: o.id, label: `${o.client.name} · ${o.id}`, convo: { key: normalizePhone(o.client.contact), name: o.client.name, phone: o.client.contact, audience: 'client' as const, msgs: [], orderIds: [o.id] } }))
+}
+
+/** A message the customer sent us (left side, light). */
+function InBubble({ body, at }: { body: string; at: string }) {
+  const lang = useLang()
+  return (
+    <div className="flex justify-start">
+      <div className="relative max-w-[88%] rounded-[20px] rounded-tl-[6px] bg-white px-4 py-3 text-ink shadow-[0_1px_2px_rgba(10,10,11,0.06),0_10px_24px_-16px_rgba(10,10,11,0.4)]">
+        <p className="whitespace-pre-wrap break-words text-[14px] leading-relaxed">{body}</p>
+        <p className="mt-1 text-right text-[10.5px] tabular-nums text-ink/40">{new Date(at).toLocaleTimeString(lang === 'ta' ? 'ta-IN' : 'en-IN', { hour: 'numeric', minute: '2-digit' })}</p>
+      </div>
+    </div>
+  )
 }

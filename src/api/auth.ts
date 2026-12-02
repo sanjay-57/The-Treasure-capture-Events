@@ -14,8 +14,8 @@ async function after<T>(p: Promise<T>, role?: 'admin' | 'client'): Promise<T> {
 
 export const adminLogin = (name: string, password: string) => after(api<Me>('/api/auth/admin/login', { body: { name, password } }), 'admin')
 
-/** Asks for a login code. On the LAN it appears on the admin screen for staff to read out. */
-export const requestCode = (phone: string, purpose: 'customer' | 'studio') => api<{ ok: true; expiresAt: string }>('/api/auth/code/request', { body: { phone, purpose } })
+/** Asks for a login code: on WhatsApp when the server has it set up, else on the admin screen for staff to read out. */
+export const requestCode = (phone: string, purpose: 'customer' | 'studio') => api<{ ok: true; expiresAt: string; via?: 'whatsapp' | 'staff' }>('/api/auth/code/request', { body: { phone, purpose } })
 export const verifyCode = (phone: string, purpose: 'customer' | 'studio', code: string) => after(api<Me>('/api/auth/code/verify', { body: { phone, purpose, code } }), purpose === 'customer' ? 'client' : undefined)
 
 /** Customer link + PIN (gallery, poses, portal). */

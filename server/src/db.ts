@@ -85,6 +85,25 @@ const MIGRATIONS: string[] = [
   CREATE INDEX assets_search ON assets (studio_id, filename COLLATE NOCASE);
   CREATE INDEX assets_fp ON assets (studio_id, fingerprint);
   `,
+  `
+  -- WhatsApp Cloud API messages, both ways. id is Meta's message id (wamid).
+  -- Login codes are stored as kind 'otp' with no code in the body.
+  CREATE TABLE wa_messages (
+    id TEXT PRIMARY KEY,
+    phone TEXT NOT NULL,
+    direction TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    body TEXT NOT NULL,
+    name TEXT,
+    status TEXT NOT NULL,
+    error TEXT,
+    actor TEXT,
+    at TEXT NOT NULL,
+    status_at TEXT
+  );
+  CREATE INDEX wa_messages_phone ON wa_messages (phone, at);
+  CREATE INDEX wa_messages_at ON wa_messages (at);
+  `,
 ]
 
 export function openDb(dataDir: string): DB {

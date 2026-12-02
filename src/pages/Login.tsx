@@ -33,7 +33,8 @@ const copy = {
   sending: { en: 'Sending…', ta: 'அனுப்புகிறது…' },
 
   step2Title: { en: 'Enter the 4-digit code', ta: '4 இலக்கக் குறியீட்டை உள்ளிடுங்கள்' },
-  sentTo: { en: 'Sent by SMS to', ta: 'SMS மூலம் அனுப்பப்பட்டது:' },
+  sentTo: { en: 'Sent on WhatsApp to', ta: 'வாட்ஸ்அப்பில் அனுப்பப்பட்டது:' },
+  staffSent: { en: 'Code ready for', ta: 'குறியீடு தயார்:' },
   change: { en: 'Change', ta: 'மாற்று' },
   digit: { en: 'Digit', ta: 'இலக்கம்' },
   verifying: { en: 'Verifying…', ta: 'சரிபார்க்கிறது…' },
@@ -54,6 +55,7 @@ const copy = {
 
   demo: { en: 'Demo: 98765 43210, any 4-digit code', ta: 'டெமோ: 98765 43210, ஏதேனும் 4 இலக்கம்' },
   openFailed: { en: 'Your code was right, but your dashboard didn’t open. Please try again.', ta: 'குறியீடு சரி, ஆனால் உங்கள் பக்கம் திறக்கவில்லை. மீண்டும் முயலுங்கள்.' },
+  waSent: { en: 'Check WhatsApp for a message from The Treasure Capture Events.', ta: 'The Treasure Capture Events அனுப்பிய வாட்ஸ்அப் செய்தியைப் பாருங்கள்.' },
   lanDemo: { en: 'Your 4-digit code appears on the studio screen. Ask the staff to read it out.', ta: 'உங்கள் 4 இலக்கக் குறியீடு ஸ்டுடியோ திரையில் தெரியும். ஊழியர்களிடம் கேளுங்கள்.' },
   useDemo: { en: 'Use demo', ta: 'டெமோ நிரப்பு' },
   staff: { en: 'Studio staff?', ta: 'ஸ்டுடியோ பணியாளரா?' },
@@ -88,6 +90,7 @@ export default function Login() {
   const [error, setError] = useState('')
   const [noOrder, setNoOrder] = useState(false)
   const [phase, setPhase] = useState<Phase>('idle')
+  const [via, setVia] = useState<'whatsapp' | 'staff'>('staff')
   const [otpKey, setOtpKey] = useState(0)
   const timers = useRef<number[]>([])
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms))
@@ -105,7 +108,8 @@ export default function Login() {
     if (isLan()) {
       setPhase('sending')
       requestCode(digits, 'customer').then(
-        () => {
+        r => {
+          setVia(r.via ?? 'staff')
           setPhase('idle')
           setStep(2)
         },
@@ -317,7 +321,7 @@ export default function Login() {
               <Pane key="otp">
                 <h2 className="t-3 mt-6 text-balance sm:mt-8">{t.step2Title}</h2>
                 <p className="mt-2 flex flex-wrap items-center gap-x-2 text-[14.5px] text-ink/60">
-                  {t.sentTo} <span className="font-mono text-ink">+91 {formatPhone(digits)}</span>
+                  {isLan() && via === 'staff' ? t.staffSent : t.sentTo} <span className="font-mono text-ink">+91 {formatPhone(digits)}</span>
                   <button type="button" onClick={reset} className="-my-2 inline-flex min-h-11 items-center font-medium text-ruby underline-offset-4 hover:underline cursor-pointer sm:my-0 sm:min-h-0">
                     {t.change}
                   </button>
@@ -350,7 +354,7 @@ export default function Login() {
           <div className="glass-ruby-tint mt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-2xl px-4 py-3 sm:mt-8">
             <span className="inline-flex items-center gap-2 text-[13px] font-medium text-ruby-deep">
               <Icon name="sparkle" size={15} className="text-ruby" />
-              {isLan() ? t.lanDemo : t.demo}
+              {isLan() ? (via === 'whatsapp' ? t.waSent : t.lanDemo) : t.demo}
             </span>
             {step === 1 && !noOrder && !isLan() && (
               <button

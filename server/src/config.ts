@@ -1,5 +1,6 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import type { WaConfig } from './whatsapp'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 export const SERVER_ROOT = path.resolve(here, '..')
@@ -19,6 +20,8 @@ export interface Config {
   backupDir?: string
   /** Print OTP codes to the console too. */
   logOtp: boolean
+  /** WhatsApp Cloud API; undefined = off (codes read out by staff). */
+  wa?: WaConfig
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -40,6 +43,18 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     adminPassword: env.ADMIN_PASSWORD || undefined,
     backupDir: env.BACKUP_DIR ? path.resolve(SERVER_ROOT, env.BACKUP_DIR) : undefined,
     logOtp: env.LOG_OTP !== 'false',
+    wa:
+      env.WA_TOKEN && env.WA_PHONE_ID && env.WA_APP_SECRET
+        ? {
+            token: env.WA_TOKEN,
+            phoneId: env.WA_PHONE_ID,
+            appSecret: env.WA_APP_SECRET,
+            verifyToken: env.WA_VERIFY_TOKEN || '',
+            otpTemplate: env.WA_OTP_TEMPLATE || 'login_code',
+            otpLang: env.WA_OTP_LANG || 'en',
+            apiVersion: env.WA_API_VERSION || 'v23.0',
+          }
+        : undefined,
   }
 }
 
