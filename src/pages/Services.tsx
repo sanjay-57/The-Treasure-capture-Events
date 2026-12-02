@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useInView, useScroll, useTransform } from 'mot
 import { useLenis } from 'lenis/react'
 import { Icon, type IconName } from '../components/Icon'
 import { PackageAlbumNote } from '../components/PackageAlbumNote'
+import { LeafFeast, type Plate } from '../components/LeafFeast'
 import { Badge, Button, Chip, Container, Eyebrow, Img, LangImg, SectionHeading } from '../components/ui'
 import { EASE, ImageReveal, Marquee, Parallax, Reveal, RevealText, Stagger, StaggerItem, SweepInView, Tilt } from '../components/motion'
 import { GopuramSkyline, Kolam, KolamCorner, Ornament, TamilOnly, TempleBorder } from '../components/tamil'
@@ -405,6 +406,7 @@ export default function Services() {
       <RitualMarquee />
       <EventsSection />
       <Packages />
+      <Feast />
       <Addons />
       <Process />
       <AlbumCraft />
@@ -729,6 +731,52 @@ function Packages() {
           })}
         </Stagger>
         <PackageAlbumNote className="mx-auto mt-8 max-w-3xl md:mt-12" />
+      </Container>
+    </section>
+  )
+}
+
+// ─── The package, served on a leaf ──────────────────────────────────────────
+
+const feastCopy = {
+  eyebrow: { en: 'Served on a leaf', ta: 'இலையில் பரிமாறல்' },
+  title: { en: 'Everything in your package,\nserved like a wedding lunch', ta: 'உங்கள் பேக்கேஜில் உள்ளதெல்லாம்,\nகல்யாணச் சாப்பாடு போலப் பரிமாறி' },
+  serve: { en: 'On the {x} leaf', ta: '{x} இலையில்' },
+  again: { en: 'Serve again', ta: 'மீண்டும் பரிமாறு' },
+}
+
+/** An icon for a catalogue item, by what its id says it is. */
+function dishIcon(id: string): IconName {
+  if (/video|film/.test(id)) return 'film'
+  if (/drone/.test(id)) return 'drone'
+  if (/album/.test(id)) return 'book'
+  if (/frame/.test(id)) return 'image'
+  if (/calendar/.test(id)) return 'calendar'
+  if (/candid/.test(id)) return 'sparkle'
+  if (/portrait/.test(id)) return 'users'
+  if (/soft/.test(id)) return 'download'
+  if (/disk|drive/.test(id)) return 'inbox'
+  if (/gallery|online/.test(id)) return 'globe'
+  if (/invite/.test(id)) return 'mail'
+  return 'camera'
+}
+
+function Feast() {
+  const t = useT(feastCopy)
+  const lang = useLang()
+  const spec = eventByKey('birthday')!.tiers
+  const plates: Plate[] = TIERS.map(tier => ({
+    key: tier,
+    name: presetName(spec, tier)[lang],
+    dishes: cartEntries(tierCart(spec, tier)).map(({ item, qty }) => ({ id: item.id, label: `${item.name[lang]}${qty > 1 ? ` × ${qty}` : ''}`, icon: dishIcon(item.id) })),
+  }))
+  return (
+    <section className="relative overflow-hidden py-24 md:py-36">
+      <Container wide>
+        <SectionHeading eyebrow={t.eyebrow} title={t.title} align="center" size="t-2" />
+        <div className="mt-10 md:mt-14">
+          <LeafFeast plates={plates} labels={{ serve: t.serve, again: t.again }} />
+        </div>
       </Container>
     </section>
   )

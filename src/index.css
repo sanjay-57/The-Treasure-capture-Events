@@ -130,6 +130,7 @@
   --c-gold-soft: #fbf3df;
   --c-gold-text: #a8791c;
   --c-gold-deep-text: #6f4f0e;
+  --c-hairline: rgba(159, 10, 48, 0.12);
   --gl-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 45%), linear-gradient(165deg, rgba(255, 246, 247, 0.74), rgba(251, 233, 235, 0.58));
   --gl-strong-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 40%), linear-gradient(165deg, rgba(255, 250, 250, 0.9), rgba(251, 236, 238, 0.8));
   --gl-tint-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 45%), linear-gradient(165deg, rgba(251, 226, 229, 0.9), rgba(248, 214, 219, 0.74));
@@ -170,6 +171,8 @@
   --c-gold-soft: #2e2614;
   --c-gold-text: #d9b26a;
   --c-gold-deep-text: #d9b26a;
+  /* A 12% dark-ruby line vanishes on the dark surface; lift it to the dark ruby text hue. */
+  --c-hairline: rgba(255, 102, 133, 0.16);
   --gl-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 45%), linear-gradient(165deg, rgba(34, 24, 28, 0.78), rgba(22, 19, 21, 0.66));
   --gl-strong-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 40%), linear-gradient(165deg, rgba(32, 26, 28, 0.92), rgba(22, 20, 21, 0.86));
   --gl-tint-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 45%), linear-gradient(165deg, rgba(86, 14, 34, 0.9), rgba(58, 12, 25, 0.8));
@@ -440,7 +443,7 @@ html.lenis, html.lenis body { height: auto; }
 /* Ruby edge glow used on focused/selected glass. @utility so hover:/focus: variants work. */
 @utility ring-ruby-glow { box-shadow: 0 0 0 1px rgba(159, 10, 48, 0.35), 0 0 0 5px rgba(159, 10, 48, 0.1), 0 0 28px -6px rgba(244, 24, 79, 0.45); }
 
-.hairline { border-color: rgba(159, 10, 48, 0.12); }
+.hairline { border-color: var(--c-hairline); }
 .hairline-dark { border-color: rgba(255, 255, 255, 0.1); }
 
 .shadow-soft { box-shadow: 0 1px 2px rgba(159, 10, 48, 0.05), 0 18px 48px -24px rgba(159, 10, 48, 0.28); }

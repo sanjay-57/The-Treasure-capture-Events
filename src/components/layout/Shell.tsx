@@ -6,7 +6,7 @@ import { Nav } from './Nav'
 import { Footer } from './Footer'
 import { LeadPopup } from './LeadPopup'
 import { EASE } from '../motion'
-import { Icon } from '../Icon'
+import { Icon, LogoMark } from '../Icon'
 import { useUi } from '../../lib/ui'
 import { useStore } from '../../lib/store'
 import { COMMON, isAdminPath, useLang, useT } from '../../lib/i18n'
@@ -164,12 +164,74 @@ function MobileCtaBar() {
   )
 }
 
+/** Where the curtain says the guest is going, by first path segment. */
+const CURTAIN_LABEL: Record<string, { en: string; ta: string }> = {
+  '': { en: 'Home', ta: 'முகப்பு' },
+  gallery: { en: 'Gallery', ta: 'காட்சியகம்' },
+  services: { en: 'Services', ta: 'சேவைகள்' },
+  about: { en: 'About us', ta: 'எங்களைப் பற்றி' },
+  contact: { en: 'Contact', ta: 'தொடர்பு' },
+  invitations: { en: 'E-invitations', ta: 'மின் அழைப்பிதழ்' },
+  photography: { en: 'Photography', ta: 'புகைப்படம்' },
+  book: { en: 'Book a shoot', ta: 'முன்பதிவு' },
+  'for-photographers': { en: 'For photographers', ta: 'புகைப்படக் கலைஞர்களுக்கு' },
+}
+
+/**
+ * Between pages, a ruby curtain rises over the old page with the studio's mark and the
+ * name of the page ahead, then lifts off the new one from the top. It covers the old
+ * page's fade-out and the jump to the top, so the swap itself is never seen. Skipped on
+ * first load, inside the booking and dashboard flows, and when motion is reduced.
+ */
+function PageCurtain() {
+  const { pathname } = useLocation()
+  const lang = useLang()
+  const reduce = useReducedMotion()
+  const key = groupTopLevel(pathname)
+  const first = useRef(key)
+  const [run, setRun] = useState<{ key: string; n: number } | null>(null)
+  useEffect(() => {
+    if (key === first.current) return
+    first.current = key
+    if (!reduce) setRun(r => ({ key, n: (r?.n ?? 0) + 1 }))
+  }, [key, reduce])
+  const label = CURTAIN_LABEL[pathname.split('/')[1] ?? '']
+  return (
+    <AnimatePresence>
+      {run && (
+        <motion.div
+          key={run.n}
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center overflow-hidden bg-ruby-deep text-white"
+          initial={{ clipPath: 'inset(100% 0 0 0)' }}
+          animate={{ clipPath: ['inset(100% 0% 0% 0%)', 'inset(0% 0% 0% 0%)', 'inset(0% 0% 0% 0%)', 'inset(0% 0% 100% 0%)'] }}
+          transition={{ duration: 1.05, times: [0, 0.36, 0.56, 1], ease: [0.76, 0, 0.24, 1] }}
+          onAnimationComplete={() => setRun(r => (r?.n === run.n ? null : r))}
+        >
+          <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_40%,rgba(244,24,79,0.35),transparent_70%)]" />
+          <motion.div
+            className="relative flex flex-col items-center gap-4"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: [0, 1, 1, 0], y: [24, 0, 0, -30] }}
+            transition={{ duration: 1.05, times: [0.18, 0.4, 0.55, 0.8], ease: EASE }}
+          >
+            <span className="rounded-full bg-white/95 p-3 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)]"><LogoMark size={40} /></span>
+            {label && <span className="font-display text-[clamp(1.8rem,5vw,3.4rem)] leading-none">{label[lang]}</span>}
+            <motion.span className="block h-px w-24 origin-center bg-gold-bright/70" initial={{ scaleX: 0 }} animate={{ scaleX: [0, 1, 1] }} transition={{ duration: 1.05, times: [0.25, 0.5, 1] }} />
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
 export function SiteLayout() {
   const { pathname } = useLocation()
   const ctaBar = ctaBarPath(pathname)
   return (
     <div className="flex min-h-[100svh] flex-col">
       <ScrollProgress />
+      <PageCurtain />
       <Nav />
       <main className="relative flex-1">
         <AnimatedOutlet groupBy={groupTopLevel} />

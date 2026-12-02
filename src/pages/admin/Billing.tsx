@@ -341,7 +341,7 @@ function Detail({ o }: { o: Order }) {
       </div>
 
       {createPortal(
-        <div id="ttc-print">
+        <div id="ttc-print" className="theme-light">
           <InvoiceDoc order={o} print />
         </div>,
         document.body,

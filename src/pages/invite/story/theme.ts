@@ -1,6 +1,7 @@
 import type { Colourway, InviteTheme } from '../../../lib/invite'
 import { photoUrl } from '../../../lib/images'
 import { svgUrl, themeStyle, type ThemeStyle } from '../themes'
+import type { SceneKind } from './scenes'
 
 /*
  * The story invite (layout "story"): an opening ritual (doors, an arch, silk
@@ -8,7 +9,8 @@ import { svgUrl, themeStyle, type ThemeStyle } from '../themes'
  * invocation and names, scratch-to-reveal date and countdown, the functions on
  * a timeline, the venue, RSVP and a closing blessing. Fourteen designs are drawn
  * for it here (three of them after the reels of Dec 2026: Ivory Gates, Sandal
- * Relief and Landmark); every other theme borrows its colours and fonts from
+ * Relief and Landmark, then the painted-scene four: Temple Sunset, Lake Palace,
+ * Shore Temple and Temple Night); every other theme borrows its colours and fonts from
  * `themes.ts` and opens from an envelope.
  *
  * `art` holds optional painted assets (generated outside the app and dropped
@@ -20,7 +22,7 @@ export type OpenerKind = 'doors' | 'arch' | 'curtains' | 'strings' | 'gates' | '
 export type Bloom = 'lotus' | 'rose' | 'marigold' | 'jasmine' | 'bougainvillea' | 'peony'
 export type Finale = 'lanterns' | 'petals' | 'stars' | 'diyas' | 'confetti'
 export type GatePattern = 'lotus' | 'peacock' | 'kolam' | 'none'
-export type EventCards = 'timeline' | 'arches'
+export type EventCards = 'timeline' | 'arches' | 'jewel'
 
 export interface StoryArt {
   /** Still of the closed opener, 9:16. Doors and gates are cut down the middle from it. */
@@ -82,6 +84,14 @@ export interface StoryTheme {
   crown?: 'rose' | 'star'
   /** Stained-glass colours for the rose window. */
   glass?: string[]
+  /** A painted landscape fills the opening page; the names sit in its sky (scenes.tsx). */
+  scene?: SceneKind
+  /** A deep jewel band behind the ceremonies, with its own text colours; the cards alternate `cards`. */
+  band?: { bg: string; ink: string; muted: string; accent: string; line: string; paper: string; cards: [string, string] }
+  /** A painted zigzag border over each section: [ground, triangles, dots]. */
+  zigzag?: [string, string, string]
+  /** Jasmine flowers drift down the page instead of petals. */
+  jasmine?: boolean
 }
 
 /** Painted assets as they arrive: `ASSETS.lotus = { frame: '/invite/lotus/frame.webp' }`. */
@@ -251,6 +261,69 @@ const DRAWN: Partial<Record<InviteTheme, Drawn>> = {
     script: 'Pinyon Script', serif: 'Marcellus', ta: 'Noto Serif Tamil',
     eventCards: 'arches', crown: 'star',
   },
+  // The painted-scene designs: a landscape drawn in vector behind the names, a temple
+  // zigzag between sections, the ceremonies as jewel cards under gold arches.
+  kovil: {
+    opener: 'doors', gate: 'none',
+    bg: `url("${jaalTile('#7a0f2a', 0.07)}") center top / 56px 56px, linear-gradient(180deg, #fdf3e1 0%, #f8e6c8 100%)`, paper: '#fffaf0',
+    ink: '#4a0d1c', muted: 'rgba(74,13,28,0.7)', accent: '#7a0f2a', onAccent: '#fdf3e1', line: 'rgba(122,15,42,0.24)', dark: false,
+    shell: ['#7a3b1e', '#43200f', '#a5602f'], trim: '#e0b25a', seal: '#7a0f2a',
+    blooms: ['jasmine', 'marigold'], petal: ['#fffdf6', '#f5e6b8', '#f2c14e'], leaf: '#3f6f34',
+    finale: 'petals', fx: ['#fffdf6', '#fff4dc', '#f5e6b8'],
+    script: 'Pinyon Script', serif: 'Cinzel', ta: 'Noto Serif Tamil',
+    eventCards: 'jewel', scene: 'kovil', jasmine: true, zigzag: ['#7a0f2a', '#f6e6cc', '#2f6b47'],
+    band: {
+      bg: `url("${jaalTile('#e9c46a', 0.16)}") center top / 56px 56px, radial-gradient(120% 80% at 50% 0%, #17604a 0%, #0c3f30 60%, #072a20 100%)`,
+      ink: '#fbf1dc', muted: 'rgba(251,241,220,0.78)', accent: '#e9c46a', line: 'rgba(233,196,106,0.42)', paper: 'rgba(255,255,255,0.06)', cards: ['#6d0f24', '#0f4d3a'],
+    },
+  },
+  palace: {
+    opener: 'arch', gate: 'none',
+    bg: `url("${jaalTile('#6a2440', 0.06)}") center top / 56px 56px, linear-gradient(180deg, #fdf4ec 0%, #f7e2d6 100%)`, paper: '#fffaf6',
+    ink: '#3e1628', muted: 'rgba(62,22,40,0.7)', accent: '#6a2440', onAccent: '#fdf4ec', line: 'rgba(106,36,64,0.24)', dark: false,
+    shell: ['#efe2cf', '#c9b392', '#fbf3e6'], trim: '#c9a052', seal: '#6a2440',
+    blooms: ['lotus', 'jasmine'], petal: ['#f49ab4', '#fbd3de', '#f2c14e'], leaf: '#4a7a50',
+    finale: 'petals', fx: ['#fffdf6', '#fbd3de', '#f6e3c8'],
+    script: 'Playfair Display', serif: 'Cormorant Garamond', ta: 'Noto Serif Tamil', nameScale: 0.78,
+    eventCards: 'jewel', scene: 'palace', jasmine: true, zigzag: ['#6a2440', '#fbeee6', '#c9a052'],
+    band: {
+      bg: `url("${jaalTile('#e6c37a', 0.15)}") center top / 56px 56px, radial-gradient(120% 80% at 50% 0%, #3b2350 0%, #261638 60%, #170d24 100%)`,
+      ink: '#fbf0e6', muted: 'rgba(251,240,230,0.78)', accent: '#e6c37a', line: 'rgba(230,195,122,0.42)', paper: 'rgba(255,255,255,0.06)', cards: ['#6a2440', '#2d3a6b'],
+    },
+  },
+  shore: {
+    opener: 'gates', gate: 'kolam',
+    bg: `url("${jaalTile('#1f4e63', 0.06)}") center top / 56px 56px, linear-gradient(180deg, #fbf3ea 0%, #f3e4d2 100%)`, paper: '#fffaf3',
+    ink: '#1d3440', muted: 'rgba(29,52,64,0.7)', accent: '#1f4e63', onAccent: '#fbf3ea', line: 'rgba(31,78,99,0.24)', dark: false,
+    shell: ['#d9c3a5', '#b49a80', '#efe0c8'], trim: '#c79a5a', seal: '#1f4e63',
+    blooms: ['jasmine', 'lotus'], petal: ['#fffdf6', '#fbe3d6', '#e0805e'], leaf: '#3f6f44',
+    finale: 'petals', fx: ['#fffdf6', '#fbe3d6', '#f6d8b8'],
+    script: 'Cinzel', serif: 'Cormorant Garamond', ta: 'Noto Serif Tamil', nameScale: 0.6,
+    eventCards: 'jewel', scene: 'shore', jasmine: true, zigzag: ['#1f4e63', '#fbf3ea', '#e0805e'],
+    band: {
+      bg: `url("${jaalTile('#f2c08a', 0.15)}") center top / 56px 56px, radial-gradient(120% 80% at 50% 0%, #1d5a6c 0%, #123f4e 60%, #0a2a36 100%)`,
+      ink: '#fbf3ea', muted: 'rgba(251,243,234,0.78)', accent: '#f2c08a', line: 'rgba(242,192,138,0.42)', paper: 'rgba(255,255,255,0.06)', cards: ['#7a3b2a', '#1f4e63'],
+    },
+  },
+  deepam: {
+    opener: 'doors', gate: 'none',
+    bg: `url("${jaalTile('#f2c66b', 0.08)}") center top / 56px 56px, linear-gradient(180deg, #121a3c 0%, #0b1028 100%)`, paper: 'rgba(242,198,107,0.07)',
+    ink: '#f8eed8', muted: 'rgba(248,238,216,0.76)', accent: '#f2c66b', onAccent: '#121a3c', line: 'rgba(242,198,107,0.34)', dark: true,
+    shell: ['#3a2a55', '#1d1436', '#56407a'], trim: '#f2c66b', seal: '#f2c66b',
+    blooms: ['jasmine', 'marigold'], petal: ['#fffdf6', '#f5e6b8', '#f2c14e'], leaf: '#2f5a4a',
+    finale: 'diyas', fx: ['#ffcf6b', '#ffe9b0', '#fff6e0'],
+    script: 'Great Vibes', serif: 'Cinzel', ta: 'Noto Serif Tamil',
+    eventCards: 'jewel', scene: 'night', jasmine: true, zigzag: ['#1c2257', '#5a0f2a', '#f2c66b'],
+    band: {
+      bg: `url("${jaalTile('#f2c66b', 0.16)}") center top / 56px 56px, radial-gradient(120% 80% at 50% 0%, #5a1430 0%, #3a0a1c 60%, #22050f 100%)`,
+      ink: '#fbf0e0', muted: 'rgba(251,240,224,0.78)', accent: '#f2c66b', line: 'rgba(242,198,107,0.42)', paper: 'rgba(255,255,255,0.06)', cards: ['#5a0f2a', '#1c2a5a'],
+    },
+  },
+}
+
+/** A gold lattice (jaal) tile: diamonds with a rosette, dots at the crossings. */
+function jaalTile(c: string, o: number): string {
+  return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56"><g fill="none" stroke="${c}" stroke-width="0.9" opacity="${o}"><path d="M28 2C36 14 42 20 54 28C42 36 36 42 28 54C20 42 14 36 2 28C14 20 20 14 28 2Z"/><circle cx="28" cy="28" r="5"/><path d="M28 23v-6M28 33v6M23 28h-6M33 28h6"/></g><g fill="${c}" opacity="${Math.min(1, o * 1.6)}"><circle cx="0" cy="0" r="2"/><circle cx="56" cy="0" r="2"/><circle cx="0" cy="56" r="2"/><circle cx="56" cy="56" r="2"/><circle cx="28" cy="28" r="1.6"/></g></svg>`)
 }
 
 /** A faint eight-pointed star lattice for the page behind the mosque design. */

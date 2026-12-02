@@ -358,7 +358,7 @@ function TermsPanel({ studio }: { studio: Studio }) {
       )}
       {typeof document !== 'undefined' && printing &&
         createPortal(
-          <div id="ttc-print">
+          <div id="ttc-print" className="theme-light">
             <PrintableReceipt studio={studio} term={printing} planName={planOf(plans, printing.plan).name} />
           </div>,
           document.body,

@@ -236,7 +236,7 @@ export default function Login() {
             </span>
             <span className="flex gap-1.5" aria-hidden="true">
               {[1, 2].map(i => (
-                <motion.span key={i} className="h-1.5 rounded-full" animate={{ width: step === i ? 22 : 6, backgroundColor: step >= i ? '#9f0a30' : 'rgba(10,10,11,0.15)' }} transition={{ duration: 0.5, ease: EASE }} />
+                <motion.span key={i} className={`h-1.5 rounded-full transition-colors duration-500 ${step >= i ? 'bg-ruby' : 'bg-fg/15'}`} animate={{ width: step === i ? 22 : 6 }} transition={{ duration: 0.5, ease: EASE }} />
               ))}
             </span>
           </div>

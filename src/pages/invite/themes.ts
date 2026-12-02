@@ -618,7 +618,32 @@ const DESIGNS: Record<InviteTheme, () => ThemeStyle> = {
     fx: 'float', fxColors: ['#ffcf6b', '#ffe9b0'],
   }),
 
+  shore: () => base({
+    base: 'linear-gradient(180deg, #fbf3ea 0%, #f3e4d2 100%)', tone: '#5f93a6', top: rule('#1f4e63', 50), bottom: rule('#1f4e63', 50),
+    ink: '#1d3440', muted: 'rgba(29,52,64,0.66)', accent: '#1f4e63', onAccent: '#fbf3ea', card: 'rgba(31,78,99,0.06)', line: 'rgba(31,78,99,0.26)',
+    qr: ['#1d3440', '#ffffff'], name: { family: 'Cinzel', weight: 500, italic: false }, taName: { family: 'Noto Serif Tamil', weight: 600 },
+    fx: 'petals', fxColors: ['#ffffff', '#fbe3d6'],
+  }),
+
   // Premium
+  kovil: () => base({
+    base: 'linear-gradient(180deg, #fdf3e1 0%, #f6dcb4 100%)', tone: '#7a0f2a', top: rule('#b8862f', 50), bottom: rule('#b8862f', 50),
+    ink: '#4a0d1c', muted: 'rgba(74,13,28,0.66)', accent: '#7a0f2a', onAccent: '#fdf3e1', card: 'rgba(122,15,42,0.06)', line: 'rgba(122,15,42,0.26)',
+    qr: ['#4a0d1c', '#ffffff'], name: { family: 'Pinyon Script', weight: 400, italic: false }, taName: { family: 'Noto Serif Tamil', weight: 600 },
+    fx: 'petals', fxColors: ['#ffffff', '#fff4dc'], portrait: 'arch',
+  }),
+  palace: () => base({
+    base: 'linear-gradient(180deg, #fdf4ec 0%, #f6dcd0 100%)', tone: '#6a2440', top: rule('#b8862f', 50), bottom: rule('#b8862f', 50),
+    ink: '#3e1628', muted: 'rgba(62,22,40,0.66)', accent: '#6a2440', onAccent: '#fdf4ec', card: 'rgba(106,36,64,0.06)', line: 'rgba(106,36,64,0.26)',
+    qr: ['#3e1628', '#ffffff'], name: { family: 'Playfair Display', weight: 500, italic: false }, taName: { family: 'Noto Serif Tamil', weight: 600 },
+    fx: 'petals', fxColors: ['#ffffff', '#fbd3de'], portrait: 'arch',
+  }),
+  deepam: () => base({
+    base: 'linear-gradient(180deg, #121a3c 0%, #0b1028 100%)', tone: '#1c2257', top: rule('#f2c66b', 50), bottom: rule('#f2c66b', 50),
+    ink: '#f8eed8', muted: 'rgba(248,238,216,0.72)', accent: '#f2c66b', onAccent: '#121a3c', card: 'rgba(255,255,255,0.06)', line: 'rgba(242,198,107,0.32)', dark: true,
+    qr: ['#121a3c', '#fbecd0'], name: { family: 'Great Vibes', weight: 400, italic: false }, taName: { family: 'Noto Serif Tamil', weight: 600 },
+    fx: 'float', fxColors: ['#ffcf6b', '#ffe9b0'], portrait: 'arch',
+  }),
   lantern: () => legacy(lantern(), { portrait: 'oval' }),
   kanjivaram: () => legacy(kanjivaram(), { portrait: 'arch', texture: 'silk' }),
   ruby: () => legacy(ruby(), { portrait: 'arch' }),

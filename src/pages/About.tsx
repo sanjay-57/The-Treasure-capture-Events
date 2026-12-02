@@ -988,7 +988,7 @@ function Testimonials() {
                     aria-label={`${k + 1} / ${n}`}
                     aria-current={k === i}
                     onClick={() => setI(k)}
-                    className={`relative h-1.5 cursor-pointer rounded-full transition-all duration-500 before:absolute before:-inset-x-1 before:-inset-y-4 ${k === i ? 'w-8 bg-ruby' : 'w-1.5 bg-fg/20 hover:bg-ink/40'}`}
+                    className={`relative h-1.5 cursor-pointer rounded-full transition-all duration-500 before:absolute before:-inset-x-1 before:-inset-y-4 ${k === i ? 'w-8 bg-ruby' : 'w-1.5 bg-fg/20 hover:bg-fg/40'}`}
                   />
                 ))}
               </div>

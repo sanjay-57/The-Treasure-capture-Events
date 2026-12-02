@@ -29,6 +29,7 @@ import { MandatoryEnquiryInvite } from "../invite/cinematic"
 
 const copy = {
   eyebrow: { en: "Enquiry received", ta: "விசாரணை பெறப்பட்டது" },
+  light: { en: "Tap to light the lamp", ta: "விளக்கேற்றத் தொடவும்" },
   thanks: { en: "Thank you,", ta: "நன்றி," },
   lead: {
     en: "Your date is pencilled in. We will call you within 24 hours to confirm everything — no payment until then.",
@@ -298,7 +299,7 @@ function CheckMoment() {
           cy="60"
           r="56"
           fill="none"
-          stroke="#9f0a30"
+          className="stroke-ruby"
           strokeWidth="2"
           strokeLinecap="round"
           initial={{ pathLength: 0, rotate: -90 }}
@@ -310,7 +311,7 @@ function CheckMoment() {
           cx="60"
           cy="60"
           r="46"
-          fill="#9f0a30"
+          className="fill-ruby"
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.7, delay: 0.55, ease: EASE }}
@@ -333,32 +334,69 @@ function CheckMoment() {
 }
 
 /** Tamil: a kolam draws itself around a lit kuthu vilakku. */
+/**
+ * The booking's kuthu vilakku waits unlit until the customer taps it; the wicks
+ * catch one after another from the middle outward and the glow blooms. If they
+ * never tap, it lights by itself after a few seconds.
+ */
 function LampMoment() {
+  const t = useT(copy)
+  const reduce = useReducedMotion()
+  const [lit, setLit] = useState(reduce ? 5 : 0)
+  const [asked, setAsked] = useState(false)
+  const light = () => {
+    if (asked) return
+    setAsked(true)
+    navigator.vibrate?.(14)
+  }
+  useEffect(() => {
+    if (asked || reduce) return
+    const id = window.setTimeout(light, 4500)
+    return () => window.clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asked, reduce])
+  useEffect(() => {
+    if (!asked || lit >= 5) return
+    const id = window.setTimeout(() => setLit(n => n + 1), lit === 0 ? 120 : 190)
+    return () => window.clearTimeout(id)
+  }, [asked, lit])
   return (
-    <div
-      className="relative flex h-[210px] w-[210px] items-center justify-center"
-      aria-hidden="true"
+    <button
+      type="button"
+      onClick={light}
+      aria-pressed={asked}
+      aria-label={t.light}
+      className={`relative flex h-[210px] w-[210px] items-center justify-center rounded-full ${asked ? 'cursor-default' : 'cursor-pointer'}`}
     >
       <motion.div
-        className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(226,38,79,0.28),transparent_65%)]"
+        className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(226,38,79,0.32),transparent_65%)]"
         initial={{ opacity: 0, scale: 0.6 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.4, ease: EASE }}
+        animate={{ opacity: lit ? 1 : 0.25, scale: lit >= 5 ? [1, 1.18, 1] : 0.85 }}
+        transition={{ duration: 1.2, ease: EASE }}
       />
-      <Kolam
-        size={210}
-        className="absolute inset-0 text-ruby/70"
-        strokeWidth={1.2}
-      />
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1, delay: 0.3, ease: EASE }}
-        className="relative"
-      >
-        <Vilakku height={130} />
+      <Kolam size={210} className="absolute inset-0 text-ruby/70" strokeWidth={1.2} />
+      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.3, ease: EASE }} className="relative">
+        <Vilakku height={130} lit={lit} />
       </motion.div>
-    </div>
+      {lit >= 5 && !reduce && Array.from({ length: 12 }, (_, i) => {
+        const a = (i / 12) * Math.PI * 2
+        return (
+          <motion.span key={i} aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[30%] h-2.5 w-2 rounded-[80%_0_80%_0]"
+            style={{ background: i % 3 ? '#f3b33d' : 'var(--color-ruby-bright)' }}
+            initial={{ x: 0, y: 0, opacity: 1, rotate: 0 }}
+            animate={{ x: Math.cos(a) * 110, y: Math.sin(a) * 90 + 40, opacity: 0, rotate: 260 }}
+            transition={{ duration: 1.6, ease: [0.2, 0.7, 0.3, 1] }} />
+        )
+      })}
+      {!asked && (
+        <motion.span
+          className="st-pulse absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-3.5 py-1.5 text-[12px] font-medium text-white shadow-lg"
+          initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }}
+        >
+          {t.light}
+        </motion.span>
+      )}
+    </button>
   )
 }
 

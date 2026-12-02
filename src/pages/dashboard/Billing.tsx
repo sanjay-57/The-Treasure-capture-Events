@@ -78,7 +78,7 @@ export default function Billing() {
         </aside>
       </div>
       {createPortal(
-        <div id="ttc-print">
+        <div id="ttc-print" className="theme-light">
           <InvoiceDoc order={order} print />
         </div>,
         document.body,

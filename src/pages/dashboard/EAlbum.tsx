@@ -96,7 +96,7 @@ export default function EAlbum() {
       <Reveal>
         <EAlbumPoster spec={spec} photo={photos[0]} className="h-[380px] sm:h-[460px] lg:h-[540px]">
           <button type="button" onClick={() => setOpen(true)} aria-label={t.play} className="group absolute inset-0 flex items-end justify-center pb-8 sm:pb-10 cursor-pointer">
-            <span className="flex items-center gap-3 rounded-full bg-white py-2 pl-2 pr-6 text-ink shadow-[0_20px_40px_-12px_rgba(0,0,0,0.6)] transition-transform duration-500 group-hover:scale-[1.04]">
+            <span className="theme-light flex items-center gap-3 rounded-full bg-white py-2 pl-2 pr-6 text-ink shadow-[0_20px_40px_-12px_rgba(0,0,0,0.6)] transition-transform duration-500 group-hover:scale-[1.04]">
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ruby text-white">
                 <Icon name="play" size={18} className="translate-x-px" />
               </span>

@@ -7,6 +7,7 @@ import { Button, Container, Eyebrow, Img, Segmented } from '../components/ui'
 import { EASE, Reveal, RevealText } from '../components/motion'
 import { GopuramSkyline, Kolam, Ornament, TamilOnly } from '../components/tamil'
 import { Lightbox } from '../components/Lightbox'
+import { PhotoOrbit } from '../components/PhotoOrbit'
 import { StoryCard, itemRatio, toLightbox, useGalleryItems } from '../components/gallery'
 import { DISTRICTS, districtName, type DistrictKey } from '../lib/data'
 import { GALLERY_CATS, SUB_BRANDS, STORIES, storiesForLang, type GalleryCat, type GalleryItem } from '../lib/gallery'
@@ -25,6 +26,9 @@ const copy = {
   viewStory: { en: 'View the story', ta: 'கதையைப் பார்க்க' },
   photos: { en: 'photos', ta: 'படங்கள்' },
   guests: { en: 'guests', ta: 'விருந்தினர்' },
+  orbitEyebrow: { en: 'In the round', ta: 'சுற்றிப் பாருங்கள்' },
+  orbitTitle: { en: 'Spin through\na season of frames', ta: 'ஒரு பருவத்தின் படங்களைச்\nசுழற்றிப் பாருங்கள்' },
+  orbitHint: { en: 'Drag to spin · tap a frame to open it', ta: 'இழுத்துச் சுழற்றுங்கள் · படத்தைத் தொட்டுத் திறக்கலாம்' },
   storiesEyebrow: { en: 'Stories', ta: 'கதைகள்' },
   storiesTitle: { en: 'Whole days, told in order.', ta: 'முழு நாள், வரிசையாகச் சொல்லப்பட்ட கதை.' },
   archiveEyebrow: { en: 'The archive', ta: 'படக் களஞ்சியம்' },
@@ -112,6 +116,16 @@ export default function Gallery() {
       <WallHero items={items} count={items.length} storyCount={STORIES.length} onPick={jumpToArchive} />
 
       <FeaturedStory />
+
+      {/* The orbit: a ring of frames to spin. */}
+      <section className="relative overflow-hidden pt-16 md:pt-28">
+        <Container wide className="text-center">
+          <Reveal><Eyebrow dark>{t.orbitEyebrow}</Eyebrow></Reveal>
+          <RevealText text={t.orbitTitle} className="t-2 mx-auto mt-4 max-w-2xl text-white" />
+          <Reveal delay={0.15}><p className="mt-4 text-[13px] uppercase tracking-[0.2em] text-white/45">{t.orbitHint}</p></Reveal>
+        </Container>
+        <PhotoOrbit items={items} onOpen={id => setParam('photo', id)} className="mt-4 md:mt-8" />
+      </section>
 
       {/* Stories rail */}
       <section className="relative py-16 md:py-32">

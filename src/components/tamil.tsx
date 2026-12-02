@@ -117,7 +117,8 @@ function Flame({ x, y, delay }: { x: number; y: number; delay: number }) {
 }
 
 /** Traditional five-faced lamp with flickering flames. */
-export function Vilakku({ height = 160, className = '', tone = 'ink' }: { height?: number; className?: string; tone?: 'ink' | 'white' | 'ruby' }) {
+/** `lit` is how many of the five wicks burn (all by default), lit from the middle outward. */
+export function Vilakku({ height = 160, className = '', tone = 'ink', lit = 5 }: { height?: number; className?: string; tone?: 'ink' | 'white' | 'ruby'; lit?: number }) {
   const body = tone === 'white' ? '#ffffff' : tone === 'ruby' ? 'var(--color-ruby)' : 'var(--c-fg)'
   return (
     <svg height={height} viewBox="0 0 80 160" className={className} aria-hidden="true">
@@ -132,7 +133,7 @@ export function Vilakku({ height = 160, className = '', tone = 'ink' }: { height
           <stop offset="1" stopColor="var(--color-ruby-bright)" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <ellipse cx="40" cy="44" rx="40" ry="26" fill="url(#glow)" />
+      <ellipse cx="40" cy="44" rx="40" ry="26" fill="url(#glow)" opacity={lit / 5} style={{ transition: 'opacity 600ms ease-out' }} />
       <g fill={body}>
         {/* finial */}
         <path d="M40 6 C 44 12, 44 18, 40 22 C 36 18, 36 12, 40 6 Z" />
@@ -152,11 +153,11 @@ export function Vilakku({ height = 160, className = '', tone = 'ink' }: { height
         <rect x="16" y="136" width="48" height="5" rx="2.5" />
         <ellipse cx="40" cy="146" rx="30" ry="5" />
       </g>
-      <Flame x={12} y={43} delay={0} />
-      <Flame x={27} y={40} delay={-0.7} />
-      <Flame x={40} y={39} delay={-1.3} />
-      <Flame x={53} y={40} delay={-0.4} />
-      <Flame x={68} y={43} delay={-1.8} />
+      {lit > 4 && <Flame x={12} y={43} delay={0} />}
+      {lit > 2 && <Flame x={27} y={40} delay={-0.7} />}
+      {lit > 0 && <Flame x={40} y={39} delay={-1.3} />}
+      {lit > 1 && <Flame x={53} y={40} delay={-0.4} />}
+      {lit > 3 && <Flame x={68} y={43} delay={-1.8} />}
     </svg>
   )
 }

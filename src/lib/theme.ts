@@ -72,5 +72,18 @@ export function ThemeSync() {
     else root.removeAttribute('data-theme')
     document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', on ? 'dark' : 'light')
   }, [on])
+  // Paper is white: print every page (invoices, shot lists, legal) in the light theme.
+  useEffect(() => {
+    if (!on) return
+    const root = document.documentElement
+    const before = () => root.removeAttribute('data-theme')
+    const after = () => root.setAttribute('data-theme', 'dark')
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    return () => {
+      window.removeEventListener('beforeprint', before)
+      window.removeEventListener('afterprint', after)
+    }
+  }, [on])
   return null
 }

@@ -23,6 +23,7 @@ export const FREE_THEMES = [
   "rose",
   "paisley",
   "landmark",
+  "shore",
 ] as const
 
 export const PREMIUM_THEMES = [
@@ -47,6 +48,9 @@ export const PREMIUM_THEMES = [
   "relief",
   "chapel",
   "jaali",
+  "kovil",
+  "palace",
+  "deepam",
 ] as const
 
 export type InviteTheme = typeof FREE_THEMES[number] | typeof PREMIUM_THEMES[number]
@@ -496,6 +500,42 @@ export const THEME_META: Record<InviteTheme, {
       ta: "கிரீமில் தங்க மாங்காய் வடிவம், இரட்டைச் சட்டம்",
     },
     swatch: ["#f8f0e0", "#a8791c"],
+  },
+
+  kovil: {
+    name: { en: "Temple Sunset", ta: "கோயில் அந்தி" },
+    blurb: {
+      en: "A painted gopuram at sunset over a lotus tank; jewel ceremony cards in gold arches, falling jasmine",
+      ta: "அந்தி வானில் வண்ணக் கோபுரம், தாமரைக் குளம்; தங்க வளைவுகளில் நிகழ்ச்சி அட்டைகள், உதிரும் மல்லிகை",
+    },
+    swatch: ["#f6bf86", "#7a0f2a"],
+  },
+
+  palace: {
+    name: { en: "Lake Palace", ta: "ஏரி அரண்மனை" },
+    blurb: {
+      en: "A white palace on a lake at dawn under violet hills; rose and gold",
+      ta: "விடியலில் ஏரியில் வெண் அரண்மனை, ஊதா மலைகள்; ரோஜா, தங்கம்",
+    },
+    swatch: ["#f4c2ad", "#6a2440"],
+  },
+
+  shore: {
+    name: { en: "Shore Temple", ta: "கடற்கரைக் கோயில்" },
+    blurb: {
+      en: "Granite shore temples at sunrise, waves on the sand, a catamaran by the palms",
+      ta: "சூரிய உதயத்தில் கடற்கரைக் கோயில், மணலில் அலைகள், தென்னை அருகே கட்டுமரம்",
+    },
+    swatch: ["#9cc0c8", "#1f4e63"],
+  },
+
+  deepam: {
+    name: { en: "Temple Night", ta: "தீப இரவு" },
+    blurb: {
+      en: "The gopuram by moonlight, lit niches and lamps floating on the tank; gold on indigo",
+      ta: "நிலவொளியில் கோபுரம், ஒளிரும் மாடங்கள், குளத்தில் மிதக்கும் தீபங்கள்; நீலத்தில் தங்கம்",
+    },
+    swatch: ["#1c2257", "#f2c66b"],
   },
 
   landmark: {
