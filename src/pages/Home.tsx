@@ -6,6 +6,7 @@ import { Button, Container, Eyebrow, Img, LangImg, ListenButton, SectionHeading,
 import { Counter, EASE, ImageReveal, Marquee, Reveal, RevealText, ScrollText, Stagger, StaggerItem, SweepInView, Tilt } from '../components/motion'
 import { GopuramSkyline, Kolam, Ornament, TamilOnly, Thoranam, Vilakku } from '../components/tamil'
 import { StoryCard, useGalleryItems } from '../components/gallery'
+import { MuhurthamMonth } from '../components/MuhurthamMonth'
 import { DISTRICTS, EVENTS, districtName, type DistrictKey, type EventKey } from '../lib/data'
 import { GALLERY, storiesForLang } from '../lib/gallery'
 import { IMG, photoUrl, type ImgKey, DISTRICT_GALLERY } from '../lib/images'
@@ -107,6 +108,7 @@ export default function Home() {
     <>
       <Hero />
       <DistrictMarquee />
+      <MuhurthamMonth />
       <Manifesto />
       <DistrictGateway />
       <Stories />

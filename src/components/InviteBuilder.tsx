@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Icon } from './Icon'
 import { Button, Card, Field, Segmented } from './ui'
 import { PinMap } from './PinMap'
+import { VenueFind } from './VenueFind'
 import { InviteView, ThemeThumb } from '../pages/invite/Invite'
 import { ShareSheet } from '../pages/invite/ShareSheet'
 import { ensureFonts, themeFonts, themeStyle } from '../pages/invite/themes'
@@ -390,6 +391,13 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
         </Section>
 
         <Section step={3} title={t.day}>
+          <div className="mb-4">
+            <VenueFind onPick={v => {
+              set('venue', v.name)
+              if (v.address) set('address', v.address)
+              if (v.lat !== undefined && v.lng !== undefined) set('pin', `${v.lat}, ${v.lng}`)
+            }} />
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t.date} value={d.date} onChange={v => set('date', v)} type="date" required />
             <Field label={t.time} value={d.time} onChange={v => set('time', v)} type="time" />

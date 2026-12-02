@@ -1,3 +1,42 @@
+# Morning summary, 2 Dec 2026 (written 07:15)
+
+Everything below is on branch `big-changes`, in five commits from tonight (0a05739, cddebe8, 976fbe4 and the one with this summary). Typecheck, build and all 116 pre-rendered pages pass; tests pass except the 6 known pricing tests. **None of it has been opened in a browser** (house rule), so every item needs your eyes.
+
+**Built**
+1. `/invitations`: invitations as a product anyone can buy, free and paid tiers, unlock code made in `/admin/billing` after the UPI payment.
+2. Ten gradient colourways any story design can wear.
+3. Three new designs after your reels, no 3D: **Ivory Gates** (premium), **Sandal Relief** (premium, embossed paper and wax seal), **Landmark** (free, temple photo held still with scroll chapters).
+4. Arched ceremony cards with "Add to calendar", "See the route" and "N days to go"; every older design also gets the two links per function. One-tap Nichayathartham / Nalangu / Mappillai Azhaippu / Reception in the builder.
+5. Scratch card: the countdown now appears only after the scratch; "tap to show" for guests who cannot scratch.
+6. All 110 pose cards restyled as flat, grainy pop-art prints.
+7. Photo QR in the share sheet: the couple's photo as a QR that opens the invite, saved as a card or a stamp.
+8. Venue search in the invite builder (free OpenStreetMap); the booking step already had it.
+9. Home page: this month's muhurtham dates, automatic.
+
+**Bugs found and fixed on the way**
+- Single-card layout of the dark designs (Kanjivaram, Moonlit, Peacock, Temple Doors) had dark words on a dark panel.
+- The directions QR on the downloaded invite picture was drawn mirrored; some scanners would not read it.
+
+**Not built**
+- Pose cards were **restyled, not redrawn**: same figures and scenes, new colour, ground and grain. A true redraw is several sessions; tell me if it is needed and which cards first.
+- Outdoor venues page and commercial-shoot enquiry plans: need your content.
+- Dark mode untouched, as agreed; waiting for your verdict.
+
+**Needs your eyes**
+- Open `/invitations`, try Landmark, Ivory Gates and Sandal Relief with two functions added.
+- Open a dark design as a single card (the fix above).
+- Look at a few pose cards; a figure in the same colour as its disc may blend in.
+- **Scan a photo QR with a real phone before anyone prints one.** Invite links are long, so the code is dense; print stamps at least about 5 cm wide.
+- Home page: the muhurtham strip under the district marquee.
+
+**Needs your answers**
+- Founders' real names, bios and photos for the About page.
+- Client prices (₹786 placeholders; Silver / Gold rebalance, which is why 6 pricing tests fail).
+- Outdoor venues: which venues, with photos? Commercial shoots: what goes in each of the two plans?
+- Should Landmark get more monuments (Thanjavur, Shore Temple, Rameswaram) as separate designs?
+
+---
+
 # Night work queue, 2 Dec 2026
 
 Chunk 1 ran at 01:15. The user then asked for no work before 05:00, so the rest runs at 05:10, 06:10 and 07:10 and ends by 08:00. Each chunk: do its items, check with `npx tsc --noEmit -p .`, `npx vitest run`, `npx vite build` (never load the site, never run oxfmt), tick the items here, commit on `big-changes`.
@@ -28,11 +67,11 @@ User decisions that shape this queue (2 Dec, ~01:10):
 - [x] Pose cards (all 110 in `public/poses/`) restyled as flat, grainy pop-art prints: warm cream ground, one big flat disc and a floor band in each event's colours (weddings mustard and teal, birthdays yellow and red, corporate blue, and so on), soft glows and shading taken out, the main colours made bolder, paper grain over everything. Still faceless. Done by `scripts/pose-popart.mjs` (runs once per card; the originals are in git before this commit).
 - [x] Photo QR: in the invite share sheet (builder and invite page), "Photo QR" → choose a photo → a preview, then "Download card" (code on cream paper with the names and "Scan to open our invitation") or "Download stamp" (code inside a perforated stamp edge). The photo never leaves the phone. Uses the strongest error correction the link fits in, with the finder squares drawn solid.
 
-## Chunk 4 (07:10) — maps, small gaps, summary
-- [ ] Venue search with suggestions from free OpenStreetMap data (booking venue step and the invite builder).
-- [ ] Home page: this month's muhurtham dates shown automatically (deferred since 27 Nov).
-- [ ] If time: outdoor venues shown on a page; commercial shoots as two enquiry plans.
-- [ ] Morning summary at the top of this file.
+## Chunk 4 (07:10) — maps, small gaps, summary ✅ done 07:15
+- [x] Venue search on free OpenStreetMap data. The booking venue step **already had it** (Photon type-ahead, Nominatim behind it, Google only if a key is ever set); nothing to change there. The invite builder now has the same: "Find the venue on the map" fills the venue name, address and map pin (`src/components/VenueFind.tsx`).
+- [x] Home page: "Muhurtham days in December" strip under the district marquee, read from `src/lib/muhurtham.ts`; changes by itself each month, moves to next month once this month's last muhurtham has passed, past days greyed. Repeats the banner's "free e-invitation and e-album with every booking" line.
+- [ ] Not done: outdoor venues page and commercial shoots as two enquiry plans. Both need your content first (see the summary above).
+- [x] Morning summary at the top of this file.
 
 ## Left over / notes
 - Chunk 1: the nav shows "Invitations" on the desktop bar only from 1360px wide (the bar is full below that); it is always in the phone menu and footer.

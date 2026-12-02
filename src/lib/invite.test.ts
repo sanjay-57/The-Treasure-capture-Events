@@ -220,3 +220,16 @@ describe('colourways and paid unlock', () => {
     expect(checkInviteUnlock('9894012346', code)).toBe(false)
   })
 })
+
+describe('home page muhurtham dates', () => {
+  it('shows this month, then next month once this month is past', async () => {
+    const { muhurthamMonth } = await import('../components/MuhurthamMonth')
+    const dec = muhurthamMonth('2026-12-02')
+    expect(dec.month === 12 || dec.month === 1).toBe(true)
+    expect(dec.days.length).toBeGreaterThan(0)
+    // After the last muhurtham of a month, it moves on.
+    const last = dec.days[dec.days.length - 1].date
+    const after = muhurthamMonth(last.replace(/-\d\d$/, '-31'))
+    expect(after.month).not.toBe(Number(last.slice(5, 7)))
+  })
+})
