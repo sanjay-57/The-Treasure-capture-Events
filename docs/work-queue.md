@@ -1,6 +1,6 @@
 # Morning summary, 2 Dec 2026 (written 07:15)
 
-Everything below is on branch `big-changes`, in five commits from tonight (0a05739, cddebe8, 976fbe4 and the one with this summary). Typecheck, build and all 116 pre-rendered pages pass; tests pass except the 6 known pricing tests. **None of it has been opened in a browser** (house rule), so every item needs your eyes.
+Everything below is on branch `big-changes`, in tonight's commits 0a05739, cddebe8, 976fbe4 and 3c759cb (plus two small queue-note commits). Typecheck, build and all 116 pre-rendered pages pass; tests pass except the 6 known pricing tests. **None of it has been opened in a browser** (house rule), so every item needs your eyes.
 
 **Built**
 1. `/invitations`: invitations as a product anyone can buy, free and paid tiers, unlock code made in `/admin/billing` after the UPI payment.
