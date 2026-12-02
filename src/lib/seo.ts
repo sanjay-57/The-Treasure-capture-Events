@@ -96,7 +96,7 @@ export function sitemapXml(paths: string[], lastmod: string): string {
 }
 
 export function robotsTxt(): string {
-  return ['User-agent: *', 'Disallow: /admin', 'Disallow: /dashboard', 'Disallow: /book/', 'Disallow: /i/', 'Disallow: /login', '', `Sitemap: ${SITE_URL}/sitemap.xml`, ''].join('\n')
+  return ['User-agent: *', 'Disallow: /admin', 'Disallow: /dashboard', 'Disallow: /book/', 'Disallow: /i/', 'Disallow: /e/', 'Disallow: /login', '', `Sitemap: ${SITE_URL}/sitemap.xml`, ''].join('\n')
 }
 
 export interface StudioInfo {

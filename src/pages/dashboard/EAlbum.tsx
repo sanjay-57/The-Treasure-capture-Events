@@ -6,6 +6,7 @@ import { EAlbumPoster, EAlbumViewer } from '../../components/EAlbumViewer'
 import { ALBUM } from '../../lib/data'
 import { useLang, useT } from '../../lib/i18n'
 import { useMyOrder } from '../../lib/store'
+import { FAMILY_ALBUM_MAX, familyAlbumUrl } from '../../lib/familyAlbum'
 import { useTitle } from '../../lib/ui'
 import { LockedPanel, PageIntro, TamilCorners, albumDefaults, albumPhotos, albumUnlocked, savedAlbum } from './shared'
 
@@ -27,7 +28,19 @@ const copy = {
   designNote: { en: 'Change the cover, paper or layout in the album studio and the e-album follows.', ta: 'ஆல்பம் ஸ்டுடியோவில் அட்டை, தாள் அல்லது அமைப்பை மாற்றினால் இ-ஆல்பமும் மாறும்.' },
   studio: { en: 'Open album studio', ta: 'ஆல்பம் ஸ்டுடியோ' },
   share: { en: 'Share with family', ta: 'குடும்பத்துடன் பகிர' },
-  shareNote: { en: 'A private link for the e-album arrives with the final design.', ta: 'இறுதி வடிவமைப்புடன் இ-ஆல்பத்திற்கான தனிப்பட்ட இணைப்பு வரும்.' },
+  shareNote: {
+    en: 'Send this link to parents and relatives. They can watch the e-album on any phone, no login needed. It updates when you send a new link after changing the album.',
+    ta: 'இந்த இணைப்பைப் பெற்றோர், உறவினர்களுக்கு அனுப்புங்கள். எந்த ஃபோனிலும் உள்நுழையாமலே இ-ஆல்பத்தைப் பார்க்கலாம். ஆல்பத்தை மாற்றிய பின் புதிய இணைப்பை அனுப்புங்கள்.',
+  },
+  privacy: {
+    en: 'Anyone with the link can watch, and it cannot be switched off yet. Share it only with family.',
+    ta: 'இணைப்பு உள்ள எவரும் பார்க்கலாம்; இப்போதைக்கு அதை நிறுத்த முடியாது. குடும்பத்தினருடன் மட்டும் பகிருங்கள்.',
+  },
+  copy: { en: 'Copy link', ta: 'இணைப்பை நகலெடு' },
+  copied: { en: 'Copied', ta: 'நகலெடுக்கப்பட்டது' },
+  whatsapp: { en: 'Send on WhatsApp', ta: 'வாட்ஸ்அப்பில் அனுப்பு' },
+  more: { en: 'More ways', ta: 'மற்ற வழிகள்' },
+  message: { en: 'Watch our wedding album', ta: 'எங்கள் திருமண ஆல்பத்தைப் பாருங்கள்' },
   lockedTitle: { en: 'Choose your photos first', ta: 'முதலில் படங்களைத் தேர்ந்தெடுங்கள்' },
   lockedBody: {
     en: 'The e-album plays your own selection — it opens as soon as you submit your photo picks.',
@@ -41,10 +54,12 @@ export default function EAlbum() {
   const lang = useLang()
   const order = useMyOrder()
   const [open, setOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
   const unlocked = !!order && albumUnlocked(order)
 
   const spec = useMemo(() => (order ? savedAlbum(order.album) ?? albumDefaults(order) : null), [order])
-  const photos = useMemo(() => (order ? albumPhotos(order, lang, 6, 60) : []), [order, lang])
+  const photos = useMemo(() => (order ? albumPhotos(order, lang, 6, FAMILY_ALBUM_MAX) : []), [order, lang])
+  const link = useMemo(() => (spec && typeof window !== 'undefined' ? familyAlbumUrl(window.location.origin, { spec, photos }) : ''), [spec, photos])
 
   // Arriving on this page is the ask to watch; the poster stays behind for a replay.
   useEffect(() => {
@@ -61,6 +76,15 @@ export default function EAlbum() {
       </div>
     )
   }
+
+  const message = `${t.message}${spec.title ? ` · ${spec.title}` : ''}\n${link}`
+  const copyLink = () => {
+    navigator.clipboard?.writeText(link).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    }, () => {})
+  }
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
   const layout = ALBUM.layouts.find(l => l.key === (spec.layout ?? 'classic')) ?? ALBUM.layouts[0]
   const spreads = Math.max(1, Math.ceil(photos.length / Math.max(1, layout.cells.length)))
@@ -102,9 +126,22 @@ export default function EAlbum() {
             <TamilCorners />
             <p className="t-label text-ink/50">{t.share}</p>
             <p className="mt-3 text-[14.5px] leading-relaxed text-ink/65">{t.shareNote}</p>
-            <div className="mt-5 flex items-center gap-2 text-[13px] text-ink/45">
-              <Icon name="lock" size={14} />
-              <span>{photos.length} {t.photos}</span>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Button href={`https://wa.me/?text=${encodeURIComponent(message)}`} iconLeft="whatsapp" size="sm">
+                {t.whatsapp}
+              </Button>
+              <Button onClick={copyLink} variant="outline" iconLeft={copied ? 'check' : 'copy'} size="sm">
+                {copied ? t.copied : t.copy}
+              </Button>
+              {canShare && (
+                <Button onClick={() => navigator.share({ title: spec.title || t.eyebrow, text: t.message, url: link }).catch(() => {})} variant="ghost" iconLeft="share" size="sm">
+                  {t.more}
+                </Button>
+              )}
+            </div>
+            <div className="mt-4 flex items-start gap-2 text-[13px] leading-relaxed text-ink/50">
+              <Icon name="lock" size={14} className="mt-[3px] shrink-0" />
+              <span>{t.privacy}</span>
             </div>
           </Card>
         </Reveal>

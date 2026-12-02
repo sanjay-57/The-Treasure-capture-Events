@@ -293,7 +293,7 @@ The user's 14-point to-do (`~/Desktop/TTC Website To-Do.pdf`), ordered A → B �
 - Invitations as their own product: public catalogue + builder with no booking needed, free basic tier and ₹1,500 caricature tier, guest RSVP. Same site, no sub-brand.
 - New invitation themes from the reels (our own versions): 3D temple walk-through, Rameswaram scroll chapters, embossed envelope, editorial site with scratch-to-reveal date.
 - Maps with free tools only (no Google Places key).
-- Client side: shareable family link for the e-album, commercial plans as enquiries, outdoor venues page, home muhurtham-dates announcement.
+- Client side: ~~shareable family link for the e-album~~ (**done 2 Dec**: `/e/album#…`, `src/lib/familyAlbum.ts`; design and photo keys ride in the link, no login, cannot be revoked until the server holds albums), commercial plans as enquiries, outdoor venues page, home muhurtham-dates announcement.
 - Admin side: all photo slots editable, outdoor venues manager, travel distance on showroom quotes, picker version per order.
 - Tutorials: pages that hold videos the client records.
 - Pose illustrations in a flat, grainy pop-art style. ❓ Source of the base photos and how they are converted is not settled.

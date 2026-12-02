@@ -49,6 +49,7 @@ const AdminCms = lazy(() => import('./pages/admin/Cms'))
 const AdminMessages = lazy(() => import('./pages/admin/Messages'))
 const AdminLeads = lazy(() => import('./pages/admin/Leads'))
 const InvitePage = lazy(() => import('./pages/invite/Invite'))
+const FamilyAlbum = lazy(() => import('./pages/FamilyAlbum'))
 const Invitations = lazy(() => import('./pages/Invitations'))
 // Lazy: the builder pulls in the invite page for its live preview.
 const DashInvite = lazy(() => import('./pages/dashboard/Invite'))
@@ -138,6 +139,7 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Route>
 
+          <Route path="e/album" element={<Suspense fallback={<div className="min-h-screen bg-[#0b0b0d]" />}><FamilyAlbum /></Suspense>} />
           <Route path="i/:theme" element={<Suspense fallback={<div className="min-h-screen bg-[#0b0d14]" />}><InvitePage /></Suspense>} />
           {/* /gallery/:slug: a customer gallery code opens ClientGallery; otherwise SiteLayout renders the Story child. */}
           <Route path="gallery/:slug" element={<GalleryRoute />}>
