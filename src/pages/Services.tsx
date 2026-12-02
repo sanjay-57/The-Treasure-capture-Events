@@ -5,6 +5,8 @@ import { useLenis } from 'lenis/react'
 import { Icon, type IconName } from '../components/Icon'
 import { PackageAlbumNote } from '../components/PackageAlbumNote'
 import { LeafFeast, type Plate } from '../components/LeafFeast'
+import { FlipCard } from '../components/FlipCard'
+import type { ImgKey } from '../lib/images'
 import { Badge, Button, Chip, Container, Eyebrow, Img, LangImg, SectionHeading } from '../components/ui'
 import { EASE, ImageReveal, Marquee, Parallax, Reveal, RevealText, Stagger, StaggerItem, SweepInView, Tilt } from '../components/motion'
 import { GopuramSkyline, Kolam, KolamCorner, Ornament, TamilOnly, TempleBorder } from '../components/tamil'
@@ -69,6 +71,8 @@ const copy = {
 
   adEyebrow: { en: 'Add-ons', ta: 'கூடுதல் சேவைகள்' },
   adTitle: { en: 'Little extras,\nbig moments', ta: 'சிறு சேர்க்கைகள்,\nபெரும் தருணங்கள்' },
+  adFlip: { en: 'Turn over to see it', ta: 'திருப்பிப் பாருங்கள்' },
+  adSample: { en: 'What it looks like', ta: 'இப்படி இருக்கும்' },
   adLead: { en: 'Add any of these while building your quote. Prices are flat, per event.', ta: 'மதிப்பீடு செய்யும்போதே இவற்றைச் சேர்க்கலாம். ஒவ்வொரு விழாவுக்கும் நிலையான கட்டணம்.' },
   pending: { en: 'price to confirm', ta: 'விலை உறுதி செய்ய' },
 
@@ -784,6 +788,20 @@ function Feast() {
 
 // ─── Add-ons ─────────────────────────────────────────────────────────────────
 
+/** A sample photo for the back of each add-on card. */
+const ADDON_PHOTO: Record<string, Bi<ImgKey>> = {
+  drone: { en: 'm_drone_couple', ta: 't_tn_paddy' },
+  drone_fpv: { en: 'm_aerial_night', ta: 't_gopuram_sky' },
+  pendrive: { en: 'm_album_spread', ta: 'm_album_spread' },
+  semi_candid_video: { en: 'm_cam_hands', ta: 't_ritual_garland' },
+  reels: { en: 'm_couple_dance', ta: 't_dance_duo' },
+  einvite: { en: 'm_hands_rings', ta: 't_kolam_door' },
+  einvite_premium: { en: 'm_ring_box', ta: 't_jasmine_garland' },
+  ledwall: { en: 'm_rec_stage', ta: 't_temple_mandapam' },
+  photobooth: { en: 'm_bday_hats', ta: 't_marigold_strings' },
+  selfie360: { en: 'm_rec_party', ta: 't_dance_street' },
+}
+
 function Addons() {
   const t = useT(copy)
   const lang = useLang()
@@ -802,22 +820,50 @@ function Addons() {
             </Reveal>
           </div>
           <Stagger className="grid gap-3 sm:grid-cols-2 md:gap-4" gap={0.07}>
-            {addons.map(a => (
-              <StaggerItem key={a.id}>
-                <Tilt className="h-full rounded-[22px] sm:rounded-[26px]" max={6}>
-                <div className="group relative flex h-full flex-col rounded-[22px] glass p-5 sm:rounded-[26px] sm:p-6 transition-all duration-500 hover:-translate-y-1 hover:ring-ruby-glow md:p-7">
-                  <div className="flex items-start justify-between gap-4">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl glass-ruby text-white transition-all duration-500 group-hover:scale-105">
+            {addons.map(a => {
+              const price = a.onRequest ? t.askUs : prices[a.id] === 0 ? t.includedFree : formatINR(prices[a.id])
+              const face = (
+                <span className="flex h-full flex-col rounded-[22px] glass p-5 sm:rounded-[26px] sm:p-6 transition-shadow duration-500 group-hover:ring-ruby-glow md:p-7">
+                  <span className="flex items-start justify-between gap-4">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl glass-ruby text-white">
                       <Icon name={a.icon} size={22} />
                     </span>
-                    <span className="font-display text-2xl text-ruby">{a.onRequest ? t.askUs : prices[a.id] === 0 ? t.includedFree : formatINR(prices[a.id])}</span>
-                  </div>
-                  <h3 className="t-3 mt-5 text-ink sm:mt-8">{a.name[lang]}</h3>
-                  <p className="mt-2 text-[15px] text-ink/55">{a.note?.[lang]}{a.pending ? ` · ${t.pending}` : ''}</p>
-                </div>
-                </Tilt>
+                    <span className="font-display text-2xl text-ruby">{price}</span>
+                  </span>
+                  <span className="t-3 mt-5 block text-ink sm:mt-8">{a.name[lang]}</span>
+                  <span className="mt-2 block flex-1 text-[15px] text-ink/55">{a.note?.[lang]}{a.pending ? ` · ${t.pending}` : ''}</span>
+                  {ADDON_PHOTO[a.id] && (
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink/45">
+                      <Icon name="refresh" size={13} />
+                      {t.adFlip}
+                    </span>
+                  )}
+                </span>
+              )
+              const photo = ADDON_PHOTO[a.id]
+              return (
+                <StaggerItem key={a.id}>
+                  {photo ? (
+                    <FlipCard
+                      label={`${a.name[lang]}, ${price}. ${t.adFlip}`}
+                      front={face}
+                      back={
+                        <span className="theme-fixed relative block h-full bg-ink">
+                          <LangImg pair={photo} className="absolute inset-0 h-full w-full" w={700} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 90vw" dark />
+                          <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+                          <span className="absolute inset-x-5 bottom-5 block text-white">
+                            <span className="t-label block text-white/60">{t.adSample}</span>
+                            <span className="mt-1 block font-display text-2xl">{a.name[lang]}</span>
+                          </span>
+                        </span>
+                      }
+                    />
+                  ) : (
+                    <div className="h-full">{face}</div>
+                  )}
               </StaggerItem>
-            ))}
+              )
+            })}
           </Stagger>
         </div>
       </Container>
