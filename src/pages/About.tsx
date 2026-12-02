@@ -9,6 +9,7 @@ import { DISTRICTS, ROLES, SEED_WORKERS, type DistrictKey } from '../lib/data'
 import type { ImgKey } from '../lib/images'
 import { useDarkHero, useTitle, useSeo } from '../lib/ui'
 import { CenterIntro, ClosingCta } from './content/shared'
+import { MandapamTurntable } from '../components/MandapamTurntable'
 
 // ─── Copy ────────────────────────────────────────────────────────────────────
 
@@ -289,6 +290,7 @@ export default function About() {
       <Numbers />
       <Values />
       <Rituals />
+      <Mandapam />
       <BehindTheScenes />
       <Team />
       <Network />
@@ -618,6 +620,64 @@ function Values() {
 }
 
 // ─── Rituals ─────────────────────────────────────────────────────────────────
+
+const mandapamCopy = {
+  eyebrow: { en: 'Before your day', ta: 'உங்கள் நாளுக்கு முன்' },
+  title: { en: 'We walk the mandapam\nfrom every side', ta: 'மண்டபத்தை எல்லாப்\nபக்கமும் சுற்றிப் பார்க்கிறோம்' },
+  body: {
+    en: 'A week before the wedding we visit the hall. Where the morning light falls, which pillar hides the thaali moment, where the parents will stand, where the drone can rise. On the day nobody is guessing.',
+    ta: 'திருமணத்திற்கு ஒரு வாரம் முன் மண்டபத்துக்குச் செல்கிறோம். காலை வெளிச்சம் எங்கே விழும், எந்தத் தூண் தாலி கட்டும் தருணத்தை மறைக்கும், பெற்றோர் எங்கே நிற்பார்கள், ட்ரோன் எங்கிருந்து எழும் என்று பார்க்கிறோம். அன்று யாரும் யூகிக்க வேண்டியதில்லை.',
+  },
+  hint: { en: 'Drag to turn it, or use the arrow keys', ta: 'இழுத்துச் சுற்றலாம், அல்லது அம்புக்குறி விசைகள்' },
+  label: { en: 'A wedding mandapam with four pillars, marigold garlands and a red roof. Drag to turn it.', ta: 'நான்கு தூண்கள், சாமந்தி மாலைகள், சிவப்புக் கூரை கொண்ட திருமண மண்டபம். இழுத்துச் சுற்றலாம்.' },
+}
+
+const MANDAPAM_POINTS: Bi<string>[] = [
+  { en: 'Light at muhurtham time', ta: 'முகூர்த்த நேர வெளிச்சம்' },
+  { en: 'Clear sightlines past the pillars', ta: 'தூண்களைத் தாண்டிய தெளிவான பார்வை' },
+  { en: 'A spot for every family photo', ta: 'ஒவ்வொரு குடும்பப் படத்துக்கும் இடம்' },
+]
+
+function Mandapam() {
+  const t = useT(mandapamCopy)
+  const lang = useLang()
+  return (
+    <section className="relative isolate overflow-hidden py-24 md:py-36">
+      <TamilOnly>
+        <div className="kolam-bg pointer-events-none absolute inset-0 -z-10 opacity-[0.06]" />
+      </TamilOnly>
+      <Container wide>
+        <div className="grid items-center gap-10 md:gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+          <div>
+            <SectionHeading eyebrow={t.eyebrow} title={t.title} />
+            <Reveal delay={0.1}>
+              <p className="mt-6 max-w-xl text-[16px] leading-[1.85] text-ink/65">{t.body}</p>
+            </Reveal>
+            <Stagger className="mt-8 space-y-3" gap={0.06}>
+              {MANDAPAM_POINTS.map(p => (
+                <StaggerItem key={p.en} y={12}>
+                  <p className="flex items-center gap-3 text-[15px] text-ink/75">
+                    <Kolam size={18} className="shrink-0 text-ruby" strokeWidth={2.4} />
+                    {p[lang]}
+                  </p>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
+          <Reveal delay={0.15}>
+            <div className="relative rounded-[32px] bg-fg/[0.03] px-2 pb-6 pt-2 ring-1 ring-fg/[0.06]">
+              <MandapamTurntable label={t.label} />
+              <p className="flex items-center justify-center gap-2 text-[12.5px] text-ink/45">
+                <Icon name="refresh" size={13} />
+                {t.hint}
+              </p>
+            </div>
+          </Reveal>
+        </div>
+      </Container>
+    </section>
+  )
+}
 
 function Rituals() {
   const t = useT(copy)
