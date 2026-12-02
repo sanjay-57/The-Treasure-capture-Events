@@ -1,3 +1,20 @@
+# 3D ideas, night of 2 Dec (23:10 run)
+
+An earlier session (22:42, commit af1006b) had already built the leaf feast, photo orbit and tap-to-light lamp, so this run did the remaining three. CSS 3D + `motion` only, no new libraries. Typecheck, build and tests pass (except the 6 known pricing tests). **Not seen in a browser.**
+
+**Built**
+1. **Wax seal on booking submit** (`src/components/WaxSeal.tsx`, `/book/details`): while the enquiry sends, a ruby wax seal with a kolam mark drops and presses onto the button ("Sealed, sending…"). Kept as a tap, not a hold: a hold on the main conversion button would look broken to anyone who just taps.
+2. **Flip cards for add-ons** (`src/components/FlipCard.tsx`, `/services` add-ons): hover turns a card on a mouse, tap or Enter / Space elsewhere; the back is a sample photo (drone, LED wall, photo booth…). The packages were left flat on purpose so people can compare them.
+3. **Turntable mandapam** (`src/components/MandapamTurntable.tsx`, `/about`, new section after the rituals): stepped stone platform, four pillars, marigold swags, ruby roof and kalasam, all CSS 3D panels. Turns slowly; drag to spin with momentum, arrow keys too.
+
+**Needs your eyes**
+- `/about`: does the mandapam read as a mandapam on a phone? Check it in Safari on a real iPhone; CSS 3D clip-path roofs can differ there.
+- `/services` add-ons: whether the sample photos fit each add-on (the map is `ADDON_PHOTO` in `Services.tsx`).
+- `/book/details`: send a test enquiry and watch the seal.
+- Reduced motion (iPhone: Settings → Accessibility → Motion): the seal fades, cards crossfade, the mandapam stops its idle turn.
+
+---
+
 # Morning summary, 2 Dec 2026 (written 07:15)
 
 Everything below is on branch `big-changes`, in tonight's commits 0a05739, cddebe8, 976fbe4 and 3c759cb (plus two small queue-note commits). Typecheck, build and all 116 pre-rendered pages pass; tests pass except the 6 known pricing tests. **None of it has been opened in a browser** (house rule), so every item needs your eyes.

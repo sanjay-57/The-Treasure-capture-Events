@@ -16,6 +16,8 @@ Status (2 Dec, 05:20): built without 3D, as our own versions: scratch card polis
 
 ## 3D ideas for the rest of the site
 
+Status (2 Dec, 23:10 run): **all five built, CSS 3D + `motion` only, no new dependencies.** 1 banana-leaf feast (`LeafFeast.tsx`, Services), 2 tap-to-light vilakku (Tamil booking-confirmed) and a wax seal that presses onto the submit button while it sends (`WaxSeal.tsx`, booking details; a tap, not a hold, since a hold on the main conversion button reads as dead), 3 flip cards on the Services add-ons with a sample photo on the back (`FlipCard.tsx`; packages stay flat so they can be compared), 4 turntable mandapam on About (`MandapamTurntable.tsx`), 5 photo orbit on Gallery (`PhotoOrbit.tsx`). Item 6 is for later (Shotcut). None of it seen in a browser yet.
+
 1. Banana-leaf feast build-up as "what's in your package".
 2. Light-the-lamp as the booking-confirmed moment; hold-to-seal as booking submit.
 3. 3D flip cards for services / packages.
