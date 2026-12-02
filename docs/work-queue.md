@@ -24,9 +24,9 @@ User decisions that shape this queue (2 Dec, ~01:10):
 - [x] New design **Sandal Relief** (`relief`, premium): one-colour paper with a kolam pressed in, names pressed into the page, raised cards, envelope with a kumkum wax seal.
 - [x] New design **Landmark** (`landmark`, free): a temple gopuram photo held still while the words scroll over it in dark panels; as the guest scrolls it gives way to the temple tank and then the pillared hall (the Rameswaram reel's chapters), with a "2/3 · The temple tank" chip at the top.
 
-## Chunk 3 (06:10) — poses and photo QR
-- [ ] Redraw the pose cards in `public/poses/` in the flat, grainy pop-art style (warm cream ground, bold flat shapes, soft grain, no faces).
-- [ ] Photo QR: the couple's picture becomes a QR code that still scans; download as a card or a stamp. Lives in the invite share sheet.
+## Chunk 3 (06:10) — poses and photo QR ✅ done 06:20
+- [x] Pose cards (all 110 in `public/poses/`) restyled as flat, grainy pop-art prints: warm cream ground, one big flat disc and a floor band in each event's colours (weddings mustard and teal, birthdays yellow and red, corporate blue, and so on), soft glows and shading taken out, the main colours made bolder, paper grain over everything. Still faceless. Done by `scripts/pose-popart.mjs` (runs once per card; the originals are in git before this commit).
+- [x] Photo QR: in the invite share sheet (builder and invite page), "Photo QR" → choose a photo → a preview, then "Download card" (code on cream paper with the names and "Scan to open our invitation") or "Download stamp" (code inside a perforated stamp edge). The photo never leaves the phone. Uses the strongest error correction the link fits in, with the finder squares drawn solid.
 
 ## Chunk 4 (07:10) — maps, small gaps, summary
 - [ ] Venue search with suggestions from free OpenStreetMap data (booking venue step and the invite builder).
@@ -42,3 +42,6 @@ User decisions that shape this queue (2 Dec, ~01:10):
 - Chunk 2: Landmark keeps its own colours (the builder says so); colourways apply to the other two new designs.
 - Chunk 2: Landmark's photos are stock (Unsplash, already in `src/lib/images.ts`: `d_madurai`, `t_meenakshi_corridor`, `t_temple_pillars`). A different monument is a three-line change in `DRAWN.landmark` in `src/pages/invite/story/theme.ts`; other monuments could become more Landmark designs later.
 - Chunk 2: none of this has been seen in a browser (by rule). To look: `/invitations`, pick Landmark, Ivory Gates or Sandal Relief, and add two functions to see the arched cards.
+- Chunk 3: the poses are a **restyle of the existing drawings**, not new drawings. The figures, scenes and poses are the same; colour, ground and texture changed. A true hand redraw of 110 scenes in the graphic_dada manner is a much bigger job (several sessions). If the restyle is not enough, say which cards to redraw first. Not seen in a browser (by rule); a figure dressed in the same colour as its disc may blend in, so check a few.
+- Chunk 3: **photo QR must be tested with a real phone camera** before anyone prints it. Invite links are long (the whole invite is in the link), so the code is dense; on screen it should scan, but a printed stamp needs to be at least about 5 cm wide. When the server gives short links (`/i/abc123`), the code gets much coarser and the photo shows better.
+- Chunk 3: found and fixed a bug in the directions QR on the downloaded invite PNG (`src/components/Qr.tsx`): it was drawn transposed (mirrored across its diagonal). Some scanners read mirrored codes and some do not; it now draws the right way round, with a test.

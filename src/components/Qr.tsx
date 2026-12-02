@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import QRCode from 'qrcode'
 
-/** Module rows of a QR code: `true` is a dark module. */
+/** Module rows of a QR code: `true` is a dark module. The library's `get` takes (row, column). */
 export function qrModules(text: string): boolean[][] {
   const { modules } = QRCode.create(text, { errorCorrectionLevel: 'M' })
-  return Array.from({ length: modules.size }, (_, y) => Array.from({ length: modules.size }, (_, x) => !!modules.get(x, y)))
+  return Array.from({ length: modules.size }, (_, y) => Array.from({ length: modules.size }, (_, x) => !!modules.get(y, x)))
 }
 
 /** QR code as a crisp inline SVG, in any colour, with the 4-module quiet zone scanners expect. */

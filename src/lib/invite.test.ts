@@ -155,6 +155,17 @@ describe('invite QR', () => {
     // Finder pattern: top-left 7×7 has a dark outer ring and a light inner ring.
     expect(rows[0].slice(0, 7).every(Boolean)).toBe(true)
     expect(rows[1].slice(1, 6).some(Boolean)).toBe(false)
+    // The always-dark module sits just above the bottom-left finder (row size−8, column 8); a transposed code would have it top-right.
+    expect(rows[rows.length - 8][8]).toBe(true)
+  })
+  it('weaves a photo QR at the strongest error correction the invite link fits', async () => {
+    const { photoQrGrid } = await import('../pages/invite/photoQr')
+    const g = photoQrGrid(`https://thetreasurecaptures.com${invitePath(SAMPLE)}`)
+    expect(g.level).toBe('H')
+    expect(g.dark(8, g.n - 8)).toBe(true)
+    // Finders are drawn solid, never as photo dots.
+    expect(g.fixed(0, 0) && g.fixed(g.n - 1, 0) && g.fixed(0, g.n - 1)).toBe(true)
+    expect(g.fixed(g.n - 1, g.n - 1)).toBe(false)
   })
 })
 
