@@ -6,6 +6,7 @@ import { Button, Field } from "../../components/ui"
 import { Icon, type IconName } from "../../components/Icon"
 import { Magnetic, Reveal, Stagger, StaggerItem, EASE } from "../../components/motion"
 import { KolamCorner, Ornament } from "../../components/tamil"
+import { WaxSeal } from "../../components/WaxSeal"
 import {
   formatDate,
   formatINR,
@@ -97,6 +98,7 @@ const copy = {
   send: { en: "Send enquiry", ta: "விசாரணையை அனுப்பு" },
   sendShort: { en: "Send", ta: "அனுப்பு" },
   sending: { en: "Sending…", ta: "அனுப்புகிறது…" },
+  sealing: { en: "Sealed, sending…", ta: "முத்திரையிட்டு அனுப்புகிறது…" },
   what: { en: "What happens when you send", ta: "அனுப்பியவுடன் என்ன நடக்கும்" },
   w1: {
     en: "Your customer profile and a draft invoice are created — nothing is charged.",
@@ -565,16 +567,8 @@ function DetailsStep() {
               >
                 {sending ? (
                   <span className="flex items-center gap-2.5">
-                    <motion.span
-                      className="h-4 w-4 rounded-full border-2 border-white/40 border-t-white"
-                      animate={{ rotate: 360 }}
-                      transition={{
-                        duration: 0.8,
-                        repeat: Infinity,
-                        ease: "linear",
-                      }}
-                    />
-                    {t.sending}
+                    <WaxSeal size={24} />
+                    {t.sealing}
                   </span>
                 ) : (
                   t.send
