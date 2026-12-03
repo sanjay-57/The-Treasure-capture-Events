@@ -8,6 +8,7 @@ import { useLang, useT, formatINR, type Bi } from '../../lib/i18n'
 import { usePrices, useStore, type BookingDraft } from '../../lib/store'
 import { computeQuote, type Quote } from '../../lib/pricing'
 import type { PriceMap } from '../../lib/catalogue'
+import { LEAD_DAYS } from '../../lib/muhurtham'
 
 /*
  * Shared pieces of the booking flow: step metadata, route guards,
@@ -211,8 +212,7 @@ export const todayISO = () => {
   return d.toISOString().slice(0, 10)
 }
 
-/** The studio needs this many days to plan a shoot; nothing sooner can be booked online. */
-export const LEAD_DAYS = 15
+export { LEAD_DAYS }
 
 /** The earliest event date the booking flow accepts: today + LEAD_DAYS, local time. */
 export const earliestEventISO = () => {

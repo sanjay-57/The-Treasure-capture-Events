@@ -1,7 +1,7 @@
 /*
  * E-invites without a server: the whole invite travels in the URL fragment as
- * base64url JSON, `/i/<theme>#<payload>`. Thirty-four designs, thirteen free
- * and twenty-one premium, each in two layouts: the story page (an opening
+ * base64url JSON, `/i/<theme>#<payload>`. Thirty-nine designs, fourteen free
+ * and twenty-five premium, each in two layouts: the story page (an opening
  * ritual, then a scroll through the day) and the single card (also the PNG).
  * Eleven of them also have a 3D cinematic scene (pages/invite/cinematic).
  * Old links with the retired `gopuram` id open as Lantern Night. When the backend lands, the same page reads
@@ -10,6 +10,7 @@
  */
 
 export const FREE_THEMES = [
+  "shore",
   "ivory",
   "jasmine",
   "kolam",
@@ -23,10 +24,13 @@ export const FREE_THEMES = [
   "rose",
   "paisley",
   "landmark",
-  "shore",
 ] as const
 
 export const PREMIUM_THEMES = [
+  "bloom",
+  "kovil",
+  "palace",
+  "deepam",
   "lantern",
   "kanjivaram",
   "ruby",
@@ -48,9 +52,6 @@ export const PREMIUM_THEMES = [
   "relief",
   "chapel",
   "jaali",
-  "kovil",
-  "palace",
-  "deepam",
 ] as const
 
 export type InviteTheme = typeof FREE_THEMES[number] | typeof PREMIUM_THEMES[number]
@@ -365,6 +366,19 @@ export function rsvpUrl(i: Invite, lang: "en" | "ta"): string | null {
   return `https://wa.me/${to}?text=${encodeURIComponent(text)}`
 }
 
+/** A guest's blessing for the couple, sent to the RSVP number on WhatsApp; null without a number or a message. */
+
+export function wishUrl(i: Invite, message: string): string | null {
+  const m = message.trim()
+  if (!i.phone || !m) return null
+
+  const d = i.phone.replace(/\D/g, "")
+
+  const to = d.length === 10 ? "91" + d : d
+
+  return `https://wa.me/${to}?text=${encodeURIComponent(m)}`
+}
+
 /** Time left until the muhurtham (India time, +05:30), floored to whole seconds; zeros once it has passed. */
 
 export function countdown(i: Pick<Invite, "date" | "time">, now = Date.now()) {
@@ -500,6 +514,15 @@ export const THEME_META: Record<InviteTheme, {
       ta: "கிரீமில் தங்க மாங்காய் வடிவம், இரட்டைச் சட்டம்",
     },
     swatch: ["#f8f0e0", "#a8791c"],
+  },
+
+  bloom: {
+    name: { en: "Watercolour Bloom", ta: "நீர்வண்ணப் பூக்கள்" },
+    blurb: {
+      en: "Hand-painted blue blooms and peach roses on old newsprint; a page each for the bride and the groom, butterflies in 3D",
+      ta: "பழைய செய்தித்தாளில் கையால் வரைந்த நீலப் பூக்கள், பீச் ரோஜாக்கள்; மணமகளுக்கும் மணமகனுக்கும் தனிப் பக்கம், முப்பரிமாண வண்ணத்துப்பூச்சிகள்",
+    },
+    swatch: ["#a9cfd8", "#7a1f2e"],
   },
 
   kovil: {
@@ -869,7 +892,7 @@ export const BLANK_DRAFT: InviteDraft = {
   address: "",
   pin: "",
   phone: "",
-  theme: "ivory",
+  theme: "shore",
   caricatureUrl: "",
   events: [],
   tradition: "hindu",

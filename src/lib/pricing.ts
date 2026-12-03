@@ -199,9 +199,12 @@ export function packageInfo(eventType: EventKey, cart: Cart, prices: PriceMap = 
   const added = (Object.keys(cart.items) as CatalogueId[]).filter(id => CATALOGUE_BY_ID[id].unit !== 'included' && (cart.items[id] ?? 0) > 0 && (base[id] ?? 0) === 0)
   const saving = target - presetSum(spec, cart.tier, prices, variant)
   const name = presetName(spec, cart.tier)
+  // "Package 2" already says it; "Gold" needs the word after it.
+  const en = /package/i.test(name.en) ? name.en : `${name.en} package`
+  const ta = name.ta.includes('தொகுப்பு') ? name.ta : `${name.ta} தொகுப்பு`
   const label: Bi = {
-    en: [`${name.en} package`, ...added.map(id => `+ ${CATALOGUE_BY_ID[id].name.en}`), ...removed.map(id => `− ${CATALOGUE_BY_ID[id].name.en}`)].join(' '),
-    ta: [`${name.ta} தொகுப்பு`, ...added.map(id => `+ ${CATALOGUE_BY_ID[id].name.ta}`), ...removed.map(id => `− ${CATALOGUE_BY_ID[id].name.ta}`)].join(' '),
+    en: [en, ...added.map(id => `+ ${CATALOGUE_BY_ID[id].name.en}`), ...removed.map(id => `− ${CATALOGUE_BY_ID[id].name.en}`)].join(' '),
+    ta: [ta, ...added.map(id => `+ ${CATALOGUE_BY_ID[id].name.ta}`), ...removed.map(id => `− ${CATALOGUE_BY_ID[id].name.ta}`)].join(' '),
   }
   return { key: cart.tier, name, target, saving, removed, added, label, variant }
 }

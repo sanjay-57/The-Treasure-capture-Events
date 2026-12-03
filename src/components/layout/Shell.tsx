@@ -246,7 +246,12 @@ export function SiteLayout() {
 export function RequireClient({ children }: { children: ReactNode }) {
   const session = useStore(s => s.session)
   const location = useLocation()
-  if (session?.role !== 'client') return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />
+  if (session?.role !== 'client') {
+    // The page transition keeps this tree mounted while it exits; by then the address is /login,
+    // and redirecting again would overwrite `next` with /login. Already on the way: do nothing.
+    if (location.pathname.startsWith('/login')) return null
+    return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
+  }
   return <>{children}</>
 }
 

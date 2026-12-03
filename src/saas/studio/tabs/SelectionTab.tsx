@@ -73,7 +73,7 @@ export function SelectionTab({ event: ev }: { event: StudioEvent }) {
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6 [&>*]:min-w-0">
       {/* Lightroom export */}
       {selected.length > 0 && (
         <Panel title={t.lr} subtitle={t.lrSub} icon="copy">

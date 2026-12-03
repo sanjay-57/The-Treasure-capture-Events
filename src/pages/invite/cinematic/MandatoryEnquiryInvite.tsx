@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import { motion, AnimatePresence, useReducedMotion } from "motion/react"
 import { Icon } from "../../../components/Icon"
 import { Qr } from "../../../components/Qr"
 import { useLang, useT } from "../../../lib/i18n"
-import { splitCouple, invitePath, type Invite } from "../../../lib/invite"
+import { inviteDay, splitCouple, invitePath, type Invite } from "../../../lib/invite"
 import { directionsUrl, whatsappShareUrl } from "../../../lib/invite"
 import type { Order } from "../../../lib/store"
 import { eventByKey } from "../../../lib/data"
@@ -26,6 +27,7 @@ const copy = {
     ta: "ஆர்டர் நிலைக்குச் செல்க",
   },
   weds: { en: "weds", ta: "திருமணம்" },
+  family: { en: "& family", ta: "குடும்பத்தினர்" },
   dateTbc: { en: "Date to be confirmed", ta: "தேதி பின்னர் உறுதிசெய்யப்படும்" },
   timeTbc: { en: "Time to be confirmed", ta: "நேரம் பின்னர் உறுதிசெய்யப்படும்" },
   copied: { en: "Booking ID copied", ta: "பதிவு எண் நகலெடுக்கப்பட்டது" },
@@ -72,15 +74,19 @@ export function MandatoryEnquiryInvite({
     lng: order.venueCoords?.lng,
     phone: order.client.contact,
     theme: "athangudi",
+    // The button says "3D": open the Chettinad courtyard scene, not the scrolling page.
+    layout: "cinematic",
   }
 
   const fullInviteUrl = `${
     typeof window !== "undefined" ? window.location.origin : ""
   }${invitePath(invite)}`
 
-  return (
+  // A portal: the page sits in an animated (transformed) wrapper that would trap a fixed overlay under the nav.
+  if (typeof document === "undefined") return null
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/90 p-4 backdrop-blur-xl select-none"
+      className="fixed inset-0 z-[300] flex items-center justify-center overflow-y-auto bg-black/90 p-4 backdrop-blur-xl select-none"
       style={{
         perspective: "1200px",
         WebkitPerspective: "1200px",
@@ -192,11 +198,12 @@ export function MandatoryEnquiryInvite({
             <div className="my-1 flex items-center justify-center gap-2">
               <span className="h-px w-6 bg-amber-400/40" />
               <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-amber-400">
-                {t.weds}
+                {groom ? t.weds : t.family}
               </span>
               <span className="h-px w-6 bg-amber-400/40" />
             </div>
 
+            {groom && (
             <motion.h3
               className="text-[28px] sm:text-[32px] font-serif font-bold text-amber-100 leading-tight"
               style={{ textShadow: "0 2px 12px rgba(245,158,11,0.3)" }}
@@ -205,8 +212,9 @@ export function MandatoryEnquiryInvite({
               }
               transition={{ duration: 0.5, delay: 0.1 }}
             >
-              {groom || "Family"}
+              {groom}
             </motion.h3>
+            )}
           </div>
 
           {/* Date & Muhurtham */}
@@ -216,7 +224,7 @@ export function MandatoryEnquiryInvite({
                 Date
               </span>
               <span className="text-[14px] font-semibold text-white">
-                {order.date || t.dateTbc}
+                {order.date ? inviteDay(order.date, lang) : t.dateTbc}
               </span>
             </div>
             <div className="h-7 w-px bg-white/15" />
@@ -298,6 +306,7 @@ export function MandatoryEnquiryInvite({
           </button>
         </div>
       </motion.div>
-    </div>
+    </div>,
+    document.body,
   )
 }

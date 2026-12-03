@@ -72,7 +72,7 @@ export default function Account() {
   return (
     <div>
       <PageHeader eyebrow={t.eyebrow} title={t.title} />
-      <div className="grid gap-6">
+      <div className="grid grid-cols-1 gap-6 [&>*]:min-w-0">
         <Panel title={t.plan} icon="dashboard">
           <div className="grid gap-5 sm:grid-cols-3">
             <Stat label={t.paidUntil} value={studio.sub.endsAt ? formatDate(studio.sub.endsAt, lang) : '—'} hint={`${t.current}: ${plan.name}`} />

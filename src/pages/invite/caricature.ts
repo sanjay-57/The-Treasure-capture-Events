@@ -113,3 +113,15 @@ export function coupleUrl(accent?: string): string {
   if (!u) cache.set(k, (u = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(coupleSvg(accent))}`))
   return u
 }
+
+/** The stock bride or groom alone, for their own page in the invite: cropped from the couple, 190 × 240. */
+export const personSvg = (who: 'bride' | 'groom') =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="190" height="240" viewBox="${who === 'groom' ? '8 66' : '102 66'} 190 240">${who === 'groom' ? groom : bride}</svg>`
+
+/** `personSvg` as a data URL. */
+export function personUrl(who: 'bride' | 'groom'): string {
+  const k = `person:${who}`
+  let u = cache.get(k)
+  if (!u) cache.set(k, (u = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(personSvg(who))}`))
+  return u
+}

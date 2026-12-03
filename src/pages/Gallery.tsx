@@ -119,12 +119,13 @@ export default function Gallery() {
 
       {/* The orbit: a ring of frames to spin. */}
       <section className="relative overflow-hidden pt-16 md:pt-28">
-        <Container wide className="text-center">
+        {/* Above the ring: its front frames come forward in 3D and would otherwise cover the title. */}
+        <Container wide className="relative z-10 text-center">
           <Reveal><Eyebrow dark>{t.orbitEyebrow}</Eyebrow></Reveal>
           <RevealText text={t.orbitTitle} className="t-2 mx-auto mt-4 max-w-2xl text-white" />
-          <Reveal delay={0.15}><p className="mt-4 text-[13px] uppercase tracking-[0.2em] text-white/45">{t.orbitHint}</p></Reveal>
+          <Reveal delay={0.15}><p className="mt-4 text-balance text-[13px] uppercase tracking-[0.2em] text-white/45">{t.orbitHint}</p></Reveal>
         </Container>
-        <PhotoOrbit items={items} onOpen={id => setParam('photo', id)} className="mt-4 md:mt-8" />
+        <PhotoOrbit items={items} onOpen={id => setParam('photo', id)} className="mt-10 md:mt-16" />
       </section>
 
       {/* Stories rail */}

@@ -92,7 +92,7 @@ function Summary({ order, className = '' }: { order: Order; className?: string }
   const paid = paidTotal(order)
   const total = order.quote.total
   const due = balanceDue(order)
-  const pct = total > 0 ? paid / total : 0
+  const pct = total > 0 ? Math.min(1, paid / total) : 0
   const next = milestones(order).find(m => !m.done)
   return (
     <Reveal delay={0.06} className={className}>

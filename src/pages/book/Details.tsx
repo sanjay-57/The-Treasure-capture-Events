@@ -153,14 +153,29 @@ const FIELD_ATTRS: Record<string, Record<string, string>> = {
 }
 
 export default function Details() {
-  return (
-    <StepGuard step={4}>
-      <DetailsStep />
-    </StepGuard>
-  )
+  const t = useT(copy)
+  const navigate = useNavigate()
+  // Sending clears the booking draft, which would make the step guard bounce to step 1;
+  // the order lives here, outside the guard, so the invitation offer still shows.
+  const [registeredOrder, setRegisteredOrder] = useState<Order | null>(null)
+  const [sending, setSending] = useState(false)
+  if (registeredOrder) {
+    return (
+      <MandatoryEnquiryInvite
+        order={registeredOrder}
+        onProceed={() => {
+          toast(t.tracked)
+          navigate("/dashboard/track", { replace: true })
+        }}
+      />
+    )
+  }
+  const step = <DetailsStep onRegistered={setRegisteredOrder} onSending={setSending} />
+  // While the enquiry is on its way the draft is already cleared: no guard, or it bounces to step 1.
+  return sending ? step : <StepGuard step={4}>{step}</StepGuard>
 }
 
-function DetailsStep() {
+function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => void; onSending: (on: boolean) => void }) {
   const lang = useLang()
   const t = useT(copy)
   useTitle({ en: "Book · Your details", ta: "பதிவு · உங்கள் விவரம்" })
@@ -176,7 +191,6 @@ function DetailsStep() {
   })
   const [agree, setAgree] = useState(false)
   const [sending, setSending] = useState(false)
-  const [registeredOrder, setRegisteredOrder] = useState<Order | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const lenis = useLenis()
   useEffect(() => {
@@ -359,18 +373,20 @@ function DetailsStep() {
     // POST /enquiries — the store mock creates the order, customer + draft invoice and the WhatsApp ack.
     window.setTimeout(async () => {
       updateDraft({ name: draft.name.trim(), email: draft.email.trim() })
+      onSending(true)
       const id = await submitEnquiry()
       if (id) {
         const order = useStore.getState().orders.find((o) => o.id === id)
         if (order) {
-          setRegisteredOrder(order)
           setSending(false)
+          onRegistered(order)
         } else {
           toast(t.tracked)
           navigate("/dashboard/track", { replace: true })
         }
       } else {
         setSending(false)
+        onSending(false)
         toast(t.failed)
       }
     }, 600)
@@ -582,15 +598,6 @@ function DetailsStep() {
           </div>
         </div>
       </form>
-      {registeredOrder && (
-        <MandatoryEnquiryInvite
-          order={registeredOrder}
-          onProceed={() => {
-            toast(t.tracked)
-            navigate("/dashboard/track", { replace: true })
-          }}
-        />
-      )}
     </>
   )
 }

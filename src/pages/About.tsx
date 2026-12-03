@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import { AnimatePresence, motion, useInView } from 'motion/react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
+import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react'
 import { Icon, type IconName } from '../components/Icon'
 import { Container, Eyebrow, IconButton, Img, LangImg, SectionHeading } from '../components/ui'
 import { Counter, EASE, ImageReveal, Parallax, Reveal, RevealText, Stagger, StaggerItem } from '../components/motion'
@@ -383,11 +383,142 @@ const founderCopy = {
   title: { en: 'One studio,\ntwo ways of seeing', ta: 'ஒரே ஸ்டுடியோ,\nஇரு பார்வைகள்' },
   lead: { en: 'Husband and wife, partners behind every frame. Hover or tap either of us to hear our side.', ta: 'கணவன் மனைவி, ஒவ்வொரு படத்துக்கும் பின்னால் இணைந்த கைகள். எங்கள் பக்கத்தைக் கேட்க ஒருவர் மேல் தொடுங்கள்.' },
   tap: { en: 'Tap to read', ta: 'படிக்கத் தட்டவும்' },
+  hover: { en: 'Hover to read', ta: 'படிக்க மேலே வையுங்கள்' },
+  craft: { en: 'What I look after', ta: 'என் பொறுப்பு' },
+  close: { en: 'Close', ta: 'மூடு' },
+}
+
+/**
+ * One founder's half. The photo leans toward the pointer in 3D and the layers
+ * in front of it (the big index number, the name plate) sit at different
+ * depths, so they slide over the photo as it turns. Pointer values go straight
+ * into CSS variables: no re-render per mouse move.
+ */
+function FounderHalf({ f, i, on, dim, onEnter, onTap, tap, hover }: {
+  f: Founder; i: 0 | 1; on: boolean; dim: boolean
+  onEnter: (e: ReactPointerEvent) => void; onTap: () => void; tap: string; hover: string
+}) {
+  const lang = useLang()
+  const reduce = useReducedMotion()
+  const ref = useRef<HTMLButtonElement>(null)
+  const move = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (reduce || e.pointerType === 'touch') return
+    const el = ref.current
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    el.style.setProperty('--fx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3))
+    el.style.setProperty('--fy', ((e.clientY - r.top) / r.height - 0.5).toFixed(3))
+  }
+  const leave = () => {
+    ref.current?.style.setProperty('--fx', '0')
+    ref.current?.style.setProperty('--fy', '0')
+  }
+  const layer = (z: number, extra = ''): CSSProperties => ({
+    transform: `translate3d(calc(var(--fx) * ${z * 0.5}px), calc(var(--fy) * ${z * 0.5}px), ${z}px) ${extra}`,
+    transition: 'transform 900ms cubic-bezier(0.23,1,0.32,1)',
+  })
+  return (
+    <button
+      ref={ref}
+      type="button"
+      aria-expanded={on}
+      aria-controls={`founder-bio-${i}`}
+      onPointerEnter={onEnter}
+      onPointerMove={move}
+      onPointerLeave={leave}
+      onClick={e => { if ((e.nativeEvent as PointerEvent).pointerType !== 'mouse') onTap() }}
+      className="group relative block h-[52svh] min-h-[360px] cursor-pointer overflow-hidden text-left outline-offset-[-4px] [--fx:0] [--fy:0] [perspective:1100px] md:h-[80svh] md:max-h-[840px]"
+    >
+      <div
+        className="absolute inset-0 transition-transform duration-[900ms] ease-[cubic-bezier(0.23,1,0.32,1)] [transform-style:preserve-3d]"
+        style={{ transform: 'rotateY(calc(var(--fx) * 9deg)) rotateX(calc(var(--fy) * -7deg))' }}
+      >
+        <div className="absolute -inset-[6%]" style={layer(-60)}>
+          <Img k={f.img} ratio={3 / 4} w={1100} sizes="(min-width: 768px) 50vw, 100vw" dark className="absolute inset-0 h-full w-full" imgClassName={`transition-[transform,filter] duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] ${on ? 'scale-[1.05]' : 'scale-100'} ${dim ? 'grayscale-[0.6] brightness-75' : ''}`} />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/15 to-transparent" />
+        </div>
+        {/* The big index sits between photo and name, outlined so the photo shows through. */}
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-4 font-display text-[7rem] leading-none text-transparent md:top-8 md:text-[11rem] ${i === 0 ? 'left-5 md:left-9' : 'right-5 md:right-9'}`}
+          style={{ ...layer(40), WebkitTextStroke: '1.5px rgba(255,255,255,0.35)' }}
+        >
+          0{i + 1}
+        </span>
+        <div className="absolute inset-x-0 bottom-0 p-6 md:p-10" style={layer(90)}>
+          <span className="block h-px w-10 bg-white/50 transition-[width] duration-500 group-hover:w-20" />
+          <p className="t-label mt-4 text-white/65">{f.role[lang]}</p>
+          <p className="mt-2 font-display text-[2.1rem] leading-[1.05] text-white md:text-6xl">{f.name[lang]}</p>
+          <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/25 px-3 py-1.5 text-[12px] text-white/70 backdrop-blur-sm">
+            <Icon name={i === 0 ? 'arrowRight' : 'arrowLeft'} size={13} className="max-md:rotate-90" />
+            <span className="[@media(hover:hover)]:hidden">{tap}</span>
+            <span className="hidden [@media(hover:hover)]:inline">{hover}</span>
+          </span>
+        </div>
+      </div>
+    </button>
+  )
+}
+
+/**
+ * The bio swings out from the seam like a page being turned over the other
+ * founder's half: hinged on the middle line, it opens toward the reader in 3D.
+ * Stacked on phones the seam is horizontal, so it hinges on that instead.
+ */
+function FounderPage({ f, i, on, t, onClose }: { f: Founder; i: 0 | 1; on: boolean; t: Record<keyof typeof founderCopy, string>; onClose: () => void }) {
+  const lang = useLang()
+  const reduce = useReducedMotion()
+  const place = i === 0 ? 'bottom-0 left-0 right-0 h-1/2 md:inset-y-0 md:left-1/2 md:h-auto' : 'top-0 left-0 right-0 h-1/2 md:inset-y-0 md:right-1/2 md:left-0 md:h-auto'
+  const hinge = i === 0 ? 'origin-top md:origin-left' : 'origin-bottom md:origin-right'
+  const shut = reduce ? 'opacity-0' : i === 0
+    ? 'opacity-0 [transform:rotateX(-96deg)] md:[transform:rotateY(96deg)]'
+    : 'opacity-0 [transform:rotateX(96deg)] md:[transform:rotateY(-96deg)]'
+  return (
+    <div className={`pointer-events-none absolute z-10 [perspective:1600px] ${place}`}>
+      <div
+        id={`founder-bio-${i}`}
+        aria-hidden={!on}
+        className={`relative flex h-full flex-col justify-center gap-3 overflow-hidden bg-ruby-deep p-6 [backface-visibility:hidden] transition-[transform,opacity] md:gap-6 md:p-12 ${hinge} ${on ? 'opacity-100 [transform:none] duration-[650ms] ease-[cubic-bezier(0.2,0.9,0.25,1.08)]' : `${shut} duration-[380ms] ease-[cubic-bezier(0.4,0,1,1)]`}`}
+      >
+        {/* The fold's shadow: darkest along the hinge while the page is turning. */}
+        <span aria-hidden="true" className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${on ? 'opacity-0' : 'opacity-100'} ${i === 0 ? 'bg-gradient-to-b md:bg-gradient-to-r' : 'bg-gradient-to-t md:bg-gradient-to-l'} from-black/60 to-transparent`} />
+        <span aria-hidden="true" className={`pointer-events-none absolute font-display text-[9rem] leading-none text-white/[0.06] md:text-[16rem] ${i === 0 ? '-right-4 -top-6' : '-left-4 -top-6'}`}>“</span>
+        <div className="relative flex items-center gap-3">
+          <span className="font-display text-sm text-white/50">0{i + 1}</span>
+          <span className="h-px w-8 bg-white/30" />
+          <p className="t-label text-white/65">{f.role[lang]}</p>
+          <button type="button" onClick={onClose} className={`ml-auto flex h-9 w-9 items-center justify-center rounded-full border border-white/25 text-white/80 [@media(hover:hover)]:hidden ${on ? 'pointer-events-auto' : ''}`} aria-label={t.close}>
+            <Icon name="x" size={15} />
+          </button>
+        </div>
+        <p className="relative max-w-lg text-[14.5px] leading-relaxed text-white/90 md:text-xl md:leading-relaxed">{f.bio[lang]}</p>
+        <div className="relative hidden min-[400px]:block">
+          <p className="t-label mb-2 text-white/45 md:mb-3">{t.craft}</p>
+          <ul className="flex flex-wrap gap-2">
+            {f.craft.map((c, k) => (
+              <li
+                key={c.en}
+                className={`rounded-full border border-white/25 bg-white/5 px-3 py-1.5 text-[13px] text-white/85 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${on ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
+                style={{ transitionDelay: on ? `${260 + k * 70}ms` : '0ms' }}
+              >
+                {c[lang]}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p
+          className={`relative hidden max-w-md font-display text-xl italic text-white/75 transition-[opacity,transform] duration-700 md:block md:text-2xl ${on ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}
+          style={{ transitionDelay: on ? '480ms' : '0ms' }}
+        >
+          “{f.line[lang]}”
+        </p>
+      </div>
+    </div>
+  )
 }
 
 function Founders() {
   const t = useT(founderCopy)
-  const lang = useLang()
   const [active, setActive] = useState<0 | 1 | null>(null)
   // Mouse opens on hover. Touch and keyboard toggle with a tap or Enter, so a scroll never opens a panel.
   const enter = (i: 0 | 1) => (e: ReactPointerEvent) => { if (e.pointerType === 'mouse') setActive(i) }
@@ -405,50 +536,36 @@ function Founders() {
           <div className="relative grid grid-rows-2 overflow-hidden rounded-[28px] md:grid-cols-2 md:grid-rows-1" onPointerLeave={e => { if (e.pointerType === 'mouse') setActive(null) }}>
             {FOUNDERS.map((f, i) => {
               const idx = i as 0 | 1
-              const on = active === idx
               return (
-                <button
+                <FounderHalf
                   key={f.img}
-                  type="button"
-                  aria-expanded={on}
-                  aria-controls={`founder-bio-${i}`}
-                  onPointerEnter={enter(idx)}
-                  onClick={e => { if ((e.nativeEvent as PointerEvent).pointerType !== 'mouse') setActive(on ? null : idx) }}
-                  className="group relative block h-[48svh] min-h-[340px] cursor-pointer overflow-hidden text-left outline-offset-[-4px] md:h-[78svh] md:max-h-[820px]"
-                >
-                  <Img k={f.img} ratio={3 / 4} w={1100} sizes="(min-width: 768px) 50vw, 100vw" dark className="absolute inset-0 h-full w-full" imgClassName={`transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] ${on ? 'scale-[1.04]' : 'scale-100'}`} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-6 md:p-10">
-                    <p className="t-label text-white/60">{f.role[lang]}</p>
-                    <p className="mt-2 font-display text-3xl md:text-5xl">{f.name[lang]}</p>
-                    <span className="mt-3 inline-block text-[13px] text-white/50 [@media(hover:hover)]:hidden">{t.tap}</span>
-                  </div>
-                </button>
+                  f={f}
+                  i={idx}
+                  on={active === idx}
+                  dim={active !== null && active !== idx}
+                  onEnter={enter(idx)}
+                  onTap={() => setActive(active === idx ? null : idx)}
+                  tap={t.tap}
+                  hover={t.hover}
+                />
               )
             })}
 
-            {/* Each bio lives over the OTHER founder's half and slides out from the seam. */}
-            {FOUNDERS.map((f, i) => {
-              const on = active === i
-              const place = i === 0 ? 'bottom-0 left-0 right-0 h-1/2 md:inset-y-0 md:left-1/2 md:h-auto' : 'top-0 left-0 right-0 h-1/2 md:inset-y-0 md:right-1/2 md:left-0 md:h-auto'
-              const hidden = i === 0 ? '-translate-y-full md:translate-y-0 md:-translate-x-full' : 'translate-y-full md:translate-y-0 md:translate-x-full'
-              return (
-                <div key={f.img} className={`pointer-events-none absolute overflow-hidden ${place}`}>
-                  <div
-                    id={`founder-bio-${i}`}
-                    aria-hidden={!on}
-                    className={`flex h-full flex-col justify-center gap-4 bg-ruby-deep p-6 transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] md:gap-8 md:p-12 ${on ? 'translate-x-0 translate-y-0' : hidden}`}
-                  >
-                    <p className="t-label text-white/60">{f.role[lang]}</p>
-                    <p className="max-w-lg text-[15px] leading-relaxed text-white/90 md:text-xl md:leading-relaxed">{f.bio[lang]}</p>
-                    <ul className="hidden flex-wrap gap-2 min-[400px]:flex">
-                      {f.craft.map(c => <li key={c.en} className="rounded-full border border-white/25 px-3 py-1.5 text-[13px] text-white/80">{c[lang]}</li>)}
-                    </ul>
-                    <p className="hidden max-w-md font-display text-xl italic text-white/70 md:block md:text-2xl">“{f.line[lang]}”</p>
-                  </div>
-                </div>
-              )
-            })}
+            {/* The seam, with an ampersand medallion that turns toward whoever is speaking. */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2 z-20 h-px bg-white/15 md:inset-x-auto md:inset-y-0 md:left-1/2 md:top-0 md:h-auto md:w-px" />
+            <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 [perspective:600px]">
+              <span
+                className="flex h-14 w-14 items-center justify-center rounded-full border border-white/30 bg-ink/70 font-display text-2xl italic text-white shadow-[0_10px_30px_-8px_rgba(0,0,0,0.7)] backdrop-blur-md transition-transform duration-700 ease-[cubic-bezier(0.34,1.4,0.64,1)] md:h-20 md:w-20 md:text-4xl"
+                style={{ transform: active === null ? 'none' : `rotateY(${active === 0 ? 28 : -28}deg) scale(1.08)` }}
+              >
+                &amp;
+              </span>
+            </div>
+
+            {/* Each bio lives over the OTHER founder's half. */}
+            {FOUNDERS.map((f, i) => (
+              <FounderPage key={f.img} f={f} i={i as 0 | 1} on={active === i} t={t} onClose={() => setActive(null)} />
+            ))}
           </div>
         </Reveal>
       </Container>

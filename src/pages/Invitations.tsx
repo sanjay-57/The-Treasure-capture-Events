@@ -83,7 +83,7 @@ const PAID_POINTS: Bi[] = [
   { en: 'Everything in Free', ta: 'இலவசத்தில் உள்ள அனைத்தும்' },
 ]
 
-const HERO_THEMES: InviteTheme[] = ['lotus', 'kanjivaram', 'jasmine']
+const HERO_THEMES: InviteTheme[] = ['kovil', 'bloom', 'palace']
 
 /** The three animated scroll invitations, one for each faith, with the invocation that goes with it. */
 const FAITHS: { theme: InviteTheme; tradition: Invite['tradition']; place: Bi; venue: string }[] = [
@@ -119,8 +119,12 @@ export default function Invitations() {
       en: ['Nila', 'Vikram'], ta: ['நிலா', 'விக்ரம்'],
       date: new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10), time: '07:30',
       venue: 'Sri Meenakshi Mahal', address: 'Madurai', lat: 9.9195, lng: 78.1193,
-      theme: 'jasmine', tradition: 'hindu',
-      events: [{ name: 'Nichayathartham', date: new Date(Date.now() + 59 * 864e5).toISOString().slice(0, 10), time: '18:00' }],
+      theme: 'bloom', tradition: 'hindu', layout: 'story',
+      events: [
+        { name: 'Nichayathartham', date: new Date(Date.now() + 58 * 864e5).toISOString().slice(0, 10), time: '10:00' },
+        { name: 'Nalangu', date: new Date(Date.now() + 59 * 864e5).toISOString().slice(0, 10), time: '16:00' },
+        { name: 'Reception', date: new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10), time: '19:00' },
+      ],
     }
     return invitePath(invite)
   }, [])

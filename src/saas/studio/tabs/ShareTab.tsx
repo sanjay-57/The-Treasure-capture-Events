@@ -63,7 +63,7 @@ export function ShareTab({ event: ev, studio, link: linkOverride }: { event: Stu
   const dl = daysLeft(ev.deadline)
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6 [&>*]:min-w-0">
       {notYetOpen && (
         <div className="rounded-[26px] border border-ink/[0.08] bg-white p-5 md:p-7">
           <h2 className="text-[18px] font-semibold text-ink">{t.openH}</h2>
@@ -80,7 +80,7 @@ export function ShareTab({ event: ev, studio, link: linkOverride }: { event: Stu
       {(ev.status === 'closed' || ev.status === 'submitted') && <p className="rounded-2xl bg-fg/[0.05] px-4 py-3 text-[13.5px] text-ink/70">{t.closedNote}</p>}
 
       <div className={`grid gap-6 lg:grid-cols-[1fr_280px] ${notYetOpen ? 'pointer-events-none opacity-45' : ''}`} aria-disabled={notYetOpen}>
-        <div className="grid gap-6">
+        <div className="grid grid-cols-1 gap-6 [&>*]:min-w-0">
           <Panel title={t.link} icon="globe">
             <div className="flex items-center gap-2 rounded-2xl bg-fg/[0.04] px-4 py-3">
               <span className="min-w-0 flex-1 truncate font-mono text-[13.5px] text-ink">{link}</span>

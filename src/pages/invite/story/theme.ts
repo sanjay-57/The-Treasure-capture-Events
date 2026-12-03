@@ -22,7 +22,7 @@ export type OpenerKind = 'doors' | 'arch' | 'curtains' | 'strings' | 'gates' | '
 export type Bloom = 'lotus' | 'rose' | 'marigold' | 'jasmine' | 'bougainvillea' | 'peony'
 export type Finale = 'lanterns' | 'petals' | 'stars' | 'diyas' | 'confetti'
 export type GatePattern = 'lotus' | 'peacock' | 'kolam' | 'none'
-export type EventCards = 'timeline' | 'arches' | 'jewel'
+export type EventCards = 'timeline' | 'arches' | 'jewel' | 'wash'
 
 export interface StoryArt {
   /** Still of the closed opener, 9:16. Doors and gates are cut down the middle from it. */
@@ -92,6 +92,11 @@ export interface StoryTheme {
   zigzag?: [string, string, string]
   /** Jasmine flowers drift down the page instead of petals. */
   jasmine?: boolean
+  /**
+   * Watercolour Bloom: painted flowers bloom open behind the names, butterflies
+   * cross the page, and the bride and the groom each get a page of their own (bloom.tsx).
+   */
+  watercolor?: boolean
 }
 
 /** Painted assets as they arrive: `ASSETS.lotus = { frame: '/invite/lotus/frame.webp' }`. */
@@ -319,6 +324,31 @@ const DRAWN: Partial<Record<InviteTheme, Drawn>> = {
       ink: '#fbf0e0', muted: 'rgba(251,240,224,0.78)', accent: '#f2c66b', line: 'rgba(242,198,107,0.42)', paper: 'rgba(255,255,255,0.06)', cards: ['#5a0f2a', '#1c2a5a'],
     },
   },
+  bloom: {
+    opener: 'envelope', gate: 'none',
+    bg: `url("${newsTile()}") center top / 240px 240px, radial-gradient(60% 40% at 12% 18%, rgba(127,179,194,0.16), transparent 70%), radial-gradient(50% 36% at 92% 62%, rgba(240,165,147,0.14), transparent 70%), linear-gradient(180deg, #f7f2e8 0%, #f1e9da 100%)`,
+    paper: '#fffdf8',
+    ink: '#2b3e44', muted: 'rgba(43,62,68,0.74)', accent: '#7a1f2e', onAccent: '#fbf6ec', line: 'rgba(79,138,156,0.3)', dark: false,
+    shell: ['#efe6d6', '#cdbfa6', '#fbf6ec'], trim: '#b08d57', seal: '#7a1f2e',
+    blooms: ['rose', 'peony'], petal: ['#f6c6cf', '#fbe3e6', '#d97a72'], leaf: '#8c9a6e',
+    finale: 'petals', fx: ['#ec9aac', '#f6c6cf', '#d97a72', '#a9cfd8'],
+    script: 'Alex Brush', serif: 'Cinzel', ta: 'Noto Serif Tamil', nameScale: 1.05,
+    eventCards: 'wash', watercolor: true,
+  },
+}
+
+/** Faint newsprint: three columns of type, a headline, the ground of Watercolour Bloom. */
+function newsTile(): string {
+  let rows = ''
+  for (let c = 0; c < 3; c++) {
+    for (let r = 0; r < 34; r++) {
+      const k = Math.sin((c * 97 + r) * 12.9898) * 43758.5453
+      const f = k - Math.floor(k)
+      const w = (r % 11 === 10 ? 0.5 : 1) * (54 + f * 14)
+      rows += `<rect x="${8 + c * 78}" y="${((c === 0 ? 30 : 10) + r * 6.6).toFixed(1)}" width="${w.toFixed(1)}" height="1.7"/>`
+    }
+  }
+  return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><g fill="#5e584c" opacity="0.06"><rect x="8" y="10" width="68" height="5"/><rect x="8" y="18" width="50" height="5"/>${rows}</g></svg>`)
 }
 
 /** A gold lattice (jaal) tile: diamonds with a rosette, dots at the crossings. */

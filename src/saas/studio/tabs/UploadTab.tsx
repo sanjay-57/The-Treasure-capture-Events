@@ -145,7 +145,7 @@ export function UploadTab({ event }: { event: StudioEvent }) {
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6 [&>*]:min-w-0">
       {archived && <p className="rounded-2xl bg-fg/[0.05] px-4 py-3 text-[13.5px] text-ink/70">{t.archived}</p>}
 
       {!archived && (

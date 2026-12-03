@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
-import { Link, Navigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Icon, LogoMark } from '../components/Icon'
 import { Button, Container, Eyebrow, LangImg } from '../components/ui'
@@ -82,6 +82,7 @@ export default function Login() {
   const loginClient = useStore(s => s.loginClient)
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
+  const { pathname } = useLocation()
   useDarkHero()
   useTitle(copy.title)
 
@@ -96,7 +97,8 @@ export default function Login() {
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms))
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
-  if (session?.role === 'client') return <Navigate to={next} replace />
+  // Only from /login itself: while this page animates out the address (and `next`) has already moved on.
+  if (session?.role === 'client') return pathname.startsWith('/login') ? <Navigate to={next} replace /> : null
 
   const submitPhone = (e?: FormEvent) => {
     e?.preventDefault()

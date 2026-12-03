@@ -626,6 +626,12 @@ const DESIGNS: Record<InviteTheme, () => ThemeStyle> = {
   }),
 
   // Premium
+  bloom: () => base({
+    base: 'linear-gradient(180deg, #f7f2e8 0%, #f1e9da 100%)', tone: '#4f8a9c', top: rule('#7a1f2e', 50), bottom: rule('#7a1f2e', 50),
+    ink: '#2b3e44', muted: 'rgba(43,62,68,0.68)', accent: '#7a1f2e', onAccent: '#fbf6ec', card: 'rgba(79,138,156,0.07)', line: 'rgba(79,138,156,0.28)',
+    qr: ['#2b3e44', '#ffffff'], name: { family: 'Alex Brush', weight: 400, italic: false }, taName: { family: 'Noto Serif Tamil', weight: 600 },
+    fx: 'petals', fxColors: ['#ec9aac', '#f6c6cf'], portrait: 'arch',
+  }),
   kovil: () => base({
     base: 'linear-gradient(180deg, #fdf3e1 0%, #f6dcb4 100%)', tone: '#7a0f2a', top: rule('#b8862f', 50), bottom: rule('#b8862f', 50),
     ink: '#4a0d1c', muted: 'rgba(74,13,28,0.66)', accent: '#7a0f2a', onAccent: '#fdf3e1', card: 'rgba(122,15,42,0.06)', line: 'rgba(122,15,42,0.26)',
@@ -821,6 +827,7 @@ const FONT_SPECS: Record<string, string> = {
   'Syne': 'Syne:wght@400..800',
   'Marcellus': 'Marcellus',
   'Pinyon Script': 'Pinyon+Script',
+  'Alex Brush': 'Alex+Brush',
   'DM Serif Display': 'DM+Serif+Display:ital@0;1',
   'Unbounded': 'Unbounded:wght@300..900',
   'Yeseva One': 'Yeseva+One',

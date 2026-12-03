@@ -26,7 +26,7 @@ export function MapGate({ children }: { children: ReactNode }) {
     <div ref={ref} className="absolute inset-0">
       {children}
       {!live && (
-        <button type="button" onClick={() => setLive(true)} className="absolute inset-0 hidden items-end justify-center bg-transparent pb-3 [@media(hover:none)]:flex cursor-pointer">
+        <button type="button" onClick={() => setLive(true)} className="absolute inset-0 hidden items-center justify-center bg-transparent [@media(hover:none)]:flex cursor-pointer">
           <span className="glass-dark rounded-full px-3.5 py-2 text-[13px] font-medium text-white">{gateCopy[lang]}</span>
         </button>
       )}

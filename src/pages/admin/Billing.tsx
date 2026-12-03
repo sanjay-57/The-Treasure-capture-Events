@@ -20,7 +20,7 @@ const copy = {
   title: { en: 'Billing', ta: 'கட்டணம்' },
   sub: { en: 'Every quote is priced from the catalogue and frozen into the order. Re-quote, discount, record payments and send — all from here.', ta: 'ஒவ்வொரு மதிப்பீடும் பட்டியலிலிருந்து கணக்கிடப்பட்டு ஆர்டரில் உறைகிறது. மறு மதிப்பீடு, தள்ளுபடி, கட்டணப் பதிவு, அனுப்புதல் — அனைத்தும் இங்கிருந்தே.' },
   outstanding: { en: 'Outstanding', ta: 'நிலுவை' },
-  collected: { en: 'Collected', ta: 'வசூலானது' },
+  collected: { en: 'Collected this month', ta: 'இந்த மாதம் வசூலானது' },
   drafts: { en: 'Unsent quotes', ta: 'அனுப்பாத மதிப்பீடுகள்' },
   search: { en: 'Search name, invoice or order', ta: 'பெயர், ரசீது, ஆர்டர்' },
   all: { en: 'All', ta: 'அனைத்தும்' },
@@ -142,8 +142,8 @@ export default function Billing() {
     <div>
       <PageHeader eyebrow={t.eyebrow} title={t.title} subtitle={t.sub} />
 
-      <div className="mb-5 grid grid-cols-3 gap-2 md:gap-3">
-        <Stat label={t.outstanding} value={formatINR(outstanding)} strong />
+      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-3">
+        <Stat label={t.outstanding} value={formatINR(outstanding)} strong className="col-span-2 sm:col-span-1" />
         <Stat label={t.collected} value={formatINR(collected)} />
         <Stat label={t.drafts} value={String(drafts)} />
       </div>
@@ -251,10 +251,10 @@ function InviteUnlock() {
   )
 }
 
-function Stat({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
+function Stat({ label, value, strong = false, className = '' }: { label: string; value: string; strong?: boolean; className?: string }) {
   return (
-    <div className={`rounded-[22px] border p-3.5 md:p-5 ${strong ? 'border-ruby/20 bg-ruby-soft/50' : 'hairline bg-white'}`}>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/45">{label}</p>
+    <div className={`rounded-[22px] border p-3.5 md:p-5 ${strong ? 'border-ruby/20 bg-ruby-soft/50' : 'hairline bg-white'} ${className}`}>
+      <p className="text-balance text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/45">{label}</p>
       <p className={`mt-1.5 truncate font-display text-[1.35rem] font-semibold tabular-nums md:text-[1.7rem] ${strong ? 'text-ruby' : 'text-ink'}`}>{value}</p>
     </div>
   )

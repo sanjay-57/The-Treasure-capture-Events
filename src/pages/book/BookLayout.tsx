@@ -8,7 +8,7 @@ import { CartFlightLayer } from '../../components/CartFlight'
 import { useLang } from '../../lib/i18n'
 import { useStore, type BookingDraft } from '../../lib/store'
 import { DISTRICTS, EVENTS } from '../../lib/data'
-import { STEP_LABELS, STEP_PATHS, normalizePath, stepIndexOf } from './shared'
+import { STEP_LABELS, STEP_PATHS, earliestEventISO, normalizePath, stepIndexOf } from './shared'
 import { MobileQuoteBar, QuotePanel } from './Summary'
 import { VoiceGuide } from './VoiceGuide'
 import { EventBackdrop, PictorialTales } from './EventBackdrop'
@@ -32,13 +32,16 @@ export default function BookLayout() {
   useEffect(() => {
     const d = params.get('district')
     const e = params.get('event')
-    if (!d && !e) return
+    const day = params.get('date')
+    if (!d && !e && !day) return
     const patch: Partial<BookingDraft> = {}
     const district = DISTRICTS.find(x => x.key === d)
     // Contact-only events (newborn / toddler) never enter the booking draft.
     const event = EVENTS.find(x => x.key === e && x.bookable !== false)
     if (district) patch.district = district.key
     if (event) patch.eventType = event.key
+    // A muhurtham picked on the home page arrives as ?date=; only dates the calendar would accept.
+    if (day && /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= earliestEventISO()) { patch.date = day; patch.dateCertainty = 'exact' }
     if (Object.keys(patch).length) updateDraft(patch)
     const hasDistrict = !!(district || useStore.getState().draft.district)
     navigate(hasDistrict && step <= 1 ? '/book/event' : path, { replace: true })

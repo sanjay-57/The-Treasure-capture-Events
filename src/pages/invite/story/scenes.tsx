@@ -290,7 +290,7 @@ function Shimmer({ y0, y1, color, n = 26, seed = 1 }: { y0: number; y1: number; 
 
 function Kovil({ id, lite, night }: { id: string; lite: boolean; night: boolean }) {
   const water = 500
-  const sky = night ? ['#0b1230', '#1c2257', '#3d2f63', '#6b4470'] : ['#fdf3e1', '#fbe2bc', '#f6bf86', '#ee9a5f']
+  const sky = night ? ['#0b1230', '#1c2257', '#3d2f63', '#6b4470'] : ['#fdf0d8', '#fbd9a6', '#f5ad6a', '#e9844a']
   const pal: GopuramPal = night
     ? { body: '#3a2f55', shade: '#120c26', ledge: '#55477a', niche: '#1d1636', figures: ['#4c3f72', '#5b4a80', '#463a68'], roof: '#2f2650', gold: '#f2c66b', door: '#1a1030', glow: '#ffcf6b' }
     : { body: '#e8b07a', shade: '#7a3a1e', ledge: '#f6d7a8', niche: '#8a4426', figures: ['#3f8f88', '#c2412f', '#f3dfb6', '#2f6aa0', '#e0a03c', '#7b9a3e'], roof: '#d9915a', gold: '#f2c14e', door: '#4a1d10', glow: '#ffd98a' }
@@ -500,9 +500,12 @@ function Shore({ id, lite }: { id: string; lite: boolean }) {
       out.push(<rect key={`d${i}`} x={r1(cx + ww / 2 - 4)} y={r1(y0 - sh)} width={4} height={r1(sh)} fill={dark} opacity={0.35} />)
     }
     const capY = base - h * 0.72
-    out.push(<path key="cap" d={`M${r1(cx - w * 0.22)} ${r1(capY)}Q${r1(cx - w * 0.24)} ${r1(capY - h * 0.2)} ${r1(cx)} ${r1(capY - h * 0.24)}Q${r1(cx + w * 0.24)} ${r1(capY - h * 0.2)} ${r1(cx + w * 0.22)} ${r1(capY)}Z`} fill={granite} />)
-    out.push(<path key="fin" d={`M${r1(cx)} ${r1(capY - h * 0.24)}V${r1(capY - h * 0.32)}`} stroke={dark} strokeWidth={2} />)
-    out.push(<circle key="fb" cx={r1(cx)} cy={r1(capY - h * 0.33)} r={2} fill={dark} />)
+    // Octagonal shikhara: a short neck, then a faceted cap with its finial.
+    out.push(<rect key="neck" x={r1(cx - w * 0.12)} y={r1(capY - h * 0.05)} width={r1(w * 0.24)} height={r1(h * 0.05)} fill={dark} opacity={0.8} />)
+    out.push(<path key="cap" d={`M${r1(cx - w * 0.17)} ${r1(capY - h * 0.05)}L${r1(cx - w * 0.13)} ${r1(capY - h * 0.13)}L${r1(cx - w * 0.05)} ${r1(capY - h * 0.17)}H${r1(cx + w * 0.05)}L${r1(cx + w * 0.13)} ${r1(capY - h * 0.13)}L${r1(cx + w * 0.17)} ${r1(capY - h * 0.05)}Z`} fill={granite} />)
+    out.push(<path key="facet" d={`M${r1(cx - w * 0.05)} ${r1(capY - h * 0.17)}L${r1(cx - w * 0.06)} ${r1(capY - h * 0.05)}M${r1(cx + w * 0.05)} ${r1(capY - h * 0.17)}L${r1(cx + w * 0.06)} ${r1(capY - h * 0.05)}`} stroke={dark} strokeWidth={0.8} opacity={0.6} />)
+    out.push(<path key="fin" d={`M${r1(cx)} ${r1(capY - h * 0.17)}V${r1(capY - h * 0.25)}`} stroke={dark} strokeWidth={2} />)
+    out.push(<circle key="fb" cx={r1(cx)} cy={r1(capY - h * 0.26)} r={2} fill={dark} />)
     return <g key={key}>{out}</g>
   }
   return (

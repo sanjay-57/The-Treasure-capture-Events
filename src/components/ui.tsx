@@ -315,7 +315,7 @@ export function Chip({ active, onClick, children, dark = false, className = '' }
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all duration-300 cursor-pointer active:scale-[0.97] ${
+      className={`inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-all duration-300 cursor-pointer active:scale-[0.97] ${
         active
           ? 'border-transparent glass-ruby text-white'
           : dark

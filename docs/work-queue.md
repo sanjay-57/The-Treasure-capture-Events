@@ -1,3 +1,23 @@
+# Browser QA pass, early 3 Dec (03:00–04:00)
+
+The one time the user allowed browser testing (until 05:00 on 3 Dec). Headless Chromium (Playwright) at phone 390×844 and desktop 1440×900, light, dark and Tamil, plus click-through tests. No console errors on any page tested.
+
+**Fixed (bugs a visitor would hit)**
+- Booking submit bounced the family back to step 1, so the post-booking invite screen never showed (draft cleared, step guard redirected first). Now: invite screen shows, portalled above the nav, single names no longer read "X weds Family" on the card, date formatted.
+- Login `next` was lost twice by page-exit re-renders (`/login?next=/login`, and landing on /dashboard instead of the page asked for). Guards in `Shell.tsx` and `Login.tsx` now ignore the exiting tree.
+- Home "Muhurtham days": advertised dates inside the 15-day booking window. Now shows the first month with bookable days; near days say "WhatsApp us", far days deep-link `/book?date=` (new param in `BookLayout`). `LEAD_DAYS` moved to `lib/muhurtham.ts`.
+- Lead popup no longer interrupts booking, contact, invitations, dashboard, studio or client links.
+- "Package 2 package" label; payment ring showing 112% (capped, credit line added; admin too).
+- Watercolour invite: bride/groom names never appeared (clip-path hid them from the in-view observer); Tamil names and ceremony names broke mid-word.
+- Founders (About): open bio swallowed the mouse, so the other founder could not be hovered.
+- Gallery orbit covered its own title; Services outlined numbers vanished in dark mode; studio Account cards ran off a phone screen; admin Billing stat labels split mid-word; chips wrapped; map hint overlapped "Pin the centre"; invite language toggle unreadable on light designs; "Full 3D invite" button opened the flat page.
+
+**Added**: Watercolour Bloom on a laptop keeps its paper and washes either side of the phone-width page.
+
+**Worked as-is**: menu, dark toggle, contact submit, venue search (OSM), calendar, package pages, gallery lightbox, flip cards, admin stage advance + payment, studio login and pages, client gallery PIN + selection, invitation builder → link → guest view, RSVP + blessings, all scene/church/mosque invites, single cards.
+
+**Open for the user**: the booking form asks for one name, so wedding enquiries make a "Name weds Family" 3D invite until edited; on-screen invoices follow dark mode (print is white).
+
 # 3D ideas, night of 2 Dec (23:10 run)
 
 An earlier session (22:42, commit af1006b) had already built the leaf feast, photo orbit and tap-to-light lamp, so this run did the remaining three. CSS 3D + `motion` only, no new libraries. Typecheck, build and tests pass (except the 6 known pricing tests). **Not seen in a browser.**

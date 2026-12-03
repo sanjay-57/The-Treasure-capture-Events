@@ -194,3 +194,6 @@ export const muhurthamsInMonth = (year: number, month: number): Muhurtham[] => {
 export function muhurthamDetail(x: Muhurtham, lang: 'en' | 'ta'): string {
   return `${TAMIL_MONTHS[x.month][lang]} ${x.day} · ${MOON_PHASES[x.phase][lang]}`
 }
+
+/** The studio needs this many days to plan a shoot; nothing sooner can be booked online (call instead). */
+export const LEAD_DAYS = 15

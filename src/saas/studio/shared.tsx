@@ -164,7 +164,7 @@ export function BrandingForm({ value, onChange, hideLogo = false }: { value: Bra
   const num = (v: string, min: number, max: number) => Math.max(min, Math.min(max, Math.round(Number(v.replace(/\D/g, '')) || 0)))
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px] [&>*]:min-w-0">
       <div className="grid gap-4 sm:grid-cols-2">
         <TextInput className="sm:col-span-2" label={t.name} value={value.name} onChange={v => set('name', v)} required />
         {!hideLogo && <div className="sm:col-span-2">

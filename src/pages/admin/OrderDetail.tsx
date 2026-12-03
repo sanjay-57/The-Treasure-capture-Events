@@ -543,7 +543,7 @@ function PaymentsPanel({ o }: { o: Order }) {
           <Figure label={t.pending} value={formatINR(due)} strong={due > 0} />
           <Figure label={t.total} value={formatINR(o.quote.total)} />
         </div>
-        <Progress value={o.quote.total ? paid / o.quote.total : 0} className="mt-4" />
+        <Progress value={o.quote.total ? Math.min(1, paid / o.quote.total) : 0} className="mt-4" />
         <p className="mt-2 text-[12px] text-ink/45">{due === 0 ? AC.fullyPaid[lang] : `${Math.round((paid / Math.max(1, o.quote.total)) * 100)}% · ${AC.due[lang]} ${formatINR(due)}`}</p>
       </div>
 

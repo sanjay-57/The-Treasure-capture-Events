@@ -40,7 +40,8 @@ export function LeadPopup() {
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
 
-  const blocked = pathname.startsWith('/admin') || pathname.startsWith('/login')
+  // Never over a page where the visitor is already giving us their details or using a tool.
+  const blocked = ['/admin', '/login', '/book', '/contact', '/dashboard', '/studio', '/invitations', '/i/', '/p/', '/s/', '/e/'].some(x => pathname.startsWith(x))
 
   useEffect(() => {
     if (done || blocked) return

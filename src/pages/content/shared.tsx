@@ -156,7 +156,7 @@ export function Numeral({ n, className = '', dark = false }: { n: number | strin
   return (
     <span
       className={`font-display leading-none text-transparent ${className}`}
-      style={{ WebkitTextStroke: `1px ${dark ? 'rgba(255,255,255,0.35)' : 'rgba(10,10,11,0.22)'}` }}
+      style={{ WebkitTextStroke: `1px ${dark ? 'rgba(255,255,255,0.35)' : 'color-mix(in srgb, var(--c-fg) 24%, transparent)'}` }}
       aria-hidden="true"
     >
       {typeof n === 'number' ? String(n).padStart(2, '0') : n}

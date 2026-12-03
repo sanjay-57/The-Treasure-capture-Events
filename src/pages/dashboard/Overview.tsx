@@ -26,6 +26,7 @@ const copy = {
   received: { en: 'Received', ta: 'பெறப்பட்டது' },
   balance: { en: 'Balance due', ta: 'நிலுவை' },
   settled: { en: 'Fully settled — thank you', ta: 'முழுமையாகச் செலுத்தப்பட்டது — நன்றி' },
+  credit: { en: '{n} extra received — we will settle it with you', ta: '{n} கூடுதலாகப் பெறப்பட்டது — உங்களுடன் சரிசெய்வோம்' },
   invoice: { en: 'View invoice', ta: 'ரசீது பார்க்க' },
 
   details: { en: 'Your event', ta: 'உங்கள் நிகழ்வு' },
@@ -153,7 +154,9 @@ function PaymentCard({ order }: { order: Order }) {
   const paid = paidTotal(order)
   const total = order.quote.total
   const due = balanceDue(order)
-  const pct = total > 0 ? paid / total : 0
+  // A price revision can leave more received than the new total: the ring stops at 100% and the rest shows as credit.
+  const pct = total > 0 ? Math.min(1, paid / total) : 0
+  const credit = Math.max(0, paid - total)
 
   return (
     <Reveal delay={0.08} className="lg:col-span-4">
@@ -184,6 +187,7 @@ function PaymentCard({ order }: { order: Order }) {
           </div>
         </dl>
         {due === 0 && <p className="mt-3 text-[12.5px] text-ruby">{t.settled}</p>}
+        {credit > 0 && <p className="mt-1 text-[12.5px] text-ink/60">{t.credit.replace('{n}', formatINR(credit))}</p>}
         <div className="mt-auto pt-6">
           <Button to="/dashboard/billing" variant="outline" full icon="arrowRight">
             {t.invoice}
