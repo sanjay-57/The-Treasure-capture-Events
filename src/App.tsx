@@ -51,6 +51,7 @@ const AdminLeads = lazy(() => import('./pages/admin/Leads'))
 const InvitePage = lazy(() => import('./pages/invite/Invite'))
 const FamilyAlbum = lazy(() => import('./pages/FamilyAlbum'))
 const Invitations = lazy(() => import('./pages/Invitations'))
+const CinematicV2Reference = lazy(() => import('./pages/invite/cinematic-v2/components/VisualReferenceScene'))
 // Lazy: the builder pulls in the invite page for its live preview.
 const DashInvite = lazy(() => import('./pages/dashboard/Invite'))
 const AdminShowroom = lazy(() => import('./pages/admin/Showroom'))
@@ -141,6 +142,7 @@ export default function App() {
 
           <Route path="e/album" element={<Suspense fallback={<div className="min-h-screen bg-[#0b0b0d]" />}><FamilyAlbum /></Suspense>} />
           <Route path="i/:theme" element={<Suspense fallback={<div className="min-h-screen bg-[#0b0d14]" />}><InvitePage /></Suspense>} />
+          <Route path="cinematic-v2/reference" element={<Suspense fallback={<div className="min-h-screen bg-[#FAF7F2]" />}><CinematicV2Reference /></Suspense>} />
           {/* /gallery/:slug: a customer gallery code opens ClientGallery; otherwise SiteLayout renders the Story child. */}
           <Route path="gallery/:slug" element={<GalleryRoute />}>
             <Route index element={<Story />} />

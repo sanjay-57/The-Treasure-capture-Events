@@ -279,8 +279,8 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
         key={k}
         type="button"
         aria-pressed={active}
-        // Only some designs have a 3D scene; the others fall back to their story page.
-        onClick={() => setD(x => ({ ...x, theme: k, layout: x.layout === 'cinematic' && !isCinematicTheme(k) ? 'story' : x.layout }))}
+        // When picking a 3D cinematic theme, show the 3D scene; non-cinematic themes fall back to story.
+        onClick={() => setD(x => ({ ...x, theme: k, layout: isCinematicTheme(k) ? 'cinematic' : (x.layout === 'cinematic' ? 'story' : x.layout) }))}
         title={m.blurb[lang]}
         className={`min-w-0 rounded-2xl border p-1.5 text-left transition-colors duration-300 cursor-pointer ${active ? 'border-ruby bg-white ring-4 ring-ruby/10' : 'border-ink/10 bg-white/70 hover:border-ink/25'}`}
       >

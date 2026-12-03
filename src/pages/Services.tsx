@@ -10,6 +10,8 @@ import type { ImgKey } from '../lib/images'
 import { Badge, Button, Chip, Container, Eyebrow, Img, LangImg, SectionHeading } from '../components/ui'
 import { EASE, ImageReveal, Marquee, Parallax, Reveal, RevealText, Stagger, StaggerItem, SweepInView, Tilt } from '../components/motion'
 import { GopuramSkyline, Kolam, KolamCorner, Ornament, TamilOnly, TempleBorder } from '../components/tamil'
+import { ApertureImage, DevelopImage, FocusText, FoilText, ThreadRule } from '../components/lens'
+import { LightSweep, useEntry } from '../components/entrances'
 import { COMMON, formatINR, useLang, useT, type Bi } from '../lib/i18n'
 import { ALBUM, DISTRICTS, EVENTS, TRAVEL_FREE_KM, TRAVEL_PER_KM, eventByKey, type EventKey } from '../lib/data'
 import { startingPrice, tierPrice } from '../lib/pricing'
@@ -427,6 +429,7 @@ function Hero() {
   const t = useT(copy)
   const c = useT(COMMON)
   const lenis = useLenis()
+  const { delay } = useEntry()
   const prices = usePrices()
   // Placeholder (₹786) packages and contact-only events never set the headline "from" price.
   const minPrice = Math.min(...EVENTS.filter(e => e.bookable !== false && !tierPreset(e.tiers, 'basic').pending).map(e => startingPrice(e.key, prices)))
@@ -443,6 +446,7 @@ function Hero() {
       </Parallax>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/55 to-ink/35" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/70 via-transparent to-transparent" />
+      <LightSweep />
       <TamilOnly>
         <GopuramSkyline className="pointer-events-none absolute inset-x-0 bottom-0 -z-10" color="var(--color-ruby)" opacity={0.28} />
       </TamilOnly>
@@ -451,7 +455,7 @@ function Hero() {
         <Reveal>
           <Eyebrow dark>{t.heroEyebrow}</Eyebrow>
         </Reveal>
-        <RevealText as="h1" immediate delay={0.15} text={t.heroTitle} className="t-hero mt-6 max-w-5xl text-white" />
+        <FocusText as="h1" immediate delay={delay + 0.7} text={t.heroTitle} className="t-hero mt-6 max-w-5xl text-white" />
         <Reveal delay={0.45}>
           <p className="t-lead mt-6 max-w-xl text-white/70 md:mt-7">{t.heroLead}</p>
         </Reveal>
@@ -669,6 +673,7 @@ function Packages() {
       </TamilOnly>
       <Container wide>
         <SectionHeading eyebrow={t.pkEyebrow} title={t.pkTitle} lead={t.pkLead} align="center" size="t-1" />
+        <ThreadRule className="mx-auto mt-8 block" delay={0.3} />
 
         <Stagger className="mx-auto mt-12 grid max-w-6xl gap-4 md:mt-20 md:gap-5 lg:grid-cols-3 lg:items-stretch" gap={0.12}>
           {TIERS.map(tier => {
@@ -699,7 +704,7 @@ function Packages() {
                       </span>
                     )}
                   </div>
-                  <h3 className="t-2 relative mt-3">{name[lang]}</h3>
+                  <h3 className="t-2 relative mt-3"><FoilText delay={0.5}>{name[lang]}</FoilText></h3>
                   <p className={`relative mt-3 text-[15px] leading-relaxed ${hi ? 'text-white/65' : 'text-ink/60'}`}>{tierPitch(spec, tier)[lang]}</p>
 
                   <div className={`relative mt-6 border-t pt-5 md:mt-8 md:pt-6 ${hi ? 'border-white/10' : 'border-ink/10'}`}>
@@ -992,14 +997,14 @@ function AlbumCraft() {
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           {/* Collage */}
           <div className="relative pb-14 sm:pb-24">
-            <ImageReveal className="aspect-[4/5] w-[86%] rounded-[24px] md:rounded-[30px]">
+            <ApertureImage className="aspect-[4/5] w-[86%] rounded-[24px] md:rounded-[30px]">
               <Parallax className="h-full" offset={50}>
                 <LangImg pair={{ en: 'm_album_open', ta: 't_jewel_temple' }} className="h-full w-full" w={1100} />
               </Parallax>
-            </ImageReveal>
-            <ImageReveal delay={0.25} className="absolute bottom-0 right-0 aspect-[4/3] w-[56%] rounded-[20px] border-[5px] border-white md:rounded-[24px] md:border-[6px]">
+            </ApertureImage>
+            <DevelopImage delay={0.6} className="!absolute bottom-0 right-0 aspect-[4/3] w-[56%] rounded-[20px] border-[5px] border-white md:rounded-[24px] md:border-[6px]">
               <LangImg pair={{ en: 'm_album_bw', ta: 't_saree_gold' }} className="h-full w-full" w={800} />
-            </ImageReveal>
+            </DevelopImage>
             <Reveal delay={0.5} className="absolute left-3 top-3 max-w-[calc(86%-24px)] md:left-6 md:top-6 md:max-w-none">
               <span className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[12px] font-medium leading-snug text-ink md:px-4 md:text-[12.5px] md:leading-normal">
                 <Icon name="sparkle" size={14} className="shrink-0 text-ruby" />

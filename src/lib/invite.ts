@@ -52,6 +52,25 @@ export const PREMIUM_THEMES = [
   "relief",
   "chapel",
   "jaali",
+  "madurai",
+  "covenant",
+  "nikah",
+  "lens",
+  "windowmaker",
+  "aperture",
+  "aura",
+  "solenne",
+  "petalia",
+  "celeste",
+  "thamira",
+  "malligai",
+  "mayil",
+  "vilakku",
+  "nilavu",
+  "mangalyam",
+  "mothiram",
+  "thaambulam",
+  "madal",
 ] as const
 
 export type InviteTheme = typeof FREE_THEMES[number] | typeof PREMIUM_THEMES[number]
@@ -70,6 +89,8 @@ const RETIRED: Record<string, InviteTheme> = {
   halftone: "paisley",
   duo: "lamp",
   temple: "lamp",
+  editorial: "blush",
+  living: "blush",
 }
 
 /** A theme id from a link, route or saved draft, with retired ids mapped forward; null if unknown. */
@@ -454,12 +475,12 @@ export const THEME_META: Record<InviteTheme, {
   },
 
   blush: {
-    name: { en: "Blush Editorial", ta: "இளஞ்சிவப்பு" },
+    name: { en: "The Living Editorial 3D", ta: "தி லிவிங் எடிட்டோரியல் 3D" },
     blurb: {
-      en: "Solid dusty pink, big italic names",
-      ta: "ஒற்றை இளஞ்சிவப்பு, பெரிய சாய்வு எழுத்து",
+      en: "Ivory linen folio, unlooping ruby ribbon, tactile photographic prints",
+      ta: "ஐவரி லினன் பெட்டகம், மாணிக்க நாடா, கலைப்படைப்பு நிழற்படங்கள்",
     },
-    swatch: ["#f1d3cd", "#9b3446"],
+    swatch: ["#FCF8F7", "#AA1027"],
   },
 
   turmeric: {
@@ -499,12 +520,12 @@ export const THEME_META: Record<InviteTheme, {
   },
 
   rose: {
-    name: { en: "Rose Garden", ta: "ரோஜாத் தோட்டம்" },
+    name: { en: "The Impossible Frame 3D", ta: "தி இம்பாசிபிள் ஃபிரேம் 3D" },
     blurb: {
-      en: "Blush paper, rose corners, script names",
-      ta: "இளஞ்சிவப்புத் தாள், ரோஜா மூலைகள், கையெழுத்துப் பெயர்கள்",
+      en: "Continuous ruby ribbon unwinding into a photographic aperture & aligned frames",
+      ta: "மாணிக்க நாடா சிற்பம், ஒளிப்படக் குவியம், முப்பரிமாணச் சட்டம்",
     },
-    swatch: ["#fbeeec", "#c25670"],
+    swatch: ["#FCF8F7", "#AA1027"],
   },
 
   paisley: {
@@ -754,6 +775,177 @@ export const THEME_META: Record<InviteTheme, {
       ta: "வெங்காய வளைவின் கீழ் செதுக்கிய பளிங்கு ஜாலி, தொங்கும் விளக்குகளின் கீழ் விலகும்",
     },
     swatch: ["#121d3a", "#e3c47a"],
+  },
+
+  madurai: {
+    name: { en: "Madurai: A Story Written in Light 3D", ta: "மதுரை: ஒளியில் எழுதப்பட்ட கதை 3D" },
+    blurb: {
+      en: "A cinematic journey from lamp-lit palm leaf through a stone gateway to your invitation",
+      ta: "விளக்கொளியில் ஓலைச்சுவடியிலிருந்து கல் கோபுரம் வழியாக உங்கள் அழைப்பிதழ் வரை ஒரு திரைப்பயணம்",
+    },
+    swatch: ["#211E20", "#AA1027"],
+  },
+
+  covenant: {
+    name: { en: "A Covenant in Light 3D", ta: "ஒளியில் ஓர் உடன்படிக்கை 3D" },
+    blurb: {
+      en: "A Christian wedding journey through a sunlit garden and ivory chapel, moving as you scroll",
+      ta: "சூரிய ஒளித் தோட்டமும் வெண்ணிறச் சிற்றாலயமும் வழியே, நகர்த்தும்போது விரியும் கிறிஸ்தவத் திருமணப் பயணம்",
+    },
+    swatch: ["#FCF8F4", "#C9B58A"],
+  },
+
+  lens: {
+    name: { en: "Love, Through the Lens 3D", ta: "லென்ஸ் வழியே காதல் 3D" },
+    blurb: {
+      en: "A photographer's film: through a lens, a shutter and a flash, past prints and a gallery, into a leather album",
+      ta: "லென்ஸ், ஷட்டர், ஃபிளாஷ் வழியே, அச்சுப் படங்கள், காட்சியகம் கடந்து தோல் ஆல்பத்திற்குள் விரியும் புகைப்படக் கலைஞரின் திரைப்படம்",
+    },
+    swatch: ["#111112", "#D6C1A0"],
+  },
+
+  nikah: {
+    name: { en: "Noor: A Nikah in Golden Light 3D", ta: "நூர்: பொன்னொளியில் ஒரு நிக்காஹ் 3D" },
+    blurb: {
+      en: "A Muslim wedding journey through a sandstone gateway, a garden of lanterns and a marble pavilion at golden hour",
+      ta: "மணற்கல் வாயில், விளக்கொளித் தோட்டம், பொன்மாலை பளிங்கு மண்டபம் வழியே விரியும் இஸ்லாமியத் திருமணப் பயணம்",
+    },
+    swatch: ["#FBF8F2", "#0F5A4A"],
+  },
+
+  windowmaker: {
+    name: { en: "The Windowmaker’s Letter 3D", ta: "கண்ணாடிக் கலைஞரின் கடிதம் 3D" },
+    blurb: {
+      en: "A Christian invitation at a stained-glass worktable, where three panels align into a cross",
+      ta: "வண்ணக் கண்ணாடிப் பணிமேசையில், மூன்று கண்ணாடிகள் ஒன்றிணைந்து சிலுவையாகும் கிறிஸ்தவ அழைப்பிதழ்",
+    },
+    swatch: ["#F7F2E8", "#AA1027"],
+  },
+
+  aperture: {
+    name: { en: "Aperture: The Perfect Frame 3D", ta: "ஆப்பர்ச்சர்: நிறைவான சட்டகம் 3D" },
+    blurb: {
+      en: "Scroll through a camera's iris into a darkroom, where a wedding print is developed",
+      ta: "கேமரா இதழ் வழியாக இருட்டறைக்குள் நகர்ந்து, திருமணப் புகைப்படம் உருவாவதைக் காணுங்கள்",
+    },
+    swatch: ["#0a0a0b", "#9b111e"],
+  },
+
+  aura: {
+    name: { en: "AURA · Floating Silk 3D", ta: "ஆரா · மிதக்கும் பட்டு 3D" },
+    blurb: {
+      en: "Translucent ivory silk floating in warm studio light, unfolding into your invitation",
+      ta: "வெதுவெதுப்பான ஒளியில் மிதக்கும் ஐவரி பட்டு விரிந்து உங்கள் அழைப்பிதழாக மலரும் காட்சி",
+    },
+    swatch: ["#FAF7F2", "#B59467"],
+  },
+
+  solenne: {
+    name: { en: "SOLENNE · The Golden Arch 3D", ta: "சோலென் · பொன் வளைவு 3D" },
+    blurb: {
+      en: "Walk through sunlit sandstone colonnades as golden-hour light reveals your vows",
+      ta: "சூரிய ஒளி தவழும் மணற்கல் வளைவுகள் வழியே நகர்ந்து உங்கள் அழைப்பிதழ் மலரும் காட்சி",
+    },
+    swatch: ["#F8F3EC", "#B88E4F"],
+  },
+
+  petalia: {
+    name: { en: "PETALIA · Garden in Motion 3D", ta: "பெட்டாலியா · மலர்த்தோட்டம் 3D" },
+    blurb: {
+      en: "Sculpted blush petals parting across a luminous morning garden as you scroll",
+      ta: "காலைத் தோட்டத்தில் மலர் இதழ்கள் அசைந்து விலக, உங்கள் அழைப்பிதழ் வெளிப்படும் காட்சி",
+    },
+    swatch: ["#FCF8F7", "#B87C82"],
+  },
+
+  celeste: {
+    name: { en: "CELESTE · The Celestial Reveal 3D", ta: "செலெஸ்ட் · வானொளித் திறப்பு 3D" },
+    blurb: {
+      en: "Midnight stars and champagne-gold astrolabe rings align to unveil your celebration",
+      ta: "இரவு வானின் விண்மீன்களும் பொன் வளையங்களும் இணைந்து உங்கள் விழாவைத் திறக்கும் காட்சி",
+    },
+    swatch: ["#0B1221", "#D4B679"],
+  },
+
+  thamira: {
+    name: { en: "THAMIRA · The Living Heritage 3D", ta: "தாமிரா · வாழும் பாரம்பரியம் 3D" },
+    blurb: {
+      en: "Antique brass arches, living diya warmth, and sacred kolam geometry in graceful motion",
+      ta: "பழமையான பித்தளை வளைவுகளும் தீப ஒளியும் கோல வடிவங்களும் அசையும் பாரம்பரியக் காட்சி",
+    },
+    swatch: ["#F7F1E6", "#6A2029"],
+  },
+
+  malligai: {
+    name: { en: "MALLIGAI · The Jasmine Wedding Film", ta: "மல்லிகை · திருமணத் திரைப்படம்" },
+    blurb: {
+      en: "A 20-second dawn film opening through macro white jasmine garlands onto warm champagne silk",
+      ta: "காலை ஒளியில் மலரும் வெள்ளை மல்லிகைச் சரங்கள் வழியாகத் திறக்கும் 20 விநாடித் திருமணக் காட்சி",
+    },
+    swatch: ["#FCF9F3", "#B89352"],
+  },
+
+  mayil: {
+    name: { en: "MAYIL · The Peacock Garden Film", ta: "மயில் · மயிற்தோகைத் தோட்டத் திரைப்படம்" },
+    blurb: {
+      en: "A 22-second emerald garden film opening on a macro iridescent peacock feather before revealing your invite",
+      ta: "மயிற்தோகைக் காட்சியிலிருந்து பச்சைத் தோட்டத்தின் வழியாகத் திறக்கும் 22 விநாடித் திருமணப் படம்",
+    },
+    swatch: ["#091E17", "#C5A059"],
+  },
+
+  vilakku: {
+    name: { en: "DEEPAM · The Golden Lamp Film", ta: "தீபம் · குத்துவிளக்குத் திரைப்படம்" },
+    blurb: {
+      en: "An 18-second sacred flame & antique brass Kuthu Vilakku film illuminating your ivory invitation",
+      ta: "தீபச் சுடரும் பித்தளைக் குத்துவிளக்கும் ஒளிவீசி அழைப்பிதழைத் திறக்கும் 18 விநாடித் திரைப்படம்",
+    },
+    swatch: ["#160F0B", "#C59B4E"],
+  },
+
+  mangalyam: {
+    name: { en: "MANGALYAM · The Three Knots 3D", ta: "மாங்கல்யம் · மூன்று முடிச்சு 3D" },
+    blurb: {
+      en: "A three-second film: a gold thali's turmeric thread ties three knots on Kanjivaram silk as akshathai falls",
+      ta: "மூன்று விநாடிப் படம்: காஞ்சிப் பட்டில் பொன் தாலியின் மஞ்சள் கயிறு மூன்று முடிச்சிட, அட்சதை தூவும் காட்சி",
+    },
+    swatch: ["#1A0608", "#D9A64A"],
+  },
+
+  mothiram: {
+    name: { en: "MOTHIRAM · The Ring Box 3D", ta: "மோதிரம் · மோதிரப் பெட்டி 3D" },
+    blurb: {
+      en: "Tap to open: a velvet ring box opens and two gold rings rise and link",
+      ta: "தொட்டுத் திறங்கள்: வெல்வெட் பெட்டி திறந்து இரு பொன் மோதிரங்கள் எழுந்து இணையும்",
+    },
+    swatch: ["#120A11", "#C8A26A"],
+  },
+
+  thaambulam: {
+    name: { en: "THAAMBULAM · The Seer Plate 3D", ta: "தாம்பூலம் · சீர்த் தட்டு 3D" },
+    blurb: {
+      en: "A brass plate set as you scroll: betel leaves, areca, bananas, coconut, kumkum, turmeric and flowers",
+      ta: "நகர்த்தும்போது அலங்கரிக்கப்படும் பித்தளைத் தட்டு: வெற்றிலை, பாக்கு, வாழை, தேங்காய், குங்குமம், மஞ்சள், மலர்கள்",
+    },
+    swatch: ["#120C06", "#C9922E"],
+  },
+
+  madal: {
+    name: { en: "MADAL · The Sealed Letter 3D", ta: "மடல் · முத்திரைக் கடிதம் 3D" },
+    blurb: {
+      en: "Tap the seal: a brass stamp presses red wax, the envelope opens and your card rises",
+      ta: "முத்திரையைத் தொடுங்கள்: பித்தளை முத்திரை அரக்கில் பதிந்து, உறை திறந்து அழைப்பிதழ் எழும்",
+    },
+    swatch: ["#16100C", "#8C1C1C"],
+  },
+
+  nilavu: {
+    name: { en: "NILAVU · The Moonlit Jasmine Film", ta: "நிலவு · நிலா மல்லிகைத் திரைப்படம்" },
+    blurb: {
+      en: "A 20-second midnight jasmine garden film drifting through mist and dew beneath silver moonlight",
+      ta: "நிலவொளியிலும் இரவுப் பனியிலும் பூத்த மல்லிகைத் தோட்டம் வழியே திறக்கும் 20 விநாடிப் படம்",
+    },
+    swatch: ["#070E1B", "#DCE5F2"],
   },
 }
 

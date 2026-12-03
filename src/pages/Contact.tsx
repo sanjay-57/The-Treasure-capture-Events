@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Icon, type IconName } from '../components/Icon'
 import { Button, Container, Eyebrow, Field, Select } from '../components/ui'
 import { EASE, Reveal, RevealText, Stagger, StaggerItem } from '../components/motion'
+import { InkText, ThreadRule } from '../components/lens'
+import { useEntry } from '../components/entrances'
 import { Kolam, KolamCorner, TamilOnly } from '../components/tamil'
 import { MapGate } from '../components/MapEmbed'
 import { COMMON, useLang, useT } from '../lib/i18n'
@@ -119,6 +121,7 @@ export default function Contact() {
   const t = useT(copy)
   const lang = useLang()
   const pad = useTopPad()
+  const { delay } = useEntry()
   const studio = useStore(s => s.cms.studio)
   const wa = studio.whatsapp.replace(/\D/g, '')
 
@@ -142,7 +145,8 @@ export default function Contact() {
             <Reveal>
               <Eyebrow>{t.eyebrow}</Eyebrow>
             </Reveal>
-            <RevealText as="h1" immediate delay={0.1} text={t.title} className="t-hero mt-5 text-ink md:mt-6" />
+            <InkText as="h1" immediate delay={delay + 0.15} duration={1.6} text={t.title} className="t-hero mt-5 text-ink md:mt-6" />
+            <ThreadRule immediate delay={delay + 0.9} color="var(--color-gold)" className="mt-5" />
           </div>
           <div>
             <Reveal delay={0.35}>

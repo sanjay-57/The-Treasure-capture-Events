@@ -5,6 +5,8 @@ import { useLenis } from 'lenis/react'
 import { Icon } from '../components/Icon'
 import { Button, Container, Eyebrow, Img, Segmented } from '../components/ui'
 import { EASE, Reveal, RevealText } from '../components/motion'
+import { FocusText, InkText } from '../components/lens'
+import { Exposure } from '../components/entrances'
 import { GopuramSkyline, Kolam, Ornament, TamilOnly } from '../components/tamil'
 import { Lightbox } from '../components/Lightbox'
 import { PhotoOrbit } from '../components/PhotoOrbit'
@@ -122,7 +124,7 @@ export default function Gallery() {
         {/* Above the ring: its front frames come forward in 3D and would otherwise cover the title. */}
         <Container wide className="relative z-10 text-center">
           <Reveal><Eyebrow dark>{t.orbitEyebrow}</Eyebrow></Reveal>
-          <RevealText text={t.orbitTitle} className="t-2 mx-auto mt-4 max-w-2xl text-white" />
+          <FocusText text={t.orbitTitle} className="t-2 mx-auto mt-4 max-w-2xl text-white" />
           <Reveal delay={0.15}><p className="mt-4 text-balance text-[13px] uppercase tracking-[0.2em] text-white/45">{t.orbitHint}</p></Reveal>
         </Container>
         <PhotoOrbit items={items} onOpen={id => setParam('photo', id)} className="mt-10 md:mt-16" />
@@ -153,7 +155,7 @@ export default function Gallery() {
           <div className="mb-8 grid gap-4 md:mb-10 md:grid-cols-[1.2fr_1fr] md:items-end md:gap-6">
             <div>
               <Reveal><Eyebrow dark>{t.archiveEyebrow}</Eyebrow></Reveal>
-              <RevealText text={t.archiveTitle} className="t-1 mt-4 text-white" />
+              <InkText text={t.archiveTitle} className="t-1 mt-4 text-white" />
             </div>
             <Reveal delay={0.1}><p className="t-lead text-white/55 md:pb-2">{t.archiveLead}</p></Reveal>
           </div>
@@ -247,6 +249,7 @@ function WallHero({ items, count, storyCount, onPick }: { items: GalleryItem[]; 
           </div>
         ))}
       </motion.div>
+      <Exposure />
 
       <div className="absolute inset-0 bg-ink/55" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,rgba(10,10,11,0.35),rgba(10,10,11,0.92))]" />

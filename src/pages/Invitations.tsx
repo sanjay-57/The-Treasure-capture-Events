@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Icon, type IconName } from '../components/Icon'
 import { Button, Container, Eyebrow, SectionHeading } from '../components/ui'
 import { Reveal, RevealText, Stagger, StaggerItem } from '../components/motion'
+import { InkText, ThreadRule } from '../components/lens'
+import { useEntry } from '../components/entrances'
+import { motion } from 'motion/react'
 import { InviteBuilder } from '../components/InviteBuilder'
 import { ThemeThumb } from './invite/Invite'
 import { formatINR, useLang, useT, type Bi } from '../lib/i18n'
@@ -105,6 +108,7 @@ export default function Invitations() {
   const price = prices[PREMIUM_INVITE_ITEM as keyof typeof prices]
   const wa = useStore(s => s.cms.studio.whatsapp).replace(/\D/g, '')
   const [premium, setPremium] = useState(false)
+  const { delay, reduce } = useEntry()
   const [phone, setPhone] = useState('')
   const [code, setCode] = useState('')
   const [bad, setBad] = useState(false)
@@ -150,7 +154,8 @@ export default function Invitations() {
         <Container wide className="grid items-center gap-12 pb-16 pt-36 md:grid-cols-[1.1fr_0.9fr] md:pb-28 md:pt-48">
           <div>
             <Reveal><Eyebrow dark>{t.eyebrow}</Eyebrow></Reveal>
-            <RevealText as="h1" immediate delay={0.1} text={t.title} className="t-1 mt-6 text-white" />
+            <InkText as="h1" immediate delay={delay + 0.1} text={t.title} className="t-1 mt-6 text-white" />
+            <ThreadRule immediate delay={delay + 0.8} className="mt-5" />
             <Reveal delay={0.35}><p className="t-lead mt-6 max-w-xl text-white/70">{t.lead}</p></Reveal>
             <Reveal delay={0.5} className="mt-9 flex flex-wrap items-center gap-3">
               <Button href="#make" size="lg" icon="arrowRight">{t.make}</Button>
@@ -158,18 +163,22 @@ export default function Invitations() {
             </Reveal>
           </div>
           {/* Three designs fanned like cards in a hand; the middle one sits highest. */}
-          <Reveal delay={0.3} className="relative mx-auto flex w-full max-w-md items-end justify-center" >
+          {/* Dealt like a hand: the cards slide off one stack and fan out, the middle one last and highest. */}
+          <div className="relative mx-auto flex w-full max-w-md items-end justify-center">
             {HERO_THEMES.map((k, i) => (
-              <div
+              <motion.div
                 key={k}
                 className="relative w-[36%] shrink-0 overflow-hidden rounded-[18px] shadow-[0_30px_60px_-24px_rgba(0,0,0,0.7)] ring-1 ring-white/15"
-                style={{ transform: `rotate(${(i - 1) * 7}deg) translateY(${i === 1 ? -18 : 6}px)`, marginInline: '-3%', zIndex: i === 1 ? 2 : 1 }}
+                style={{ marginInline: '-3%', zIndex: i === 1 ? 2 : 1 }}
+                initial={reduce ? { opacity: 0, rotate: (i - 1) * 7, y: i === 1 ? -18 : 6 } : { opacity: 0, rotate: 0, x: `${(1 - i) * 94}%`, y: 120, scale: 0.9 }}
+                animate={{ opacity: 1, rotate: (i - 1) * 7, x: '0%', y: i === 1 ? -18 : 6, scale: 1 }}
+                transition={reduce ? { duration: 0.5 } : { delay: delay + 0.35 + [0, 0.32, 0.16][i], type: 'spring', stiffness: 80, damping: 15, opacity: { delay: delay + 0.3 + [0, 0.32, 0.16][i], duration: 0.3 } }}
               >
                 <ThemeThumb theme={k} initials="N & V" className="aspect-[9/16] w-full" />
                 <span className="sr-only">{THEME_META[k].name[lang]}</span>
-              </div>
+              </motion.div>
             ))}
-          </Reveal>
+          </div>
         </Container>
       </section>
 

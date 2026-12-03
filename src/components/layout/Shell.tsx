@@ -11,6 +11,8 @@ import { useUi } from '../../lib/ui'
 import { useStore } from '../../lib/store'
 import { COMMON, isAdminPath, useLang, useT } from '../../lib/i18n'
 import { langFromSearch, withLangParam } from '../../lib/seo'
+import { markTransition } from '../../lib/transition'
+import { ApertureShutter, SHUTTER_MS } from './ApertureShutter'
 
 /**
  * Outlet with page transitions. The outgoing page fades up and blurs out,
@@ -38,10 +40,12 @@ export function AnimatedOutlet({ groupBy, scrollTop = true, className = '' }: { 
       <motion.div
         key={key}
         className={className}
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24, filter: 'blur(8px)' }}
+        // A focus pull: the new page arrives a touch large and soft, and racks sharp.
+        style={{ transformOrigin: '50% 45vh' }}
+        initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.035, filter: 'blur(10px)' }}
         // Clear filter/transform when done: both create a containing block that would trap position:fixed children.
-        animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.7, ease: EASE }, transitionEnd: { filter: 'none', transform: 'none' } }}
-        exit={reduce ? { opacity: 0 } : { opacity: 0, y: -12, filter: 'blur(8px)', transition: { duration: 0.35, ease: [0.4, 0, 1, 1] } }}
+        animate={{ opacity: 1, scale: 1, filter: 'blur(0px)', transition: { duration: 0.95, ease: EASE }, transitionEnd: { filter: 'none', transform: 'none' } }}
+        exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.985, filter: 'blur(6px)', transition: { duration: 0.35, ease: [0.4, 0, 1, 1] } }}
       >
         {outlet}
       </motion.div>
@@ -178,10 +182,11 @@ const CURTAIN_LABEL: Record<string, { en: string; ta: string }> = {
 }
 
 /**
- * Between pages, a ruby curtain rises over the old page with the studio's mark and the
- * name of the page ahead, then lifts off the new one from the top. It covers the old
- * page's fade-out and the jump to the top, so the swap itself is never seen. Skipped on
- * first load, inside the booking and dashboard flows, and when motion is reduced.
+ * Between pages, a lens aperture stops down over the old page, holds shut on the studio's
+ * mark and the name of the page ahead, then opens onto the new one (see ApertureShutter).
+ * It covers the old page's fade-out and the jump to the top, so the swap itself is never
+ * seen. Skipped on first load, inside the booking and dashboard flows, and when motion is
+ * reduced.
  */
 function PageCurtain() {
   const { pathname } = useLocation()
@@ -193,36 +198,14 @@ function PageCurtain() {
   useEffect(() => {
     if (key === first.current) return
     first.current = key
-    if (!reduce) setRun(r => ({ key, n: (r?.n ?? 0) + 1 }))
+    if (reduce) return
+    // Heroes wait for the iris to start opening before their entry plays.
+    markTransition(SHUTTER_MS * 0.6)
+    setRun(r => ({ key, n: (r?.n ?? 0) + 1 }))
   }, [key, reduce])
   const label = CURTAIN_LABEL[pathname.split('/')[1] ?? '']
-  return (
-    <AnimatePresence>
-      {run && (
-        <motion.div
-          key={run.n}
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center overflow-hidden bg-ruby-deep text-white"
-          initial={{ clipPath: 'inset(100% 0 0 0)' }}
-          animate={{ clipPath: ['inset(100% 0% 0% 0%)', 'inset(0% 0% 0% 0%)', 'inset(0% 0% 0% 0%)', 'inset(0% 0% 100% 0%)'] }}
-          transition={{ duration: 1.05, times: [0, 0.36, 0.56, 1], ease: [0.76, 0, 0.24, 1] }}
-          onAnimationComplete={() => setRun(r => (r?.n === run.n ? null : r))}
-        >
-          <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_40%,rgba(244,24,79,0.35),transparent_70%)]" />
-          <motion.div
-            className="relative flex flex-col items-center gap-4"
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: [0, 1, 1, 0], y: [24, 0, 0, -30] }}
-            transition={{ duration: 1.05, times: [0.18, 0.4, 0.55, 0.8], ease: EASE }}
-          >
-            <span className="rounded-full bg-white/95 p-3 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)]"><LogoMark size={40} /></span>
-            {label && <span className="font-display text-[clamp(1.8rem,5vw,3.4rem)] leading-none">{label[lang]}</span>}
-            <motion.span className="block h-px w-24 origin-center bg-gold-bright/70" initial={{ scaleX: 0 }} animate={{ scaleX: [0, 1, 1] }} transition={{ duration: 1.05, times: [0.25, 0.5, 1] }} />
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
+  if (!run) return null
+  return <ApertureShutter key={run.n} label={label?.[lang]} onDone={() => setRun(r => (r?.n === run.n ? null : r))} />
 }
 
 export function SiteLayout() {

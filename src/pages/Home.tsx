@@ -1,9 +1,11 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
 import { Icon } from '../components/Icon'
 import { Button, Container, Eyebrow, Img, LangImg, ListenButton, SectionHeading, CrossfadeImg } from '../components/ui'
 import { Counter, EASE, ImageReveal, Marquee, Reveal, RevealText, ScrollText, Stagger, StaggerItem, SweepInView, Tilt } from '../components/motion'
+import { ApertureImage, DevelopImage, FocusText, LightLeak, PrintImage } from '../components/lens'
+import { Viewfinder, ViewfinderImage } from '../components/entrances'
 import { GopuramSkyline, Kolam, Ornament, TamilOnly, Thoranam, Vilakku } from '../components/tamil'
 import { StoryCard, useGalleryItems } from '../components/gallery'
 import { MuhurthamMonth } from '../components/MuhurthamMonth'
@@ -149,6 +151,7 @@ function Hero() {
   return (
     <section ref={ref} className="relative min-h-[100svh] overflow-hidden bg-ink text-white md:h-[100svh] md:min-h-[680px]">
       <motion.div style={{ scale: imgScale }} className="absolute inset-0">
+        <ViewfinderImage>
         <AnimatePresence initial={false}>
           <motion.div key={current + lang} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.6, ease: 'easeInOut' }}>
             <div className="animate-kenburns h-full w-full">
@@ -156,10 +159,12 @@ function Hero() {
             </div>
           </motion.div>
         </AnimatePresence>
+        </ViewfinderImage>
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/35 to-ink/10" />
       <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-ink/40" />
       <div className="grain absolute inset-0" />
+      <Viewfinder />
 
       <motion.div
         style={{ y: contentY, opacity: contentOpacity }}
@@ -365,7 +370,7 @@ function Stories() {
         <Container wide className="mb-8 flex items-end justify-between gap-6 md:mb-10">
           <div>
             <Reveal><Eyebrow dark>{t.storiesEyebrow}</Eyebrow></Reveal>
-            <RevealText text={t.storiesTitle} className="t-1 mt-4 text-white" />
+            <FocusText text={t.storiesTitle} className="t-1 mt-4 text-white" />
           </div>
           <Button to="/gallery" variant="outline-light" icon="arrowRight" className="max-md:hidden">{t.storiesAll}</Button>
         </Container>
@@ -544,17 +549,24 @@ function GalleryMosaic() {
         </div>
         <div className="grid auto-rows-[43vw] grid-cols-2 gap-3 md:auto-rows-[15vw] md:grid-cols-4 md:gap-4 xl:auto-rows-[210px]">
           {items.map((it, n) => (
-            <ImageReveal key={it.id} delay={(n % 4) * 0.08} className={`rounded-2xl md:rounded-3xl ${spans[n]}`}>
+            <MosaicFrame key={it.id} n={n} className={`rounded-2xl md:rounded-3xl ${spans[n]}`}>
               <Link to={`/gallery?photo=${it.id}`} className="group relative block h-full w-full">
                 <Img k={it.img!} w={1000} sizes="(max-width: 768px) 50vw, 33vw" className="h-full w-full" imgClassName="transition-transform duration-[1.4s] group-hover:scale-[1.05]" />
                 <span className="glass-dark absolute bottom-3 left-3 rounded-full px-3 py-1.5 max-w-[calc(100%-1.5rem)] truncate text-[12px] transition-all duration-500 [@media(hover:hover)]:translate-y-2 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100">{it.title[lang]}</span>
               </Link>
-            </ImageReveal>
+            </MosaicFrame>
           ))}
         </div>
       </Container>
     </section>
   )
+}
+
+/** The mosaic mixes two openings: every third frame through the aperture, the rest wiped up. */
+function MosaicFrame({ n, className, children }: { n: number; className: string; children: ReactNode }) {
+  return n % 3 === 0
+    ? <ApertureImage delay={(n % 4) * 0.08} className={className}>{children}</ApertureImage>
+    : <ImageReveal delay={(n % 4) * 0.08} className={className}>{children}</ImageReveal>
 }
 
 function Tradition() {
@@ -565,14 +577,15 @@ function Tradition() {
       <TamilOnly><Thoranam className="absolute inset-x-0 top-0 h-[46px]" /></TamilOnly>
       <Container wide className="grid items-center gap-16 md:grid-cols-2 md:gap-20">
         <div className="relative mr-4 md:mr-0">
-          <ImageReveal className="aspect-[4/5] rounded-[28px] md:rounded-[32px]">
+          <DevelopImage className="aspect-[4/5] rounded-[28px] md:rounded-[32px]">
             <LangImg pair={{ en: 'm_mehndi_red', ta: 't_ritual_fire' }} w={1200} sizes="(max-width: 768px) 100vw, 50vw" className="h-full w-full" />
-          </ImageReveal>
-          <Reveal delay={0.3} className="absolute -bottom-6 -right-4 w-36 sm:w-44 md:-right-10 md:w-56">
-            <div className="overflow-hidden rounded-2xl border-[5px] border-white shadow-2xl md:rounded-3xl md:border-[6px]">
+            <LightLeak delay={1.6} />
+          </DevelopImage>
+          <div className="absolute -bottom-6 -right-4 w-36 sm:w-44 md:-right-10 md:w-56">
+            <PrintImage tilt={3} delay={0.5}>
               <LangImg pair={{ en: 'm_hands_mehndi', ta: 't_jasmine_garland' }} w={500} ratio={4 / 5} className="aspect-[4/5]" />
-            </div>
-          </Reveal>
+            </PrintImage>
+          </div>
           <TamilOnly>
             <div className="absolute -left-3 -top-8 md:-left-10"><Vilakku height={120} className="h-24 w-auto md:h-[120px]" /></div>
           </TamilOnly>

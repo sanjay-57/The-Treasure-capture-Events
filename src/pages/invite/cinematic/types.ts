@@ -14,6 +14,27 @@ export const CINEMATIC_THEMES = [
   "emerald",
   "rangoli",
   "lamp",
+  "blush",
+  "rose",
+  "madurai",
+  "covenant",
+  "nikah",
+  "lens",
+  "windowmaker",
+  "aperture",
+  "aura",
+  "solenne",
+  "petalia",
+  "celeste",
+  "thamira",
+  "malligai",
+  "mayil",
+  "vilakku",
+  "nilavu",
+  "mangalyam",
+  "mothiram",
+  "thaambulam",
+  "madal",
 ] as const
 export type CinematicTheme = typeof CINEMATIC_THEMES[number]
 
@@ -65,6 +86,90 @@ export const CINEMATIC_META: Record<CinematicTheme, { name: Bi; blurb: Bi }> = {
   lamp: {
     name: { en: "The Temple Atelier", ta: "கோவில் சிற்பக்கூடம்" },
     blurb: { en: "A miniature temple pavilion whose roof lifts to reveal a keepsake folio", ta: "கோவில் சிற்ப மாதிரி மண்டபம்; கூரை உயர்ந்து சுவடி வெளிப்படும்" },
+  },
+  blush: {
+    name: { en: "The Living Editorial", ta: "தி லிவிங் எடிட்டோரியல்" },
+    blurb: { en: "Ivory linen folio, unlooping ruby ribbon & tactile photographic prints", ta: "ஐவரி லினன் பெட்டகம், மாணிக்க நாடா, கலைப்படைப்பு நிழற்படங்கள்" },
+  },
+  rose: {
+    name: { en: "The Impossible Frame", ta: "தி இம்பாசிபிள் ஃபிரேம்" },
+    blurb: { en: "Continuous ruby ribbon unwinding into a photographic aperture & aligned frames", ta: "மாணிக்க நாடா சிற்பம், ஒளிப்படக் குவியம், முப்பரிமாணச் சட்டம்" },
+  },
+  madurai: {
+    name: { en: "Madurai: A Story Written in Light", ta: "மதுரை: ஒளியில் எழுதப்பட்ட கதை" },
+    blurb: { en: "Lamp-lit palm leaf through stone gateway to your invitation", ta: "விளக்கொளியில் ஓலைச்சுவடியிலிருந்து கல் கோபுரம் வழியாக அழைப்பிதழ்" },
+  },
+  covenant: {
+    name: { en: "A Covenant in Light", ta: "ஒளியில் ஓர் உடன்படிக்கை" },
+    blurb: { en: "Sunlit garden and ivory chapel, moving as you scroll", ta: "சூரிய ஒளித் தோட்டமும் வெண்ணிறச் சிற்றாலயமும் வழியே நகரும் பயணம்" },
+  },
+  nikah: {
+    name: { en: "Noor: A Nikah in Golden Light", ta: "நூர்: பொன்னொளியில் ஒரு நிக்காஹ்" },
+    blurb: { en: "Sandstone gateway, lantern-lit pool and a marble pavilion at golden hour", ta: "மணற்கல் வாயில், விளக்கொளிக் குளம், பொன்மாலை பளிங்கு மண்டபம்" },
+  },
+  lens: {
+    name: { en: "Love, Through the Lens", ta: "லென்ஸ் வழியே காதல்" },
+    blurb: { en: "A lens, a flash, a gallery of prints and a leather album", ta: "லென்ஸ், ஃபிளாஷ், அச்சுப் படக் காட்சியகம், தோல் ஆல்பம்" },
+  },
+  windowmaker: {
+    name: { en: "The Windowmaker’s Letter", ta: "கண்ணாடிக் கலைஞரின் கடிதம்" },
+    blurb: { en: "Stained-glass panels aligning into a luminous cross", ta: "வண்ணக் கண்ணாடிப் பணிமேசையில் ஒன்றிணைந்து ஒளிரும் சிலுவை" },
+  },
+  aperture: {
+    name: { en: "Aperture: The Perfect Frame", ta: "ஆப்பர்ச்சர்: நிறைவான சட்டகம்" },
+    blurb: { en: "Camera iris into darkroom where wedding print is developed", ta: "கேமரா இதழ் வழியாக இருட்டறைக்குள் உருவாகும் புகைப்படம்" },
+  },
+  aura: {
+    name: { en: "AURA · Floating Silk", ta: "ஆரா · மிதக்கும் பட்டு" },
+    blurb: { en: "Translucent ivory silk floating in warm studio light", ta: "வெதுவெதுப்பான ஒளியில் மிதக்கும் ஐவரி பட்டு" },
+  },
+  solenne: {
+    name: { en: "SOLENNE · The Golden Arch", ta: "சோலென் · பொன் வளைவு" },
+    blurb: { en: "Sunlit sandstone arches opening toward your celebration", ta: "சூரிய ஒளி தவழும் மணற்கல் வளைவுகள் திறக்கும் காட்சி" },
+  },
+  petalia: {
+    name: { en: "PETALIA · Garden in Motion", ta: "பெட்டாலியா · மலர்த்தோட்டம்" },
+    blurb: { en: "Curved blush petals drifting across a serene garden", ta: "அமைதியான தோட்டத்தில் மலர் இதழ்கள் மிதக்கும் காட்சி" },
+  },
+  celeste: {
+    name: { en: "CELESTE · The Celestial Reveal", ta: "செலெஸ்ட் · வானொளித் திறப்பு" },
+    blurb: { en: "Midnight sky and gold astrolabe rings aligning on scroll", ta: "இரவு வானும் பொன் வளையங்களும் இணைந்து திறக்கும் காட்சி" },
+  },
+  thamira: {
+    name: { en: "THAMIRA · The Living Heritage", ta: "தாமிரா · வாழும் பாரம்பரியம்" },
+    blurb: { en: "Antique brass arches, living diya light, and kolam geometry", ta: "பித்தளை வளைவுகள், தீப ஒளி மற்றும் கோல வடிவக் காட்சி" },
+  },
+  malligai: {
+    name: { en: "MALLIGAI · The Jasmine Film", ta: "மல்லிகை · திருமணத் திரைப்படம்" },
+    blurb: { en: "20-second macro jasmine wedding film opening onto warm champagne silk", ta: "20 விநாடி மல்லிகை மலர் வரவேற்புடன் தொடங்கும் திருமணக் காட்சி" },
+  },
+  mayil: {
+    name: { en: "MAYIL · The Peacock Garden", ta: "மயில் · மயிற்தோகைத் தோட்டம்" },
+    blurb: { en: "22-second macro peacock feather & emerald garden wedding film", ta: "22 விநாடி மயிற்தோகை மற்றும் பசுமைத் தோட்டத் திருமணப் படம்" },
+  },
+  vilakku: {
+    name: { en: "DEEPAM · The Golden Lamp Ceremony", ta: "தீபம் · குத்துவிளக்குத் திருவிழா" },
+    blurb: { en: "18-second sacred brass Kuthu Vilakku & flickering flame wedding film", ta: "18 விநாடி பித்தளைக் குத்துவிளக்கும் தீப ஒளியும் ததும்பும் திருமணப் படம்" },
+  },
+  mangalyam: {
+    name: { en: "MANGALYAM · The Three Knots", ta: "மாங்கல்யம் · மூன்று முடிச்சு" },
+    blurb: { en: "3-second film: a gold thali's thread ties three knots on silk", ta: "3 விநாடி: பட்டில் பொன் தாலிக் கயிறு மூன்று முடிச்சிடும் காட்சி" },
+  },
+  mothiram: {
+    name: { en: "MOTHIRAM · The Ring Box", ta: "மோதிரம் · மோதிரப் பெட்டி" },
+    blurb: { en: "Tap to open a velvet ring box; two rings rise and link", ta: "வெல்வெட் பெட்டி திறந்து இரு மோதிரங்கள் இணையும்" },
+  },
+  thaambulam: {
+    name: { en: "THAAMBULAM · The Seer Plate", ta: "தாம்பூலம் · சீர்த் தட்டு" },
+    blurb: { en: "A brass seer plate set with betel, fruit, kumkum and flowers", ta: "வெற்றிலை, பழம், குங்குமம், மலர்களுடன் பித்தளைச் சீர்த் தட்டு" },
+  },
+  madal: {
+    name: { en: "MADAL · The Sealed Letter", ta: "மடல் · முத்திரைக் கடிதம்" },
+    blurb: { en: "A brass seal presses wax; the envelope opens and the card rises", ta: "அரக்கு முத்திரை பதிந்து, உறை திறந்து அழைப்பிதழ் எழும்" },
+  },
+  nilavu: {
+    name: { en: "NILAVU · The Moonlit Jasmine", ta: "நிலவு · நிலா மல்லிகைத் தோட்டம்" },
+    blurb: { en: "20-second moonlit jasmine garden, night mist & dew-petal wedding film", ta: "20 விநாடி நிலவொளி மல்லிகைத் தோட்டமும் பனித்துளியும் தவழும் திருமணப் படம்" },
   },
 }
 

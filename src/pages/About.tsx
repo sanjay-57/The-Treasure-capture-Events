@@ -10,6 +10,8 @@ import type { ImgKey } from '../lib/images'
 import { useDarkHero, useTitle, useSeo } from '../lib/ui'
 import { CenterIntro, ClosingCta } from './content/shared'
 import { MandapamTurntable } from '../components/MandapamTurntable'
+import { InkReveal, InkText, ThreadRule } from '../components/lens'
+import { Darkroom, DarkroomImage, useEntry } from '../components/entrances'
 
 // ─── Copy ────────────────────────────────────────────────────────────────────
 
@@ -304,13 +306,17 @@ export default function About() {
 
 function Hero() {
   const t = useT(copy)
+  const { delay } = useEntry()
   return (
     <section className="relative isolate min-h-[100svh] overflow-hidden bg-ink text-white">
       <Parallax className="absolute inset-0 -z-10" offset={120}>
-        <LangImg pair={{ en: 'm_cam_silhouette', ta: 't_meenakshi' }} className="h-full w-full" w={2200} priority dark imgClassName="animate-kenburns" />
+        <DarkroomImage>
+          <LangImg pair={{ en: 'm_cam_silhouette', ta: 't_meenakshi' }} className="h-full w-full" w={2200} priority dark imgClassName="animate-kenburns" />
+        </DarkroomImage>
       </Parallax>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/50 to-ink/40" />
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_12%_0%,rgba(159,10,48,0.32),transparent_70%)]" />
+      <Darkroom />
       <TamilOnly>
         <GopuramSkyline className="pointer-events-none absolute inset-x-0 bottom-0 -z-10" color="var(--color-ruby)" opacity={0.3} />
       </TamilOnly>
@@ -319,7 +325,8 @@ function Hero() {
         <Reveal>
           <Eyebrow dark>{t.heroEyebrow}</Eyebrow>
         </Reveal>
-        <RevealText as="h1" immediate delay={0.15} text={t.heroTitle} className="t-hero mt-6 max-w-6xl text-white" />
+        <InkText as="h1" immediate delay={delay + 0.9} duration={1.7} text={t.heroTitle} className="t-hero mt-6 max-w-6xl text-white" />
+        <ThreadRule immediate delay={delay + 1.6} className="mt-6" />
         <div className="mt-8 grid gap-8 md:mt-10 md:grid-cols-[1fr_auto] md:items-end">
           <Reveal delay={0.5}>
             <p className="t-lead max-w-2xl text-white/70">{t.heroLead}</p>
@@ -591,13 +598,13 @@ function Story() {
           <TamilOnly>
             <Kolam size={52} className="mx-auto mt-6 text-ruby" />
           </TamilOnly>
-          <Reveal delay={0.1}>
+          <InkReveal delay={0.1} duration={2.2}>
             <blockquote className={`mt-8 font-display text-[1.7rem] leading-[1.25] text-ink md:text-5xl md:leading-[1.15] ${lang === 'ta' ? 'font-semibold !leading-[1.55] md:text-[2.4rem]' : 'italic-accent'}`}>
               <span className="text-ruby">“</span>
               {t.quote}
               <span className="text-ruby">”</span>
             </blockquote>
-          </Reveal>
+          </InkReveal>
           <Reveal delay={0.25}>
             <p className="t-label mt-8 text-ink/45">— {t.quoteBy}</p>
           </Reveal>

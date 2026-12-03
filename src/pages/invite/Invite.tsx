@@ -142,16 +142,22 @@ export default function InvitePage() {
   const payload = hash.replace(/^#/, "")
   // The sample (no payload) can be opened in any layout: /i/lotus?layout=cinematic
   const sampleLayout = new URLSearchParams(search).get("layout")
+  const chosenTheme = toTheme(theme) ?? SAMPLE.theme
   const invite = useMemo(
     () =>
       payload
         ? decodeInvite(payload)
         : {
             ...SAMPLE,
-            theme: toTheme(theme) ?? SAMPLE.theme,
-            layout: sampleLayout === "card" || sampleLayout === "cinematic" ? sampleLayout : SAMPLE.layout,
+            theme: chosenTheme,
+            layout:
+              sampleLayout === "card" || sampleLayout === "cinematic"
+                ? sampleLayout
+                : isCinematicTheme(chosenTheme)
+                  ? "cinematic"
+                  : SAMPLE.layout,
           },
-    [payload, theme, sampleLayout],
+    [payload, theme, sampleLayout, chosenTheme],
   )
   const t = labels(lang)
 
@@ -246,7 +252,7 @@ export function InviteView({
 }) {
   const props = { invite, lang, sample, size, still, art, share, onReady }
   // The 3D scene, where the design has one; its PNG is the story card below.
-  if (invite.layout === "cinematic" && !still && isCinematicTheme(invite.theme))
+  if ((invite.layout === "cinematic" || (!invite.layout && isCinematicTheme(invite.theme))) && !still && isCinematicTheme(invite.theme))
     return <CinematicInvite theme={invite.theme} {...props} />
   // The story page serves every design; the still card is drawn per design (classic) or by the story module.
   if (!(still || invite.layout === "card") || isStoryTheme(invite.theme))
@@ -1893,6 +1899,11 @@ export function ThemeThumb({
       >
         {initials}
       </span>
+      {isCinematicTheme(theme) && (
+        <span className="absolute bottom-1 right-1 z-20 rounded border border-amber-400/50 bg-black/75 px-1 py-0.5 text-[8.5px] font-bold uppercase leading-none tracking-wider text-amber-300">
+          3D
+        </span>
+      )}
     </span>
   )
 }
