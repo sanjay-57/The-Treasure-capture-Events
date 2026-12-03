@@ -42,7 +42,10 @@ export interface BookingDraft {
   time: string
   dateCertainty: 'exact' | 'tentative'
   cart: Cart
+  /** Who to call. For a wedding this is the bride's name and `partner` the groom's. */
   name: string
+  /** Weddings only: the groom's name. Optional so drafts saved before this field still load. */
+  partner?: string
   contact: string
   email: string
   notes: string
@@ -75,6 +78,13 @@ export const EMPTY_DRAFT: BookingDraft = {
   contact: '',
   email: '',
   notes: '',
+}
+
+/** The name an order is filed under: "Priya & Karthik" for a wedding with both names, else the one name. */
+export function draftClientName(d: Pick<BookingDraft, 'name' | 'partner' | 'eventType'>): string {
+  const name = d.name.trim()
+  const partner = d.eventType === 'wedding' ? (d.partner ?? '').trim() : ''
+  return partner ? `${name} & ${partner}` : name
 }
 
 export interface Payment {
@@ -512,7 +522,7 @@ function buildOrder(d: BookingDraft, seq: number, priceMap: PriceMap, gstPct: nu
   return {
     id,
     createdAt: now(),
-    client: { name: d.name, contact: d.contact, email: d.email || undefined },
+    client: { name: draftClientName(d), contact: d.contact, email: d.email || undefined },
     district: d.district,
     eventType: d.eventType,
     durationHours: d.durationHours,
@@ -625,10 +635,10 @@ export const useStore = create<State & Actions>()(
           if (!order) return null
           set(s => ({
             orders: [order, ...s.orders],
-            session: { role: 'client', orderId: order.id, name: d.name, contact: d.contact },
+            session: { role: 'client', orderId: order.id, name: order.client.name, contact: d.contact },
             draft: { ...EMPTY_DRAFT, name: d.name, contact: d.contact },
           }))
-          pushMessage({ audience: 'client', to: d.contact, toName: d.name, template: 'quote_sent', body: quoteMessage(order), orderId: order.id })
+          pushMessage({ audience: 'client', to: d.contact, toName: order.client.name, template: 'quote_sent', body: quoteMessage(order), orderId: order.id })
           return order.id
         },
 

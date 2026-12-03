@@ -42,6 +42,8 @@ const copy = {
   you: { en: "Your details", ta: "உங்கள் விவரங்கள்" },
   name: { en: "Full name", ta: "முழுப் பெயர்" },
   namePh: { en: "Your full name", ta: "உங்கள் முழுப் பெயர்" },
+  bride: { en: "Bride’s name", ta: "மணமகள் பெயர்" },
+  groom: { en: "Groom’s name", ta: "மணமகன் பெயர்" },
   mobile: { en: "Mobile number", ta: "கைபேசி எண்" },
   mobilePh: { en: "Mobile number", ta: "கைபேசி எண்" },
   mobileHint: {
@@ -57,6 +59,8 @@ const copy = {
     ta: "சடங்குகள், குடும்ப மரபுகள், கட்டாயம் வேண்டிய படங்கள், நேரங்கள்…",
   },
   errName: { en: "Please enter your name.", ta: "உங்கள் பெயரை உள்ளிடுங்கள்." },
+  errBride: { en: "Please enter the bride’s name.", ta: "மணமகள் பெயரை உள்ளிடுங்கள்." },
+  errGroom: { en: "Please enter the groom’s name.", ta: "மணமகன் பெயரை உள்ளிடுங்கள்." },
   errMobile: {
     en: "Enter a valid 10-digit Indian mobile number.",
     ta: "சரியான 10 இலக்க இந்திய கைபேசி எண்ணை உள்ளிடுங்கள்.",
@@ -143,6 +147,7 @@ const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim())
  */
 const FIELD_ATTRS: Record<string, Record<string, string>> = {
   name: { autocomplete: "name", enterkeyhint: "next", autocapitalize: "words" },
+  partner: { autocomplete: "off", enterkeyhint: "next", autocapitalize: "words" },
   contact: { autocomplete: "tel-national", enterkeyhint: "next" },
   email: {
     autocomplete: "email",
@@ -183,8 +188,11 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
   const updateDraft = useStore((s) => s.updateDraft)
   const submitEnquiry = useStore((s) => s.submitEnquiry)
   const navigate = useNavigate()
+  // A wedding invite needs both names; every other event keeps the single "Full name".
+  const wedding = draft.eventType === "wedding"
   const [touched, setTouched] = useState({
     name: false,
+    partner: false,
     contact: false,
     email: false,
     terms: false,
@@ -215,22 +223,42 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
   useRegisterVoicePage({
     id: "details",
     context: () =>
-      `Form fields — name: "${draft.name}", mobile: "${draft.contact}", email: "${draft.email}", notes: "${draft.notes}", terms accepted: ${agree}. ` +
+      `Form fields — ${wedding ? `bride's name: "${draft.name}", groom's name: "${draft.partner ?? ""}"` : `name: "${draft.name}"`}, mobile: "${draft.contact}", email: "${draft.email}", notes: "${draft.notes}", terms accepted: ${agree}. ` +
       spokenSummary(draft, "en"),
     examples: VOICE_EXAMPLES,
     actions: [
       {
         name: "set_name",
-        description: "Fill in the visitor’s full name.",
-        params: { name: "full name in English letters" },
+        description: wedding
+          ? "Fill in the bride’s name."
+          : "Fill in the visitor’s full name.",
+        params: { name: wedding ? "the bride’s name in English letters" : "full name in English letters" },
         run: (a) => {
           const name = String(a.name ?? "").trim()
           if (!name) return
           updateDraft({ name })
           setTouched((s) => ({ ...s, name: true }))
-          return { en: `Name set to ${name}.`, ta: `பெயர்: ${name}.` }
+          return wedding
+            ? { en: `Bride’s name set to ${name}.`, ta: `மணமகள் பெயர்: ${name}.` }
+            : { en: `Name set to ${name}.`, ta: `பெயர்: ${name}.` }
         },
       },
+      ...(wedding
+        ? [
+            {
+              name: "set_groom_name",
+              description: "Fill in the groom’s name.",
+              params: { name: "the groom’s name in English letters" },
+              run: (a: Record<string, unknown>) => {
+                const partner = String(a.name ?? "").trim()
+                if (!partner) return
+                updateDraft({ partner })
+                setTouched((s) => ({ ...s, partner: true }))
+                return { en: `Groom’s name set to ${partner}.`, ta: `மணமகன் பெயர்: ${partner}.` }
+              },
+            },
+          ]
+        : []),
       {
         name: "set_mobile",
         description: "Fill in the mobile number.",
@@ -309,16 +337,19 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
         run: () => {
           const d = useStore.getState().draft
           const needName = d.name.trim().length < 2
+          const needPartner = wedding && (d.partner ?? "").trim().length < 2
           const needMobile = !isMobile(d.contact)
-          if (needName || needMobile) {
+          if (needName || needPartner || needMobile) {
             const en = [
-              needName && "your name",
+              needName && (wedding ? "the bride’s name" : "your name"),
+              needPartner && "the groom’s name",
               needMobile && "a 10-digit mobile number",
             ]
               .filter(Boolean)
               .join(" and ")
             const ta = [
-              needName && "உங்கள் பெயர்",
+              needName && (wedding ? "மணமகள் பெயர்" : "உங்கள் பெயர்"),
+              needPartner && "மணமகன் பெயர்",
               needMobile && "10 இலக்க கைபேசி எண்",
             ]
               .filter(Boolean)
@@ -341,21 +372,22 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
   })
 
   const errors = {
-    name: draft.name.trim().length < 2 ? t.errName : "",
+    name: draft.name.trim().length < 2 ? (wedding ? t.errBride : t.errName) : "",
+    partner: wedding && (draft.partner ?? "").trim().length < 2 ? t.errGroom : "",
     contact: !isMobile(draft.contact) ? t.errMobile : "",
     email: draft.email.trim() && !isEmail(draft.email) ? t.errEmail : "",
     terms: !agree ? t.errTerms : "",
   }
   const valid =
-    !errors.name && !errors.contact && !errors.email && !errors.terms
+    !errors.name && !errors.partner && !errors.contact && !errors.email && !errors.terms
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (sending) return
-    setTouched({ name: true, contact: true, email: true, terms: true })
+    setTouched({ name: true, partner: true, contact: true, email: true, terms: true })
     if (!valid) {
       toast(t.failed)
-      const first = (["name", "contact", "email", "terms"] as const).find(
+      const first = (["name", "partner", "contact", "email", "terms"] as const).find(
         (k) => errors[k],
       )
       // Bring the first problem to the middle of the screen (clear of the nav and the dock), then focus it.
@@ -372,7 +404,7 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
     setSending(true)
     // POST /enquiries — the store mock creates the order, customer + draft invoice and the WhatsApp ack.
     window.setTimeout(async () => {
-      updateDraft({ name: draft.name.trim(), email: draft.email.trim() })
+      updateDraft({ name: draft.name.trim(), partner: wedding ? (draft.partner ?? "").trim() : undefined, email: draft.email.trim() })
       onSending(true)
       const id = await submitEnquiry()
       if (id) {
@@ -409,17 +441,35 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
                 onBlur={() => setTouched((s) => ({ ...s, name: true }))}
               >
                 <Field
-                  label={t.name}
+                  label={wedding ? t.bride : t.name}
                   name="name"
                   value={draft.name}
                   onChange={(v) => updateDraft({ name: v })}
-                  placeholder={t.namePh}
+                  placeholder={wedding ? t.bride : t.namePh}
                   icon="users"
                   required
-                  maxLength={80}
+                  maxLength={wedding ? 40 : 80}
                   error={touched.name ? errors.name : ""}
                 />
               </div>
+              {wedding && (
+                <div
+                  data-field="partner"
+                  onBlur={() => setTouched((s) => ({ ...s, partner: true }))}
+                >
+                  <Field
+                    label={t.groom}
+                    name="partner"
+                    value={draft.partner ?? ""}
+                    onChange={(v) => updateDraft({ partner: v })}
+                    placeholder={t.groom}
+                    icon="users"
+                    required
+                    maxLength={40}
+                    error={touched.partner ? errors.partner : ""}
+                  />
+                </div>
+              )}
               <div
                 data-field="contact"
                 onBlur={() => setTouched((s) => ({ ...s, contact: true }))}
@@ -443,7 +493,7 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
               </div>
               <div
                 data-field="email"
-                className="sm:col-span-2"
+                className={wedding ? "" : "sm:col-span-2"}
                 onBlur={() => setTouched((s) => ({ ...s, email: true }))}
               >
                 <Field

@@ -3,6 +3,7 @@ import {
   BLANK_DRAFT, FREE_THEMES, PREMIUM_THEMES, THEME_META, countdown, decodeInvite, directionsUrl, draftMissing, draftToInvite, encodeInvite, invitePath, parseLatLng, premiumUnlocked,
   rsvpUrl, shareText, splitCouple, themeOpen, whatsappShareUrl, type Invite, type InviteDraft,
 } from './invite'
+import { draftClientName } from './store'
 
 const SAMPLE: Invite = {
   en: ['Priya', 'Karthik'],
@@ -93,6 +94,13 @@ describe('invite builder', () => {
     expect(splitCouple('Priya & Karthik')).toEqual(['Priya', 'Karthik'])
     expect(splitCouple('Anand and Meena')).toEqual(['Anand', 'Meena'])
     expect(splitCouple('Lakshmi')).toEqual(['Lakshmi', ''])
+  })
+  it('files a wedding booking under both names, so the invite reads bride weds groom', () => {
+    const name = draftClientName({ name: ' Priya ', partner: ' Karthik ', eventType: 'wedding' })
+    expect(name).toBe('Priya & Karthik')
+    expect(splitCouple(name)).toEqual(['Priya', 'Karthik'])
+    expect(draftClientName({ name: 'Priya', eventType: 'wedding' })).toBe('Priya')
+    expect(draftClientName({ name: 'Lakshmi', partner: 'Karthik', eventType: 'birthday' })).toBe('Lakshmi')
   })
   it('writes the share message in the sender’s language', () => {
     expect(shareText(SAMPLE, 'en')).toMatch(/^Priya & Karthik are getting married! .*2027.*muhurtham 06:30, at Sri Meenakshi Mahal/)
