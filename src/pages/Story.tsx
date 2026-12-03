@@ -21,11 +21,11 @@ const copy = {
   venue: { en: 'Venue', ta: 'இடம்' },
   guests: { en: 'Guests', ta: 'விருந்தினர்' },
   frames: { en: 'Frames', ta: 'படங்கள்' },
-  crew: { en: 'Photographed by', ta: 'படம்பிடித்தவர்கள்' },
+  crew: { en: 'Photographed by', ta: 'படக் குழு' },
   next: { en: 'Next story', ta: 'அடுத்த கதை' },
-  planTitle: { en: 'Plan a story like this', ta: 'இப்படி ஒரு கதையைத் திட்டமிடுங்கள்' },
-  planBody: { en: 'The same crew and the same care — for your own family’s sacred day.', ta: 'அதே குழு, அதே அக்கறை — உங்கள் குடும்பத்தின் புனித நாளுக்காக.' },
-  plan: { en: 'Begin your story', ta: 'உங்கள் கதையைத் தொடங்குங்கள்' },
+  planTitle: { en: 'Plan a story like this', ta: 'இப்படி ஒரு கதை வேண்டுமா?' },
+  planBody: { en: 'The same crew and the same care — for your own family’s sacred day.', ta: 'அதே குழு, அதே அக்கறை — உங்கள் விழாவுக்கும்.' },
+  plan: { en: 'Begin your story', ta: 'கதையைத் தொடங்குவோம்' },
 }
 
 type Block =
@@ -110,7 +110,7 @@ function StoryView({ slug }: { slug: string }) {
         <Container className="grid gap-10 md:grid-cols-[1fr_280px] md:gap-20">
           <div>
             <Reveal><Eyebrow>{story.event[lang]}</Eyebrow></Reveal>
-            <ScrollText text={story.intro[lang]} className="mt-5 font-display text-[clamp(1.35rem,2.8vw,2.4rem)] leading-[1.35] text-ink md:mt-6 md:leading-[1.3]" />
+            <ScrollText text={story.intro[lang]} className={`mt-5 font-display text-ink md:mt-6 ${lang === 'ta' ? 'text-[clamp(1.2rem,2.2vw,1.9rem)] leading-[1.6]!' : 'text-[clamp(1.35rem,2.8vw,2.4rem)] leading-[1.35] md:leading-[1.3]'}`} />
           </div>
           <Reveal delay={0.1} className="self-start md:sticky md:top-32">
             <dl className="divide-y divide-ink/10 border-y border-ink/10 text-sm">
@@ -203,7 +203,7 @@ function Hero({ storySlug }: { storySlug: string }) {
       <motion.div style={{ opacity: fade }} className="relative flex h-full flex-col justify-end">
         <Container wide className="pb-10 md:pb-16">
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.8, ease: EASE }}>
-            <Link to="/gallery" className="glass-dark mb-6 inline-flex h-10 items-center md:mb-8 gap-2 rounded-full px-4 text-[13px] text-white/85 transition hover:text-white">
+            <Link to="/gallery" className="btn-dark mb-6 inline-flex h-10 items-center whitespace-nowrap md:mb-8 gap-2 rounded-md px-4 text-[13px] text-white/85 transition-colors duration-200 hover:text-white active:translate-y-px">
               <Icon name="arrowLeft" size={15} /> {t.back}
             </Link>
           </motion.div>

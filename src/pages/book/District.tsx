@@ -6,26 +6,26 @@ import { DISTRICT_GALLERY } from '../../lib/images'
 import { Icon } from '../../components/Icon'
 import { Stagger, StaggerItem, Reveal, Tilt, EASE } from '../../components/motion'
 import { Ornament } from '../../components/tamil'
-import { useLang, useT } from '../../lib/i18n'
+import { useLang, useT, siteCopy } from '../../lib/i18n'
 import { useTitle } from '../../lib/ui'
 import { useStore } from '../../lib/store'
 import { DISTRICTS, type DistrictKey } from '../../lib/data'
 import { StepHeader } from './shared'
 
-const copy = {
+const copy = siteCopy({ scope: 'bookDistrict', page: 'Booking', section: 'Step 1 · District', route: '/book' }, {
   title: { en: 'Where is the celebration?', ta: 'விழா எங்கே நடைபெறுகிறது?' },
   lead: {
     en: 'We shoot across eight districts of Tamil Nadu, each with a local team. Choose yours to unlock accurate travel and pricing.',
-    ta: 'தமிழ்நாட்டின் எட்டு மாவட்டங்களில், ஒவ்வொன்றிலும் உள்ளூர்க் குழுவுடன் படம்பிடிக்கிறோம். சரியான பயண, கட்டண விவரத்திற்கு உங்கள் மாவட்டத்தைத் தேர்ந்தெடுங்கள்.',
+    ta: 'எட்டு மாவட்டங்களில் எங்கள் உள்ளூர்க் குழு உண்டு. சரியான பயணக் கட்டணத்துக்கு உங்கள் மாவட்டத்தைத் தேர்ந்தெடுங்கள்.',
   },
   head: { en: 'Head studio', ta: 'தலைமை ஸ்டுடியோ' },
   selected: { en: 'Selected', ta: 'தேர்வு' },
-  elsewhere: { en: 'Celebrating elsewhere in Tamil Nadu?', ta: 'தமிழ்நாட்டின் வேறு இடத்தில் விழாவா?' },
+  elsewhere: { en: 'Celebrating elsewhere in Tamil Nadu?', ta: 'வேறு ஊரில் விழாவா?' },
   elsewhereNote: {
     en: 'Choose the nearest district — we travel statewide and only charge for distance beyond 20 km.',
-    ta: 'அருகிலுள்ள மாவட்டத்தைத் தேர்ந்தெடுங்கள் — மாநிலம் முழுவதும் வருகிறோம்; 20 கி.மீ-க்கு மேல் உள்ள தூரத்திற்கு மட்டுமே கட்டணம்.',
+    ta: 'அருகிலுள்ள மாவட்டத்தைத் தேர்ந்தெடுங்கள். 20 கி.மீ-க்கு மேல் மட்டுமே பயணக் கட்டணம்.',
   },
-}
+})
 
 const listen = {
   en: 'Welcome to booking. First, choose the district where your celebration will be held. Tap a district card to continue. You will then pick the event, venue, date and package, and see your price update live. No payment is needed now.',
@@ -71,7 +71,7 @@ export default function District() {
                 <CrossfadeImg keys={DISTRICT_GALLERY[d.key] ?? [d.img]} offset={i * 900} w={480} ratio={3 / 4} sizes="(min-width: 768px) 200px, 50vw" className="absolute inset-0 h-full w-full" imgClassName="transition-transform duration-[1.2s] ease-out group-hover:scale-[1.06]" priority={i < 4} />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
                 {i === 0 && (
-                  <span className="glass-ruby absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10.5px] font-semibold tracking-wide">{t.head}</span>
+                  <span className="glass-ruby absolute left-3 top-3 whitespace-nowrap rounded-full px-2.5 py-1 text-[10.5px] font-semibold tracking-wide">{t.head}</span>
                 )}
                 <motion.span
                   key={active ? 'on' : 'off'}

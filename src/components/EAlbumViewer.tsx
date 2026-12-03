@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
 import { useLenis } from 'lenis/react'
 import { Icon } from './Icon'
 import { useScrollLock } from './ui'
@@ -31,18 +31,21 @@ const copy = {
   prev: { en: 'Previous page', ta: 'முந்தைய பக்கம்' },
   next: { en: 'Next page', ta: 'அடுத்த பக்கம்' },
   replay: { en: 'Watch again', ta: 'மீண்டும் பார்க்க' },
-  tapHint: { en: 'Tap a photo to look closer', ta: 'நெருங்கிப் பார்க்க படத்தைத் தொடுங்கள்' },
+  tapHint: { en: 'Tap a photo to see it in full', ta: 'பெரிதாகப் பார்க்கத் தொடுங்கள்' },
+  prevPhoto: { en: 'Previous photo', ta: 'முந்தைய படம்' },
+  nextPhoto: { en: 'Next photo', ta: 'அடுத்த படம்' },
+  backToAlbum: { en: 'Back to the album', ta: 'ஆல்பத்துக்குத் திரும்ப' },
   cover: { en: 'Cover', ta: 'அட்டை' },
   titlePage: { en: 'Title page', ta: 'தலைப்புப் பக்கம்' },
   spread: { en: 'Spread', ta: 'பக்கம்' },
   closing: { en: 'The last page', ta: 'கடைசிப் பக்கம்' },
   theEnd: { en: 'Made with love', ta: 'அன்புடன் உருவாக்கியது' },
-  fin: { en: 'Every spread here is a sample. The real design arrives from our album makers.', ta: 'இவை மாதிரிப் பக்கங்கள். உண்மையான வடிவமைப்பு எங்கள் ஆல்பம் தயாரிப்பாளர்களிடமிருந்து வரும்.' },
+  fin: { en: 'Every spread here is a sample. The real design arrives from our album makers.', ta: 'இவை மாதிரிப் பக்கங்கள்; உண்மையானது விரைவில்.' },
   photographs: { en: 'photographs', ta: 'புகைப்படங்கள்' },
   studio: { en: 'The Treasure Captures', ta: 'தி ட்ரெஷர் கேப்சர்ஸ்' },
   album: { en: 'Wedding album', ta: 'திருமண ஆல்பம்' },
   colophon: { en: 'Captured by', ta: 'படமாக்கியது' },
-  keys: { en: '← → to turn · space to pause · esc to close', ta: '← → பக்கம் · space நிறுத்த · esc மூட' },
+  keys: { en: '← → or drag a page to turn · space to pause · esc to close', ta: '← → புரட்ட · space நிறுத்த · esc மூட' },
   loading: { en: 'Opening your album', ta: 'உங்கள் ஆல்பம் திறக்கிறது' },
 }
 
@@ -50,12 +53,14 @@ const copy = {
 
 const T = {
   closedHold: 2400,
+  /** A turn on the auto tour; one the reader asks for is quicker, one queued behind it quicker still. */
   flip: 1600,
+  flipHand: 1150,
+  flipQueued: 850,
   arrive: 1500,
   focus: 2800,
   done: 1200,
   frontMatter: 2600,
-  settle: 120,
 }
 
 const GLIDE = { duration: 1.5, ease: [0.65, 0, 0.3, 1] as const }
@@ -121,7 +126,8 @@ function dealSpreads(photos: ImgKey[], first: string): PhotoSpread[] {
 interface View {
   spread: number
   focus: number
-  flip: { a: number; b: number; dir: 1 | -1 } | null
+  /** Leaf `a` turns from spread `from` to `spread`. `drag`: the reader's finger drives it, not a timer. */
+  flip: { a: number; b: number; dir: 1 | -1; from: number; ms: number; drag?: boolean } | null
 }
 
 export interface EAlbumViewerProps {
@@ -200,30 +206,67 @@ function Scene({ spec, photos, onClose }: { spec: AlbumSpec; photos: ImgKey[]; o
     return () => window.clearTimeout(guard)
   }, [spreads])
 
+  /**
+   * Turn progress, 0 → 1, shared by the turning leaf, its curl, its shading and
+   * the shadows it throws. A timer animates it; a drag sets it straight from the finger.
+   */
+  const turnP = useMotionValue(0)
+  const viewRef = useRef(view)
+  viewRef.current = view
+  const pending = useRef<number | null>(null)
+
   const startFlip = useCallback(
-    (to: number) => {
-      setView(v => {
-        if (v.flip || to < 0 || to > LAST || to === v.spread) return v
-        const dir: 1 | -1 = to > v.spread ? 1 : -1
-        return { spread: to, focus: -1, flip: { a: Math.min(v.spread, to), b: Math.max(v.spread, to), dir } }
-      })
+    (to: number, opts: { ms?: number; drag?: boolean } = {}) => {
+      const v = viewRef.current
+      if (v.flip || to < 0 || to > LAST || to === v.spread) return false
+      turnP.set(0)
+      const dir: 1 | -1 = to > v.spread ? 1 : -1
+      const next: View = { spread: to, focus: -1, flip: { a: Math.min(v.spread, to), b: Math.max(v.spread, to), dir, from: v.spread, ms: opts.ms ?? T.flip, drag: opts.drag } }
+      viewRef.current = next
+      setView(next)
+      return true
     },
-    [LAST],
+    [LAST, turnP],
   )
-  /** The reader took over: hold the tour until they press play again. */
+  /** The reader took over: hold the tour until they press play again. A turn asked for mid-turn waits its go. */
   const turn = useCallback(
     (to: number) => {
       setPlaying(false)
-      startFlip(to)
+      if (viewRef.current.flip) pending.current = to
+      else startFlip(to, { ms: T.flipHand })
     },
     [startFlip],
   )
 
-  // Flip lands: settle on the new spread.
+  /** The leaf has landed: settle on the new spread, then run any turn queued behind it. */
+  const land = useCallback(() => {
+    const v = viewRef.current
+    const next: View = { ...v, flip: null, focus: -1 }
+    viewRef.current = next
+    setView(next)
+    turnP.set(0)
+    const q = pending.current
+    pending.current = null
+    if (q !== null) startFlip(q, { ms: T.flipQueued })
+  }, [startFlip, turnP])
+
+  /** A drag let go short of halfway: the leaf falls back and the book returns to where it was. */
+  const fallBack = useCallback(() => {
+    const v = viewRef.current
+    const next: View = { spread: v.flip ? v.flip.from : v.spread, focus: -1, flip: null }
+    viewRef.current = next
+    setView(next)
+    turnP.set(0)
+    pending.current = null
+  }, [turnP])
+
+  // Timed turns: run the progress from 0 to 1, then land.
   useEffect(() => {
-    if (!view.flip) return
-    const id = window.setTimeout(() => setView(v => ({ ...v, flip: null, focus: -1 })), T.flip + T.settle)
-    return () => window.clearTimeout(id)
+    const f = view.flip
+    if (!f || f.drag) return
+    const c = animate(turnP, 1, { duration: f.ms / 1000, ease: FLIP_EASE, onComplete: land })
+    return () => c.stop()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view.flip])
 
   // Auto tour: schedule the next beat from wherever we are.
@@ -237,7 +280,7 @@ function Scene({ spec, photos, onClose }: { spec: AlbumSpec; photos: ImgKey[]; o
       return
     } else if (view.spread === 0) {
       delay = T.closedHold
-      next = () => startFlip(1)
+      next = () => startFlip(1, { ms: T.flip })
     } else if (!s) {
       delay = T.frontMatter
       next = () => startFlip(view.spread + 1)
@@ -260,14 +303,48 @@ function Scene({ spec, photos, onClose }: { spec: AlbumSpec; photos: ImgKey[]; o
     setView({ spread: 0, focus: -1, flip: null })
     setPlaying(true)
   }
+  /** Index into the whole album's photos of the one open in full; null while browsing the book. */
+  const [full, setFull] = useState<number | null>(null)
+  const drag = useRef<{ x: number; y: number; t: number; vx: number; lastX: number; on: boolean; moved: boolean } | null>(null)
+  const starts = useMemo(() => {
+    let n = 0
+    return spreads.map(s => {
+      const at = n
+      n += s.photos.length
+      return at
+    })
+  }, [spreads])
+  const flat = useMemo(() => spreads.flatMap(s => s.photos), [spreads])
   const focusCell = (i: number) => {
+    if (view.flip) return
+    const si = view.spread - 2
+    if (!spreads[si]) return
     setPlaying(false)
-    setView(v => (v.flip ? v : { ...v, focus: v.focus === i ? (spreadAt(v.spread)?.cells.length ?? 0) : i }))
+    setFull(starts[si] + i)
   }
+  const stepFull = useCallback((d: number) => setFull(f => (f === null ? f : Math.max(0, Math.min(flat.length - 1, f + d)))), [flat.length])
+  /** Leave the full view on the spread that holds the photo, resting on the overview. */
+  const closeFull = useCallback(() => {
+    setFull(f => {
+      if (f !== null) {
+        let si = 0
+        while (si + 1 < starts.length && starts[si + 1] <= f) si++
+        setView(v => (v.flip ? v : { spread: si + 2, focus: spreads[si]?.cells.length ?? 0, flip: null }))
+      }
+      return null
+    })
+  }, [starts, spreads])
 
   // Keyboard transport.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (full !== null) {
+        if (e.key === 'Escape') closeFull()
+        else if (e.key === 'ArrowRight') stepFull(1)
+        else if (e.key === 'ArrowLeft') stepFull(-1)
+        else if (e.key === ' ') e.preventDefault()
+        return
+      }
       if (e.key === 'Escape') onClose()
       else if (e.key === 'ArrowRight') turn(view.spread + 1)
       else if (e.key === 'ArrowLeft') turn(view.spread - 1)
@@ -278,7 +355,7 @@ function Scene({ spec, photos, onClose }: { spec: AlbumSpec; photos: ImgKey[]; o
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose, turn, view.spread])
+  }, [onClose, turn, view.spread, full, closeFull, stepFull])
 
   // Chrome fades while the camera is on a photo; any pointer activity brings it back.
   const poke = () => {
@@ -337,14 +414,74 @@ function Scene({ spec, photos, onClose }: { spec: AlbumSpec; photos: ImgKey[]; o
     <div ref={box} className="absolute inset-0 select-none" onPointerMove={poke} onPointerDown={poke}>
       <Table hex={color.hex} />
 
-      {/* Stage */}
-      <div className="absolute inset-0 flex items-center justify-center" style={{ perspective: 2600, perspectiveOrigin: '50% 42%' }}>
-        <motion.div
+      {/* Stage: grab a page and drag it over, like turning a real one. */}
+      <div
+        className="absolute inset-0 flex items-center justify-center"
+        style={{ perspective: Math.round(3 * W * fit), perspectiveOrigin: '50% 42%', touchAction: 'pinch-zoom' }}
+        onPointerDown={e => {
+          if (e.button !== 0 || full !== null) return
+          drag.current = { x: e.clientX, y: e.clientY, t: e.timeStamp, vx: 0, lastX: e.clientX, on: false, moved: false }
+        }}
+        onPointerMove={e => {
+          const d = drag.current
+          // A mouse that was let go outside the stage left a stale press behind.
+          if (!d || (e.pointerType === 'mouse' && e.buttons === 0 && !d.on)) return
+          const dx = e.clientX - d.x
+          if (!d.on) {
+            if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - d.y) * 1.2) return
+            d.moved = true
+            if (!startFlip(viewRef.current.spread + (dx < 0 ? 1 : -1), { drag: true, ms: T.flipHand })) {
+              drag.current = null
+              return
+            }
+            setPlaying(false)
+            d.on = true
+            e.currentTarget.setPointerCapture?.(e.pointerId)
+          }
+          const dt = Math.max(1, e.timeStamp - d.t)
+          d.vx = (e.clientX - d.lastX) / dt
+          d.lastX = e.clientX
+          d.t = e.timeStamp
+          // The page edge travels about two page widths on screen from one side to the other.
+          const span = Math.max(120, 1.7 * W * fit)
+          const dir = viewRef.current.flip?.dir ?? 1
+          turnP.set(Math.max(0, Math.min(1, (-dir * dx) / span)))
+        }}
+        onPointerUp={() => {
+          const d = drag.current
+          if (!d?.on) return
+          d.on = false
+          const f = viewRef.current.flip
+          if (!f) return
+          const p = turnP.get()
+          const flick = -f.dir * d.vx // px per ms along the turn
+          const go = flick > 0.35 || (flick > -0.2 && p > 0.4)
+          const left = go ? 1 - p : p
+          animate(turnP, go ? 1 : 0, { duration: 0.25 + 0.6 * left, ease: [0.25, 0.6, 0.3, 1], onComplete: go ? land : fallBack })
+        }}
+        onPointerCancel={() => {
+          const d = drag.current
+          if (!d?.on) return
+          d.on = false
+          animate(turnP, 0, { duration: 0.35, ease: [0.25, 0.6, 0.3, 1], onComplete: fallBack })
+        }}
+        onClickCapture={e => {
+          // A drag that ends on a photo turned the page; it shouldn't also open the photo.
+          if (drag.current?.moved) {
+            e.stopPropagation()
+            e.preventDefault()
+          }
+          drag.current = null
+        }}
+      >
+        {/*
+          Fit with scale3d, not scale: a plain scale shrinks width and height but
+          leaves depth full size, which blew every lifted or curling page up toward
+          the camera (3–5× on a phone) and warped the curl under perspective.
+        */}
+        <div
           className="relative"
-          style={{ width: 2 * W, height: H, transformStyle: 'preserve-3d' }}
-          initial={false}
-          animate={{ scale: fit }}
-          transition={SNAP}
+          style={{ width: 2 * W, height: H, transformStyle: 'preserve-3d', transform: `scale3d(${fit}, ${fit}, ${fit})`, transition: `transform ${SNAP.duration}s cubic-bezier(${SNAP.ease.join(',')})` }}
         >
           <motion.div
             className="absolute inset-0"
@@ -353,9 +490,9 @@ function Scene({ spec, photos, onClose }: { spec: AlbumSpec; photos: ImgKey[]; o
             animate={camera}
             transition={onPhoto ? GLIDE : { ...GLIDE, duration: 1.7 }}
           >
-            <Book view={view} spec={spec} spreads={spreads} W={W} H={H} N={N} onCell={focusCell} />
+            <Book view={view} spec={spec} spreads={spreads} W={W} H={H} N={N} onCell={focusCell} p={turnP} />
           </motion.div>
-        </motion.div>
+        </div>
       </div>
 
       {/* Loading veil */}
@@ -401,6 +538,21 @@ function Scene({ spec, photos, onClose }: { spec: AlbumSpec; photos: ImgKey[]; o
         <p className="hidden text-[11px] text-white/25 lg:block">{t.keys}</p>
       </motion.div>
 
+      {/* Full photo */}
+      <AnimatePresence>
+        {full !== null && flat[full] && (
+          <FullPhoto
+            k={flat[full]}
+            at={full}
+            count={flat.length}
+            filter={spec.paper === 'matte' ? 'contrast(0.95) saturate(0.93)' : spec.paper === 'metallic' ? 'contrast(1.05) saturate(1.08)' : undefined}
+            onStep={stepFull}
+            onClose={closeFull}
+            labels={{ close: t.backToAlbum, prev: t.prevPhoto, next: t.nextPhoto }}
+          />
+        )}
+      </AnimatePresence>
+
       {/* Ending card */}
       <AnimatePresence>
         {ended && (
@@ -411,10 +563,10 @@ function Scene({ spec, photos, onClose }: { spec: AlbumSpec; photos: ImgKey[]; o
               <p className="mt-2 font-display text-[30px] font-medium leading-tight sm:text-[36px]">{spec.title || t.studio}</p>
               <p className="mt-3 text-[13px] leading-relaxed text-white/50">{t.fin}</p>
               <div className="pointer-events-auto mt-6 flex items-center justify-center gap-2">
-                <button type="button" onClick={replay} className="flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-ink transition hover:scale-[1.03] active:scale-95 cursor-pointer">
+                <button type="button" onClick={replay} className="flex h-11 items-center gap-2 whitespace-nowrap rounded-md bg-white px-5 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-[#ececee] active:translate-y-px cursor-pointer">
                   <Icon name="refresh" size={16} /> {t.replay}
                 </button>
-                <button type="button" onClick={onClose} className="flex h-11 items-center rounded-full bg-white/10 px-5 text-[14px] font-semibold text-white transition hover:bg-white/20 cursor-pointer">
+                <button type="button" onClick={onClose} className="btn-dark flex h-11 items-center whitespace-nowrap rounded-md px-5 text-[14px] font-semibold transition-colors duration-200 active:translate-y-px cursor-pointer">
                   {t.close}
                 </button>
               </div>
@@ -423,6 +575,69 @@ function Scene({ spec, photos, onClose }: { spec: AlbumSpec; photos: ImgKey[]; o
         )}
       </AnimatePresence>
     </div>
+  )
+}
+
+/** The tapped photo, uncropped and as large as the screen allows. Swipe or arrows to move, tap outside or Esc to go back. */
+function FullPhoto({ k, at, count, filter, onStep, onClose, labels }: { k: ImgKey; at: number; count: number; filter?: string; onStep: (d: number) => void; onClose: () => void; labels: { close: string; prev: string; next: string } }) {
+  return (
+    <motion.div
+      className="absolute inset-0 z-30 flex items-center justify-center bg-black/92 backdrop-blur-sm"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
+      onClick={onClose}
+    >
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.img
+          key={k}
+          src={photoUrl(k, 2000)}
+          alt=""
+          draggable={false}
+          className="max-h-[calc(100svh-9rem)] max-w-[calc(100vw-2rem)] touch-none object-contain shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] sm:max-w-[calc(100vw-9rem)]"
+          style={{ filter }}
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.98 }}
+          transition={{ duration: 0.3 }}
+          drag="x"
+          dragSnapToOrigin
+          dragElastic={0.4}
+          onDragEnd={(_, info) => {
+            if (info.offset.x < -60 || info.velocity.x < -400) onStep(1)
+            else if (info.offset.x > 60 || info.velocity.x > 400) onStep(-1)
+          }}
+          onClick={e => e.stopPropagation()}
+        />
+      </AnimatePresence>
+
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4 sm:p-6">
+        <p className="text-[12.5px] tabular-nums text-white/60">
+          {at + 1} / {count}
+        </p>
+        <button type="button" onClick={e => (e.stopPropagation(), onClose())} aria-label={labels.close} className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20 cursor-pointer">
+          <Icon name="x" size={18} />
+        </button>
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center gap-3 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:inset-y-0 sm:items-center sm:justify-between sm:p-6">
+        {[
+          { d: -1, icon: 'chevronLeft' as const, label: labels.prev, off: at === 0 },
+          { d: 1, icon: 'chevronRight' as const, label: labels.next, off: at === count - 1 },
+        ].map(b => (
+          <button
+            key={b.d}
+            type="button"
+            disabled={b.off}
+            onClick={e => (e.stopPropagation(), onStep(b.d))}
+            aria-label={b.label}
+            className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20 disabled:opacity-25 cursor-pointer disabled:cursor-default"
+          >
+            <Icon name={b.icon} size={20} />
+          </button>
+        ))}
+      </div>
+    </motion.div>
   )
 }
 
@@ -472,6 +687,8 @@ interface BookProps {
   H: number
   N: number
   onCell: (i: number) => void
+  /** Turn progress of the leaf that is turning. */
+  p: MotionValue<number>
 }
 
 /**
@@ -481,7 +698,7 @@ interface BookProps {
  * or unmounts during a turn, so images never reload mid-flip. Leaves far from
  * the current spread render blank to keep the DOM light.
  */
-function Book({ view, spec, spreads, W, H, N, onCell }: BookProps) {
+function Book({ view, spec, spreads, W, H, N, onCell, p }: BookProps) {
   const LAST = N + 2
   const { spread, flip } = view
   // Closed on either end, the book sits centred under the camera; open, the spine is the centre.
@@ -505,20 +722,12 @@ function Book({ view, spec, spreads, W, H, N, onCell }: BookProps) {
         const depth = turned ? -(spread - 1 - k) : -(k - spread)
         const near = Math.abs(k - spread) <= 2 || Math.abs(k + 1 - spread) <= 2
         const live = !flip && (k === spread || k === spread - 1)
-        return <Leaf key={k} k={k} turned={turned} depth={depth} flipping={!!flip && flip.a === k} near={near} live={live} view={view} spec={spec} spreads={spreads} W={W} H={H} N={N} onCell={onCell} />
+        const chain = k >= spread - 2 && k <= spread + 1
+        return <Leaf key={k} k={k} turned={turned} depth={depth} flipping={!!flip && flip.a === k} near={near} live={live} chain={chain} view={view} spec={spec} spreads={spreads} W={W} H={H} N={N} onCell={onCell} p={p} />
       })}
 
-      {/* shadow thrown on the page the leaf leaves or lands on */}
-      {flip && (
-        <motion.div
-          key={`${flip.a}-${flip.dir}`}
-          className="pointer-events-none absolute inset-y-0"
-          style={{ left: flip.dir === 1 ? 0 : W, width: W, z: 1, background: flip.dir === 1 ? 'linear-gradient(90deg, transparent 30%, rgba(0,0,0,0.45))' : 'linear-gradient(270deg, transparent 30%, rgba(0,0,0,0.45))' }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: [0, 0.6, 0.6, 0] }}
-          transition={{ duration: T.flip / 1000, ease: 'linear' }}
-        />
-      )}
+      {/* shadows the turning leaf throws on the page it uncovers, then on the page it lands on */}
+      {flip && <TurnShadows p={p} dir={flip.dir} W={W} />}
       {/* gutter shadow */}
       <motion.div className="pointer-events-none absolute inset-y-0 left-1/2 w-[14%] -translate-x-1/2" style={{ z: 1, background: 'linear-gradient(90deg, transparent, rgba(0,0,0,0.14) 44%, rgba(0,0,0,0.32) 50%, rgba(0,0,0,0.12) 56%, transparent)' }} initial={false} animate={{ opacity: leftOpen && rightOpen ? 1 : 0 }} transition={{ duration: 0.4 }} />
     </motion.div>
@@ -547,35 +756,102 @@ interface LeafProps extends BookProps {
   flipping: boolean
   near: boolean
   live: boolean
+  /** Leaves next to the open spread are drawn as bendable strips so they can curl when turned. */
+  chain: boolean
 }
 
 const FLIP_EASE = [0.55, 0.05, 0.25, 1] as const
 
-function Leaf({ k, turned, depth, flipping, near, live, view, spec, spreads, W, H, N, onCell }: LeafProps) {
-  const face: CSSProperties = { position: 'absolute', inset: 0, backfaceVisibility: 'hidden', overflow: 'hidden' }
-  const sec = T.flip / 1000
-  const sheen = flipping ? { opacity: [0, 0.9, 0.9, 0] } : { opacity: 0 }
-  const sheenT = flipping ? { duration: sec, ease: 'linear' as const } : { duration: 0 }
+/** Hinge-by-hinge curl as the turn runs: the free edge leads while the page lifts, then trails as it floats down. */
+function curl(v: number) {
+  const lead = Math.sin(Math.PI * Math.min(v / 0.62, 1))
+  const trail = Math.sin(Math.PI * Math.max((v - 0.55) / 0.45, 0))
+  return -12 * lead + 7 * trail
+}
+
+function Leaf({ k, turned, depth, flipping, near, live, chain, view, spec, spreads, W, H, N, onCell, p }: LeafProps) {
   // Front is live when this leaf tops the right stack, back when it tops the left.
   const frontLive = live && !turned
   const backLive = live && turned
+  const front = near ? <Page index={k} side="right" spec={spec} spreads={spreads} W={W} H={H} N={N} view={frontLive ? view : null} onCell={onCell} /> : <Blank />
+  const back = near ? <Page index={k + 1} side="left" spec={spec} spreads={spreads} W={W} H={H} N={N} view={backLive ? view : null} onCell={onCell} /> : <Blank />
+  // A turning leaf goes from where it lay to where `turned` says it ends.
+  const end = turned ? -180 : 0
+  const start = turned ? 0 : -180
+  const sign = turned ? 1 : -1
+  const rotateY = useTransform(p, v => (flipping ? start + (end - start) * v : end))
+  // Lifts off the stack mid-turn, as paper arches away from its neighbours.
+  const z = useTransform(p, v => depth + (flipping ? 52 * Math.sin(Math.PI * v) : 0))
+  const bend = useTransform(p, v => (flipping ? sign * curl(v) : 0))
+  // Light grazes the page as it stands on edge: darkest at 90°, clear when it lies flat.
+  const shade = useTransform(p, v => (flipping ? Math.sin(Math.PI * v) : 0))
   return (
-    <motion.div
-      className="absolute"
-      style={{ left: W, top: 0, width: W, height: H, transformOrigin: '0% 50%', transformStyle: 'preserve-3d' }}
-      initial={false}
-      animate={{ rotateY: turned ? -180 : 0, z: depth }}
-      transition={flipping ? { duration: sec, ease: FLIP_EASE } : { duration: 0 }}
-    >
-      <div style={{ ...face, borderRadius: '2px 4px 4px 2px' }}>
-        {near ? <Page index={k} side="right" spec={spec} spreads={spreads} W={W} H={H} N={N} view={frontLive ? view : null} onCell={onCell} /> : <Blank />}
-        <motion.div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.35), rgba(0,0,0,0) 35%, rgba(255,255,255,0.18) 70%, rgba(0,0,0,0.25))' }} initial={false} animate={sheen} transition={sheenT} />
-      </div>
-      <div style={{ ...face, transform: 'rotateY(180deg)', borderRadius: '4px 2px 2px 4px' }}>
-        {near ? <Page index={k + 1} side="left" spec={spec} spreads={spreads} W={W} H={H} N={N} view={backLive ? view : null} onCell={onCell} /> : <Blank />}
-        <motion.div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(270deg, rgba(0,0,0,0.35), rgba(0,0,0,0) 35%, rgba(255,255,255,0.18) 70%, rgba(0,0,0,0.25))' }} initial={false} animate={sheen} transition={sheenT} />
-      </div>
+    <motion.div className="absolute" style={{ left: W, top: 0, width: W, height: H, transformOrigin: '0% 50%', transformStyle: 'preserve-3d', pointerEvents: 'none', rotateY, z }}>
+      <Strip i={0} n={chain ? STRIPS : 1} W={W} H={H} bend={bend} shade={shade} front={front} back={back} frontLive={frontLive} backLive={backLive} />
     </motion.div>
+  )
+}
+
+/** Strips a leaf can bend into while it turns; the leaves at rest use one. */
+const STRIPS = 8
+/** Logical px each strip overlaps the next (about 1 screen px at phone scale). */
+const SEAM = 3
+
+/**
+ * One vertical strip of a leaf, hinged on the previous strip's outer edge.
+ * Each strip draws the whole page shifted under a clip, so a chain of them
+ * reads as one sheet. Hinges bend more toward the free edge, so the sheet
+ * curls the way paper does when you lift it by its edge, not in a stiff arc.
+ */
+function Strip({ i, n, W, H, bend, shade, front, back, frontLive, backLive }: { i: number; n: number; W: number; H: number; bend: MotionValue<number>; shade: MotionValue<number>; front: ReactNode; back: ReactNode; frontLive: boolean; backLive: boolean }) {
+  const w = W / n
+  const last = i === n - 1
+  // Each strip runs a little past its hinge into the next, so no hairline of table shows through the bend.
+  const lap = last ? 0 : SEAM
+  const face: CSSProperties = { position: 'absolute', top: 0, bottom: 0, left: 0, right: -lap, backfaceVisibility: 'hidden', overflow: 'hidden' }
+  const weight = n > 2 && i > 0 ? 0.3 + (1.4 * (i - 1)) / (n - 2) : 1
+  const rotateY = useTransform(bend, b => (i === 0 ? 0 : b * weight))
+  // The curled edge turns furthest from the light, so it darkens most.
+  const depth = n === 1 ? 0.4 : 0.12 + 0.38 * (i / (n - 1))
+  const opacity = useTransform(shade, v => v * depth)
+  // A soft sheen rides the bend: brightest across the middle of the curl.
+  const sheen = useTransform([shade, bend], ([v, b]: number[]) => (n === 1 ? 0 : v * Math.min(1, Math.abs(b) / 10) * 0.35 * Math.sin((Math.PI * (i + 0.5)) / n)))
+  return (
+    <motion.div className="absolute top-0" style={{ left: i === 0 ? 0 : w, width: w, height: H, transformOrigin: '0% 50%', transformStyle: 'preserve-3d', pointerEvents: 'none', rotateY }}>
+      {/* Only the live face takes taps: Safari hit-tests hidden backfaces, which would swallow taps on the photos. */}
+      <div style={{ ...face, borderRadius: last ? '0 4px 4px 0' : 0, pointerEvents: frontLive ? 'auto' : 'none' }}>
+        <div className="absolute top-0" style={{ left: -i * w, width: W, height: H }}>
+          {front}
+        </div>
+        <motion.div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.42), rgba(0,0,0,0.6))', opacity }} />
+        <motion.div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.9) 50%, transparent)', mixBlendMode: 'soft-light', opacity: sheen }} />
+      </div>
+      <div style={{ ...face, transform: 'rotateY(180deg)', borderRadius: last ? '4px 0 0 4px' : 0, pointerEvents: backLive ? 'auto' : 'none' }}>
+        <div className="absolute top-0" style={{ left: -(n - 1 - i) * w + lap, width: W, height: H }}>
+          {back}
+        </div>
+        <motion.div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(270deg, rgba(0,0,0,0.42), rgba(0,0,0,0.6))', opacity }} />
+        <motion.div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(270deg, transparent, rgba(255,255,255,0.9) 50%, transparent)', mixBlendMode: 'soft-light', opacity: sheen }} />
+      </div>
+      {!last && <Strip i={i + 1} n={n} W={W} H={H} bend={bend} shade={shade} front={front} back={back} frontLive={frontLive} backLive={backLive} />}
+    </motion.div>
+  )
+}
+
+/**
+ * The turning leaf's shadow: first on the page it uncovers, deepest by the
+ * spine where the leaf still hangs close, then on the page it settles onto,
+ * closing up as it lands.
+ */
+function TurnShadows({ p, dir, W }: { p: MotionValue<number>; dir: 1 | -1; W: number }) {
+  const lift = useTransform(p, v => 0.55 * Math.sin(Math.PI * Math.min(v / 0.5, 1)))
+  const settle = useTransform(p, v => 0.6 * Math.sin(Math.PI * Math.max((v - 0.5) / 0.5, 0)))
+  const fromRight = dir === 1
+  return (
+    <>
+      <motion.div className="pointer-events-none absolute inset-y-0" style={{ left: fromRight ? W : 0, width: W, z: 0.5, opacity: lift, background: `linear-gradient(${fromRight ? 90 : 270}deg, rgba(0,0,0,0.75), rgba(0,0,0,0.25) 45%, transparent 85%)` }} />
+      <motion.div className="pointer-events-none absolute inset-y-0" style={{ left: fromRight ? 0 : W, width: W, z: 0.5, opacity: settle, background: `linear-gradient(${fromRight ? 270 : 90}deg, rgba(0,0,0,0.75), rgba(0,0,0,0.25) 40%, transparent 80%)` }} />
+    </>
   )
 }
 

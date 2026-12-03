@@ -1,20 +1,40 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { scopeOf, type Ctx } from '../context'
-import { forbid } from '../util'
+import { bad, forbid } from '../util'
 
 const Asset = z
-  .object({ id: z.string().min(1).max(80), driveId: z.string(), filename: z.string().max(400), kind: z.string().max(10), fingerprint: z.string().max(80).optional() })
+  .object({ id: z.string().min(1).max(2000), driveId: z.string(), path: z.string().min(1).max(1900), filename: z.string().max(400), kind: z.string().max(10), fingerprint: z.string().max(80).optional() })
   .passthrough()
 
-/** Drive catalogue rows. Hundreds of thousands per studio, so they never ride in /api/sync. */
+/** LIKE pattern for "contains", with % and _ taken literally. */
+const contains = (s: string) => `%${s.replace(/[\\%_]/g, m => '\\' + m)}%`
+
+const PATH = "json_extract(data, '$.path')"
+const DATE = "coalesce(json_extract(data, '$.takenAt'), json_extract(data, '$.modifiedAt'))"
+
+/**
+ * Drive catalogue rows (src/saas/drives/catalogue.ts is the browser side).
+ * Hundreds of thousands per studio, so they never ride in /api/sync. Every
+ * route is scoped to the caller's studio: a drive must be the studio's own,
+ * and a row id must be `${driveId}:${path}` so one studio can't overwrite
+ * another's rows by guessing ids.
+ */
 export default async function driveRoutes(app: FastifyInstance, ctx: Ctx) {
   const { db } = ctx
   const q = {
     put: db.prepare('INSERT OR REPLACE INTO assets (id, drive_id, studio_id, filename, kind, fingerprint, data) VALUES (?, ?, ?, ?, ?, ?, ?)'),
     del: db.prepare('DELETE FROM assets WHERE id = ? AND drive_id = ?'),
     wipe: db.prepare('DELETE FROM assets WHERE drive_id = ?'),
-    list: db.prepare('SELECT data FROM assets WHERE drive_id = ? LIMIT ? OFFSET ?'),
+    list: db.prepare('SELECT data FROM assets WHERE drive_id = ? ORDER BY rowid LIMIT ? OFFSET ?'),
+    counts: db.prepare('SELECT drive_id AS driveId, count(*) AS n FROM assets WHERE studio_id = ? GROUP BY drive_id'),
+    folders: db.prepare(
+      `SELECT drive_id AS driveId, json_extract(data, '$.folder') AS folder, count(*) AS files, sum(kind != 'other') AS media,
+        coalesce(sum(json_extract(data, '$.bytes')), 0) AS bytes,
+        coalesce(min(CASE WHEN kind != 'other' THEN ${DATE} END), '') AS "from",
+        coalesce(max(CASE WHEN kind != 'other' THEN ${DATE} END), '') AS "to"
+      FROM assets WHERE studio_id = ? AND json_extract(data, '$.folder') IS NOT NULL GROUP BY drive_id, folder`,
+    ),
   }
 
   function ownDrive(req: any, driveId: string) {
@@ -24,17 +44,23 @@ export default async function driveRoutes(app: FastifyInstance, ctx: Ctx) {
     return drive
   }
 
+  /** The caller's studio; admin may name one. */
+  function studioOf(req: any, asked?: string) {
+    const scope = scopeOf(ctx, req)
+    const studioId = scope.admin && asked ? asked : req.auth.grants.studioId
+    if (!studioId) throw forbid()
+    return studioId as string
+  }
+
   app.post('/api/drives/:driveId/assets', { config: { rateLimit: false }, bodyLimit: 50 * 1024 * 1024 }, async req => {
     const { driveId } = req.params as { driveId: string }
     const drive = ownDrive(req, driveId)
     const body = z.object({ upsert: z.array(Asset).max(2000).default([]), remove: z.array(z.string()).max(20000).default([]), replaceAll: z.boolean().optional() }).parse(req.body)
+    if (body.upsert.some(a => a.driveId !== driveId || a.id !== `${driveId}:${a.path}`)) throw bad('asset_not_on_drive')
     db.transaction(() => {
       if (body.replaceAll) q.wipe.run(driveId)
       for (const id of body.remove) q.del.run(id, driveId)
-      for (const a of body.upsert) {
-        if (a.driveId !== driveId) continue
-        q.put.run(a.id, driveId, drive.studioId, a.filename, a.kind, a.fingerprint ?? null, JSON.stringify(a))
-      }
+      for (const a of body.upsert) q.put.run(a.id, driveId, drive.studioId, a.filename, a.kind, a.fingerprint ?? null, JSON.stringify(a))
     })()
     return { upserted: body.upsert.length, removed: body.remove.length }
   })
@@ -46,16 +72,71 @@ export default async function driveRoutes(app: FastifyInstance, ctx: Ctx) {
     return (q.list.all(driveId, limit, offset) as { data: string }[]).map(r => JSON.parse(r.data))
   })
 
-  /** Search every drive of the studio: filename or path contains q. */
+  /** Rows held per drive of the studio: { [driveId]: count }. */
+  app.get('/api/drives/catalogue', async req => {
+    const p = z.object({ studioId: z.string().optional() }).parse(req.query)
+    const rows = q.counts.all(studioOf(req, p.studioId)) as { driveId: string; n: number }[]
+    return Object.fromEntries(rows.map(r => [r.driveId, r.n]))
+  })
+
+  /** Per drive and event folder totals, for the Events view (scan.ts folderStats does the same in the browser). */
+  app.get('/api/assets/folders', async req => {
+    const p = z.object({ studioId: z.string().optional() }).parse(req.query)
+    return q.folders.all(studioOf(req, p.studioId))
+  })
+
+  /**
+   * Search every drive of the studio, same filters as scan.ts matchesQuery:
+   * text in name or path, folder in the directory, camera, kind, and a date
+   * range on takenAt || modifiedAt. Sorted by path before paging.
+   */
   app.get('/api/assets/search', async req => {
-    const scope = scopeOf(ctx, req)
-    const p = z.object({ q: z.string().max(200).default(''), kind: z.string().max(10).optional(), studioId: z.string().optional(), limit: z.coerce.number().int().min(1).max(2000).default(500) }).parse(req.query)
-    const studioId = scope.admin && p.studioId ? p.studioId : req.auth.grants.studioId
-    if (!studioId) throw forbid()
-    const like = `%${p.q.replace(/[%_]/g, m => '\\' + m)}%`
-    const rows = db
-      .prepare(`SELECT data FROM assets WHERE studio_id = ? AND (filename LIKE ? ESCAPE '\\' OR json_extract(data, '$.path') LIKE ? ESCAPE '\\') ${p.kind ? 'AND kind = ?' : ''} LIMIT ?`)
-      .all(...[studioId, like, like, ...(p.kind ? [p.kind] : []), p.limit]) as { data: string }[]
-    return rows.map(r => JSON.parse(r.data))
+    const p = z
+      .object({
+        q: z.string().max(200).default(''),
+        folder: z.string().max(200).default(''),
+        camera: z.string().max(100).default(''),
+        from: z.string().max(10).default(''),
+        to: z.string().max(10).default(''),
+        kind: z.string().max(10).optional(),
+        studioId: z.string().optional(),
+        limit: z.coerce.number().int().min(1).max(2000).default(500),
+        offset: z.coerce.number().int().min(0).default(0),
+      })
+      .parse(req.query)
+    const where = ['studio_id = ?']
+    const args: unknown[] = [studioOf(req, p.studioId)]
+    const text = p.q.trim()
+    if (text) {
+      where.push(`(filename || '.' || json_extract(data, '$.ext') LIKE ? ESCAPE '\\' OR ${PATH} LIKE ? ESCAPE '\\')`)
+      args.push(contains(text), contains(text))
+    }
+    if (p.kind && p.kind !== 'all') {
+      where.push('kind = ?')
+      args.push(p.kind)
+    }
+    const folder = p.folder.trim()
+    if (folder) {
+      // The directory part of the path: rtrim drops the file name.
+      where.push(`rtrim(${PATH}, replace(${PATH}, '/', '')) LIKE ? ESCAPE '\\'`)
+      args.push(contains(folder))
+    }
+    const camera = p.camera.trim()
+    if (camera) {
+      where.push(`json_extract(data, '$.camera') LIKE ? ESCAPE '\\'`)
+      args.push(contains(camera))
+    }
+    if (p.from) {
+      where.push(`substr(${DATE}, 1, 10) >= ?`)
+      args.push(p.from)
+    }
+    if (p.to) {
+      where.push(`substr(${DATE}, 1, 10) <= ?`)
+      args.push(p.to)
+    }
+    const w = where.join(' AND ')
+    const total = (db.prepare(`SELECT count(*) AS n FROM assets WHERE ${w}`).get(...args) as { n: number }).n
+    const rows = db.prepare(`SELECT data FROM assets WHERE ${w} ORDER BY ${PATH} COLLATE NOCASE LIMIT ? OFFSET ?`).all(...args, p.limit, p.offset) as { data: string }[]
+    return { rows: rows.map(r => JSON.parse(r.data)), total }
   })
 }

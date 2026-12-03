@@ -23,12 +23,12 @@ const copy = {
   subtitle: { en: 'Speak in Tamil or English', ta: 'தமிழிலோ ஆங்கிலத்திலோ பேசுங்கள்' },
   voiceOn: { en: 'Spoken replies on', ta: 'குரல் பதில் இயக்கத்தில்' },
   voiceOff: { en: 'Spoken replies off', ta: 'குரல் பதில் நிறுத்தத்தில்' },
-  placeholder: { en: 'Type or tap the mic', ta: 'தட்டச்சு செய்யுங்கள் அல்லது மைக்கைத் தொடுங்கள்' },
+  placeholder: { en: 'Type or tap the mic', ta: 'எழுதுங்கள் அல்லது பேசுங்கள்' },
   send: { en: 'Send', ta: 'அனுப்பு' },
   mic: { en: 'Speak to the assistant', ta: 'உதவியாளரிடம் பேசுங்கள்' },
   stopMic: { en: 'Stop listening', ta: 'கேட்பதை நிறுத்து' },
   listening: { en: 'Listening…', ta: 'கேட்கிறேன்…' },
-  noMic: { en: 'Voice input is not available in this browser — type your request instead.', ta: 'இந்த உலாவியில் குரல் உள்ளீடு இல்லை — உங்கள் கோரிக்கையைத் தட்டச்சு செய்யுங்கள்.' },
+  noMic: { en: 'Voice input is not available in this browser — type your request instead.', ta: 'இந்த உலாவியில் குரல் இல்லை — தட்டச்சு செய்யுங்கள்.' },
   try: { en: 'Try', ta: 'முயற்சிக்கவும்' },
   you: { en: 'You', ta: 'நீங்கள்' },
   log: { en: 'Conversation', ta: 'உரையாடல்' },
@@ -36,12 +36,12 @@ const copy = {
 
 const GREETING: Bi = {
   en: 'Vanakkam! Tell me what you would like. I can add or remove items, switch packages, set your hours, pick an album, or read out your total.',
-  ta: 'வணக்கம்! உங்களுக்கு என்ன வேண்டும் என்று சொல்லுங்கள். பொருட்களைச் சேர்க்கவோ நீக்கவோ, தொகுப்பை மாற்றவோ, நேரத்தை அமைக்கவோ, ஆல்பம் தேர்ந்தெடுக்கவோ, மொத்தத் தொகையைச் சொல்லவோ முடியும்.',
+  ta: 'வணக்கம்! என்ன வேண்டும் என்று சொல்லுங்கள் — சேர்க்க, நீக்க, தொகுப்பு மாற்ற, மொத்தம் கேட்க.',
 }
 
 const HELP: Bi = {
   en: 'You can say things like “add drone”, “switch to Gold”, “six hours”, “add cinematic”, “Aura 35 sheets” or “what’s my total?”.',
-  ta: '“ட்ரோன் சேர்”, “கோல்ட் தொகுப்பு”, “ஆறு மணி நேரம்”, “சினிமா வீடியோ சேர்”, “Aura 35 sheets”, “மொத்தம் எவ்வளவு?” என்று சொல்லலாம்.',
+  ta: '“ட்ரோன் சேர்”, “கோல்ட் தொகுப்பு”, “ஆறு மணி நேரம்”, “மொத்தம் எவ்வளவு?” என்று சொல்லலாம்.',
 }
 
 interface Msg {

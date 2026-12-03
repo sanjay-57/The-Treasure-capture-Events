@@ -323,7 +323,7 @@ export function coverageFor(hours: number): Coverage {
 
 export const OVERTIME_NOTE: Bi = {
   en: 'Running over on the day is charged per extra hour started: +35 % for one hour, +65 % for two.',
-  ta: 'அன்று நேரம் கூடினால், தொடங்கிய ஒவ்வொரு கூடுதல் மணி நேரத்திற்கும் கட்டணம்: ஒரு மணி நேரத்திற்கு +35 %, இரண்டிற்கு +65 %.',
+  ta: 'நேரம் கூடினால், தொடங்கிய ஒவ்வொரு மணிக்கும்: 1 மணி +35 %, 2 மணி +65 %.',
 }
 
 // ─── Prices (catalogue + admin overrides) ────────────────────────────────────
@@ -512,10 +512,10 @@ export interface TierPreset {
 }
 
 export const TIER_META: Record<TierKey, { name: Bi; popular?: boolean }> = {
-  basic: { name: { en: 'Bronze', ta: 'பிராஞ்ச்' } },
+  basic: { name: { en: 'Bronze', ta: 'ப்ரான்ஸ்' } },
   standard: { name: { en: 'Silver', ta: 'சில்வர்' }, popular: true },
   premium: { name: { en: 'Gold', ta: 'கோல்ட்' } },
-  custom: { name: { en: 'Custom', ta: 'நீங்களே மாற்றியது' } },
+  custom: { name: { en: 'Custom', ta: 'தனிப்பயன்' } },
 }
 
 const PRESETS: Record<PresetKind, Record<FixedTier, TierPreset>> = {

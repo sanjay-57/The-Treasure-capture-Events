@@ -3,7 +3,7 @@ import { TRAVEL_FREE_KM, TRAVEL_PER_KM, eventByKey, type DistrictKey, type Event
 import { districtCentre, roadKmFromStudio, type LatLng } from './geo'
 import {
   BUNDLES, CATALOGUE, CATALOGUE_BY_ID, DEFAULT_PRICES, SECTION_META,
-  bundlePrice, cartEntries, cartHours, coverageFor, droneMultiplier, packageBaseItems, presetName, presetSum, presetTarget, tierCart, withIncluded,
+  bundlePrice, cartEntries, cartHours, coverageFor, droneMultiplier, isMainItem, packageBaseItems, presetName, presetSum, presetTarget, tierCart, withIncluded,
   type BundleGroup, type Cart, type CatalogueId, type Coverage, type FixedTier, type PriceMap, type Section,
 } from './catalogue'
 
@@ -138,14 +138,19 @@ export function computeQuote(q: QuoteInput, prices: PriceMap = DEFAULT_PRICES): 
   }
 
   // Package saving: target − sum of the package's items, as long as the package is intact.
+  // It never takes more than the lines above it, so a gutted cart can't go below zero.
   const pkg = packageInfo(q.eventType, q.cart, prices)
   if (pkg && pkg.saving !== 0) {
-    lines.push({
-      section: 'crew', kind: 'saving',
-      label: { en: 'Package saving', ta: 'தொகுப்புச் சேமிப்பு' },
-      detail: { en: `${pkg.name.en} · ${inr(pkg.target)} for the set`, ta: `${pkg.name.ta} · தொகுப்பிற்கு ${inr(pkg.target)}` },
-      amount: pkg.saving,
-    })
+    const before = lines.reduce((s, l) => s + l.amount, 0)
+    const amount = Math.max(pkg.saving, -before)
+    if (amount !== 0) {
+      lines.push({
+        section: 'crew', kind: 'saving',
+        label: { en: 'Package saving', ta: 'தொகுப்புச் சேமிப்பு' },
+        detail: { en: `${pkg.name.en} · ${inr(pkg.target)} for the set`, ta: `${pkg.name.ta} · தொகுப்பிற்கு ${inr(pkg.target)}` },
+        amount,
+      })
+    }
   }
 
   const far = q.distanceKm > TRAVEL_FREE_KM
@@ -161,24 +166,56 @@ export function computeQuote(q: QuoteInput, prices: PriceMap = DEFAULT_PRICES): 
     })
   }
 
-  const subtotal = lines.reduce((s, l) => s + l.amount, 0)
+  return { ...totalUp(lines, q.adjustments ?? [], q.gstPct ?? 0), travel, far, coverage, package: pkg }
+}
 
-  let adjustments = 0
-  for (const a of q.adjustments ?? []) {
-    adjustments += a.amount
-    lines.push({ section: 'adjustment', label: { en: a.label, ta: a.label }, amount: a.amount })
+/** Lines that come from the cart and travel, i.e. everything but adjustments and tax. */
+const baseLines = (q: Quote) => q.lines.filter(l => l.section !== 'adjustment' && l.section !== 'tax')
+
+/**
+ * Adjustments, GST and section totals on top of the priced lines. A discount
+ * never takes the bill below zero: the one that would is capped, and says so.
+ */
+function totalUp(base: QuoteLine[], adjustments: Adjustment[], gstPct: number): Pick<Quote, 'lines' | 'sections' | 'subtotal' | 'adjustments' | 'tax' | 'total'> {
+  const lines = [...base]
+  const subtotal = Math.max(0, base.reduce((s, l) => s + l.amount, 0))
+
+  let adjusted = 0
+  for (const a of adjustments) {
+    const amount = Math.max(a.amount, -(subtotal + adjusted))
+    adjusted += amount
+    const capped = amount !== a.amount
+    lines.push({
+      section: 'adjustment', label: { en: a.label, ta: a.label }, amount,
+      detail: capped ? { en: `Capped at the bill amount (asked ${inr(Math.abs(a.amount))})`, ta: `பில் தொகைக்குள் வரம்பிடப்பட்டது (கேட்டது ${inr(Math.abs(a.amount))})` } : undefined,
+    })
   }
 
-  const gstPct = q.gstPct ?? 0
-  const tax = gstPct > 0 ? Math.round(((subtotal + adjustments) * gstPct) / 100) : 0
-  if (tax > 0) lines.push({ section: 'tax', label: { en: `GST ${gstPct}%`, ta: `GST ${gstPct}%` }, amount: tax })
+  const pct = Math.max(0, gstPct)
+  const tax = pct > 0 ? Math.round(((subtotal + adjusted) * pct) / 100) : 0
+  if (tax > 0) lines.push({ section: 'tax', label: { en: `GST ${pct}%`, ta: `GST ${pct}%` }, amount: tax })
 
   const sections: SectionTotal[] = SECTION_ORDER.map(key => {
     const own = lines.filter(l => l.section === key)
     return { key, name: sectionName(key), amount: own.reduce((s, l) => s + l.amount, 0), lines: own }
   }).filter(s => s.lines.length > 0)
 
-  return { lines, sections, subtotal, adjustments, tax, total: subtotal + adjustments + tax, travel, far, coverage, package: pkg }
+  return { lines, sections, subtotal, adjustments: adjusted, tax, total: subtotal + adjusted + tax }
+}
+
+/**
+ * The same quote with new adjustments and GST, keeping the frozen item and
+ * travel prices. Discounts and GST changes use this; only "Save & re-quote"
+ * prices the cart again at today's catalogue.
+ */
+export function retotal(q: Quote, adjustments: Adjustment[], gstPct: number): Quote {
+  return { ...q, ...totalUp(baseLines(q), adjustments, gstPct) }
+}
+
+/** CGST + SGST halves of the GST (intra-state, Tamil Nadu). The SGST half takes the odd rupee. */
+export function gstSplit(tax: number, pct: number): { cgst: number; sgst: number; half: number } {
+  const cgst = Math.floor(tax / 2)
+  return { cgst, sgst: tax - cgst, half: pct / 2 }
 }
 
 /**
@@ -197,6 +234,8 @@ export function packageInfo(eventType: EventKey, cart: Cart, prices: PriceMap = 
   const base = withIncluded(packageBaseItems(spec, cart.tier, variant))
   const removed = (Object.keys(base) as CatalogueId[]).filter(id => CATALOGUE_BY_ID[id].unit !== 'included' && (base[id] ?? 0) > 0 && (cart.items[id] ?? 0) === 0)
   const added = (Object.keys(cart.items) as CatalogueId[]).filter(id => CATALOGUE_BY_ID[id].unit !== 'included' && (cart.items[id] ?? 0) > 0 && (base[id] ?? 0) === 0)
+  // Without one of its main items the package is gone, and so is its saving.
+  if (removed.some(id => isMainItem(cart, id))) return undefined
   const saving = target - presetSum(spec, cart.tier, prices, variant)
   const name = presetName(spec, cart.tier)
   // "Package 2" already says it; "Gold" needs the word after it.

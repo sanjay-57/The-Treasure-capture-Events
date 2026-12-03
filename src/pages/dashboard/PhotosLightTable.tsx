@@ -21,7 +21,7 @@ const copy = {
   eyebrow: { en: 'Light table', ta: 'ஒளி மேசை' },
   lead: {
     en: 'One frame at a time. Keep the ones that make you feel something, pass on the rest — you can always undo or come back.',
-    ta: 'ஒவ்வொரு படமாக. மனதைத் தொடுவதைச் சேர்த்து, மற்றவற்றைத் தவிர்க்கவும் — எப்போதும் செயல்தவிர்க்கலாம், திரும்ப வரலாம்.',
+    ta: 'ஒவ்வொரு படமாகப் பாருங்கள். பிடித்ததைச் சேருங்கள், மற்றதைத் தவிருங்கள்.',
   },
   chapters: { en: 'Gallery chapters', ta: 'கேலரி அத்தியாயங்கள்' },
   chapter: { en: 'Chapter', ta: 'அத்தியாயம்' },
@@ -34,7 +34,7 @@ const copy = {
   prev: { en: 'Previous photo', ta: 'முந்தைய படம்' },
   next: { en: 'Next photo', ta: 'அடுத்த படம்' },
   keys: { en: 'K keep · X pass · ← → browse · Z undo', ta: 'K சேர் · X தவிர் · ← → உலாவ · Z செயல்தவிர்' },
-  swipe: { en: 'Swipe right to keep, left to pass', ta: 'சேர்க்க வலப்புறம், தவிர்க்க இடப்புறம் இழுக்கவும்' },
+  swipe: { en: 'Swipe right to keep, left to pass', ta: 'வலம்: சேர் · இடம்: தவிர்' },
   filmstrip: { en: 'Frames in this chapter', ta: 'இந்த அத்தியாயத்தின் படங்கள்' },
   album: { en: 'Your album', ta: 'உங்கள் ஆல்பம்' },
   reviewed: { en: 'reviewed', ta: 'பார்த்தவை' },
@@ -43,14 +43,14 @@ const copy = {
   remove: { en: 'Remove from album', ta: 'ஆல்பத்திலிருந்து நீக்கு' },
   show: { en: 'Show', ta: 'காட்டு' },
   submit: { en: 'Submit selection', ta: 'தேர்வைச் சமர்ப்பி' },
-  chapterDone: { en: 'Chapter reviewed', ta: 'அத்தியாயம் பார்த்து முடிந்தது' },
-  keptHere: { en: 'kept from this chapter', ta: 'இந்த அத்தியாயத்திலிருந்து சேர்த்தவை' },
-  allDone: { en: 'Every frame reviewed', ta: 'எல்லாப் படங்களும் பார்த்து முடிந்தது' },
-  allDoneBody: { en: 'Happy with your picks? Send them to our album designers.', ta: 'தேர்வுகள் திருப்தியா? எங்கள் ஆல்ப வடிவமைப்பாளர்களுக்கு அனுப்புங்கள்.' },
+  chapterDone: { en: 'Chapter reviewed', ta: 'அத்தியாயம் முடிந்தது' },
+  keptHere: { en: 'kept from this chapter', ta: 'சேர்த்தவை' },
+  allDone: { en: 'Every frame reviewed', ta: 'எல்லாம் பார்த்தாயிற்று' },
+  allDoneBody: { en: 'Happy with your picks? Send them to our album designers.', ta: 'திருப்தியா? வடிவமைப்பாளர்களுக்கு அனுப்புங்கள்.' },
   continueWith: { en: 'Continue with', ta: 'தொடர்க:' },
   startOver: { en: 'Review again', ta: 'மீண்டும் பார்' },
   quotaToast: { en: 'You’ve reached the album quota', ta: 'ஆல்ப வரம்பை அடைந்துவிட்டீர்கள்' },
-  onlyIds: { en: 'Only your list of selected file names is saved.', ta: 'தேர்ந்த கோப்புப் பெயர்களின் பட்டியல் மட்டுமே சேமிக்கப்படும்.' },
+  onlyIds: { en: 'Only your list of selected file names is saved.', ta: 'தேர்ந்த கோப்புப் பெயர்கள் மட்டுமே சேமிக்கப்படும்.' },
 }
 
 type Decision = 'keep' | 'pass'
@@ -190,7 +190,7 @@ export function LightTable({ order }: { order: Order }) {
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-10">
           <div className="flex items-center gap-4">
             <span className="h-16 w-16 shrink-0 rounded-full bg-white p-1 shadow-soft ring-1 ring-ruby/25 md:h-20 md:w-20">
-              <Img k={cover.dp} w={200} ratio={1} sizes="80px" className="h-full w-full rounded-full" />
+              {cover.dpUrl ? <Img src={cover.dpUrl} className="h-full w-full rounded-full" /> : <Img k={cover.dp} w={200} ratio={1} sizes="80px" className="h-full w-full rounded-full" />}
             </span>
             <div className="min-w-0">
               <p className="t-label text-ruby">
@@ -221,7 +221,7 @@ export function LightTable({ order }: { order: Order }) {
                   type="button"
                   onClick={() => openChapter(c.key)}
                   aria-current={on ? 'page' : undefined}
-                  className={`relative flex min-w-[132px] shrink-0 flex-col gap-2 rounded-2xl px-3.5 py-3 text-left transition-colors cursor-pointer ${on ? 'bg-white/[0.08]' : 'hover:bg-white/[0.04]'}`}
+                  className={`relative flex min-w-[132px] shrink-0 flex-col gap-2 whitespace-nowrap rounded-2xl px-3.5 py-3 text-left transition-colors cursor-pointer ${on ? 'bg-white/[0.08]' : 'hover:bg-white/[0.04]'}`}
                 >
                   <span className="flex items-baseline gap-2">
                     <span className="font-display text-[12px] italic text-ruby-bright">{pad2(i + 1)}</span>
@@ -259,7 +259,7 @@ export function LightTable({ order }: { order: Order }) {
                   type="button"
                   onClick={undo}
                   disabled={!history.length}
-                  className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-white/15 px-4 text-white/80 md:h-9 md:px-3.5 transition hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer disabled:cursor-default"
+                  className="flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 px-4 text-white/80 md:h-9 md:px-3.5 transition hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer disabled:cursor-default"
                 >
                   <Icon name="refresh" size={14} className="-scale-x-100" />
                   {t.undo}
@@ -280,7 +280,7 @@ export function LightTable({ order }: { order: Order }) {
                       <span className="flex h-16 w-16 items-center justify-center rounded-full bg-ruby text-white shadow-ruby">
                         <Icon name="check" size={26} strokeWidth={2.2} />
                       </span>
-                      <h3 className="mt-6 font-display text-[30px] font-medium leading-tight">{pendingCat ? t.chapterDone : t.allDone}</h3>
+                      <h3 className={`mt-6 font-display font-medium leading-tight ${lang === 'ta' ? 'text-[23px]' : 'text-[30px]'}`}>{pendingCat ? t.chapterDone : t.allDone}</h3>
                       <p className="mt-2 text-[14px] text-white/60">
                         <span className="font-semibold text-ruby-bright tabular-nums">{catKept}</span> {t.of} {catIds.length} {t.keptHere}
                       </p>
@@ -312,21 +312,20 @@ export function LightTable({ order }: { order: Order }) {
                   whileTap={{ scale: 0.92 }}
                   onClick={() => decide('pass')}
                   disabled={!id}
-                  className="flex h-14 items-center gap-2 rounded-full border border-white/15 px-6 text-[14px] font-semibold text-white/85 transition-colors hover:border-white/40 hover:bg-white/10 disabled:opacity-30 cursor-pointer disabled:cursor-default md:h-16 md:px-7"
+                  className="flex h-14 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 px-6 text-[14px] font-semibold text-white/85 transition-colors hover:border-white/40 hover:bg-white/10 disabled:opacity-30 cursor-pointer disabled:cursor-default md:h-16 md:px-7"
                 >
                   <Icon name="x" size={19} strokeWidth={2} />
                   {t.pass}
                 </motion.button>
-                <motion.button
+                <button
                   type="button"
-                  whileTap={{ scale: 0.92 }}
                   onClick={() => decide('keep')}
                   disabled={!id}
-                  className="flex h-14 items-center gap-2 rounded-full bg-ruby px-7 text-[14px] font-semibold text-white shadow-ruby transition-colors hover:bg-ruby-bright disabled:opacity-30 cursor-pointer disabled:cursor-default md:h-16 md:px-8"
+                  className="flex h-14 items-center gap-2 whitespace-nowrap rounded-md btn-ruby px-7 text-[14px] font-semibold transition-colors duration-200 active:translate-y-px disabled:opacity-30 cursor-pointer disabled:cursor-default md:h-16 md:px-8"
                 >
                   <Icon name="heart" size={19} className="fill-white" />
                   {id && selected.has(id) ? t.kept : t.keep}
-                </motion.button>
+                </button>
                 <RoundButton icon="chevronRight" label={t.next} onClick={() => browse(1)} disabled={!id} />
               </div>
               <p className="mt-3 text-center text-[12px] text-white/35">
@@ -485,7 +484,7 @@ function StageCard({ id, dir, kept, onDecide }: { id: ImgKey; dir: number; kept:
         <img src={photoUrl(id, 1400)} alt={IMG[id].alt} draggable={false} className="pointer-events-none h-full w-full select-none object-cover" />
         <Watermark size="md" />
         {kept && (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-ruby px-2.5 py-1 text-[11px] font-semibold text-white shadow-ruby">
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-ruby px-2.5 py-1 text-[11px] font-semibold text-white shadow-ruby">
             <Icon name="heart" size={11} className="fill-white" />
             {t.inAlbum}
           </span>

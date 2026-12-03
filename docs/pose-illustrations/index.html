@@ -1,0 +1,1258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pose Guide Illustrations</title>
+<style>
+  :root { --bg:#f6f1e7; --card:#fffdf8; --ink:#221a16; --muted:#6f625a; --line:#e4d9c8; --accent:#b3123a; --chip:#efe6d6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171210; --card:#211a17; --ink:#f3e9dc; --muted:#a8998c; --line:#382d27; --accent:#ef6f8a; --chip:#2b221e; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 120px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", "Noto Sans Tamil", sans-serif; }
+  body:not(.ta) [lang="ta"], body.ta [lang="en"] { display: none; }
+  header.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; }
+  .bar h1 { margin: 0 auto 0 0; font-size: 20px; line-height: 1.2; }
+  .toggle { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+  .toggle button { height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .toggle button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  nav.groups { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 12px; scrollbar-width: none; }
+  nav.groups a { flex: none; padding: 6px 12px; border-radius: 999px; background: var(--chip); color: var(--ink); font-size: 14px; text-decoration: none; }
+  nav.groups a:hover { background: var(--line); }
+  .lede { margin: 24px 0 8px; max-width: 70ch; color: var(--muted); }
+  section { margin: 36px 0; }
+  h2 { margin: 0 0 16px; font-size: 22px; }
+  .count { font-size: 14px; font-weight: 500; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px; }
+  .card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+  .frame { position: relative; aspect-ratio: 3 / 4; background: var(--line); }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .frame .old { opacity: 0; transition: opacity .2s ease; }
+  body.show-old .frame .old { opacity: 1; }
+  .body { padding: 14px 16px 16px; }
+  h3 { margin: 0; font-size: 17px; line-height: 1.3; }
+  .tag { display: inline-block; margin: 6px 0 0; padding: 2px 8px; border-radius: 6px; background: var(--chip); color: var(--muted); font-size: 12px; }
+  .steps { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .steps li { font-size: 14.5px; line-height: 1.5; }
+  .steps b { display: block; font-size: 12px; font-weight: 650; letter-spacing: .02em; color: var(--accent); }
+  .props { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+  .props b { color: var(--ink); font-weight: 600; }
+  .credit { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .credit a { color: inherit; }
+  .near { padding: 1px 6px; border-radius: 4px; background: var(--chip); font-weight: 600; }
+  footer { margin: 48px 0 64px; font-size: 13px; color: var(--muted); max-width: 75ch; }
+  @media (prefers-reduced-motion: reduce) { .frame .old { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <h1><span lang="en">Pose guide</span><span lang="ta">போஸ் வழிகாட்டி</span></h1>
+      <div class="toggle" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="ta" aria-pressed="false">தமிழ்</button>
+      </div>
+      <div class="toggle" role="group" aria-label="Which picture to show">
+        <button type="button" data-view="new" aria-pressed="true">Illustration</button>
+        <button type="button" data-view="old" aria-pressed="false">Old card</button>
+      </div>
+    </div>
+    <nav class="groups" aria-label="Events"><a href="#g-wed"><span lang="en">Wedding</span><span lang="ta">திருமணம்</span></a><a href="#g-eng"><span lang="en">Engagement</span><span lang="ta">நிச்சயதார்த்தம்</span></a><a href="#g-rec"><span lang="en">Reception</span><span lang="ta">வரவேற்பு</span></a><a href="#g-pre"><span lang="en">Pre-wedding</span><span lang="ta">திருமணத்திற்கு முன்</span></a><a href="#g-pub"><span lang="en">Puberty ceremony</span><span lang="ta">மஞ்சள் நீராட்டு விழா</span></a><a href="#g-ear"><span lang="en">Ear piercing</span><span lang="ta">காது குத்து</span></a><a href="#g-nam"><span lang="en">Naming ceremony</span><span lang="ta">பெயர் சூட்டு விழா</span></a><a href="#g-bs"><span lang="en">Baby shower</span><span lang="ta">வளைகாப்பு</span></a><a href="#g-baby"><span lang="en">Baby shoot</span><span lang="ta">குழந்தை புகைப்படம்</span></a><a href="#g-bday"><span lang="en">Birthday</span><span lang="ta">பிறந்தநாள்</span></a><a href="#g-out"><span lang="en">Outdoor</span><span lang="ta">வெளிப்புறம்</span></a><a href="#g-model"><span lang="en">Model shoot</span><span lang="ta">மாடல் புகைப்படம்</span></a><a href="#g-corp"><span lang="en">Corporate</span><span lang="ta">நிறுவன நிகழ்வு</span></a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <p class="lede"><span lang="en">113 poses, each drawn from a real reference photo so heads and hands keep true proportions. The steps under each picture are what the client reads.</span><span lang="ta">113 போஸ்கள். ஒவ்வொரு படத்தின் கீழும் உள்ள வழிமுறைகளை வாடிக்கையாளர் படிப்பார்.</span></p>
+<section id="g-wed">
+  <h2><span lang="en">Wedding</span><span lang="ta">திருமணம்</span> <span class="count">30</span></h2>
+  <div class="grid"><article class="card" id="wed-first-look">
+  <div class="frame"><img src="sketch/wed-first-look.jpg" alt="The first look" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-first-look.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">The first look</span><span lang="ta">முதல் பார்வை</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Stand facing away, hands relaxed. Turn slowly only when she taps your shoulder.</span><span lang="ta">திரும்பி நில்லுங்கள். அவள் தோளைத் தொட்டதும் மெதுவாகத் திரும்புங்கள்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Walk up softly behind him and rest your hand on his shoulder.</span><span lang="ta">மெதுவாகப் பின்னால் வந்து அவன் தோளில் கை வையுங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/woman-touching-chest-of-man-BOhDR9n4u2s">Nathan Dumlao</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-forehead">
+  <div class="frame"><img src="sketch/wed-forehead.jpg" alt="Forehead kiss" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-forehead.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Forehead kiss</span><span lang="ta">நெற்றி முத்தம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Cup her face gently in both hands and kiss her forehead.</span><span lang="ta">அவள் முகத்தை இரு கைகளால் மென்மையாகப் பிடித்து நெற்றியில் முத்தமிடுங்கள்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Close your eyes and rest your hands on his chest.</span><span lang="ta">கண்களை மூடி, கைகளை அவன் மார்பில் வையுங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/man-kissing-womans-forehead-YLkBly2HVHY">Nathan McBride</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-walk">
+  <div class="frame"><img src="sketch/wed-walk.jpg" alt="Hand in hand" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-walk.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Hand in hand</span><span lang="ta">கைகோர்த்து நடை</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Walk slowly, fingers linked. Take small steps so the camera can follow.</span><span lang="ta">விரல்களைக் கோர்த்து மெதுவாக நடங்கள். கேமரா பின்தொடர சிறிய அடிகள் வையுங்கள்.</span></li><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Look at her, not at the lens.</span><span lang="ta">லென்ஸைப் பார்க்காமல் அவளைப் பாருங்கள்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Lift the pleats a little with your free hand.</span><span lang="ta">மற்ற கையால் கொசுவத்தைச் சற்றுத் தூக்குங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-bride-and-groom-walking-down-a-path-2oQy4GAGxbk">iKshana Productions</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-backhug">
+  <div class="frame"><img src="sketch/wed-backhug.jpg" alt="The back hug" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-backhug.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">The back hug</span><span lang="ta">பின்னால் இருந்து அணைப்பு</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Stand behind her, wrap your arms around her waist, chin near her shoulder.</span><span lang="ta">அவள் பின்னால் நின்று இடுப்பைச் சுற்றி அணைத்து, தாடையை அவள் தோளருகே வையுங்கள்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Rest your hands over his and lean back into him.</span><span lang="ta">உங்கள் கைகளை அவன் கைகள் மேல் வைத்து அவன் மீது சாய்ந்து கொள்ளுங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/couple-embraces-under-floral-decorations-at-their-wedding-FxZ0eUtXWJo">iKshana Productions</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-royal">
+  <div class="frame"><img src="sketch/wed-royal.jpg" alt="Royal portrait" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-royal.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Royal portrait</span><span lang="ta">ராஜ கம்பீரம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Sit tall, hands folded in your lap, pallu spread over the knee.</span><span lang="ta">நிமிர்ந்து அமருங்கள், கைகள் மடியில், முந்தானை முழங்கால் மேல் விரிந்திருக்கட்டும்.</span></li><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Stand at her side, one hand on the chair back, chin up.</span><span lang="ta">அவள் அருகே நின்று ஒரு கையை நாற்காலியின் பின்புறம் வையுங்கள், தலை நிமிர்ந்து.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">A carved chair</span><span lang="ta">செதுக்கிய நாற்காலி</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-man-and-woman-in-traditional-indian-attire-shqK5G-J-Ac">ARTO SURAJ</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-family">
+  <div class="frame"><img src="sketch/wed-family.jpg" alt="Family portrait" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-family.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Family portrait</span><span lang="ta">குடும்பப் படம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the family</span><span lang="ta">குடும்பத்தினருக்கு</span></b> <span lang="en">Stand close, shoulders angled in towards the centre.</span><span lang="ta">நெருக்கமாக நின்று, தோள்களை நடுவை நோக்கித் திருப்புங்கள்.</span></li><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Stay in the centre; parents on either side.</span><span lang="ta">நீங்கள் நடுவில்; பெற்றோர் இருபுறமும்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-family-in-traditional-indian-attire-poses-for-a-photo-h5dRn5PVmOo">Tanmay Abhay Mahajan</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-bride-shoulder">
+  <div class="frame"><img src="sketch/wed-bride-shoulder.jpg" alt="Over the shoulder" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-bride-shoulder.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Over the shoulder</span><span lang="ta">தோள் வழிப் பார்வை</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Turn your back to the camera, then look back over your shoulder. Let the pallu fall freely.</span><span lang="ta">கேமராவுக்கு முதுகைக் காட்டி, தோள் வழியாகத் திரும்பிப் பாருங்கள். முந்தானை சுதந்திரமாகத் தொங்கட்டும்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/woman-in-red-bridal-outfit-ohENjR9w0bk">Alok Verma</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-groom-solo">
+  <div class="frame"><img src="sketch/wed-groom-solo.jpg" alt="The groom, ready" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-groom-solo.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">The groom, ready</span><span lang="ta">தயாரான மணமகன்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Adjust your collar or angavastram, eyes down, a half smile.</span><span lang="ta">காலரையோ அங்கவஸ்திரத்தையோ சரிசெய்யுங்கள், கண்கள் கீழே, சிறு புன்னகை.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/groom-in-traditional-indian-wedding-attire-mab4JkLEe80">Royal Photography</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-bride-entry">
+  <div class="frame"><img src="sketch/wed-bride-entry.jpg" alt="The bride’s entry" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-bride-entry.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">The bride’s entry</span><span lang="ta">மணமகளின் வருகை</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Walk in slowly under the flower canopy, eyes down, then look up and smile at the stage.</span><span lang="ta">பூப்பந்தலின் கீழ் மெதுவாக நடந்து வாருங்கள்; கண்கள் கீழே, பிறகு மேடையைப் பார்த்துப் புன்னகையுங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Flower canopy (phoolon ki chadar)</span><span lang="ta">பூப்பந்தல் துணி</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/guests-joyfully-escorting-a-bride-at-an-event-CRMYghwy1M0">iKshana Productions</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-foreheads">
+  <div class="frame"><img src="sketch/wed-foreheads.jpg" alt="Foreheads together" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-foreheads.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Foreheads together</span><span lang="ta">நெற்றியோடு நெற்றி</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Face each other, touch foreheads and close your eyes. Hold both hands low between you.</span><span lang="ta">ஒருவரை ஒருவர் பார்த்து நெற்றிகளைத் தொட்டு கண்களை மூடுங்கள். இரு கைகளையும் கீழே கோர்த்துக் கொள்ளுங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-bride-and-groom-in-traditional-indian-wedding-attire-OzyvCE9a60M">Sabesh Photography LTD</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-thaali">
+  <div class="frame"><img src="sketch/wed-thaali.jpg" alt="Tying the thaali" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-thaali.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Tying the thaali</span><span lang="ta">தாலி கட்டும் தருணம்</span></h3>
+    <p class="tag"><span lang="en">Hindu rituals</span><span lang="ta">இந்து சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Sit facing the camera, head slightly bowed, palms joined.</span><span lang="ta">கேமராவை நோக்கி அமர்ந்து, தலை சற்றுக் குனிந்து, கைகளைக் கூப்புங்கள்.</span></li><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Stand behind her and tie the knot with elbows wide so the thaali stays visible.</span><span lang="ta">அவள் பின்னால் நின்று முழங்கைகளை அகலமாக வைத்து முடிச்சிடுங்கள், தாலி தெரிய வேண்டும்.</span></li><li><b><span lang="en">For the elders</span><span lang="ta">பெரியவர்களுக்கு</span></b> <span lang="en">Hold the thaali plate close; keep flowers ready to shower.</span><span lang="ta">தாலித் தட்டை அருகில் பிடித்து, பூக்களைத் தூவத் தயாராக இருங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Thaali on a plate, flowers, akshathai</span><span lang="ta">தட்டில் தாலி, பூ, அட்சதை</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/indian-wedding-ceremony-with-bride-and-groom-performing-ritual-V_EtOVQC7pM">AJOY DAS</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-maalai">
+  <div class="frame"><img src="sketch/wed-maalai.jpg" alt="Garland exchange" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-maalai.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Garland exchange</span><span lang="ta">மாலை மாற்றல்</span></h3>
+    <p class="tag"><span lang="en">Hindu rituals</span><span lang="ta">இந்து சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Face each other and lift the garland high, as if about to place it.</span><span lang="ta">ஒருவரை ஒருவர் பார்த்து, மாலையைப் போடப் போவது போல் உயரத் தூக்குங்கள்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Rise slightly on your toes and smile at him.</span><span lang="ta">கால் விரல்களில் சற்று உயர்ந்து அவனைப் பார்த்துச் சிரியுங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Two garlands</span><span lang="ta">இரண்டு மாலைகள்</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/newlyweds-exchanging-garlands-at-a-wedding-ceremony-n2E7SAb1wrQ">Royal Photography</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-agni">
+  <div class="frame"><img src="sketch/wed-agni.jpg" alt="Walking around the fire" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-agni.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Walking around the fire</span><span lang="ta">அக்னி வலம்</span></h3>
+    <p class="tag"><span lang="en">Hindu rituals</span><span lang="ta">இந்து சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Lead the way, holding her little finger.</span><span lang="ta">அவள் சுண்டு விரலைப் பிடித்தபடி முன்னால் செல்லுங்கள்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Follow half a step behind, eyes on the fire.</span><span lang="ta">அரை அடி பின்னால், கண்கள் அக்னியின் மீது.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Homam kundam</span><span lang="ta">ஹோம குண்டம்</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/wedding-ceremony-under-floral-canopy-7O422yG_b80">AMISH THAKKAR</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-metti">
+  <div class="frame"><img src="sketch/wed-metti.jpg" alt="Slipping on the metti" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-metti.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Slipping on the metti</span><span lang="ta">மெட்டி அணிவித்தல்</span></h3>
+    <p class="tag"><span lang="en">Hindu rituals</span><span lang="ta">இந்து சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Kneel on one knee and slip the metti onto her toe.</span><span lang="ta">ஒரு முழங்காலில் அமர்ந்து அவள் கால் விரலில் மெட்டி அணிவியுங்கள்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Sit on a low stool, one hand on his shoulder, looking down at him.</span><span lang="ta">தாழ்வான மனையில் அமர்ந்து, ஒரு கையை அவன் தோளில் வைத்து அவனைப் பாருங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Metti, a low manai</span><span lang="ta">மெட்டி, மனை</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-man-kneeling-down-next-to-a-woman-frD3FubUb2A">Ratul Pal</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-kanyadaanam">
+  <div class="frame"><img src="sketch/wed-kanyadaanam.jpg" alt="Kanyadaanam" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-kanyadaanam.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Kanyadaanam</span><span lang="ta">கன்னிகாதானம்</span></h3>
+    <p class="tag"><span lang="en">Hindu rituals</span><span lang="ta">இந்து சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Father places her hand into the groom’s open palm; mother rests her hand on top.</span><span lang="ta">தந்தை மகளின் கையை மணமகனின் உள்ளங்கையில் வைக்க, தாய் மேலே கை வைக்கட்டும்.</span></li><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Look at your joined hands, not the camera.</span><span lang="ta">கேமராவைப் பார்க்காமல் இணைந்த கைகளைப் பாருங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Coconut, betel leaves, water</span><span lang="ta">தேங்காய், வெற்றிலை, நீர்</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-couple-of-people-that-are-holding-hands-lvZN2e4LPvg">Awesome Sauce Creative</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-oonjal">
+  <div class="frame"><img src="sketch/wed-oonjal.jpg" alt="On the oonjal" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-oonjal.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">On the oonjal</span><span lang="ta">ஊஞ்சல்</span></h3>
+    <p class="tag"><span lang="en">Hindu rituals</span><span lang="ta">இந்து சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Sit side by side on the swing, fingers linked on your laps.</span><span lang="ta">ஊஞ்சலில் அருகருகே அமர்ந்து மடியில் விரல்களைக் கோர்த்துக் கொள்ளுங்கள்.</span></li><li><b><span lang="en">For the elders</span><span lang="ta">பெரியவர்களுக்கு</span></b> <span lang="en">Rock the swing gently and circle the coloured rice balls.</span><span lang="ta">ஊஞ்சலை மெதுவாக ஆட்டி, வண்ணச் சோற்று உருண்டைகளைச் சுற்றுங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Decorated swing, rice balls</span><span lang="ta">அலங்கார ஊஞ்சல், சோற்று உருண்டைகள்</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-man-and-a-woman-sitting-next-to-each-other-l6BafhpDlZM">Zohair Mirza</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-akshathai">
+  <div class="frame"><img src="sketch/wed-akshathai.jpg" alt="Elders’ blessing" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-akshathai.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Elders’ blessing</span><span lang="ta">பெரியோர் ஆசி</span></h3>
+    <p class="tag"><span lang="en">Hindu rituals</span><span lang="ta">இந்து சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Sit cross-legged, palms joined, heads slightly bowed.</span><span lang="ta">சம்மணமிட்டு அமர்ந்து, கைகூப்பி, தலை சற்றுக் குனிந்து.</span></li><li><b><span lang="en">For the elders</span><span lang="ta">பெரியவர்களுக்கு</span></b> <span lang="en">Stand behind and shower akshathai over both heads.</span><span lang="ta">பின்னால் நின்று இருவர் தலையிலும் அட்சதை தூவுங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Akshathai (turmeric rice)</span><span lang="ta">அட்சதை</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/couple-showered-with-flower-petals-during-traditional-indian-wedding-ceremony-v5sG5-zYthE">Sabesh Photography LTD</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-aisle">
+  <div class="frame"><img src="sketch/wed-aisle.jpg" alt="Down the aisle" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-aisle.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Down the aisle</span><span lang="ta">நடைபாதையில்</span></h3>
+    <p class="tag"><span lang="en">Christian rituals</span><span lang="ta">கிறிஸ்தவ சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Hold your father’s arm, bouquet low at your waist.</span><span lang="ta">தந்தையின் கையைப் பிடித்து, பூங்கொத்தை இடுப்பளவில் வையுங்கள்.</span></li><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Walk on her side, looking ahead, slow and steady.</span><span lang="ta">அவள் அருகே, முன்னோக்கிப் பார்த்து, நிதானமாக நடங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Bouquet</span><span lang="ta">பூங்கொத்து</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/bride-walking-down-church-aisle-with-parents-GO7jREHwk7Q">Alexander Mass</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-vows">
+  <div class="frame"><img src="sketch/wed-vows.jpg" alt="Saying the vows" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-vows.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Saying the vows</span><span lang="ta">திருமண உறுதிமொழி</span></h3>
+    <p class="tag"><span lang="en">Christian rituals</span><span lang="ta">கிறிஸ்தவ சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Face each other and hold both hands at waist height.</span><span lang="ta">ஒருவரை ஒருவர் பார்த்து இரு கைகளையும் இடுப்பளவில் பிடித்துக் கொள்ளுங்கள்.</span></li><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Look into her eyes as you speak.</span><span lang="ta">பேசும்போது அவள் கண்களைப் பாருங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-bride-and-groom-holding-hands-during-a-wedding-ceremony-Z0fgBwYbG2I">Colynary Media</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-ring">
+  <div class="frame"><img src="sketch/wed-ring.jpg" alt="The ring" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-ring.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">The ring</span><span lang="ta">மோதிரம் அணிவித்தல்</span></h3>
+    <p class="tag"><span lang="en">Christian rituals</span><span lang="ta">கிறிஸ்தவ சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Hold her hand from below and slide the ring on slowly.</span><span lang="ta">அவள் கையைக் கீழிருந்து பிடித்து மெதுவாக மோதிரம் அணிவியுங்கள்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Keep the hand relaxed, fingers slightly apart.</span><span lang="ta">கையைத் தளர்வாக, விரல்கள் சற்று விலகி இருக்கட்டும்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Rings</span><span lang="ta">மோதிரங்கள்</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/groom-putting-ring-on-his-bride-7NO4GHOb9k0">Felipe Bustillo</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-veil">
+  <div class="frame"><img src="sketch/wed-veil.jpg" alt="Lifting the veil" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-veil.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Lifting the veil</span><span lang="ta">முக்காடு விலக்குதல்</span></h3>
+    <p class="tag"><span lang="en">Christian rituals</span><span lang="ta">கிறிஸ்தவ சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Lift the veil with both hands, slowly, then pause.</span><span lang="ta">இரு கைகளாலும் முக்காட்டை மெதுவாகத் தூக்கி, ஒரு கணம் நில்லுங்கள்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Chin slightly up, eyes on him.</span><span lang="ta">தாடை சற்று மேலே, கண்கள் அவன் மீது.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/woman-in-white-wedding-dress-holding-white-veil-J4JjsFJKhpI">Vino Li</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-church-steps">
+  <div class="frame"><img src="sketch/wed-church-steps.jpg" alt="Petals on the steps" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-church-steps.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Petals on the steps</span><span lang="ta">படிகளில் மலர் மழை</span></h3>
+    <p class="tag"><span lang="en">Christian rituals</span><span lang="ta">கிறிஸ்தவ சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Stand two steps up and raise your joined hands with the bouquet.</span><span lang="ta">இரண்டு படிகள் மேலே நின்று, பூங்கொத்துடன் இணைந்த கைகளை உயர்த்துங்கள்.</span></li><li><b><span lang="en">For the group</span><span lang="ta">குழுவினருக்கு</span></b> <span lang="en">Throw petals together on the count of three.</span><span lang="ta">மூன்று எண்ணியதும் ஒன்றாக மலர் தூவுங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Petals for guests</span><span lang="ta">விருந்தினருக்கு மலர் இதழ்கள்</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-bride-and-groom-walking-down-the-aisle-SrWVeL5DyNM">Josh Applegate</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-nikah">
+  <div class="frame"><img src="sketch/wed-nikah.jpg" alt="Signing the nikahnama" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-nikah.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Signing the nikahnama</span><span lang="ta">நிக்காஹ்நாமா கையெழுத்து</span></h3>
+    <p class="tag"><span lang="en">Muslim rituals</span><span lang="ta">இஸ்லாமிய சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Sit with the dupatta over your head, pen resting on the papers.</span><span lang="ta">துப்பட்டாவைத் தலையில் போட்டு அமர்ந்து, பேனாவைத் தாளின் மேல் வையுங்கள்.</span></li><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Mother stands behind, a hand on her shoulder.</span><span lang="ta">தாய் பின்னால் நின்று அவள் தோளில் கை வைக்கட்டும்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Nikahnama, pen</span><span lang="ta">நிக்காஹ்நாமா, பேனா</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/newlyweds-holding-marriage-books-in-traditional-attire-9Lq0zlOu_dw">Rizky Motion</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-aarsi">
+  <div class="frame"><img src="sketch/wed-aarsi.jpg" alt="Aarsi mushaf" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-aarsi.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Aarsi mushaf</span><span lang="ta">ஆர்சி முஷஃப்</span></h3>
+    <p class="tag"><span lang="en">Muslim rituals</span><span lang="ta">இஸ்லாமிய சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Sit close under the dupatta canopy and look at each other in the mirror.</span><span lang="ta">துப்பட்டா விதானத்தின் கீழ் நெருக்கமாக அமர்ந்து கண்ணாடியில் ஒருவரை ஒருவர் பாருங்கள்.</span></li><li><b><span lang="en">For the group</span><span lang="ta">குழுவினருக்கு</span></b> <span lang="en">Hold the dupatta high over both heads.</span><span lang="ta">துப்பட்டாவை இருவர் தலைக்கு மேலே உயர்த்திப் பிடியுங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Hand mirror, a long dupatta</span><span lang="ta">கைக்கண்ணாடி, நீண்ட துப்பட்டா</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-man-and-woman-sitting-on-a-couch-in-front-of-a-mirror-vFXkTZhI9Yg">Sabesh Photography LTD</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-dua">
+  <div class="frame"><img src="sketch/wed-dua.jpg" alt="Dua together" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-dua.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Dua together</span><span lang="ta">சேர்ந்து துஆ</span></h3>
+    <p class="tag"><span lang="en">Muslim rituals</span><span lang="ta">இஸ்லாமிய சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Sit side by side, palms raised and open, eyes lowered.</span><span lang="ta">அருகருகே அமர்ந்து, உள்ளங்கைகளை உயர்த்தித் திறந்து, கண்களைத் தாழ்த்துங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/human-hands-held-with-open-palms-olmY3NkTY_M">Andrew Moca</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-mehndi">
+  <div class="frame"><img src="sketch/wed-mehndi.jpg" alt="Mehndi hands" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-mehndi.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Mehndi hands</span><span lang="ta">மெஹந்தி கைகள்</span></h3>
+    <p class="tag"><span lang="en">Muslim rituals</span><span lang="ta">இஸ்லாமிய சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Hold both palms open at chin height and gaze down at your mehndi.</span><span lang="ta">இரு உள்ளங்கைகளையும் தாடையளவில் திறந்து, மெஹந்தியைப் பாருங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-woman-with-henna-on-her-hands-ZPCuuUn1zPc">Faama Rajpoot</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-rukhsati">
+  <div class="frame"><img src="sketch/wed-rukhsati.jpg" alt="Farewell embrace" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-rukhsati.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Farewell embrace</span><span lang="ta">பிரியா விடை</span></h3>
+    <p class="tag"><span lang="en">Muslim rituals</span><span lang="ta">இஸ்லாமிய சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Hug your mother tight, head on her shoulder.</span><span lang="ta">தாயை இறுக அணைத்து, தலையை அவள் தோளில் சாயுங்கள்.</span></li><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Hold her close, one hand on her head.</span><span lang="ta">அவளை அணைத்து, ஒரு கையை அவள் தலையில் வையுங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-bride-hugging-her-mother-on-her-wedding-day-fYre_uYjW6o">550Park Luxury Wedding Films</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-elegant">
+  <div class="frame"><img src="sketch/wed-elegant.jpg" alt="Elegant couple" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-elegant.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Elegant couple</span><span lang="ta">நேர்த்தியான ஜோடி</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Stand slightly angled to him, weight on the back foot, bouquet held low at the waist.</span><span lang="ta">அவனை நோக்கிச் சற்று சாய்ந்து நில்லுங்கள், எடை பின்காலில், பூங்கொத்து இடுப்பளவில்.</span></li><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Stand tall beside her, one hand resting lightly at her back, chin level.</span><span lang="ta">அவள் அருகே நிமிர்ந்து நின்று, ஒரு கையை அவள் முதுகில் மென்மையாக வையுங்கள், தாடை நேராக.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Bouquet</span><span lang="ta">பூங்கொத்து</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-smiling-indian-bride-and-groom-in-traditional-wedding-attire-D6mrS7SzwOY">ANAND TYAGI</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-chair">
+  <div class="frame"><img src="sketch/wed-chair.jpg" alt="Couple on the chair" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-chair.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Couple on the chair</span><span lang="ta">நாற்காலியில் ஜோடி</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Stand by the chair, rest your elbow on the backrest and hold the bouquet low.</span><span lang="ta">நாற்காலி அருகே நின்று, முழங்கையை அதன் பின்புறத்தில் ஊன்றி, பூங்கொத்தைக் கீழே பிடியுங்கள்.</span></li><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Sit on the chair, one hand on her arm, and look up at her — not the camera.</span><span lang="ta">நாற்காலியில் அமர்ந்து, ஒரு கையை அவள் கையில் வைத்து, கேமராவை அல்ல அவளை அண்ணாந்து பாருங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Chair, wedding bouquet</span><span lang="ta">நாற்காலி, திருமணப் பூங்கொத்து</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-bride-and-groom-posing-for-a-picture-d9RsO9BHFVQ">ARTO SURAJ</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="wed-embrace">
+  <div class="frame"><img src="sketch/wed-embrace.jpg" alt="Romantic embrace" loading="lazy" decoding="async"><img class="old" src="../../public/poses/wed-embrace.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Romantic embrace</span><span lang="ta">காதல் அணைப்பு</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Hug him with both arms around his neck and tuck your head under his chin.</span><span lang="ta">இரு கைகளாலும் அவன் கழுத்தைச் சுற்றி அணைத்து, தலையை அவன் தாடைக்குக் கீழ் வையுங்கள்.</span></li><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Hold her close at the waist, eyes closed, and breathe out.</span><span lang="ta">இடுப்பில் அணைத்து, கண்களை மூடி, மெதுவாக மூச்சு விடுங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-couple-embracing-outdoors-during-golden-hour-BaZ-QDAuooM">Royal Photography</a>, Unsplash</p>
+  </div>
+</article></div>
+</section>
+<section id="g-eng">
+  <h2><span lang="en">Engagement</span><span lang="ta">நிச்சயதார்த்தம்</span> <span class="count">7</span></h2>
+  <div class="grid"><article class="card" id="eng-rings">
+  <div class="frame"><img src="sketch/eng-rings.jpg" alt="Show the rings" loading="lazy" decoding="async"><img class="old" src="../../public/poses/eng-rings.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Show the rings</span><span lang="ta">மோதிரங்களைக் காட்டுங்கள்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Stand close and hold your ring hands up together towards the camera.</span><span lang="ta">நெருக்கமாக நின்று மோதிரக் கைகளை ஒன்றாகக் கேமராவை நோக்கி உயர்த்துங்கள்.</span></li><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Big smiles, heads tilted in.</span><span lang="ta">பெரிய புன்னகை, தலைகள் உள்நோக்கிச் சாய்ந்து.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Both rings on</span><span lang="ta">இரு மோதிரங்களும் அணிந்து</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-couple-holding-hands-with-a-wedding-ring-visible--XlBjdtRqK8">Shelby Deeter</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="eng-ring-on">
+  <div class="frame"><img src="sketch/eng-ring-on.jpg" alt="Putting on the ring" loading="lazy" decoding="async"><img class="old" src="../../public/poses/eng-ring-on.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Putting on the ring</span><span lang="ta">மோதிரம் அணிவித்தல்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Slide the ring on his finger, eyes on his hand.</span><span lang="ta">அவன் விரலில் மோதிரம் அணிவியுங்கள், கண்கள் அவன் கையில்.</span></li><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Hold your hand out steady and look at her.</span><span lang="ta">கையை அசையாமல் நீட்டி அவளைப் பாருங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/ring-exchange-ceremony-with-gold-jewelry-1AuD7t4UROk">anik das</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="eng-shoulder">
+  <div class="frame"><img src="sketch/eng-shoulder.jpg" alt="Head on his shoulder" loading="lazy" decoding="async"><img class="old" src="../../public/poses/eng-shoulder.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Head on his shoulder</span><span lang="ta">அவன் தோளில் தலை</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Sit close on the sofa, hands linked on his knee.</span><span lang="ta">சோபாவில் நெருக்கமாக அமர்ந்து, அவன் முழங்காலில் கைகளைக் கோர்த்துக் கொள்ளுங்கள்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Rest your head on his shoulder and look at the camera.</span><span lang="ta">அவன் தோளில் தலை சாய்த்து கேமராவைப் பாருங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-man-and-a-woman-sitting-on-a-couch-lCxP9YvylGY">Febe Vanermen</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="eng-laugh">
+  <div class="frame"><img src="sketch/eng-laugh.jpg" alt="Shared laugh" loading="lazy" decoding="async"><img class="old" src="../../public/poses/eng-laugh.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Shared laugh</span><span lang="ta">சேர்ந்து சிரிப்பு</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Stand close, share a private joke and laugh for real.</span><span lang="ta">நெருக்கமாக நின்று, ஒரு ரகசிய நகைச்சுவை சொல்லி உண்மையாகச் சிரியுங்கள்.</span></li><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Hands at her waist.</span><span lang="ta">கைகள் அவள் இடுப்பில்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/photo-of-man-and-woman-laughing-during-daytime--8UEuVWA-Tk">Priscilla Du Preez</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="eng-thamboolam">
+  <div class="frame"><img src="sketch/eng-thamboolam.jpg" alt="Exchanging thamboolam" loading="lazy" decoding="async"><img class="old" src="../../public/poses/eng-thamboolam.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Exchanging thamboolam</span><span lang="ta">தாம்பூலம் மாற்றுதல்</span></h3>
+    <p class="tag"><span lang="en">Hindu rituals</span><span lang="ta">இந்து சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Both fathers face each other holding plates of betel, fruit and flowers.</span><span lang="ta">இரு தந்தையரும் வெற்றிலை, பழம், பூ தட்டுகளுடன் ஒருவரை ஒருவர் பார்க்கட்டும்.</span></li><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Stand between them, palms joined, smiling.</span><span lang="ta">நடுவில் கைகூப்பிச் சிரித்தபடி நில்லுங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Two thamboolam plates</span><span lang="ta">இரண்டு தாம்பூலத் தட்டுகள்</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-person-holding-a-plate-of-food-with-bananas-0GHepAQXBx4">One Horizon Productions</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="eng-promise">
+  <div class="frame"><img src="sketch/eng-promise.jpg" alt="Blessing the rings" loading="lazy" decoding="async"><img class="old" src="../../public/poses/eng-promise.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Blessing the rings</span><span lang="ta">மோதிர ஆசீர்வாதம்</span></h3>
+    <p class="tag"><span lang="en">Christian rituals</span><span lang="ta">கிறிஸ்தவ சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Hold hands over the open ring box, heads bowed for the blessing.</span><span lang="ta">திறந்த மோதிரப் பெட்டியின் மேல் கைகளைப் பிடித்து, ஆசீர்வாதத்திற்குத் தலை குனியுங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Ring box</span><span lang="ta">மோதிரப் பெட்டி</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-close-up-of-a-person-holding-two-wedding-rings-uRWekN5S39g">Awesome Sauce Creative</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="eng-bangles">
+  <div class="frame"><img src="sketch/eng-bangles.jpg" alt="Bangles from his mother" loading="lazy" decoding="async"><img class="old" src="../../public/poses/eng-bangles.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Bangles from his mother</span><span lang="ta">மாமியாரின் வளையல்</span></h3>
+    <p class="tag"><span lang="en">Muslim rituals</span><span lang="ta">இஸ்லாமிய சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For the elders</span><span lang="ta">பெரியவர்களுக்கு</span></b> <span lang="en">His mother slips the bangles onto her wrist.</span><span lang="ta">அவன் தாய் அவள் மணிக்கட்டில் வளையல் அணிவிக்கட்டும்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Hold your hand out and look at the bangles, not the lens.</span><span lang="ta">கையை நீட்டி, லென்ஸை அல்ல வளையல்களைப் பாருங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Bangle tray</span><span lang="ta">வளையல் தட்டு</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-close-up-of-a-womans-hands-with-gold-jewelry-MOT1EDUYJTU">Naeem Ad</a>, Unsplash</p>
+  </div>
+</article></div>
+</section>
+<section id="g-rec">
+  <h2><span lang="en">Reception</span><span lang="ta">வரவேற்பு</span> <span class="count">5</span></h2>
+  <div class="grid"><article class="card" id="rec-entry">
+  <div class="frame"><img src="sketch/rec-entry.jpg" alt="Grand entry" loading="lazy" decoding="async"><img class="old" src="../../public/poses/rec-entry.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Grand entry</span><span lang="ta">கம்பீர வருகை</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Walk in hand in hand, free hands holding sparklers high.</span><span lang="ta">கைகோர்த்து நடந்து வாருங்கள், மற்ற கைகளில் மத்தாப்பு உயர்ந்திருக்கட்டும்.</span></li><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Pause at the centre and look at each other.</span><span lang="ta">நடுவில் நின்று ஒருவரை ஒருவர் பாருங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Cold pyro or sparklers</span><span lang="ta">கோல்ட் பைரோ அல்லது மத்தாப்பு</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-bride-and-groom-holding-sparklers-at-a-wedding-BBLnITagA5c">Royal Photography</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="rec-twirl">
+  <div class="frame"><img src="sketch/rec-twirl.jpg" alt="The twirl" loading="lazy" decoding="async"><img class="old" src="../../public/poses/rec-twirl.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">The twirl</span><span lang="ta">சுழற்றல்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Raise her hand above her head and turn her once.</span><span lang="ta">அவள் கையைத் தலைக்கு மேல் உயர்த்தி ஒருமுறை சுழற்றுங்கள்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Let the lehenga flare and look back at him mid-spin.</span><span lang="ta">லெஹங்கா விரியட்டும், சுழலும்போது அவனைத் திரும்பிப் பாருங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/man-and-woman-dancing-wearing-casual-dresses-NSVJAAXOYHs">Alvin Mahmudov</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="rec-cake">
+  <div class="frame"><img src="sketch/rec-cake.jpg" alt="Cutting the cake" loading="lazy" decoding="async"><img class="old" src="../../public/poses/rec-cake.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Cutting the cake</span><span lang="ta">கேக் வெட்டுதல்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Hold the knife together, his hand over hers.</span><span lang="ta">கத்தியை ஒன்றாகப் பிடியுங்கள், அவன் கை அவள் கை மேல்.</span></li><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Look at each other just as the knife goes in.</span><span lang="ta">கத்தி இறங்கும் கணம் ஒருவரை ஒருவர் பாருங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Cake, ribbon knife</span><span lang="ta">கேக், ரிப்பன் கத்தி</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-bride-and-groom-cutting-their-wedding-cake-Hps0j8Uu8Us">Aneta Voborilova</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="rec-stage">
+  <div class="frame"><img src="sketch/rec-stage.jpg" alt="Stage portrait" loading="lazy" decoding="async"><img class="old" src="../../public/poses/rec-stage.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Stage portrait</span><span lang="ta">மேடைப் படம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Slip your hand through his arm, shoulders angled in.</span><span lang="ta">அவன் கையில் உங்கள் கையைக் கோர்த்து, தோள்களை உள்நோக்கித் திருப்புங்கள்.</span></li><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Stand tall, free hand relaxed at your side.</span><span lang="ta">நிமிர்ந்து நில்லுங்கள், மற்ற கை தளர்வாகப் பக்கவாட்டில்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-man-and-woman-in-traditional-indian-garb-at-a-wedding-gG5MoExhMnU">Prashant</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="rec-dip">
+  <div class="frame"><img src="sketch/rec-dip.jpg" alt="The dip" loading="lazy" decoding="async"><img class="old" src="../../public/poses/rec-dip.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">The dip</span><span lang="ta">சாய்த்துப் பிடித்தல்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Support her back with one arm and lean her gently backwards.</span><span lang="ta">ஒரு கையால் அவள் முதுகைத் தாங்கி மெதுவாகப் பின்னால் சாய்த்துப் பிடியுங்கள்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Arch your back, one arm around his neck.</span><span lang="ta">முதுகை வளைத்து, ஒரு கையை அவன் கழுத்தைச் சுற்றி வையுங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-man-and-woman-dancing-XIB2IW8bDAs">Giorgio Trovato</a>, Unsplash</p>
+  </div>
+</article></div>
+</section>
+<section id="g-pre">
+  <h2><span lang="en">Pre-wedding</span><span lang="ta">திருமணத்திற்கு முன்</span> <span class="count">9</span></h2>
+  <div class="grid"><article class="card" id="pre-sunset">
+  <div class="frame"><img src="sketch/pre-sunset.jpg" alt="Sunset silhouette" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pre-sunset.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Sunset silhouette</span><span lang="ta">அந்தி நிழலுருவம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Stand against the sun, foreheads close, holding hands low.</span><span lang="ta">சூரியனுக்கு எதிரே நின்று, நெற்றிகள் நெருங்கி, கைகளைக் கீழே கோர்த்துக் கொள்ளுங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/man-and-woman-holding-hands-in-silhouette-photography-wSBQFWF77lI">Caleb Ekeroth</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="pre-piggyback">
+  <div class="frame"><img src="sketch/pre-piggyback.jpg" alt="Piggyback" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pre-piggyback.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Piggyback</span><span lang="ta">முதுகுச் சவாரி</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Carry her on your back, hands under her knees.</span><span lang="ta">அவளை முதுகில் சுமந்து, கைகளை அவள் முழங்கால்களுக்குக் கீழ் வையுங்கள்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Arms around his neck, cheek next to his.</span><span lang="ta">கைகள் அவன் கழுத்தைச் சுற்றி, கன்னம் அவன் கன்னத்தருகே.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/couple-having-fun-with-a-piggyback-ride-v0fkVGsTLXY">Brooke Balentine</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="pre-umbrella">
+  <div class="frame"><img src="sketch/pre-umbrella.jpg" alt="Under one umbrella" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pre-umbrella.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Under one umbrella</span><span lang="ta">ஒரே குடையின் கீழ்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Hold the umbrella over both of you, tilted towards her.</span><span lang="ta">குடையை இருவருக்கும் மேல், அவள் பக்கம் சாய்த்துப் பிடியுங்கள்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Hold his arm and look up at him.</span><span lang="ta">அவன் கையைப் பிடித்து அவனை அண்ணாந்து பாருங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">A red umbrella</span><span lang="ta">சிவப்புக் குடை</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/couple-under-clear-umbrella-6fDYNGgjqpM">Morgan Sessions</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="pre-run">
+  <div class="frame"><img src="sketch/pre-run.jpg" alt="Running together" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pre-run.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Running together</span><span lang="ta">சேர்ந்து ஓட்டம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Run ahead and pull him by the hand, look back laughing.</span><span lang="ta">முன்னால் ஓடி அவன் கையைப் பிடித்து இழுத்து, சிரித்தபடி திரும்பிப் பாருங்கள்.</span></li><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Follow, arm stretched out to her.</span><span lang="ta">அவளை நோக்கிக் கை நீட்டியபடி பின்தொடருங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/couple-running-through-a-forest-holding-hands-IXhPe9hJ5T4">Rodrigo Rodrigues</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="pre-bench">
+  <div class="frame"><img src="sketch/pre-bench.jpg" alt="On the bench" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pre-bench.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">On the bench</span><span lang="ta">பெஞ்சில்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Sit close with your arm around her.</span><span lang="ta">அவளைச் சுற்றிக் கை போட்டு நெருக்கமாக அமருங்கள்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Rest your head on his shoulder, hands in your lap.</span><span lang="ta">அவன் தோளில் தலை சாய்த்து, கைகளை மடியில் வையுங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/close-up-photo-of-man-and-woman-sitting-on-bench-076XLvcgeDk">Kelly Sikkema</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="pre-tea">
+  <div class="frame"><img src="sketch/pre-tea.jpg" alt="Tea on the steps" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pre-tea.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Tea on the steps</span><span lang="ta">படியில் தேநீர்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Sit on the steps, knees touching, sipping tea and talking.</span><span lang="ta">படிகளில் முழங்கால் உரச அமர்ந்து, தேநீர் அருந்திப் பேசுங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Two glasses of tea</span><span lang="ta">இரண்டு டம்ளர் தேநீர்</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/couple-talking-while-sitting-on-stairs-Gwt1uvaFLJU">Vitaly Gariev</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="pre-temple">
+  <div class="frame"><img src="sketch/pre-temple.jpg" alt="Temple corridor walk" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pre-temple.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Temple corridor walk</span><span lang="ta">கோயில் பிரகார நடை</span></h3>
+    <p class="tag"><span lang="en">Hindu rituals</span><span lang="ta">இந்து சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Walk slowly between the pillars in silk, hands linked.</span><span lang="ta">பட்டு உடையில் தூண்களுக்கு நடுவே கைகோர்த்து மெதுவாக நடங்கள்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Hold a little jasmine string in your free hand.</span><span lang="ta">மற்ற கையில் சிறிது மல்லிகைச் சரம் வையுங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-man-and-a-woman-dressed-in-indian-attire-standing-on-a-road-JbN_mvDdM_M">iKshana Productions</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="pre-church">
+  <div class="frame"><img src="sketch/pre-church.jpg" alt="At the old church door" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pre-church.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">At the old church door</span><span lang="ta">பழைய தேவாலய வாசலில்</span></h3>
+    <p class="tag"><span lang="en">Christian rituals</span><span lang="ta">கிறிஸ்தவ சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Stand in the doorway, her back against him, his arms around her.</span><span lang="ta">வாசலில் நின்று, அவள் முதுகு அவன் மீது, அவன் கைகள் அவளைச் சுற்றி.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/couple-standing-near-door-rsGdX91zqiU">Jonathan Borba</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="pre-arches">
+  <div class="frame"><img src="sketch/pre-arches.jpg" alt="Under the arches" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pre-arches.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Under the arches</span><span lang="ta">வளைவுகளின் கீழ்</span></h3>
+    <p class="tag"><span lang="en">Muslim rituals</span><span lang="ta">இஸ்லாமிய சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Stand under the arch facing each other, his hand at her cheek.</span><span lang="ta">வளைவின் கீழ் ஒருவரை ஒருவர் பார்த்து நில்லுங்கள், அவன் கை அவள் கன்னத்தில்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/couple-hugging-each-other-D2pHV1Q00Pk">Anthony Tran</a>, Unsplash</p>
+  </div>
+</article></div>
+</section>
+<section id="g-pub">
+  <h2><span lang="en">Puberty ceremony</span><span lang="ta">மஞ்சள் நீராட்டு விழா</span> <span class="count">9</span></h2>
+  <div class="grid"><article class="card" id="pub-portrait">
+  <div class="frame"><img src="sketch/pub-portrait.jpg" alt="Seated portrait" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pub-portrait.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Seated portrait</span><span lang="ta">அமர்ந்த உருவப்படம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Sit tall, hands resting in your lap, chin slightly down, eyes to the lens.</span><span lang="ta">நிமிர்ந்து அமர்ந்து, கைகள் மடியில், தாடை சற்றுக் கீழே, கண்கள் லென்ஸில்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Garland, a decorated chair</span><span lang="ta">மாலை, அலங்கார நாற்காலி</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-woman-with-long-black-hair-sitting-down-qtiJ1eyw7Yk">Vignesh chandran</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="pub-mirror">
+  <div class="frame"><img src="sketch/pub-mirror.jpg" alt="Mirror moment" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pub-mirror.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Mirror moment</span><span lang="ta">கண்ணாடி முன்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Hold the mirror at chest height and adjust your jhumka with the other hand.</span><span lang="ta">கண்ணாடியை மார்பளவில் பிடித்து, மறு கையால் ஜிமிக்கியைச் சரிசெய்யுங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Hand mirror</span><span lang="ta">கைக்கண்ணாடி</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-woman-wearing-a-necklace-and-earrings--KtFoCnIr_k">Abundantprism</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="pub-halfsaree">
+  <div class="frame"><img src="sketch/pub-halfsaree.jpg" alt="In her first half-saree" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pub-halfsaree.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">In her first half-saree</span><span lang="ta">முதல் தாவணியில்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Stand side-on, hold the davani edge out with one hand and turn your face to the light.</span><span lang="ta">பக்கவாட்டில் நின்று, ஒரு கையால் தாவணி முனையை விரித்துப் பிடித்து, முகத்தை வெளிச்சம் நோக்கித் திருப்புங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Jasmine string and jhumkas</span><span lang="ta">மல்லிகைச் சரம், ஜிமிக்கி</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/young-woman-in-traditional-sari-ORdT5govmpE">Mr Catographer</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="pub-parents">
+  <div class="frame"><img src="sketch/pub-parents.jpg" alt="With amma and appa" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pub-parents.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">With amma and appa</span><span lang="ta">அம்மா அப்பாவுடன்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Stand behind her chair, a hand each on her shoulders.</span><span lang="ta">நாற்காலியின் பின்னால் நின்று, ஆளுக்கு ஒரு கையை அவள் தோளில் வையுங்கள்.</span></li><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Sit straight and smile softly.</span><span lang="ta">நேராக அமர்ந்து மென்மையாகச் சிரியுங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/four-people-in-traditional-attire-standing-by-a-yellow-wall-U1fgh76DuiY">Rohit Dey</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="pub-petals">
+  <div class="frame"><img src="sketch/pub-petals.jpg" alt="Flower shower" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pub-petals.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Flower shower</span><span lang="ta">மலர் மழை</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Look up and laugh as the petals fall.</span><span lang="ta">மலர்கள் விழும்போது மேலே பார்த்துச் சிரியுங்கள்.</span></li><li><b><span lang="en">For the family</span><span lang="ta">குடும்பத்தினருக்கு</span></b> <span lang="en">Shower petals from above, all at once.</span><span lang="ta">மேலிருந்து அனைவரும் ஒரே நேரத்தில் மலர் தூவுங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Rose and marigold petals</span><span lang="ta">ரோஜா, சாமந்தி இதழ்கள்</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/young-girl-in-traditional-dress-smiles-and-points-holding-flowers-9tu7-tHKkhQ">Jithin Murali</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="pub-swing">
+  <div class="frame"><img src="sketch/pub-swing.jpg" alt="Lounging on the bench" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pub-swing.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Lounging on the bench</span><span lang="ta">பெஞ்சில் சாய்ந்து</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Sit sideways on the bench, lean back on one arm and let the davani fall over the edge.</span><span lang="ta">பெஞ்சில் பக்கவாட்டில் அமர்ந்து, ஒரு கையில் சாய்ந்து, தாவணி விளிம்பில் தொங்கட்டும்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/girl-in-yellow-and-red-dress-sitting-on-white-and-blue-floral-textile-NV4b7V7xB8s">Vikram Chouhan</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="pub-manjal">
+  <div class="frame"><img src="sketch/pub-manjal.jpg" alt="Manjal neerattu" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pub-manjal.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Manjal neerattu</span><span lang="ta">மஞ்சள் நீராட்டு</span></h3>
+    <p class="tag"><span lang="en">Hindu rituals</span><span lang="ta">இந்து சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Sit cross-legged, eyes closed, palms joined.</span><span lang="ta">சம்மணமிட்டு, கண்களை மூடி, கைகூப்பி அமருங்கள்.</span></li><li><b><span lang="en">For the elders</span><span lang="ta">பெரியவர்களுக்கு</span></b> <span lang="en">Pour the turmeric water slowly from the pot, over her head.</span><span lang="ta">குடத்திலிருந்து மஞ்சள் நீரை மெதுவாக அவள் தலையில் ஊற்றுங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Brass pot, turmeric water</span><span lang="ta">பித்தளைக் குடம், மஞ்சள் நீர்</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/woman-in-sari-with-gold-jewelry-Xqa_NWl4xEY">Sabesh Photography LTD</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="pub-aarathi">
+  <div class="frame"><img src="sketch/pub-aarathi.jpg" alt="Aarathi" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pub-aarathi.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Aarathi</span><span lang="ta">ஆரத்தி</span></h3>
+    <p class="tag"><span lang="en">Hindu rituals</span><span lang="ta">இந்து சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For the elders</span><span lang="ta">பெரியவர்களுக்கு</span></b> <span lang="en">Two women circle the aarathi plate in front of her, together.</span><span lang="ta">இரண்டு பெண்கள் ஒன்றாக அவள் முன் ஆரத்தித் தட்டைச் சுற்றட்டும்.</span></li><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Sit with palms joined, look at the flame.</span><span lang="ta">கைகூப்பி அமர்ந்து தீபத்தைப் பாருங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Aarathi plate with camphor</span><span lang="ta">கற்பூர ஆரத்தித் தட்டு</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-group-of-women-standing-next-to-each-other-MDaD_usOE90">BenMoses M</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="pub-maaman">
+  <div class="frame"><img src="sketch/pub-maaman.jpg" alt="Gifts from thaai maaman" loading="lazy" decoding="async"><img class="old" src="../../public/poses/pub-maaman.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Gifts from thaai maaman</span><span lang="ta">தாய்மாமன் சீர்</span></h3>
+    <p class="tag"><span lang="en">Hindu rituals</span><span lang="ta">இந்து சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For the elders</span><span lang="ta">பெரியவர்களுக்கு</span></b> <span lang="en">Uncle presents the seer tray with both hands.</span><span lang="ta">தாய்மாமன் சீர்த் தட்டை இரு கைகளாலும் வழங்கட்டும்.</span></li><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Receive it with both hands and look up at him.</span><span lang="ta">இரு கைகளாலும் பெற்றுக்கொண்டு அவரைப் பாருங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Seer tray: silk, fruit, sweets</span><span lang="ta">சீர்த் தட்டு: பட்டு, பழம், இனிப்பு</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-smiling-girl-in-traditional-indian-attire-with-elaborate-jewelry-xgIa3v1k7AY">Tanmay Abhay Mahajan</a>, Unsplash</p>
+  </div>
+</article></div>
+</section>
+<section id="g-ear">
+  <h2><span lang="en">Ear piercing</span><span lang="ta">காது குத்து</span> <span class="count">5</span></h2>
+  <div class="grid"><article class="card" id="ear-lap">
+  <div class="frame"><img src="sketch/ear-lap.jpg" alt="On maaman’s lap" loading="lazy" decoding="async"><img class="old" src="../../public/poses/ear-lap.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">On maaman’s lap</span><span lang="ta">மாமன் மடியில்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the elders</span><span lang="ta">பெரியவர்களுக்கு</span></b> <span lang="en">Sit cross-legged with the child on your lap, hands steady at the waist.</span><span lang="ta">சம்மணமிட்டு குழந்தையை மடியில் அமர்த்தி, இடுப்பைப் பிடித்துக் கொள்ளுங்கள்.</span></li><li><b><span lang="en">For the child</span><span lang="ta">குழந்தைக்கு</span></b> <span lang="en">Hold a favourite toy or sweet to keep busy.</span><span lang="ta">பிடித்த பொம்மையோ இனிப்போ கையில் இருக்கட்டும்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">A toy or sweet</span><span lang="ta">பொம்மை அல்லது இனிப்பு</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-woman-sitting-on-the-ground-with-two-children--NnxfIVzFFg">Anil Sharma</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="ear-hug">
+  <div class="frame"><img src="sketch/ear-hug.jpg" alt="Comfort hug" loading="lazy" decoding="async"><img class="old" src="../../public/poses/ear-hug.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Comfort hug</span><span lang="ta">ஆறுதல் அணைப்பு</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Hold the child close on your hip, cheek to cheek.</span><span lang="ta">குழந்தையை இடுப்பில் அணைத்து, கன்னத்தோடு கன்னம் வையுங்கள்.</span></li><li><b><span lang="en">For the child</span><span lang="ta">குழந்தைக்கு</span></b> <span lang="en">Head on amma’s shoulder.</span><span lang="ta">அம்மாவின் தோளில் தலை.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/woman-and-child-smiling-together-3WgkTDw7XyE">Jhon David</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="ear-earrings">
+  <div class="frame"><img src="sketch/ear-earrings.jpg" alt="New earrings" loading="lazy" decoding="async"><img class="old" src="../../public/poses/ear-earrings.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">New earrings</span><span lang="ta">புதுக் கம்மல்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the child</span><span lang="ta">குழந்தைக்கு</span></b> <span lang="en">Turn your head to show the earring, tuck the hair behind the ear.</span><span lang="ta">கம்மல் தெரியத் தலையைத் திருப்பி, முடியைக் காதுக்குப் பின் ஒதுக்குங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-young-girl-in-traditional-indian-attire-smiles-oJSwadgh1Ag">Tanmay Abhay Mahajan</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="ear-family">
+  <div class="frame"><img src="sketch/ear-family.jpg" alt="Little one in front" loading="lazy" decoding="async"><img class="old" src="../../public/poses/ear-family.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Little one in front</span><span lang="ta">நடுவில் செல்லம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the child</span><span lang="ta">குழந்தைக்கு</span></b> <span lang="en">Stand in front, hands on your tummy.</span><span lang="ta">முன்னால் நின்று, கைகளை வயிற்றில் வையுங்கள்.</span></li><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Kneel on either side, an arm around the child.</span><span lang="ta">இருபுறமும் மண்டியிட்டு, குழந்தையைச் சுற்றிக் கை வையுங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-family-of-five-posing-together-against-a-red-wall-A_6yU1Ju90g">Rohit Dey</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="ear-temple">
+  <div class="frame"><img src="sketch/ear-temple.jpg" alt="Sandal-paste smiles" loading="lazy" decoding="async"><img class="old" src="../../public/poses/ear-temple.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Sandal-paste smiles</span><span lang="ta">சந்தனக் குளிர்ச்சி</span></h3>
+    <p class="tag"><span lang="en">Hindu rituals</span><span lang="ta">இந்து சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Hold the child up at the temple door after the mottai and sandal paste.</span><span lang="ta">மொட்டையும் சந்தனமும் முடிந்ததும் கோயில் வாசலில் குழந்தையைத் தூக்கிப் பிடியுங்கள்.</span></li><li><b><span lang="en">For the child</span><span lang="ta">குழந்தைக்கு</span></b> <span lang="en">A big grin for appa.</span><span lang="ta">அப்பாவுக்கு ஒரு பெரிய சிரிப்பு.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/man-in-red-t-shirt-carrying-girl-in-gray-t-shirt-6BaB8uXX2nw">Ajin K S</a>, Unsplash</p>
+  </div>
+</article></div>
+</section>
+<section id="g-nam">
+  <h2><span lang="en">Naming ceremony</span><span lang="ta">பெயர் சூட்டு விழா</span> <span class="count">9</span></h2>
+  <div class="grid"><article class="card" id="nam-cradle">
+  <div class="frame"><img src="sketch/nam-cradle.jpg" alt="Over the cradle" loading="lazy" decoding="async"><img class="old" src="../../public/poses/nam-cradle.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Over the cradle</span><span lang="ta">தொட்டில் அருகே</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Lean over the cradle from both sides, hands on the rim.</span><span lang="ta">இருபுறமும் தொட்டிலின் மேல் குனிந்து, கைகளை விளிம்பில் வையுங்கள்.</span></li><li><b><span lang="en">For the baby</span><span lang="ta">பாப்பாவுக்கு</span></b> <span lang="en">Asleep or awake, both are perfect.</span><span lang="ta">தூங்கினாலும் விழித்தாலும் அழகுதான்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Decorated cradle</span><span lang="ta">அலங்காரத் தொட்டில்</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-man-and-a-woman-sitting-next-to-a-baby-ADWaL3fgwaI">Dimas Rizki Pratama</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="nam-lift">
+  <div class="frame"><img src="sketch/nam-lift.jpg" alt="Lift to the sky" loading="lazy" decoding="async"><img class="old" src="../../public/poses/nam-lift.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Lift to the sky</span><span lang="ta">வானம் நோக்கி</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Mother lifts the baby above her head; father looks up at the baby.</span><span lang="ta">தாய் குழந்தையைத் தலைக்கு மேல் உயர்த்த, தந்தை மேலே பார்க்கட்டும்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/person-lifting-baby-at-golden-hour-swvt-zPKW50">Jochen van Wylick</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="nam-board">
+  <div class="frame"><img src="sketch/nam-board.jpg" alt="The name board" loading="lazy" decoding="async"><img class="old" src="../../public/poses/nam-board.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">The name board</span><span lang="ta">பெயர்ப் பலகை</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Sit together; mother holds the baby, father holds the name board in front.</span><span lang="ta">அருகருகே அமருங்கள்; தாய் குழந்தையையும் தந்தை பெயர்ப் பலகையையும் முன்னால் பிடிக்கட்டும்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Name slate or board</span><span lang="ta">பெயர்ப் பலகை</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/woman-holding-baby-beside-man-smiling-WvVyudMd1Es">Kelly Sikkema</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="nam-tiny">
+  <div class="frame"><img src="sketch/nam-tiny.jpg" alt="Tiny hand, big hand" loading="lazy" decoding="async"><img class="old" src="../../public/poses/nam-tiny.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Tiny hand, big hand</span><span lang="ta">சின்னக் கை, பெரிய கை</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the baby</span><span lang="ta">பாப்பாவுக்கு</span></b> <span lang="en">A parent rests one finger in the baby’s palm and lets the tiny hand close around it. We shoot close.</span><span lang="ta">பெற்றோர் குழந்தையின் உள்ளங்கையில் ஒரு விரலை வைக்க, சின்னக் கை அதைப் பற்றட்டும். அருகிலிருந்து படம் எடுப்போம்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/adult-hand-holding-tiny-baby-hand-EytWx3BOrwI">Nathan Dumlao</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="nam-grandparents">
+  <div class="frame"><img src="sketch/nam-grandparents.jpg" alt="Grandparents’ blessing" loading="lazy" decoding="async"><img class="old" src="../../public/poses/nam-grandparents.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Grandparents’ blessing</span><span lang="ta">தாத்தா பாட்டி ஆசி</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the elders</span><span lang="ta">பெரியவர்களுக்கு</span></b> <span lang="en">Grandmother cradles the baby; grandfather touches the baby’s forehead.</span><span lang="ta">பாட்டி குழந்தையைத் தாங்க, தாத்தா நெற்றியைத் தொடட்டும்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/an-older-woman-holding-a-baby-m3ypbJjvXks">Tim Mossholder</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="nam-dad-arm">
+  <div class="frame"><img src="sketch/nam-dad-arm.jpg" alt="In appa’s arms" loading="lazy" decoding="async"><img class="old" src="../../public/poses/nam-dad-arm.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">In appa’s arms</span><span lang="ta">அப்பாவின் கைகளில்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Cradle the baby along your forearm and look down, not at the lens.</span><span lang="ta">குழந்தையை முன்கையில் தாங்கி, லென்ஸை அல்ல குழந்தையைப் பாருங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-man-holding-a-baby-in-his-arms-CNJN08OhUIE">BenMoses M</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="nam-rice">
+  <div class="frame"><img src="sketch/nam-rice.jpg" alt="Writing the name in rice" loading="lazy" decoding="async"><img class="old" src="../../public/poses/nam-rice.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Writing the name in rice</span><span lang="ta">அரிசியில் பெயர் எழுதுதல்</span></h3>
+    <p class="tag"><span lang="en">Hindu rituals</span><span lang="ta">இந்து சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Father guides the baby’s finger through a plate of rice; mother holds the baby.</span><span lang="ta">தந்தை குழந்தையின் விரலால் அரிசித் தட்டில் எழுத, தாய் குழந்தையைப் பிடிக்கட்டும்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Plate of raw rice</span><span lang="ta">பச்சரிசித் தட்டு</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/an-adorable-baby-cradled-by-hands-on-a-patterned-blanket-fojmOr1O08I">Rohit Dey</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="nam-baptism">
+  <div class="frame"><img src="sketch/nam-baptism.jpg" alt="At the font" loading="lazy" decoding="async"><img class="old" src="../../public/poses/nam-baptism.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">At the font</span><span lang="ta">ஞானஸ்நானத் தொட்டி அருகே</span></h3>
+    <p class="tag"><span lang="en">Christian rituals</span><span lang="ta">கிறிஸ்தவ சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For the elders</span><span lang="ta">பெரியவர்களுக்கு</span></b> <span lang="en">Godparent holds the baby in white over the font.</span><span lang="ta">ஞானப் பெற்றோர் வெள்ளை உடையில் குழந்தையைத் தொட்டி மேல் பிடிக்கட்டும்.</span></li><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Stand close on the other side, hands joined.</span><span lang="ta">மறுபுறம் நெருக்கமாக நின்று கைகளைச் சேர்த்து வையுங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/toddler-baptized-mjn1LcoU1Cw">Josh Applegate</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="nam-azaan">
+  <div class="frame"><img src="sketch/nam-azaan.jpg" alt="Azaan in the ear" loading="lazy" decoding="async"><img class="old" src="../../public/poses/nam-azaan.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Azaan in the ear</span><span lang="ta">காதில் பாங்கு</span></h3>
+    <p class="tag"><span lang="en">Muslim rituals</span><span lang="ta">இஸ்லாமிய சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Father holds the baby upright and softly recites into the right ear.</span><span lang="ta">தந்தை குழந்தையை நிமிர்த்திப் பிடித்து வலது காதில் மெதுவாக ஓதட்டும்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/Father-holding-his-newborn-baby-gently-Bmb4OVNozOs">Olivia Anne Snyder</a>, Unsplash</p>
+  </div>
+</article></div>
+</section>
+<section id="g-bs">
+  <h2><span lang="en">Baby shower</span><span lang="ta">வளைகாப்பு</span> <span class="count">8</span></h2>
+  <div class="grid"><article class="card" id="bs-heart">
+  <div class="frame"><img src="sketch/bs-heart.jpg" alt="Heart over the bump" loading="lazy" decoding="async"><img class="old" src="../../public/poses/bs-heart.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Heart over the bump</span><span lang="ta">வயிற்றில் இதயம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Stand side by side and make a heart with your hands over the bump.</span><span lang="ta">அருகருகே நின்று கைகளால் வயிற்றின் மேல் இதய வடிவம் செய்யுங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/pregnant-woman-forms-heart-shape-on-belly-with-hands-oO__LRVgvFA">Samuel Lopez Cruz</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="bs-queen">
+  <div class="frame"><img src="sketch/bs-queen.jpg" alt="Queen of the day" loading="lazy" decoding="async"><img class="old" src="../../public/poses/bs-queen.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Queen of the day</span><span lang="ta">இன்றைய ராணி</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Sit tall on the decorated chair, both hands resting on the bump, flowers in your hair, chin slightly down.</span><span lang="ta">அலங்கார நாற்காலியில் நிமிர்ந்து அமர்ந்து, இரு கைகளையும் வயிற்றின் மேல் வைத்து, தலையில் பூவுடன், முகவாயைச் சற்றுக் கீழே இறக்குங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-pregnant-woman-in-a-purple-dress-poses-for-a-picture-bCaYMuYMIRo">Dipak Tolani</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="bs-bangles">
+  <div class="frame"><img src="sketch/bs-bangles.jpg" alt="Valaikappu bangles" loading="lazy" decoding="async"><img class="old" src="../../public/poses/bs-bangles.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Valaikappu bangles</span><span lang="ta">வளைகாப்பு வளையல்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the elders</span><span lang="ta">பெரியவர்களுக்கு</span></b> <span lang="en">Women slip glass bangles onto both her wrists, one by one.</span><span lang="ta">பெண்கள் ஒவ்வொருவராக அவள் இரு மணிக்கட்டிலும் கண்ணாடி வளையல் அணிவிக்கட்டும்.</span></li><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Sit with both hands held out, smiling at the bangles.</span><span lang="ta">இரு கைகளையும் நீட்டி, வளையல்களைப் பார்த்துச் சிரியுங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Plates of glass bangles</span><span lang="ta">கண்ணாடி வளையல் தட்டுகள்</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-group-of-women-sitting-around-each-other-ygzKK4hlGy8">Rosario Fernandes</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="bs-kiss">
+  <div class="frame"><img src="sketch/bs-kiss.jpg" alt="A kiss for the bump" loading="lazy" decoding="async"><img class="old" src="../../public/poses/bs-kiss.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">A kiss for the bump</span><span lang="ta">வயிற்றுக்கு முத்தம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Kneel and kiss the bump, hands at her waist.</span><span lang="ta">மண்டியிட்டு வயிற்றில் முத்தமிடுங்கள், கைகள் அவள் இடுப்பில்.</span></li><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Rest a hand on his head, look down at him.</span><span lang="ta">அவன் தலையில் கை வைத்து அவனைப் பாருங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/man-in-rd-t-shirt-holding-pregnant-womans-belly-7ixEp6004ts">Felipe Bustillo</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="bs-profile">
+  <div class="frame"><img src="sketch/bs-profile.jpg" alt="Bump profile" loading="lazy" decoding="async"><img class="old" src="../../public/poses/bs-profile.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Bump profile</span><span lang="ta">பக்கவாட்டுத் தோற்றம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Turn sideways, both hands under the bump, chin down towards it.</span><span lang="ta">பக்கவாட்டில் திரும்பி, இரு கைகளும் வயிற்றுக்குக் கீழே, தாடை அதை நோக்கி.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/pregnant-woman-holding-belly-before-wooden-door-son4VHt4Ld0">Camylla Battani</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="bs-mothers">
+  <div class="frame"><img src="sketch/bs-mothers.jpg" alt="Two mothers" loading="lazy" decoding="async"><img class="old" src="../../public/poses/bs-mothers.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Two mothers</span><span lang="ta">இரு தாய்மார்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Your mother stands beside you; both of you rest a hand on the bump.</span><span lang="ta">உங்கள் தாய் அருகே நிற்க, இருவரும் வயிற்றில் கை வையுங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-hand-touches-a-pregnant-womans-belly-QbrpXjAOH2A">Emre ÇOBAN</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="bs-blessing">
+  <div class="frame"><img src="sketch/bs-blessing.jpg" alt="Blessing hands" loading="lazy" decoding="async"><img class="old" src="../../public/poses/bs-blessing.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Blessing hands</span><span lang="ta">ஆசீர்வதிக்கும் கைகள்</span></h3>
+    <p class="tag"><span lang="en">Christian rituals</span><span lang="ta">கிறிஸ்தவ சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For the elders</span><span lang="ta">பெரியவர்களுக்கு</span></b> <span lang="en">Place your hands gently on her head for the prayer.</span><span lang="ta">ஜெபத்திற்காக அவள் தலையில் மென்மையாகக் கை வையுங்கள்.</span></li><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Sit with eyes closed, hands on the bump.</span><span lang="ta">கண்களை மூடி, கைகளை வயிற்றில் வைத்து அமருங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-family-sitting-on-the-floor-in-front-of-a-decorated-wall-LvelDKbCeZg">CR</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="bs-dua">
+  <div class="frame"><img src="sketch/bs-dua.jpg" alt="Mother’s dua" loading="lazy" decoding="async"><img class="old" src="../../public/poses/bs-dua.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Mother’s dua</span><span lang="ta">தாயின் துஆ</span></h3>
+    <p class="tag"><span lang="en">Muslim rituals</span><span lang="ta">இஸ்லாமிய சடங்குகள்</span></p>
+    <ol class="steps"><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Your mother raises her palms in dua beside you.</span><span lang="ta">உங்கள் அருகே தாய் உள்ளங்கைகளை உயர்த்தி துஆ செய்யட்டும்.</span></li><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Hands on the bump, eyes lowered.</span><span lang="ta">கைகள் வயிற்றில், கண்கள் தாழ்ந்து.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/pregnant-woman-cradling-her-belly-ux53SGpRAHU">freestocks</a>, Unsplash</p>
+  </div>
+</article></div>
+</section>
+<section id="g-baby">
+  <h2><span lang="en">Baby shoot</span><span lang="ta">குழந்தை புகைப்படம்</span> <span class="count">6</span></h2>
+  <div class="grid"><article class="card" id="baby-basket">
+  <div class="frame"><img src="sketch/baby-basket.jpg" alt="Asleep in a basket" loading="lazy" decoding="async"><img class="old" src="../../public/poses/baby-basket.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Asleep in a basket</span><span lang="ta">கூடையில் உறக்கம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the baby</span><span lang="ta">பாப்பாவுக்கு</span></b> <span lang="en">Wrapped snug, curled on the side, in a soft-lined basket.</span><span lang="ta">மென்மையான கூடையில், இறுக்கமாகச் சுற்றி, பக்கவாட்டில் சுருண்டு.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Basket, soft wrap, warm room</span><span lang="ta">கூடை, மென்துணி, கதகதப்பான அறை</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/baby-in-white-blanket-in-brown-woven-basket-EODSxO5P5TI">Matthew Osborn</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="baby-moon">
+  <div class="frame"><img src="sketch/baby-moon.jpg" alt="Sleepy in a wrap" loading="lazy" decoding="async"><img class="old" src="../../public/poses/baby-moon.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Sleepy in a wrap</span><span lang="ta">துணியில் உறக்கம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the baby</span><span lang="ta">பாப்பாவுக்கு</span></b> <span lang="en">Swaddled snug with a knit cap, chin tucked, shot from above in soft light.</span><span lang="ta">பின்னல் தொப்பியுடன் இறுக்கச் சுற்றி, தாடை உள்ளே, மேலிருந்து மென்மையான ஒளியில்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Soft wrap, knit cap</span><span lang="ta">மென்துணி, பின்னல் தொப்பி</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/baby-in-white-knit-cap-lying-on-white-textile-p76UivR30oo">kaushal mishra</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="baby-hands">
+  <div class="frame"><img src="sketch/baby-hands.jpg" alt="In both our hands" loading="lazy" decoding="async"><img class="old" src="../../public/poses/baby-hands.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">In both our hands</span><span lang="ta">எங்கள் கைகளில்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Sit facing each other and cradle the baby between your hands.</span><span lang="ta">ஒருவரை ஒருவர் பார்த்து அமர்ந்து, இருவர் கைகளுக்கு நடுவில் குழந்தையைத் தாங்குங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/parents-holding-their-sleeping-newborn-baby-4RGOgby2x9w">Marius Muresan</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="baby-sibling">
+  <div class="frame"><img src="sketch/baby-sibling.jpg" alt="Big sibling’s kiss" loading="lazy" decoding="async"><img class="old" src="../../public/poses/baby-sibling.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Big sibling’s kiss</span><span lang="ta">அண்ணன்/அக்காவின் முத்தம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the child</span><span lang="ta">குழந்தைக்கு</span></b> <span lang="en">Lean in and kiss the baby’s cheek, very gently.</span><span lang="ta">குனிந்து பாப்பாவின் கன்னத்தில் மெதுவாக முத்தமிடுங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/a-boy-holds-a-baby-wrapped-in-a-pink-blanket-NU39RBOjy6o">Sushanta Rokka</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="baby-lap">
+  <div class="frame"><img src="sketch/baby-lap.jpg" alt="Amma’s lap" loading="lazy" decoding="async"><img class="old" src="../../public/poses/baby-lap.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Amma’s lap</span><span lang="ta">அம்மா மடி</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Sit cross-legged with the baby in your lap and look down at the baby.</span><span lang="ta">சம்மணமிட்டு குழந்தையை மடியில் வைத்து குழந்தையைப் பாருங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-woman-holding-a-baby-in-her-arms-FDgTFiSS5EE">Ritul Bhattacharjee</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="baby-frame">
+  <div class="frame"><img src="sketch/baby-frame.jpg" alt="Flower frame" loading="lazy" decoding="async"><img class="old" src="../../public/poses/baby-frame.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Flower frame</span><span lang="ta">மலர்ச் சட்டகம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the baby</span><span lang="ta">பாப்பாவுக்கு</span></b> <span lang="en">Lying wrapped inside a ring of flowers, shot from above.</span><span lang="ta">மலர் வளையத்துக்குள் சுற்றிய துணியில் படுத்திருக்க, மேலிருந்து படம்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/two-babys-lying-surrounded-by-red-petaled-flowers-zduBtIqdLls">Travis Grossen</a>, Unsplash</p>
+  </div>
+</article></div>
+</section>
+<section id="g-bday">
+  <h2><span lang="en">Birthday</span><span lang="ta">பிறந்தநாள்</span> <span class="count">6</span></h2>
+  <div class="grid"><article class="card" id="bday-candles">
+  <div class="frame"><img src="sketch/bday-candles.jpg" alt="Blow the candles" loading="lazy" decoding="async"><img class="old" src="../../public/poses/bday-candles.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Blow the candles</span><span lang="ta">மெழுகுவர்த்தி ஊதுதல்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the child</span><span lang="ta">குழந்தைக்கு</span></b> <span lang="en">Lean in and blow, cheeks puffed.</span><span lang="ta">முன்னால் சாய்ந்து கன்னம் உப்ப ஊதுங்கள்.</span></li><li><b><span lang="en">For the family</span><span lang="ta">குடும்பத்தினருக்கு</span></b> <span lang="en">Gather close behind and clap.</span><span lang="ta">பின்னால் நெருக்கமாக நின்று கை தட்டுங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Cake with candles</span><span lang="ta">மெழுகுவர்த்தியுடன் கேக்</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/young-boy-blows-out-candles-on-birthday-cake-eXOTQ9lhJb0">Apartment Life</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="bday-smash">
+  <div class="frame"><img src="sketch/bday-smash.jpg" alt="Cake smash" loading="lazy" decoding="async"><img class="old" src="../../public/poses/bday-smash.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Cake smash</span><span lang="ta">கேக் விளையாட்டு</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the child</span><span lang="ta">குழந்தைக்கு</span></b> <span lang="en">Sit on the floor with the cake; hands in, no rules.</span><span lang="ta">கேக்குடன் தரையில் அமர்ந்து கைகளை விடுங்கள், கட்டுப்பாடு இல்லை.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Small smash cake, a sheet underneath</span><span lang="ta">சிறிய கேக், கீழே விரிப்பு</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-little-girl-sitting-in-front-of-a-pink-cake-wQebIz7JNoA">Melanie Rosillo Galvan</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="bday-fly">
+  <div class="frame"><img src="sketch/bday-fly.jpg" alt="Up, up and away" loading="lazy" decoding="async"><img class="old" src="../../public/poses/bday-fly.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Up, up and away</span><span lang="ta">உயரே பற</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the parents</span><span lang="ta">பெற்றோருக்கு</span></b> <span lang="en">Lift the child high above your head, arms straight.</span><span lang="ta">குழந்தையைத் தலைக்கு மேலே உயரத் தூக்குங்கள், கைகள் நேராக.</span></li><li><b><span lang="en">For the child</span><span lang="ta">குழந்தைக்கு</span></b> <span lang="en">Arms out like wings.</span><span lang="ta">கைகளை இறக்கைகளைப் போல விரியுங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/silhouette-of-man-throwing-girl-in-air-vppMdk_GMo4">lauren lulu taylor</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="bday-balloons">
+  <div class="frame"><img src="sketch/bday-balloons.jpg" alt="Balloon jump" loading="lazy" decoding="async"><img class="old" src="../../public/poses/bday-balloons.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Balloon jump</span><span lang="ta">பலூன் குதிப்பு</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the child</span><span lang="ta">குழந்தைக்கு</span></b> <span lang="en">Hold the balloons high and jump on three.</span><span lang="ta">பலூன்களை உயர்த்திப் பிடித்து மூன்று எண்ணியதும் குதியுங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/child-holding-balloons-in-grassy-field-QOU3XtuIehQ">Ana Curcan</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="bday-gift">
+  <div class="frame"><img src="sketch/bday-gift.jpg" alt="Lost in balloons" loading="lazy" decoding="async"><img class="old" src="../../public/poses/bday-gift.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Lost in balloons</span><span lang="ta">பலூன் கடலில்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the child</span><span lang="ta">குழந்தைக்கு</span></b> <span lang="en">Lie back among the balloons, arms out, and look straight up at the camera.</span><span lang="ta">பலூன்களுக்கு நடுவே படுத்து, கைகளை விரித்து, மேலே கேமராவைப் பாருங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/baby-boy-surrounded-by-colorful-balloons-on-the-floor-D4r91zyzfe0">Opus Form</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="bday-star">
+  <div class="frame"><img src="sketch/bday-star.jpg" alt="The birthday star" loading="lazy" decoding="async"><img class="old" src="../../public/poses/bday-star.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">The birthday star</span><span lang="ta">பிறந்தநாள் நாயகர்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the child</span><span lang="ta">குழந்தைக்கு</span></b> <span lang="en">Hug the big number balloon, crown on, and give us your biggest grin.</span><span lang="ta">பெரிய எண் பலூனைக் கட்டிப்பிடித்து, கிரீடம் அணிந்து, பெரிய புன்னகை தாருங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Number balloon and crown</span><span lang="ta">எண் பலூன், கிரீடம்</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-young-child-holds-a-large-pink-number-three-balloon-lLisbhcFDTs">sadiq abdulmalik</a>, Unsplash</p>
+  </div>
+</article></div>
+</section>
+<section id="g-out">
+  <h2><span lang="en">Outdoor</span><span lang="ta">வெளிப்புறம்</span> <span class="count">5</span></h2>
+  <div class="grid"><article class="card" id="out-field">
+  <div class="frame"><img src="sketch/out-field.jpg" alt="Through the paddy fields" loading="lazy" decoding="async"><img class="old" src="../../public/poses/out-field.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Through the paddy fields</span><span lang="ta">வயல் வரப்பில்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Walk the bund one behind the other, her hand reaching back to him.</span><span lang="ta">வரப்பில் ஒருவர் பின் ஒருவராக நடங்கள், அவள் கை பின்னால் அவனை நோக்கி.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/man-and-woman-holding-hands-while-walking-on-brown-grass-field-during-daytime-PjdwY-XH_WE">Tanner Ross</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="out-tree">
+  <div class="frame"><img src="sketch/out-tree.jpg" alt="Against the tree" loading="lazy" decoding="async"><img class="old" src="../../public/poses/out-tree.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Against the tree</span><span lang="ta">மரத்தில் சாய்ந்து</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For her</span><span lang="ta">அவளுக்கு</span></b> <span lang="en">Lean your back on the trunk, hands behind you.</span><span lang="ta">மரத்தில் முதுகைச் சாய்த்து, கைகளைப் பின்னால் வையுங்கள்.</span></li><li><b><span lang="en">For him</span><span lang="ta">அவனுக்கு</span></b> <span lang="en">Rest one hand on the trunk beside her and lean in.</span><span lang="ta">அவள் அருகே மரத்தில் ஒரு கையை ஊன்றி அவள் பக்கம் சாயுங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/couple-in-white-clothing-by-tree-ZjV2ZRskftY">Mohid Sanori</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="out-maternity">
+  <div class="frame"><img src="sketch/out-maternity.jpg" alt="Flowing drape" loading="lazy" decoding="async"><img class="old" src="../../public/poses/out-maternity.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Flowing drape</span><span lang="ta">பறக்கும் துப்பட்டா</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Walk slowly into the wind, one hand on the bump, the other letting the drape fly.</span><span lang="ta">காற்றை நோக்கி மெதுவாக நடங்கள், ஒரு கை வயிற்றில், மறு கையில் துணி பறக்கட்டும்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">A long light drape</span><span lang="ta">நீண்ட மென்துணி</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/pregnant-woman-in-cream-saree-UK_RF8I5Jro">manish_ jadhav_photography05</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="out-picnic">
+  <div class="frame"><img src="sketch/out-picnic.jpg" alt="Family picnic" loading="lazy" decoding="async"><img class="old" src="../../public/poses/out-picnic.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Family picnic</span><span lang="ta">குடும்பச் சுற்றுலா</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the family</span><span lang="ta">குடும்பத்தினருக்கு</span></b> <span lang="en">Sit on the mat with the baby in the middle, all looking at the baby.</span><span lang="ta">விரிப்பில் அமர்ந்து, நடுவில் குழந்தை, அனைவரும் குழந்தையைப் பாருங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">A mat, a basket</span><span lang="ta">விரிப்பு, கூடை</span></p>
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-family-sitting-on-a-blanket-in-the-grass-t3Uhb8pdYiA">Reba Spike</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="out-lake">
+  <div class="frame"><img src="sketch/out-lake.jpg" alt="By the lake" loading="lazy" decoding="async"><img class="old" src="../../public/poses/out-lake.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">By the lake</span><span lang="ta">ஏரிக்கரையில்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For both</span><span lang="ta">இருவருக்கும்</span></b> <span lang="en">Sit by the water, knees up, her head on his shoulder.</span><span lang="ta">நீர்க்கரையில் முழங்கால் மடக்கி அமருங்கள், அவள் தலை அவன் தோளில்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-man-and-a-woman-sitting-on-a-rock-by-the-water-fjcnTXwHhq4">Nicole Geri</a>, Unsplash</p>
+  </div>
+</article></div>
+</section>
+<section id="g-model">
+  <h2><span lang="en">Model shoot</span><span lang="ta">மாடல் புகைப்படம்</span> <span class="count">7</span></h2>
+  <div class="grid"><article class="card" id="model-power">
+  <div class="frame"><img src="sketch/model-power.jpg" alt="Power stance" loading="lazy" decoding="async"><img class="old" src="../../public/poses/model-power.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Power stance</span><span lang="ta">அதிகார நிலை</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Feet hip-width apart, hands on hips, chin slightly down, eyes straight into the lens.</span><span lang="ta">பாதங்கள் இடுப்பு அகலத்தில், கைகள் இடுப்பில், தாடை சற்றுக் கீழே, கண்கள் நேராக லென்ஸில்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/person-in-blazer-and-trousers-HlVjI5WmoQY">Chyntia Juls</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="model-shoulder">
+  <div class="frame"><img src="sketch/model-shoulder.jpg" alt="Look back" loading="lazy" decoding="async"><img class="old" src="../../public/poses/model-shoulder.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Look back</span><span lang="ta">திரும்பிப் பார்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Turn away from the camera, drop one shoulder and look back over it.</span><span lang="ta">கேமராவிலிருந்து திரும்பி, ஒரு தோளைத் தாழ்த்தி அதன் வழியாகத் திரும்பிப் பாருங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/woman-in-red-and-gold-sari-jQ3UdoWiFis">Alok Verma</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="model-chair">
+  <div class="frame"><img src="sketch/model-chair.jpg" alt="Reverse chair" loading="lazy" decoding="async"><img class="old" src="../../public/poses/model-chair.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Reverse chair</span><span lang="ta">நாற்காலியில் தலைகீழாக</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Straddle the chair backwards, arms folded on the backrest, chin on your arms.</span><span lang="ta">நாற்காலியில் பின்புறமாக அமர்ந்து, கைகளை முதுகுச் சாய்வில் மடித்து, தாடையை அவற்றின் மேல் வையுங்கள்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/woman-in-black-dress-sitting-on-chair-EE_0Mp7pX2k">Sana H</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="model-wall">
+  <div class="frame"><img src="sketch/model-wall.jpg" alt="Wall lean" loading="lazy" decoding="async"><img class="old" src="../../public/poses/model-wall.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Wall lean</span><span lang="ta">சுவரில் சாய்ந்து</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Back to the wall, one foot flat against it, hands in pockets.</span><span lang="ta">சுவரில் முதுகைச் சாய்த்து, ஒரு பாதத்தை அதில் ஊன்றி, கைகளைப் பைகளில் வையுங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-woman-in-casual-attire-leans-against-a-white-wall-dJB5ctB2qXE">David Banjo</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="model-walk">
+  <div class="frame"><img src="sketch/model-walk.jpg" alt="The walk-in" loading="lazy" decoding="async"><img class="old" src="../../public/poses/model-walk.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">The walk-in</span><span lang="ta">நடை</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Walk towards the camera with long strides, arms loose, eyes on the lens.</span><span lang="ta">நீண்ட அடிகளுடன் கேமராவை நோக்கி நடங்கள், கைகள் தளர்வாக, கண்கள் லென்ஸில்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-woman-in-a-sari-walking-through-a-park-UnWadQg_Whc">Mehedi Hasan</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="model-floor">
+  <div class="frame"><img src="sketch/model-floor.jpg" alt="Under the hat brim" loading="lazy" decoding="async"><img class="old" src="../../public/poses/model-floor.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Under the hat brim</span><span lang="ta">தொப்பி நிழலில்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Tilt the brim low with one hand, chin down, eyes just visible under it.</span><span lang="ta">ஒரு கையால் தொப்பி விளிம்பைத் தாழ்த்தி, தாடை கீழே, கண்கள் அதன் கீழ் சற்றே தெரியட்டும்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/woman-in-black-hat-and-green-shirt-PdcNOb4iYFs">Andrey Zvyagintsev</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="model-pallu">
+  <div class="frame"><img src="sketch/model-pallu.jpg" alt="Pallu in flight" loading="lazy" decoding="async"><img class="old" src="../../public/poses/model-pallu.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Pallu in flight</span><span lang="ta">பறக்கும் முந்தானை</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Hold the pallu out at arm’s length and let it catch the breeze; eyes to the lens.</span><span lang="ta">முந்தானையைக் கை நீளத்தில் விரித்துக் காற்றில் பறக்க விடுங்கள்; கண்கள் லென்ஸில்.</span></li></ol>
+    
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/woman-in-red-and-brown-sari-XbEWASqbaVo">PRATEEK JAISWAL</a>, Unsplash</p>
+  </div>
+</article></div>
+</section>
+<section id="g-corp">
+  <h2><span lang="en">Corporate</span><span lang="ta">நிறுவன நிகழ்வு</span> <span class="count">7</span></h2>
+  <div class="grid"><article class="card" id="corp-handshake">
+  <div class="frame"><img src="sketch/corp-handshake.jpg" alt="The handshake" loading="lazy" decoding="async"><img class="old" src="../../public/poses/corp-handshake.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">The handshake</span><span lang="ta">கைகுலுக்கல்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the group</span><span lang="ta">குழுவினருக்கு</span></b> <span lang="en">Shake hands at chest height, both faces turned to the camera.</span><span lang="ta">மார்பளவில் கைகுலுக்கி, இருவர் முகமும் கேமராவை நோக்கி.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/two-people-shaking-hands-n95VMLxqM2I">Cytonn Photography</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="corp-speaker">
+  <div class="frame"><img src="sketch/corp-speaker.jpg" alt="At the podium" loading="lazy" decoding="async"><img class="old" src="../../public/poses/corp-speaker.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">At the podium</span><span lang="ta">மேடைப் பேச்சு</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Stand square to the audience, one hand open in a gesture, mid-sentence.</span><span lang="ta">பார்வையாளரை நோக்கி நேராக நின்று, பேசும்போது ஒரு கையைத் திறந்து அசையுங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/man-speaking-passionately-at-a-podium-mUUAVJCjwKA">AMONWAT DUMKRUT</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="corp-team">
+  <div class="frame"><img src="sketch/corp-team.jpg" alt="Team photo" loading="lazy" decoding="async"><img class="old" src="../../public/poses/corp-team.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Team photo</span><span lang="ta">அணிப் படம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the team</span><span lang="ta">அணிக்கு</span></b> <span lang="en">Front row seated, back row standing in the gaps, everyone angled in.</span><span lang="ta">முன்வரிசை அமர்ந்து, பின்வரிசை இடைவெளிகளில் நின்று, அனைவரும் உள்நோக்கித் திரும்பி.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/diverse-group-of-professionals-standing-together-indoors-q1jHh0MWTFk">Vitaly Gariev</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="corp-lamp">
+  <div class="frame"><img src="sketch/corp-lamp.jpg" alt="Lighting the lamp" loading="lazy" decoding="async"><img class="old" src="../../public/poses/corp-lamp.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Lighting the lamp</span><span lang="ta">குத்துவிளக்கு ஏற்றுதல்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Chief guest: hold the taper to the wick and pause there; turn your face half to the camera.</span><span lang="ta">சிறப்பு விருந்தினர்: திரியில் தீபத்தை வைத்து ஒரு நொடி நிறுத்துங்கள்; முகத்தைப் பாதி கேமரா நோக்கித் திருப்புங்கள்.</span></li></ol>
+    <p class="props"><b><span lang="en">Keep ready:</span><span lang="ta">தயாராக வைக்கவும்:</span></b> <span lang="en">Kuthuvilakku, oil and a taper</span><span lang="ta">குத்துவிளக்கு, எண்ணெய், தீபக்குச்சி</span></p>
+    <p class="credit"><span class="near">Near match</span> Reference: <a href="https://unsplash.com/photos/lit-oil-lamps-on-decorative-tray-xisPXJqwQkA">Udayaditya Barua</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="corp-handover">
+  <div class="frame"><img src="sketch/corp-handover.jpg" alt="The award handover" loading="lazy" decoding="async"><img class="old" src="../../public/poses/corp-handover.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">The award handover</span><span lang="ta">விருது வழங்குதல்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Both hold the award between you, shake hands with the free hands, and look at the camera together.</span><span lang="ta">இருவரும் விருதை நடுவில் பிடித்து, மறுகையால் கைகுலுக்கி, ஒன்றாகக் கேமராவைப் பாருங்கள்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/man-in-suit-accepts-award-on-stage-uUnq6NjFn6c">alexsandra frizzera</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="corp-crossed">
+  <div class="frame"><img src="sketch/corp-crossed.jpg" alt="Arms crossed portrait" loading="lazy" decoding="async"><img class="old" src="../../public/poses/corp-crossed.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Arms crossed portrait</span><span lang="ta">கைகட்டிய உருவப்படம்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For you</span><span lang="ta">உங்களுக்கு</span></b> <span lang="en">Arms loosely crossed, weight on the back foot, a relaxed smile.</span><span lang="ta">கைகளைத் தளர்வாகக் கட்டி, எடையைப் பின்கால் மீது வைத்து, இயல்பான புன்னகை.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/a-man-in-a-suit-standing-with-his-arms-crossed-tmwHp7-5LP4">Filip Rankovic Grobgaard</a>, Unsplash</p>
+  </div>
+</article>
+<article class="card" id="corp-panel">
+  <div class="frame"><img src="sketch/corp-panel.jpg" alt="Panel discussion" loading="lazy" decoding="async"><img class="old" src="../../public/poses/corp-panel.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <h3><span lang="en">Panel discussion</span><span lang="ta">கலந்துரையாடல்</span></h3>
+    
+    <ol class="steps"><li><b><span lang="en">For the group</span><span lang="ta">குழுவினருக்கு</span></b> <span lang="en">Sit angled towards the speaker; the speaker gestures with the mic.</span><span lang="ta">பேசுபவரை நோக்கித் திரும்பி அமருங்கள்; பேசுபவர் மைக்குடன் கை அசைக்கட்டும்.</span></li></ol>
+    
+    <p class="credit">Reference: <a href="https://unsplash.com/photos/two-women-speaking-on-a-panel-discussion--YPtOxnjxuA">Dwayne joe</a>, Unsplash</p>
+  </div>
+</article></div>
+</section>
+  <footer>Reference photos are from Unsplash (Unsplash License: free to use and adapt), drawn as coloured pencil sketches with every face blurred. 43 poses marked "Near match" use the closest photo available; the studio's own shoot photos would fit those better.</footer>
+</main>
+<script>
+  const set = (attr, val) => {
+    document.querySelectorAll('[data-' + attr + ']').forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === val)))
+  }
+  document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
+    document.body.classList.toggle('ta', b.dataset.lang === 'ta')
+    document.documentElement.lang = b.dataset.lang
+    set('lang', b.dataset.lang)
+  })
+  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
+    document.body.classList.toggle('show-old', b.dataset.view === 'old')
+    set('view', b.dataset.view)
+  })
+  document.querySelectorAll('img.old').forEach(img => img.onerror = () => img.remove())
+</script>
+</body>
+</html>

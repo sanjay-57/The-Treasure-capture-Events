@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Icon } from '../../components/Icon'
 import { Stagger, StaggerItem, Reveal, Sweep, Tilt, EASE } from '../../components/motion'
 import { KolamCorner, Ornament } from '../../components/tamil'
-import { formatINR, useLang, useT } from '../../lib/i18n'
+import { formatINR, useLang, useT, siteCopy } from '../../lib/i18n'
 import { useTitle, useUi } from '../../lib/ui'
 import { usePrices, useStore } from '../../lib/store'
 import { eventByKey } from '../../lib/data'
@@ -19,40 +19,40 @@ import { StepGuard, StepHeader, StepNav, SubHeading } from './shared'
 import { VoiceAssistant } from './VoiceAssistant'
 import { VoiceNote } from './VoiceNote'
 
-const copy = {
+const copy = siteCopy({ scope: 'bookPackage', page: 'Booking', section: 'Step 4 · Package', route: '/book/package' }, {
   title: { en: 'Build your package', ta: 'உங்கள் தொகுப்பை அமையுங்கள்' },
   lead: {
     en: 'Start from one of our three packages, then add or remove anything below. The quote updates as you go. Or simply tell our assistant what you want, in Tamil or English.',
-    ta: 'எங்கள் மூன்று தொகுப்புகளில் ஒன்றிலிருந்து தொடங்கி, கீழே எதையும் சேர்க்கலாம் நீக்கலாம். விலை உடனே மாறும். அல்லது தமிழிலோ ஆங்கிலத்திலோ எங்கள் உதவியாளரிடம் சொல்லுங்கள்.',
+    ta: 'ஒரு தொகுப்பைத் தேர்ந்து, கீழே சேர்க்கலாம், நீக்கலாம். விலை உடனே மாறும்.',
   },
   packages: { en: 'Choose a package', ta: 'தொகுப்பைத் தேர்ந்தெடுங்கள்' },
-  packagesNote: { en: 'Pick one and everything in it lights up in gold below. Tap it again to start from an empty cart.', ta: 'ஒன்றைத் தேர்ந்தால் அதில் உள்ளவை கீழே தங்க நிறத்தில் தெரியும். காலியான பட்டியலிலிருந்து தொடங்க மீண்டும் தொடுங்கள்.' },
-  popular: { en: 'Most loved', ta: 'அதிகம் விரும்பப்படுவது' },
-  perSession: { en: 'for one 4-hour session', ta: 'ஒரு 4 மணி நேர அமர்வுக்கு' },
+  packagesNote: { en: 'Pick one and everything in it lights up in gold below. Tap it again to start from an empty cart.', ta: 'அதில் உள்ளவை கீழே தங்க நிறத்தில் தெரியும். மீண்டும் தொட்டால் காலியாகும்.' },
+  popular: { en: 'Most loved', ta: 'பிரபலம்' },
+  perSession: { en: 'for one 4-hour session', ta: '4 மணி அமர்வுக்கு' },
   plans: { en: 'Monthly plans', ta: 'மாதாந்திரத் திட்டங்கள்' },
-  plansNote: { en: 'Ongoing brand or school work runs on a monthly agreement. Tell us what you need and we will send a proposal.', ta: 'தொடர் பிராண்ட் / பள்ளி வேலைகள் மாத ஒப்பந்தத்தில். உங்கள் தேவையைச் சொல்லுங்கள், திட்டம் அனுப்புவோம்.' },
+  plansNote: { en: 'Ongoing brand or school work runs on a monthly agreement. Tell us what you need and we will send a proposal.', ta: 'பிராண்ட் / பள்ளி வேலைகளுக்கு மாத ஒப்பந்தம். தேவையைச் சொல்லுங்கள்.' },
   perMonth: { en: '/ month', ta: '/ மாதம்' },
   enquire: { en: 'Enquire', ta: 'விசாரிக்க' },
   orOneOff: { en: 'Or book a one-off shoot', ta: 'அல்லது ஒரு முறை படப்பிடிப்பு' },
-  toConfirm: { en: 'price to confirm', ta: 'விலை உறுதி செய்ய' },
-  customised: { en: 'Custom', ta: 'நீங்களே மாற்றியது' },
-  customNote: { en: 'You changed a main item, so this is now your own package. Tap a package to start over from it.', ta: 'முக்கியப் பொருளை மாற்றியதால் இது இப்போது நீங்களே அமைத்த தொகுப்பு. மீண்டும் தொடங்க ஒரு தொகுப்பைத் தொடுங்கள்.' },
-  voice: { en: 'Or just say it', ta: 'அல்லது சொன்னாலே போதும்' },
+  toConfirm: { en: 'price to confirm', ta: 'விலை பின்னர்' },
+  customised: { en: 'Custom', ta: 'தனிப்பயன்' },
+  customNote: { en: 'You changed a main item, so this is now your own package. Tap a package to start over from it.', ta: 'முக்கியப் பொருளை மாற்றியதால் இது உங்கள் சொந்தத் தொகுப்பு.' },
+  voice: { en: 'Or just say it', ta: 'அல்லது சொல்லுங்கள்' },
   voiceNote: {
     en: 'Try “Gold with drone”, “Aura 35 sheets” or “ஆறு மணி நேரம், மொத்தம் எவ்வளவு?”. The cart updates as you speak.',
-    ta: '“கோல்ட், ட்ரோனும் சேர்”, “Aura 35 sheets” அல்லது “ஆறு மணி நேரம், மொத்தம் எவ்வளவு?” என்று சொல்லிப் பாருங்கள். பேசும்போதே பட்டியல் மாறும்.',
+    ta: '“கோல்ட், ட்ரோனும் சேர்” அல்லது “மொத்தம் எவ்வளவு?” என்று சொல்லிப் பாருங்கள்.',
   },
   note: { en: 'Anything else? Say it', ta: 'வேறு ஏதாவது? சொல்லுங்கள்' },
   noteNote: {
     en: 'Leave us a voice message: rituals we should not miss, family to photograph, a song you love. We listen before we call.',
-    ta: 'எங்களுக்கு ஒரு குரல் செய்தி விடுங்கள்: தவறவிடக் கூடாத சடங்குகள், படம் எடுக்க வேண்டிய உறவினர்கள், பிடித்த பாடல். அழைக்கும் முன் கேட்போம்.',
+    ta: 'சடங்குகள், உறவினர்கள், பிடித்த பாடல் — குரல் செய்தியாகச் சொல்லுங்கள்.',
   },
   cart: { en: 'Your options', ta: 'உங்கள் தேர்வுகள்' },
-  cartNote: { en: 'Everything we offer, in one list. Gold is in your package; anything you add on top shows in ruby.', ta: 'நாங்கள் தரும் அனைத்தும் ஒரே பட்டியலில். தங்கம் = உங்கள் தொகுப்பில் உள்ளவை; நீங்கள் சேர்ப்பவை சிவப்பில்.' },
-  next: { en: 'Continue to your details', ta: 'உங்கள் விவரங்களுக்குத் தொடர்க' },
-  needCrew: { en: 'Add at least one crew member or shoot to continue', ta: 'தொடர குறைந்தது ஒரு கலைஞர் அல்லது படப்பிடிப்பைச் சேர்க்கவும்' },
+  cartNote: { en: 'Everything we offer, in one list. Gold is in your package; anything you add on top shows in ruby.', ta: 'தங்கம் = தொகுப்பில் உள்ளவை; சிவப்பு = நீங்கள் சேர்த்தவை.' },
+  next: { en: 'Continue to your details', ta: 'விவரங்களுக்குத் தொடர்க' },
+  needCrew: { en: 'Add at least one crew member or shoot to continue', ta: 'ஒரு கலைஞர் அல்லது படப்பிடிப்பைச் சேர்க்கவும்' },
   strip: { en: 'Packages', ta: 'தொகுப்புகள்' },
-}
+})
 
 
 export default function Package() {

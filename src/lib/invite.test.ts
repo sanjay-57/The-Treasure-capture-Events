@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   BLANK_DRAFT, FREE_THEMES, PREMIUM_THEMES, THEME_META, countdown, decodeInvite, directionsUrl, draftMissing, draftToInvite, encodeInvite, invitePath, parseLatLng, premiumUnlocked,
   rsvpUrl, shareText, splitCouple, themeOpen, whatsappShareUrl, type Invite, type InviteDraft,
+  BIRTHDAY_THEMES, birthdayLabel, calendarUrl, defaultThemeFor, inviteTitle, isBirthdayTheme, milestone, ordinal, themesFor,
 } from './invite'
 import { draftClientName } from './store'
 
@@ -250,5 +251,47 @@ describe('home page muhurtham dates', () => {
     const last = dec.days[dec.days.length - 1].date
     const after = muhurthamMonth(last.replace(/-\d\d$/, '-31'))
     expect(after.month).not.toBe(Number(last.slice(5, 7)))
+  })
+})
+
+describe('birthday invites', () => {
+  const party: InviteDraft = { ...BLANK_DRAFT, theme: 'balloons', brideEn: 'Kavin', brideTa: 'கவின்', groomEn: 'Left over', age: '6', parentsEn: 'Amma & Appa', date: '2027-03-01', venue: 'Play Planet' }
+  it('has four birthday designs, two free and two premium, kept apart from the wedding ones', () => {
+    expect(BIRTHDAY_THEMES).toHaveLength(4)
+    expect(themesFor('birthday', 'free')).toEqual(['thottil', 'balloons'])
+    expect(themesFor('birthday', 'premium')).toEqual(['neon', 'manivizha'])
+    expect(themesFor('wedding', 'free').some(isBirthdayTheme)).toBe(false)
+    expect(defaultThemeFor('birthday', false)).toBe('balloons')
+    expect(defaultThemeFor('wedding', false)).toBe('ivory')
+  })
+  it('needs one name, keeps no partner and carries the age through the link', () => {
+    expect(draftMissing(party)).toEqual([])
+    const i = draftToInvite(party)
+    expect(i.en).toEqual(['Kavin', ''])
+    expect(i.ta).toEqual(['கவின்', ''])
+    expect(i.age).toBe(6)
+    expect(decodeInvite(encodeInvite(i))?.age).toBe(6)
+    expect(draftToInvite({ ...party, age: 'abc' }).age).toBeUndefined()
+  })
+  it('never says wedding or weds for a birthday', () => {
+    const i = draftToInvite(party)
+    for (const lang of ['en', 'ta'] as const) {
+      expect(shareText(i, lang)).not.toMatch(/married|wedding|திருமண/)
+      expect(decodeURIComponent(rsvpUrl({ ...i, phone: '9876543210' }, lang) ?? '')).not.toMatch(/wedding|திருமண/)
+    }
+    expect(shareText(i, 'en')).toMatch(/^Kavin turns 6!/)
+    expect(inviteTitle(i, 'en')).toBe('Kavin’s 6th birthday')
+    expect(decodeURIComponent(calendarUrl(i))).not.toMatch(/Wedding/)
+  })
+  it('words the age the way families print it', () => {
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 60].map(ordinal)).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '60th'])
+    expect(birthdayLabel(1, 'ta')).toBe('முதல் பிறந்தநாள்')
+    expect(birthdayLabel(60, 'ta')).toBe('60-வது பிறந்தநாள்')
+    expect(milestone(80)?.ta).toBe('சதாபிஷேகம்')
+    expect(milestone(45)).toBeNull()
+  })
+  it('files every couple event under both names', () => {
+    expect(draftClientName({ name: 'Priya', partner: 'Karthik', eventType: 'engagement' })).toBe('Priya & Karthik')
+    expect(draftClientName({ name: 'Priya', partner: 'Karthik', eventType: 'reception' })).toBe('Priya & Karthik')
   })
 })

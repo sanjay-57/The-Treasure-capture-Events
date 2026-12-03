@@ -6,7 +6,7 @@ import { Button, Container, Eyebrow, Field, Select } from '../components/ui'
 import { EASE, Reveal, RevealText, Stagger, StaggerItem } from '../components/motion'
 import { Kolam, KolamCorner, TamilOnly } from '../components/tamil'
 import { MapGate } from '../components/MapEmbed'
-import { COMMON, useLang, useT } from '../lib/i18n'
+import { COMMON, useLang, useT, siteCopy } from '../lib/i18n'
 import { DISTRICTS, EVENTS, type DistrictKey, type EventKey } from '../lib/data'
 import { useStore } from '../lib/store'
 import { CATALOGUE_BY_ID, type CatalogueId } from '../lib/catalogue'
@@ -16,40 +16,40 @@ import { FaqList, useTopPad, type FaqItem } from './content/shared'
 
 const TITLE = { en: 'Contact', ta: 'தொடர்புக்கு' }
 
-const copy = {
-  eyebrow: { en: 'Contact the studio', ta: 'ஸ்டுடியோவைத் தொடர்புகொள்ள' },
-  title: { en: 'Let’s talk about\nyour day.', ta: 'உங்கள் விழாவைப்\nபற்றிப் பேசுவோம்.' },
+const copy = siteCopy({ scope: 'contact', page: 'Contact', section: 'Contact page', route: '/contact' }, {
+  eyebrow: { en: 'Contact the studio', ta: 'தொடர்புக்கு' },
+  title: { en: 'Let’s talk about\nyour day.', ta: 'விழாவைப் பற்றிப்\nபேசுவோம்.' },
   lead: {
     en: 'Call, message or drop by West Masi Street. Tell us the ceremony and the date — we’ll take it from there.',
-    ta: 'அழையுங்கள், செய்தி அனுப்புங்கள், அல்லது மேற்கு மாசி வீதிக்கு நேரில் வாருங்கள். விழாவையும் தேதியையும் சொல்லுங்கள் — மீதியை நாங்கள் பார்த்துக்கொள்கிறோம்.',
+    ta: 'அழையுங்கள், வாட்ஸ்அப் செய்யுங்கள், அல்லது மேற்கு மாசி வீதிக்கு வாருங்கள். விழாவும் தேதியும் சொன்னால் போதும்.',
   },
-  promise: { en: 'We reply within 2 working hours', ta: '2 பணி நேரங்களுக்குள் பதில்' },
+  promise: { en: 'We reply within 2 working hours', ta: '2 பணி நேரத்தில் பதில்' },
 
   call: { en: 'Call us', ta: 'அழையுங்கள்' },
-  callSub: { en: 'Talk to a real person, not a menu', ta: 'இயந்திரம் அல்ல, உண்மையான மனிதருடன் பேசுங்கள்' },
+  callSub: { en: 'Talk to a real person, not a menu', ta: 'நேரடியாகப் பேசுங்கள்' },
   wa: { en: 'WhatsApp', ta: 'வாட்ஸ்அப்' },
-  waSub: { en: 'Send dates, venues, voice notes', ta: 'தேதி, இடம், குரல் செய்தி அனுப்புங்கள்' },
+  waSub: { en: 'Send dates, venues, voice notes', ta: 'தேதி, இடம், குரல் செய்தி' },
   email: { en: 'Email', ta: 'மின்னஞ்சல்' },
-  emailSub: { en: 'For detailed briefs & documents', ta: 'விரிவான விவரங்கள் & ஆவணங்களுக்கு' },
+  emailSub: { en: 'For detailed briefs & documents', ta: 'விரிவான விவரங்களுக்கு' },
 
-  formEyebrow: { en: 'Send an enquiry', ta: 'விசாரணை அனுப்புக' },
+  formEyebrow: { en: 'Send an enquiry', ta: 'விசாரணை' },
   formTitle: { en: 'Tell us a little', ta: 'கொஞ்சம் சொல்லுங்கள்' },
-  formLead: { en: 'Just the basics. We’ll call to fill in the rest.', ta: 'அடிப்படை விவரங்கள் போதும். மீதியை அழைத்துக் கேட்டுக்கொள்கிறோம்.' },
+  formLead: { en: 'Just the basics. We’ll call to fill in the rest.', ta: 'அடிப்படை போதும்; மீதியை அழைத்துக் கேட்போம்.' },
   name: { en: 'Your name', ta: 'உங்கள் பெயர்' },
   namePh: { en: 'Your full name', ta: 'உங்கள் முழுப் பெயர்' },
   phone: { en: 'Mobile number', ta: 'கைபேசி எண்' },
   phonePh: { en: 'Mobile number', ta: 'கைபேசி எண்' },
-  phoneHint: { en: 'We’ll call or WhatsApp you on this number', ta: 'இந்த எண்ணில் அழைப்போம் அல்லது வாட்ஸ்அப் செய்வோம்' },
+  phoneHint: { en: 'We’ll call or WhatsApp you on this number', ta: 'இந்த எண்ணில் தொடர்புகொள்வோம்' },
   event: { en: 'Event type', ta: 'விழா வகை' },
   date: { en: 'Event date', ta: 'விழா தேதி' },
-  dateHint: { en: 'Leave blank if not fixed yet', ta: 'இன்னும் முடிவாகவில்லை எனில் விட்டுவிடுங்கள்' },
+  dateHint: { en: 'Leave blank if not fixed yet', ta: 'முடிவாகவில்லை எனில் விடுங்கள்' },
   district: { en: 'District', ta: 'மாவட்டம்' },
   choose: { en: 'Choose…', ta: 'தேர்ந்தெடுக்கவும்…' },
   other: { en: 'Somewhere else', ta: 'வேறு இடம்' },
   message: { en: 'Message', ta: 'செய்தி' },
   messagePh: { en: 'Tell us about your event', ta: 'உங்கள் நிகழ்வைப் பற்றிச் சொல்லுங்கள்' },
-  send: { en: 'Send your message', ta: 'உங்கள் செய்தியை அனுப்புக' },
-  consent: { en: 'By sending, you agree to be contacted about your enquiry. See our', ta: 'அனுப்புவதன் மூலம், உங்கள் விசாரணை தொடர்பாக நாங்கள் தொடர்புகொள்ள ஒப்புக்கொள்கிறீர்கள். காண்க:' },
+  send: { en: 'Send your message', ta: 'அனுப்புக' },
+  consent: { en: 'By sending, you agree to be contacted about your enquiry. See our', ta: 'அனுப்பினால், இது குறித்து உங்களைத் தொடர்புகொள்ள ஒப்புகிறீர்கள். காண்க:' },
   errName: { en: 'Please tell us your name', ta: 'உங்கள் பெயரைக் குறிப்பிடுங்கள்' },
   errPhone: { en: 'Enter a valid 10-digit mobile number', ta: 'சரியான 10 இலக்கக் கைபேசி எண்ணை உள்ளிடுங்கள்' },
   toast: { en: 'Enquiry sent — we’ll call you soon', ta: 'விசாரணை அனுப்பப்பட்டது — விரைவில் அழைப்போம்' },
@@ -57,50 +57,50 @@ const copy = {
   thanks: { en: 'Thank you, {name}.', ta: 'நன்றி, {name}.' },
   thanksLead: {
     en: 'Your enquiry is with the studio. Expect a call or WhatsApp on {phone} within two working hours.',
-    ta: 'உங்கள் விசாரணை ஸ்டுடியோவை வந்தடைந்தது. இரண்டு பணி நேரங்களுக்குள் {phone} எண்ணுக்கு அழைப்பு அல்லது வாட்ஸ்அப் வரும்.',
+    ta: 'விசாரணை கிடைத்தது. இரண்டு பணி நேரத்தில் {phone} எண்ணுக்கு அழைப்போம்.',
   },
-  thanksQuote: { en: 'Meanwhile, see your instant quote', ta: 'அதுவரை, உடனடி மதிப்பீட்டைப் பாருங்கள்' },
-  another: { en: 'Send another', ta: 'இன்னொன்று அனுப்பு' },
+  thanksQuote: { en: 'Meanwhile, see your instant quote', ta: 'உடனடி மதிப்பீடு' },
+  another: { en: 'Send another', ta: 'இன்னொன்று' },
 
   visitEyebrow: { en: 'Visit', ta: 'நேரில் வர' },
   visitTitle: { en: 'Head studio, Madurai', ta: 'முதன்மை ஸ்டுடியோ, மதுரை' },
   hours: { en: 'Mon–Sat · 9:30 am – 8 pm', ta: 'திங்கள்–சனி · காலை 9:30 – இரவு 8' },
-  sunday: { en: 'Sundays & festival days by appointment', ta: 'ஞாயிறு & பண்டிகை நாட்களில் முன்பதிவின் பேரில்' },
-  landmark: { en: 'Five minutes’ walk from the Meenakshi Amman temple west tower', ta: 'மீனாட்சி அம்மன் கோயில் மேற்குக் கோபுரத்திலிருந்து ஐந்து நிமிட நடை' },
+  sunday: { en: 'Sundays & festival days by appointment', ta: 'ஞாயிறு, பண்டிகை நாட்கள்: முன்பதிவில்' },
+  landmark: { en: 'Five minutes’ walk from the Meenakshi Amman temple west tower', ta: 'மீனாட்சி கோயில் மேற்குக் கோபுரத்திலிருந்து 5 நிமிட நடை' },
   directions: { en: 'Get directions', ta: 'வழி காண' },
   mapTitle: { en: 'Map showing the studio on West Masi Street, Madurai', ta: 'மதுரை மேற்கு மாசி வீதியில் ஸ்டுடியோ இருப்பிடம் காட்டும் வரைபடம்' },
 
   faqEyebrow: { en: 'Quick answers', ta: 'விரைவான பதில்கள்' },
   faqTitle: { en: 'Before you call', ta: 'அழைக்கும் முன்' },
-}
+})
 
 const FAQ: FaqItem[] = [
   {
     q: { en: 'Do I need an appointment to visit the studio?', ta: 'ஸ்டுடியோவுக்கு வர முன்பதிவு தேவையா?' },
     a: {
       en: 'Walk-ins are welcome Monday to Saturday. If you’d like to meet a specific photographer or see albums for your ceremony, a quick call beforehand means they’ll be there and ready.',
-      ta: 'திங்கள் முதல் சனி வரை நேரடியாக வரலாம். குறிப்பிட்ட புகைப்படக் கலைஞரைச் சந்திக்க அல்லது உங்கள் விழா வகை ஆல்பங்களைப் பார்க்க விரும்பினால், முன்பே ஒரு அழைப்பு கொடுத்தால் அவர்கள் தயாராக இருப்பார்கள்.',
+      ta: 'திங்கள்–சனி நேரடியாக வரலாம். குறிப்பிட்ட கலைஞரைச் சந்திக்க அல்லது ஆல்பங்களைப் பார்க்க, முன்பே ஒரு அழைப்பு கொடுங்கள்.',
     },
   },
   {
     q: { en: 'Can we meet at our home instead?', ta: 'எங்கள் வீட்டிலேயே சந்திக்கலாமா?' },
     a: {
       en: 'Of course. Within our districts we’re happy to visit your home for the couple or family meeting — elders often prefer it, and it helps us plan the light.',
-      ta: 'நிச்சயமாக. எங்கள் மாவட்டங்களுக்குள் மணமக்கள் / குடும்பச் சந்திப்புக்கு உங்கள் வீட்டுக்கே வருகிறோம் — பெரியவர்களுக்கும் அது வசதி, ஒளியைத் திட்டமிடவும் உதவும்.',
+      ta: 'நிச்சயமாக. எங்கள் மாவட்டங்களுக்குள் உங்கள் வீட்டுக்கே வருகிறோம் — பெரியவர்களுக்கும் வசதி.',
     },
   },
   {
     q: { en: 'Do you travel outside Tamil Nadu?', ta: 'தமிழ்நாட்டுக்கு வெளியேயும் வருவீர்களா?' },
     a: {
       en: 'Yes — we’ve photographed weddings in Bengaluru, Kerala and Sri Lanka. Travel and stay are quoted separately; write to us with the city and dates.',
-      ta: 'ஆம் — பெங்களூரு, கேரளா, இலங்கையிலும் திருமணங்களைப் படம்பிடித்துள்ளோம். பயணம் & தங்குமிடம் தனியாக மதிப்பிடப்படும்; நகரம், தேதியுடன் எங்களுக்கு எழுதுங்கள்.',
+      ta: 'ஆம் — பெங்களூரு, கேரளா, இலங்கையிலும் படம்பிடித்துள்ளோம். பயணம், தங்குமிடம் தனிக் கட்டணம்.',
     },
   },
   {
     q: { en: 'Is my date safe while I decide?', ta: 'முடிவெடுக்கும் வரை என் தேதி பாதுகாப்பாக இருக்குமா?' },
     a: {
       en: 'We hold a tentative date for seven days without any advance. After that it is released, unless the 30% advance confirms it.',
-      ta: 'முன்பணம் இல்லாமலேயே ஏழு நாட்கள் தற்காலிகமாகத் தேதியை ஒதுக்கி வைப்போம். அதன் பின் 30% முன்பணம் செலுத்தாவிட்டால் அந்தத் தேதி மற்றவர்களுக்குத் திறக்கப்படும்.',
+      ta: 'முன்பணம் இல்லாமல் ஏழு நாட்கள் தேதியை ஒதுக்குவோம். அதற்குள் 30% முன்பணம் வராவிட்டால் தேதி விடுவிக்கப்படும்.',
     },
   },
 ]
@@ -138,11 +138,11 @@ export default function Contact() {
       {/* Header */}
       <Container wide>
         <div className="grid gap-6 md:gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-          <div>
+          <div className="min-w-0">
             <Reveal>
               <Eyebrow>{t.eyebrow}</Eyebrow>
             </Reveal>
-            <RevealText as="h1" immediate delay={0.1} text={t.title} className="t-hero mt-5 text-ink md:mt-6" />
+            <RevealText as="h1" immediate delay={0.1} text={t.title} className={`${lang === 'ta' ? 't-1' : 't-hero'} mt-5 text-ink md:mt-6`} />
           </div>
           <div>
             <Reveal delay={0.35}>
@@ -407,7 +407,7 @@ function ContactForm() {
             </div>
 
             <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <Button magnetic type="submit" size="lg" icon="send" className="w-full sm:w-auto">{t.send}</Button>
+              <Button type="submit" size="lg" icon="send" className="w-full sm:w-auto">{t.send}</Button>
               <p className="text-center text-[12px] leading-relaxed text-ink/45 sm:max-w-xs sm:text-left">
                 {t.consent}{' '}
                 <Link to="/privacy" className="underline decoration-ink/20 underline-offset-2 hover:text-ruby">{c.privacy}</Link>

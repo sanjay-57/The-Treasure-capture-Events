@@ -366,7 +366,17 @@ export const useStudioStore = create<State>()(
           }))
         },
         markPending: studioId => patchStudio(studioId, x => ({ ...x, cancelledAt: undefined, sub: { ...x.sub, payment: 'pending', changedAt: now() } })),
-        revokePaid: studioId => patchStudio(studioId, x => ({ ...x, sub: { ...x.sub, payment: 'revoked', changedAt: now() } })),
+        // Revoking voids the latest term, so its days and its amount stop counting; paying again starts a fresh term.
+        revokePaid: studioId => {
+          const t = now()
+          const live = get().terms.filter(x => x.studioId === studioId && !x.voidedAt).sort((a, b) => a.paidAt.localeCompare(b.paidAt))
+          const last = live[live.length - 1]
+          const prevEnd = live.length > 1 ? live[live.length - 2].to : undefined
+          set(s => ({
+            terms: last ? s.terms.map(x => (x.id === last.id ? { ...x, voidedAt: t } : x)) : s.terms,
+            studios: s.studios.map(y => (y.id === studioId ? { ...y, sub: { ...y.sub, payment: 'revoked', endsAt: last ? prevEnd ?? last.from : y.sub.endsAt, changedAt: t } } : y)),
+          }))
+        },
         changePlan: (studioId, plan) => patchStudio(studioId, x => ({ ...x, sub: { ...x.sub, plan } })),
         declineStudio: id => patchStudio(id, x => ({ ...x, cancelledAt: now() })),
         cancelStudio: id => patchStudio(id, x => ({ ...x, cancelledAt: now() })),

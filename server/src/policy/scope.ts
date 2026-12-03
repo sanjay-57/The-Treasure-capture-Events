@@ -2,6 +2,7 @@ import { COLLECTIONS, type Change, type Coll, type Snapshot } from '../../../src
 import type { Grants } from '../auth/grants'
 import type { Doc, Docs } from '../docs'
 import { phone10 } from '../util'
+import { deriveStatus, linksLive } from '../../../src/saas/usage'
 
 type D = Record<string, any>
 
@@ -52,13 +53,27 @@ export class Scope {
     const e = doc ?? this.doc('events', id as string)
     return !!e && this.ownsStudio(e.studioId)
   }
-  /** Customer side of a gallery: opened with its PIN, linked to a project opened with its PIN, or made for the customer's verified phone. */
+  /** The studio is paid and running: its own writes are allowed. */
+  studioActive(id: unknown) {
+    const s = this.doc('studios', id as string)
+    return !!s && deriveStatus(s as any) === 'active'
+  }
+  /** The studio's customer links still open (paid, or inside the grace days after a lapse). */
+  studioLinksLive(id: unknown) {
+    const s = this.doc('studios', id as string)
+    return !!s && linksLive(s as any)
+  }
+  /**
+   * Customer side of a gallery: opened with its PIN, linked to a project (same studio) opened
+   * with its PIN, or made for the customer's verified phone. Closed once the studio's links lapse.
+   */
   gateEvent(id: unknown, doc?: D) {
     if (typeof id !== 'string') return false
-    if (this.g.gates.events.includes(id)) return true
-    if (this.gatedProjects().some(p => p.galleryEventId === id)) return true
     const e = doc ?? this.doc('events', id)
-    return !!e && !!this.g.customer && phone10(e.clientPhone) === this.g.customer
+    if (!e || !this.studioLinksLive(e.studioId)) return false
+    if (this.g.gates.events.includes(id)) return true
+    if (this.gatedProjects().some(p => p.galleryEventId === id && p.studioId === e.studioId)) return true
+    return !!this.g.customer && phone10(e.clientPhone) === this.g.customer
   }
   seesEvent(id: unknown, doc?: D) {
     return this.admin || this.ownsEvent(id, doc) || this.gateEvent(id, doc)
@@ -68,7 +83,9 @@ export class Scope {
     return !!p && this.ownsStudio(p.studioId)
   }
   gateProject(id: unknown) {
-    return typeof id === 'string' && this.g.gates.projects.includes(id)
+    if (typeof id !== 'string' || !this.g.gates.projects.includes(id)) return false
+    const p = this.doc('projects', id)
+    return !!p && this.studioLinksLive(p.studioId)
   }
   ownsDrive(id: unknown, doc?: D) {
     const d = doc ?? this.doc('drives', id as string)
@@ -76,6 +93,9 @@ export class Scope {
   }
   event(id: unknown) {
     return this.doc('events', id as string)
+  }
+  order(id: unknown) {
+    return this.doc('orders', id as string)
   }
   project(id: unknown) {
     return this.doc('projects', id as string)
@@ -161,7 +181,7 @@ export class Scope {
         if (this.ownsStudio(doc.studioId)) return doc
         return this.gateProject(id) ? maskPin(doc) : undefined
       case 'settings':
-        return this.ownsStudio(id) || this.gatedProjects().some(p => p.studioId === id) ? doc : undefined
+        return this.ownsStudio(id) || this.gatedProjects().some(p => p.studioId === id && this.gateProject(p.id)) ? doc : undefined
     }
   }
 

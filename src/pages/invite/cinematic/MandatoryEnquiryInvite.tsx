@@ -4,10 +4,10 @@ import { motion, AnimatePresence, useReducedMotion } from "motion/react"
 import { Icon } from "../../../components/Icon"
 import { Qr } from "../../../components/Qr"
 import { useLang, useT } from "../../../lib/i18n"
-import { inviteDay, splitCouple, invitePath, type Invite } from "../../../lib/invite"
-import { directionsUrl, whatsappShareUrl } from "../../../lib/invite"
+import { defaultThemeFor, inviteDay, splitCouple, invitePath, timeLabel, type Invite } from "../../../lib/invite"
+import { whatsappShareUrl } from "../../../lib/invite"
 import type { Order } from "../../../lib/store"
-import { eventByKey } from "../../../lib/data"
+import { DISTRICTS, districtName, eventByKey } from "../../../lib/data"
 
 const copy = {
   confirmedEyebrow: { en: "Enquiry Registered", ta: "விசாரணை பெறப்பட்டது" },
@@ -15,19 +15,41 @@ const copy = {
     en: "Your Official 3D E-Invite is Ready!",
     ta: "உங்கள் சிறப்பு 3D மின்-அழைப்பிதழ் தயார்!",
   },
+  titleBirthday: {
+    en: "Your birthday e-invite is ready!",
+    ta: "உங்கள் பிறந்தநாள் மின்-அழைப்பிதழ் தயார்!",
+  },
+  titlePlain: { en: "Your enquiry is in!", ta: "உங்கள் விசாரணை வந்துவிட்டது!" },
+  // An enquiry is not a booking: the date is held in pencil until the studio calls.
   lead: {
-    en: "We have reserved your date and generated your ceremonial 3D invitation.",
-    ta: "உங்கள் தேதி குறித்து வைக்கப்பட்டு, சிறப்பு 3D அழைப்பிதழ் உருவாக்கப்பட்டுள்ளது.",
+    en: "Your date is pencilled in; we’ll call to confirm it. Your invitation is ready to share.",
+    ta: "உங்கள் தேதி தற்காலிகமாகக் குறிக்கப்பட்டுள்ளது; அழைத்து உறுதிசெய்வோம். உங்கள் அழைப்பிதழ் பகிரத் தயார்.",
+  },
+  leadPlain: {
+    en: "Your date is pencilled in; we’ll call to confirm it.",
+    ta: "உங்கள் தேதி தற்காலிகமாகக் குறிக்கப்பட்டுள்ளது; அழைத்து உறுதிசெய்வோம்.",
+  },
+  leadNoDate: {
+    en: "We’ll call to fix the date with you. Your e-invite opens here once it is confirmed.",
+    ta: "தேதியை உங்களுடன் அழைத்து முடிவு செய்வோம். உறுதியானதும் உங்கள் மின்-அழைப்பிதழ் இங்கே திறக்கும்.",
+  },
+  date: { en: "Date", ta: "தேதி" },
+  muhurtham: { en: "Muhurtham", ta: "முகூர்த்தம்" },
+  time: { en: "Time", ta: "நேரம்" },
+  celebration: { en: "Celebration", ta: "விழா" },
+  serving: {
+    en: `Madurai & ${DISTRICTS.length - 1} more districts`,
+    ta: `மதுரை உட்பட ${DISTRICTS.length} மாவட்டங்கள்`,
   },
   ref: { en: "Booking Reference", ta: "பதிவு எண்" },
   viewFull: { en: "Experience Full 3D Invite", ta: "முழு 3D அழைப்பிதழைப் பார்க்க" },
+  viewInvite: { en: "Open your invite", ta: "அழைப்பிதழைத் திறக்க" },
   shareWa: { en: "Share on WhatsApp", ta: "WhatsApp-ல் பகிர" },
   continueTracking: {
     en: "Continue to Order Tracking",
     ta: "ஆர்டர் நிலைக்குச் செல்க",
   },
   weds: { en: "weds", ta: "திருமணம்" },
-  family: { en: "& family", ta: "குடும்பத்தினர்" },
   dateTbc: { en: "Date to be confirmed", ta: "தேதி பின்னர் உறுதிசெய்யப்படும்" },
   timeTbc: { en: "Time to be confirmed", ta: "நேரம் பின்னர் உறுதிசெய்யப்படும்" },
   copied: { en: "Booking ID copied", ta: "பதிவு எண் நகலெடுக்கப்பட்டது" },
@@ -59,28 +81,44 @@ export function MandatoryEnquiryInvite({
     }
   }, [reduce])
 
-  const [bride, groom] = splitCouple(order.client.name)
   const eventInfo = eventByKey(order.eventType)
+  const couple = !!eventInfo?.couple
+  const birthday = order.eventType === "birthday"
+  // Couple events are filed as "First & Second"; any other event keeps its one name whole.
+  const [first, second] = couple ? splitCouple(order.client.name) : [order.client.name.trim(), ""]
+  const name = first || order.client.name
+  // Only a wedding is "X weds Y"; an engagement, reception or couple shoot reads "X & Y".
+  const joiner = order.eventType === "wedding" ? t.weds : "&"
+  // Muhurtham is a wedding and engagement word; everything else just has a time.
+  const timeWord = order.eventType === "wedding" || order.eventType === "engagement" ? t.muhurtham : t.time
+  const venue = order.venueName || order.venueAddress || districtName(order.district, lang)
 
-  // Synthesize canonical invite object from registered order
-  const invite: Invite = {
-    en: [bride || order.client.name, groom || "Family"],
-    ta: [bride || order.client.name, groom || "குடும்பத்தினர்"],
-    date: order.date || new Date().toISOString().slice(0, 10),
-    time: order.time || "06:30",
-    venue: order.venueName || "Madurai",
-    address: order.venueAddress || "",
-    lat: order.venueCoords?.lat,
-    lng: order.venueCoords?.lng,
-    phone: order.client.contact,
-    theme: "athangudi",
-    // The button says "3D": open the Chettinad courtyard scene, not the scrolling page.
-    layout: "cinematic",
-  }
+  // An invite only where a design fits the event (couple events and birthdays), and only once there is a date to print.
+  const hasDesign = couple || birthday
+  const invite: Invite | null =
+    hasDesign && order.date
+      ? {
+          en: [name, second],
+          ta: [name, second],
+          date: order.date,
+          time: order.time || "",
+          venue: order.venueName || order.venueAddress || districtName(order.district, "en"),
+          address: order.venueName ? order.venueAddress || undefined : undefined,
+          lat: order.venueCoords?.lat,
+          lng: order.venueCoords?.lng,
+          phone: order.client.contact,
+          ...(birthday
+            ? { theme: defaultThemeFor("birthday", false), layout: "story" as const }
+            : // The button says "3D": open the Chettinad courtyard scene, not the scrolling page.
+              { theme: "athangudi" as const, layout: "cinematic" as const }),
+        }
+      : null
 
-  const fullInviteUrl = `${
-    typeof window !== "undefined" ? window.location.origin : ""
-  }${invitePath(invite)}`
+  const fullInviteUrl = invite
+    ? `${typeof window !== "undefined" ? window.location.origin : ""}${invitePath(invite)}`
+    : ""
+  const title = !invite ? t.titlePlain : birthday ? t.titleBirthday : t.title
+  const lead = invite ? t.lead : hasDesign ? t.leadNoDate : t.leadPlain
 
   // A portal: the page sits in an animated (transformed) wrapper that would trap a fixed overlay under the nav.
   if (typeof document === "undefined") return null
@@ -157,9 +195,9 @@ export function MandatoryEnquiryInvite({
             {t.confirmedEyebrow} · #{order.id}
           </span>
           <h2 className="mt-2 text-[22px] sm:text-[25px] font-bold text-white tracking-tight leading-snug">
-            {t.title}
+            {title}
           </h2>
-          <p className="mt-1 text-[12.5px] text-white/70 max-w-sm">{t.lead}</p>
+          <p className="mt-1 text-[12.5px] text-white/70 max-w-sm">{lead}</p>
         </div>
 
         {/* 3D Articulated Invitation Card Structure */}
@@ -177,7 +215,7 @@ export function MandatoryEnquiryInvite({
           <div className="mx-auto mb-3 flex items-center justify-center gap-2 text-amber-400/80">
             <span className="h-px w-10 bg-gradient-to-r from-transparent to-amber-400" />
             <span className="text-[10.5px] uppercase tracking-[0.25em] font-serif font-bold text-amber-300">
-              {eventInfo ? eventInfo.name[lang] : "Celebration"}
+              {eventInfo ? eventInfo.name[lang] : t.celebration}
             </span>
             <span className="h-px w-10 bg-gradient-to-l from-transparent to-amber-400" />
           </div>
@@ -192,18 +230,20 @@ export function MandatoryEnquiryInvite({
               }
               transition={{ duration: 0.5 }}
             >
-              {bride || order.client.name}
+              {name}
             </motion.h3>
 
+            {second && (
             <div className="my-1 flex items-center justify-center gap-2">
               <span className="h-px w-6 bg-amber-400/40" />
               <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-amber-400">
-                {groom ? t.weds : t.family}
+                {joiner}
               </span>
               <span className="h-px w-6 bg-amber-400/40" />
             </div>
+            )}
 
-            {groom && (
+            {second && (
             <motion.h3
               className="text-[28px] sm:text-[32px] font-serif font-bold text-amber-100 leading-tight"
               style={{ textShadow: "0 2px 12px rgba(245,158,11,0.3)" }}
@@ -212,39 +252,43 @@ export function MandatoryEnquiryInvite({
               }
               transition={{ duration: 0.5, delay: 0.1 }}
             >
-              {groom}
+              {second}
             </motion.h3>
             )}
           </div>
 
-          {/* Date & Muhurtham */}
+          {/* Date, and the time only when one was given */}
           <div className="my-4 rounded-xl border border-white/10 bg-black/40 p-3 flex items-center justify-around">
             <div className="text-center">
               <span className="text-[10px] uppercase tracking-wider text-white/50 block">
-                Date
+                {t.date}
               </span>
               <span className="text-[14px] font-semibold text-white">
                 {order.date ? inviteDay(order.date, lang) : t.dateTbc}
               </span>
             </div>
-            <div className="h-7 w-px bg-white/15" />
-            <div className="text-center">
-              <span className="text-[10px] uppercase tracking-wider text-white/50 block">
-                Muhurtham
-              </span>
-              <span className="text-[14px] font-semibold text-amber-300">
-                {order.time ? `${order.time} IST` : "06:30 IST"}
-              </span>
-            </div>
+            {order.time && (
+              <>
+                <div className="h-7 w-px bg-white/15" />
+                <div className="text-center">
+                  <span className="text-[10px] uppercase tracking-wider text-white/50 block">
+                    {timeWord}
+                  </span>
+                  <span className="text-[14px] font-semibold text-amber-300">
+                    {timeLabel(order.time, lang)}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
 
           {/* Venue */}
           <div className="text-center text-[12.5px] text-white/80">
             <p className="flex items-center justify-center gap-1.5 font-semibold text-white/95">
               <Icon name="mapPin" size={14} className="text-amber-400" />
-              <span>{order.venueName || "Madurai"}</span>
+              <span>{venue}</span>
             </p>
-            {order.venueAddress && (
+            {order.venueName && order.venueAddress && (
               <p className="text-[11px] text-white/55 truncate mt-0.5">
                 {order.venueAddress}
               </p>
@@ -257,8 +301,9 @@ export function MandatoryEnquiryInvite({
               <p className="font-semibold text-amber-200">
                 The Treasure Capture
               </p>
-              <p className="text-white/50">Madurai & 8 Districts</p>
+              <p className="text-white/50">{t.serving}</p>
             </div>
+            {invite && (
             <div className="rounded-md bg-white p-1">
               <Qr
                 text={fullInviteUrl}
@@ -268,12 +313,15 @@ export function MandatoryEnquiryInvite({
                 label="Invite Link"
               />
             </div>
+            )}
           </div>
         </div>
 
         {/* Action Buttons */}
         <div className="mt-5 w-full flex flex-col gap-2.5">
-          {/* Main Action: Open 3D Scene */}
+          {/* Main Action: Open 3D Scene (the birthday design's story page) */}
+          {invite && (
+          <>
           <a
             href={fullInviteUrl}
             target="_blank"
@@ -281,7 +329,7 @@ export function MandatoryEnquiryInvite({
             className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 text-[14px] font-bold text-black shadow-lg shadow-amber-500/25 transition hover:brightness-110 active:scale-[0.98]"
           >
             <Icon name="sparkle" size={16} />
-            <span>{t.viewFull}</span>
+            <span>{birthday ? t.viewInvite : t.viewFull}</span>
           </a>
 
           {/* WhatsApp Share Action */}
@@ -294,6 +342,8 @@ export function MandatoryEnquiryInvite({
             <Icon name="whatsapp" size={16} />
             <span>{t.shareWa}</span>
           </a>
+          </>
+          )}
 
           {/* Proceed to Dashboard / Tracking */}
           <button

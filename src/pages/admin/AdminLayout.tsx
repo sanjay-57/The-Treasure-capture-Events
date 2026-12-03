@@ -1,4 +1,5 @@
 import { useTheme } from '../../lib/theme'
+import { isLan } from '../../api/mode'
 import { useEffect, useMemo, useRef, useState, Suspense } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
@@ -260,7 +261,7 @@ function GlobalSearch() {
           role="combobox"
           aria-expanded={open && !!q}
           aria-controls="admin-search-list"
-          className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-[16px] outline-none placeholder:text-ink/35 md:text-[14px]"
+          className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-[16px] outline-none placeholder:text-ink/35 md:pointer-fine:text-[14px]"
         />
         <kbd className="hidden shrink-0 rounded-md border border-ink/10 bg-fg/[0.03] px-1.5 py-0.5 font-sans text-[11px] font-medium text-ink/40 md:block">⌘K</kbd>
       </label>
@@ -308,7 +309,7 @@ function GlobalSearch() {
 
 // ─── Account menu ────────────────────────────────────────────────────────────
 
-function AccountMenu({ onReset }: { onReset: () => void }) {
+function AccountMenu({ onReset }: { onReset?: () => void }) {
   const t = useT(copy)
   const session = useStore(s => s.session)
   const logout = useStore(s => s.logout)
@@ -356,7 +357,7 @@ function AccountMenu({ onReset }: { onReset: () => void }) {
             <div className="h-px bg-fg/[0.06]" />
             <MenuRow icon="external" label={t.viewSite} onClick={() => { setOpen(false); navigate('/') }} />
             <MenuRow icon={theme.dark ? 'sun' : 'moon'} label={theme.dark ? t.lightMode : t.darkMode} onClick={theme.toggle} />
-            <MenuRow icon="refresh" label={t.reset} onClick={() => { setOpen(false); onReset() }} />
+            {onReset && <MenuRow icon="refresh" label={t.reset} onClick={() => { setOpen(false); onReset() }} />}
             <MenuRow
               icon="logout"
               label={t.signOut}
@@ -377,7 +378,7 @@ function AccountMenu({ onReset }: { onReset: () => void }) {
 
 function MenuRow({ icon, label, onClick, danger }: { icon: IconName; label: string; onClick: () => void; danger?: boolean }) {
   return (
-    <button type="button" onClick={onClick} className={`mt-1 flex min-h-11 w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[13.5px] md:min-h-0 font-medium transition cursor-pointer ${danger ? 'text-ruby hover:bg-ruby-soft' : 'text-ink/75 hover:bg-fg/[0.05] hover:text-ink'}`}>
+    <button type="button" onClick={onClick} className={`mt-1 flex min-h-11 w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[13.5px] md:pointer-fine:min-h-0 font-medium transition cursor-pointer ${danger ? 'text-ruby hover:bg-ruby-soft' : 'text-ink/75 hover:bg-fg/[0.05] hover:text-ink'}`}>
       <Icon name={icon} size={16} />
       {label}
     </button>
@@ -415,7 +416,7 @@ export default function AdminLayout() {
     <div className="min-h-[100svh] bg-mist">
       <LoginCodes />
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[272px] overflow-hidden text-white lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[272px] overflow-hidden text-white xl:block">
         <div className="ambient-dark absolute inset-0" />
         <div className="grain absolute inset-0" />
         {lang === 'ta' && <div className="kolam-bg-white pointer-events-none absolute inset-0 opacity-[0.035]" />}
@@ -428,7 +429,7 @@ export default function AdminLayout() {
       {/* Mobile drawer */}
       <AnimatePresence>
         {drawer && (
-          <motion.div className="fixed inset-0 z-[70] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div className="fixed inset-0 z-[70] xl:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={() => setDrawer(false)} />
             <motion.aside
               className="absolute inset-y-0 left-0 w-[86%] max-w-[310px] overflow-hidden rounded-r-[28px] text-white shadow-2xl"
@@ -452,13 +453,13 @@ export default function AdminLayout() {
         )}
       </AnimatePresence>
 
-      <div className="lg:pl-[272px]">
+      <div className="xl:pl-[272px]">
         <header className="sticky top-0 z-30 border-b border-ink/[0.06] bg-mist/80 backdrop-blur-xl backdrop-saturate-150">
           <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-2.5 px-4 sm:gap-3 md:h-16 md:px-8">
-            <button type="button" onClick={() => setDrawer(true)} aria-label={t.menu} className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition hover:bg-fg/[0.05] md:flex lg:hidden cursor-pointer">
+            <button type="button" onClick={() => setDrawer(true)} aria-label={t.menu} className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition hover:bg-fg/[0.05] md:flex xl:hidden cursor-pointer">
               <Icon name="menu" size={20} />
             </button>
-            <Link to="/admin" className="shrink-0 lg:hidden" aria-label={COMMON.brand[lang]}>
+            <Link to="/admin" className="shrink-0 xl:hidden" aria-label={COMMON.brand[lang]}>
               <LogoMark size={28} />
             </Link>
             <GlobalSearch />
@@ -467,7 +468,8 @@ export default function AdminLayout() {
                 <Icon name="external" size={15} />
                 {t.viewSite}
               </Link>
-              <AccountMenu onReset={() => setConfirmReset(true)} />
+              {/* On the real server a reset would wipe live orders; the CLI (`npm --prefix server run admin -- seed demo`) still does it. */}
+              <AccountMenu onReset={isLan() ? undefined : () => setConfirmReset(true)} />
             </div>
           </div>
         </header>

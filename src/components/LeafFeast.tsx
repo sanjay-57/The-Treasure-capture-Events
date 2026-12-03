@@ -41,11 +41,11 @@ export function LeafFeast({ plates, labels }: { plates: Plate[]; labels: { serve
       <div className="mb-6 flex flex-wrap items-center justify-center gap-2">
         {plates.map((p, i) => (
           <button key={p.key} type="button" onClick={() => { setPick(i); setRound(r => r + 1) }} aria-pressed={i === pick}
-            className={`min-h-10 rounded-full border px-4 text-[13.5px] font-semibold transition cursor-pointer ${i === pick ? 'border-ruby bg-ruby text-white' : 'border-fg/15 text-fg/70 hover:border-fg/40'}`}>
+            className={`min-h-10 whitespace-nowrap rounded-full border px-4 text-[13.5px] font-semibold transition cursor-pointer ${i === pick ? 'border-ruby bg-ruby text-white' : 'border-fg/15 text-fg/70 hover:border-fg/40'}`}>
             {p.name}
           </button>
         ))}
-        <button type="button" onClick={() => setRound(r => r + 1)} className="ml-1 inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-[13px] text-fg/55 transition hover:text-fg cursor-pointer">
+        <button type="button" onClick={() => setRound(r => r + 1)} className="ml-1 inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] text-fg/55 transition hover:text-fg cursor-pointer">
           <Icon name="refresh" size={14} />{labels.again}
         </button>
       </div>

@@ -14,18 +14,18 @@ const copy = {
   title: { en: 'How did we do?', ta: 'எங்கள் சேவை எப்படி இருந்தது?' },
   lead: {
     en: 'Two minutes of your time helps another family choose with confidence — and tells our team what to keep doing.',
-    ta: 'உங்கள் இரண்டு நிமிடம், இன்னொரு குடும்பம் நம்பிக்கையுடன் தேர்வு செய்ய உதவும் — எங்கள் குழுவுக்கும் வழிகாட்டும்.',
+    ta: 'உங்கள் இரண்டு நிமிடம் இன்னொரு குடும்பத்துக்கு உதவும்.',
   },
   early: {
     en: 'Your album hasn’t reached you yet — share your thoughts now if you like, and update them after delivery.',
-    ta: 'ஆல்பம் இன்னும் உங்களை வந்தடையவில்லை — விரும்பினால் இப்போதே கருத்துச் சொல்லுங்கள், ஒப்படைப்புக்குப் பின் மாற்றலாம்.',
+    ta: 'ஆல்பம் இன்னும் வரவில்லை; இப்போதே சொல்லலாம், பின்னர் மாற்றலாம்.',
   },
   rate: { en: 'Your rating', ta: 'உங்கள் மதிப்பீடு' },
-  tapStar: { en: 'Tap a star', ta: 'ஒரு நட்சத்திரத்தைத் தொடுங்கள்' },
+  tapStar: { en: 'Tap a star', ta: 'நட்சத்திரத்தைத் தொடுங்கள்' },
   star: { en: 'star', ta: 'நட்சத்திரம்' },
   words: { en: 'In your words', ta: 'உங்கள் வார்த்தைகளில்' },
-  placeholder: { en: 'What will you remember about working with us?', ta: 'எங்களுடன் பணியாற்றியதில் எதை நினைவில் வைத்திருப்பீர்கள்?' },
-  highlights: { en: 'Tap to add highlights', ta: 'சிறப்புகளைச் சேர்க்கத் தொடுங்கள்' },
+  placeholder: { en: 'What will you remember about working with us?', ta: 'எதை நினைவில் வைப்பீர்கள்?' },
+  highlights: { en: 'Tap to add highlights', ta: 'சிறப்புகளைத் தொடுங்கள்' },
   submit: { en: 'Submit review', ta: 'கருத்தைச் சமர்ப்பி' },
   update: { en: 'Update review', ta: 'கருத்தைப் புதுப்பி' },
   cancel: { en: 'Cancel', ta: 'ரத்து' },
@@ -34,11 +34,11 @@ const copy = {
   thanksTitle: { en: 'Thank you,', ta: 'நன்றி,' },
   thanksBody: {
     en: 'One last favour: post it on Google so other families can find us. We’ve copied the text so you can paste it straight in.',
-    ta: 'ஒரு சிறு உதவி: மற்ற குடும்பங்கள் எங்களைக் கண்டறிய கூகுளில் பதிவிடுங்கள். உரையை நகலெடுத்துள்ளோம் — அப்படியே ஒட்டலாம்.',
+    ta: 'கூகுளிலும் பதிவிடுங்கள். உரை நகலெடுக்கப்பட்டது; அப்படியே ஒட்டலாம்.',
   },
   thanksBodyNoCopy: {
     en: 'One last favour: post it on Google so other families can find us. Copy your text below and paste it straight in.',
-    ta: 'ஒரு சிறு உதவி: மற்ற குடும்பங்கள் எங்களைக் கண்டறிய கூகுளில் பதிவிடுங்கள். கீழே உள்ள உரையை நகலெடுத்து ஒட்டுங்கள்.',
+    ta: 'கூகுளிலும் பதிவிடுங்கள். கீழே உள்ள உரையை நகலெடுத்து ஒட்டுங்கள்.',
   },
   google: { en: 'Post on Google', ta: 'கூகுளில் பதிவிடு' },
   copyText: { en: 'Copy review text', ta: 'உரையை நகலெடு' },
@@ -46,7 +46,7 @@ const copy = {
   edit: { en: 'Edit', ta: 'திருத்து' },
   posted: { en: 'Shared on', ta: 'பகிர்ந்த தேதி' },
 
-  sideQuote: { en: 'Every review is read by the whole team — the photographers, the editors and the binders.', ta: 'ஒவ்வொரு கருத்தையும் முழுக் குழுவும் படிக்கிறது — புகைப்படக் கலைஞர்கள், எடிட்டர்கள், ஆல்பக் கைவினைஞர்கள்.' },
+  sideQuote: { en: 'Every review is read by the whole team — the photographers, the editors and the binders.', ta: 'ஒவ்வொரு கருத்தையும் எங்கள் முழுக் குழுவும் படிக்கிறது.' },
   sideSign: { en: '— The Treasure Capture Events', ta: '— The Treasure Capture Events' },
 }
 

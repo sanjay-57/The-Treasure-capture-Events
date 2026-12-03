@@ -10,19 +10,20 @@ import { ROLES, STATUS_META, STATUS_ORDER, eventByKey, statusName, type OrderSta
 import { useMyOrder, useStore, type Order } from '../../lib/store'
 import { toast, useTitle } from '../../lib/ui'
 import { PageIntro, StageBar, stageIdx } from './shared'
+import { isLan } from '../../api/mode'
 
 const copy = {
   eyebrow: { en: 'Order tracker', ta: 'ஆர்டர் நிலை' },
   mock: { en: 'Demo controls', ta: 'டெமோ கட்டுப்பாடுகள்' },
-  mockNote: { en: 'Preview how this page changes as the studio moves your order along.', ta: 'ஸ்டுடியோ உங்கள் ஆர்டரை முன்னெடுக்கும்போது இந்தப் பக்கம் எப்படி மாறும் என்று பாருங்கள்.' },
+  mockNote: { en: 'Preview how this page changes as the studio moves your order along.', ta: 'ஒவ்வொரு நிலையிலும் இந்தப் பக்கம் எப்படி மாறும் எனப் பாருங்கள்.' },
   mockNext: { en: 'Simulate next stage', ta: 'அடுத்த கட்டத்தைக் காட்டு' },
   mockReset: { en: 'Reset to enquiry', ta: 'தொடக்கத்திற்கு மீட்டமை' },
-  mockDone: { en: 'Order is fully delivered', ta: 'ஆர்டர் முழுமையாக வழங்கப்பட்டது' },
+  mockDone: { en: 'Order is fully delivered', ta: 'ஆர்டர் ஒப்படைக்கப்பட்டது' },
   mockMoved: { en: 'Moved to', ta: 'இப்போது' },
   title: { en: 'Every stage, as it happens.', ta: 'ஒவ்வொரு கட்டமும், உடனுக்குடன்.' },
   lead: {
     en: 'From the first call to the album on your shelf. We update this the moment anything moves — and send you a WhatsApp too.',
-    ta: 'முதல் அழைப்பிலிருந்து ஆல்பம் உங்கள் கைக்கு வரும் வரை. ஒவ்வொரு மாற்றமும் உடனே இங்கே தெரியும் — வாட்ஸ்அப்பிலும் அறிவிப்போம்.',
+    ta: 'முதல் அழைப்பு முதல் ஆல்பம் கைக்கு வரும் வரை. மாற்றம் உடனே இங்கும் வாட்ஸ்அப்பிலும் தெரியும்.',
   },
   yourMove: { en: 'Your next step', ta: 'உங்கள் அடுத்த படி' },
   done: { en: 'Done', ta: 'முடிந்தது' },
@@ -31,7 +32,7 @@ const copy = {
   team: { en: 'Team', ta: 'குழு' },
   eventOn: { en: 'Event day', ta: 'விழா நாள்' },
   picked: { en: 'photos selected', ta: 'படங்கள் தேர்வு' },
-  albumSaved: { en: 'Album design saved', ta: 'ஆல்பம் வடிவமைப்பு சேமிக்கப்பட்டது' },
+  albumSaved: { en: 'Album design saved', ta: 'ஆல்பம் சேமிக்கப்பட்டது' },
   invoice: { en: 'Invoice', ta: 'ரசீது' },
   courier: { en: 'Dispatched via', ta: 'அனுப்பியது' },
   tracking: { en: 'Tracking', ta: 'கண்காணிப்பு எண்' },
@@ -44,31 +45,31 @@ const copy = {
 /** What the client should do at each stage. */
 const TODO: Record<OrderStatus, { body: Bi; cta?: { label: Bi; to: string } }> = {
   ENQUIRY: {
-    body: { en: 'Nothing needed yet — we’ll call within a day to confirm your date. Keep your phone handy.', ta: 'இப்போது எதுவும் தேவையில்லை — தேதியை உறுதிசெய்ய ஒரு நாளுக்குள் அழைப்போம். கைபேசியை அருகில் வைத்திருங்கள்.' },
+    body: { en: 'Nothing needed yet — we’ll call within a day to confirm your date. Keep your phone handy.', ta: 'இப்போது எதுவும் வேண்டாம் — தேதியை உறுதிசெய்ய ஒரு நாளில் அழைப்போம்.' },
   },
   TEAM_MEETING: {
-    body: { en: 'Send us any must-have shots, family members to feature, or ritual details on WhatsApp.', ta: 'கட்டாயம் வேண்டிய படங்கள், முக்கிய உறவினர்கள், சடங்கு விவரங்களை வாட்ஸ்அப்பில் அனுப்புங்கள்.' },
+    body: { en: 'Send us any must-have shots, family members to feature, or ritual details on WhatsApp.', ta: 'தேவையான படங்கள், உறவினர்கள், சடங்கு விவரங்களை வாட்ஸ்அப்பில் அனுப்புங்கள்.' },
   },
   BRIDE_GROOM_MEETING: {
-    body: { en: 'Meet us in person or on video to walk through rituals, timings and the shot list.', ta: 'சடங்குகள், நேரம், படப் பட்டியல் பற்றி நேரிலோ வீடியோவிலோ எங்களைச் சந்தியுங்கள்.' },
+    body: { en: 'Meet us in person or on video to walk through rituals, timings and the shot list.', ta: 'சடங்கு, நேரம், படங்கள் பற்றிப் பேச நேரிலோ வீடியோவிலோ சந்திப்போம்.' },
   },
   EVENT_PICTURES: {
-    body: { en: 'Relax — we’re culling and colour-grading. Your proofing gallery opens in about two weeks.', ta: 'நிம்மதியாக இருங்கள் — படங்களைத் தேர்ந்து மெருகேற்றுகிறோம். சுமார் இரண்டு வாரங்களில் தேர்வு கேலரி திறக்கும்.' },
+    body: { en: 'Relax — we’re culling and colour-grading. Your proofing gallery opens in about two weeks.', ta: 'படங்களை மெருகேற்றுகிறோம். சுமார் இரண்டு வாரத்தில் கேலரி திறக்கும்.' },
   },
   SELECT_PHOTOS: {
-    body: { en: 'Heart your favourites in the proofing gallery, then submit your selection.', ta: 'தேர்வு கேலரியில் பிடித்த படங்களைக் குறித்து, உங்கள் தேர்வைச் சமர்ப்பியுங்கள்.' },
+    body: { en: 'Heart your favourites in the proofing gallery, then submit your selection.', ta: 'பிடித்த படங்களைக் குறித்து, தேர்வைச் சமர்ப்பியுங்கள்.' },
     cta: { label: { en: 'Select photos', ta: 'படங்களைத் தேர்ந்தெடு' }, to: '/dashboard/photos' },
   },
   ALBUM_CUSTOMIZATION: {
-    body: { en: 'Choose the cover, paper, size and typography — the live preview shows exactly what we’ll print.', ta: 'அட்டை, தாள், அளவு, எழுத்துருவைத் தேர்ந்தெடுங்கள் — நாங்கள் அச்சிடப்போவதை நேரடி முன்னோட்டம் காட்டும்.' },
+    body: { en: 'Choose the cover, paper, size and typography — the live preview shows exactly what we’ll print.', ta: 'அட்டை, தாள், அளவு, எழுத்துருவைத் தேருங்கள்; முன்னோட்டம் உடனே தெரியும்.' },
     cta: { label: { en: 'Design album', ta: 'ஆல்பம் வடிவமை' }, to: '/dashboard/album' },
   },
   BILLED: {
-    body: { en: 'Settle the balance offline — UPI, bank transfer or at the studio. We dispatch as soon as it clears.', ta: 'நிலுவையை நேரடியாகச் செலுத்துங்கள் — UPI, வங்கி பரிமாற்றம் அல்லது ஸ்டுடியோவில். செலுத்தியதும் அனுப்புவோம்.' },
+    body: { en: 'Settle the balance offline — UPI, bank transfer or at the studio. We dispatch as soon as it clears.', ta: 'நிலுவையை UPI, வங்கி அல்லது ஸ்டுடியோவில் செலுத்துங்கள்; உடனே அனுப்புவோம்.' },
     cta: { label: { en: 'View invoice', ta: 'ரசீது பார்க்க' }, to: '/dashboard/billing' },
   },
   DELIVERED: {
-    body: { en: 'Enjoy your album. If we did right by you, a Google review helps other families find us.', ta: 'உங்கள் ஆல்பத்தை ரசியுங்கள். எங்கள் சேவை பிடித்திருந்தால், கூகுள் மதிப்புரை மற்ற குடும்பங்களுக்கு உதவும்.' },
+    body: { en: 'Enjoy your album. If we did right by you, a Google review helps other families find us.', ta: 'ஆல்பத்தை ரசியுங்கள்! பிடித்திருந்தால் கூகுளில் ஒரு மதிப்புரை தாருங்கள்.' },
     cta: { label: { en: 'Leave a review', ta: 'கருத்து தெரிவி' }, to: '/dashboard/review' },
   },
 }
@@ -90,7 +91,8 @@ export default function Track() {
   return (
     <div>
       <PageIntro eyebrow={t.eyebrow} title={t.title} lead={t.lead} />
-      <MockControls order={order} onMoved={jump} />
+      {/* Demo only: on the real server the studio moves stages, never the customer. */}
+      {!isLan() && <MockControls order={order} onMoved={jump} />}
       <Stepper order={order} onJump={jump} />
       <NextStep order={order} />
       <Timeline order={order} />
@@ -169,7 +171,7 @@ function Stepper({ order, onJump }: { order: Order; onJump: (s: OrderStatus) => 
                       {now && <span className="absolute inset-0 rounded-full bg-ruby/30 animate-pulse-ring" />}
                       {done ? <Icon name="check" size={14} strokeWidth={2.6} /> : <span className="text-[11px] font-semibold">{i + 1}</span>}
                     </motion.span>
-                    <span className={`max-w-[104px] text-[12px] leading-snug transition-colors group-hover:text-ink ${now ? 'font-semibold text-ink' : done ? 'text-ink/65' : 'text-ink/40'}`}>
+                    <span className={`max-w-[104px] break-words leading-snug transition-colors ${lang === 'ta' ? 'text-[11px]' : 'text-[12px]'} group-hover:text-ink ${now ? 'font-semibold text-ink' : done ? 'text-ink/65' : 'text-ink/40'}`}>
                       {statusName(s, order.eventType, lang)}
                     </span>
                   </button>
@@ -190,7 +192,7 @@ function NextStep({ order }: { order: Order }) {
   // Family ceremonies meet the family rather than a couple.
   const body =
     order.status === 'BRIDE_GROOM_MEETING' && !eventByKey(order.eventType)?.couple
-      ? { en: 'Meet us with the family to walk through rituals, timings and the people to capture.', ta: 'சடங்குகள், நேரம், படம்பிடிக்க வேண்டியவர்கள் பற்றி குடும்பத்துடன் எங்களைச் சந்தியுங்கள்.' }[lang]
+      ? { en: 'Meet us with the family to walk through rituals, timings and the people to capture.', ta: 'சடங்கு, நேரம், படம்பிடிக்க வேண்டியவர்கள் பற்றிக் குடும்பத்துடன் சந்திப்போம்.' }[lang]
       : todo.body[lang]
   return (
     <Reveal delay={0.05}>
@@ -287,7 +289,7 @@ function Timeline({ order }: { order: Order }) {
                 >
                   {now && <span className="absolute inset-y-0 left-0 w-1 bg-ruby" aria-hidden="true" />}
                   <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-                    <h3 className={`min-w-0 text-[17px] font-semibold leading-snug sm:text-[18px] md:text-[20px] ${done || now ? 'text-ink' : 'text-ink/45'}`}>{statusName(s, order.eventType, lang)}</h3>
+                    <h3 className={`min-w-0 font-semibold leading-snug ${lang === 'ta' ? 'text-[16px] md:text-[18px]' : 'text-[17px] sm:text-[18px] md:text-[20px]'} ${done || now ? 'text-ink' : 'text-ink/45'}`}>{statusName(s, order.eventType, lang)}</h3>
                     <span
                       className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
                         now ? 'bg-ruby text-white' : done ? 'bg-fg/[0.06] text-ink/65' : 'text-ink/35'
@@ -296,7 +298,10 @@ function Timeline({ order }: { order: Order }) {
                       {now ? t.now : done ? t.done : t.upcoming}
                     </span>
                   </div>
-                  <p className={`mt-2 max-w-2xl text-[14px] leading-relaxed sm:text-[14.5px] ${done || now ? 'text-ink/60' : 'text-ink/40'}`}>{STATUS_META[s].desc[lang]}</p>
+                  {/* Tamil runs long: upcoming stages show just their name. */}
+                  {(lang !== 'ta' || done || now) && (
+                    <p className={`mt-2 max-w-2xl text-[14px] leading-relaxed sm:text-[14.5px] ${done || now ? 'text-ink/60' : 'text-ink/40'}`}>{STATUS_META[s].desc[lang]}</p>
+                  )}
                   {when && (done || now) && (
                     <p className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] text-ink/45">
                       <Icon name="clock" size={13} />

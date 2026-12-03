@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useLenis } from 'lenis/react'
 import { Icon, type IconName } from './Icon'
-import { EASE, Magnetic, RevealText, Reveal } from './motion'
+import { EASE, RevealText, Reveal } from './motion'
 import { IMG, photoSrcSet, photoUrl, type ImgKey } from '../lib/images'
 import { useLang, type Bi } from '../lib/i18n'
 import { useSpeaker } from '../lib/speech'
@@ -22,22 +22,22 @@ type Variant = 'ruby' | 'ink' | 'white' | 'glass' | 'glass-dark' | 'glass-ruby' 
 type Size = 'sm' | 'md' | 'lg'
 
 const VARIANTS: Record<Variant, string> = {
-  ruby: 'btn-ruby text-white',
+  ruby: 'btn-ruby',
   ink: 'bg-ink text-white hover:bg-ink-3',
-  white: 'bg-white text-ink hover:bg-mist shadow-soft',
-  glass: 'glass text-ink hover:bg-white/80',
-  'glass-dark': 'glass-dark text-white hover:bg-white/10',
-  'glass-ruby': 'glass-ruby glass-ruby-hover text-white',
-  'glass-ruby-clear': 'glass-ruby-clear glass-ruby-hover text-white',
-  outline: 'border border-ink/15 text-ink hover:border-ink/40 hover:bg-fg/[0.03]',
-  'outline-light': 'border border-white/25 text-white hover:border-white/60 hover:bg-white/5',
-  ghost: 'text-ink/70 hover:text-ink hover:bg-fg/[0.04]',
+  white: 'bg-white text-[#0a0a0b] hover:bg-[#ececee]',
+  glass: 'btn-light text-ink',
+  'glass-dark': 'btn-dark',
+  'glass-ruby': 'btn-dark',
+  'glass-ruby-clear': 'btn-dark',
+  outline: 'border border-ink/20 text-ink hover:border-ink/60',
+  'outline-light': 'border border-white/30 text-white hover:border-white/70',
+  ghost: 'text-ink/70 hover:text-ink hover:bg-fg/[0.05]',
 }
 
 const SIZES: Record<Size, string> = {
-  sm: 'h-9 px-4 text-[13px] gap-1.5',
+  sm: 'h-9 px-3.5 text-[13px] gap-1.5',
   md: 'h-11 px-5 text-sm gap-2',
-  lg: 'h-14 px-7 text-[15px] gap-2.5',
+  lg: 'h-[52px] px-6 text-[15px] gap-2.5',
 }
 
 interface ButtonProps {
@@ -54,26 +54,16 @@ interface ButtonProps {
   full?: boolean
   className?: string
   ariaLabel?: string
-  /** Leans toward the pointer on mouse screens. Not for full-width buttons. */
-  magnetic?: boolean
 }
 
-/** Pill button. Pass `to` for an in-app link, `href` for external. */
-export function Button({ magnetic, ...props }: ButtonProps) {
-  if (magnetic && !props.full) return <Magnetic className="max-w-full"><PlainButton {...props} /></Magnetic>
-  return <PlainButton {...props} />
-}
-
-function PlainButton({ children, variant = 'ruby', size = 'md', to, href, onClick, type = 'button', disabled, icon, iconLeft, full, className = '', ariaLabel }: Omit<ButtonProps, 'magnetic'>) {
-  const cls = `group relative inline-flex max-w-full items-center justify-center overflow-hidden rounded-full text-center font-medium tracking-tight transition-all duration-300 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 cursor-pointer select-none ${VARIANTS[variant]} ${SIZES[size]} ${full ? 'w-full' : ''} ${className}`
+/** Rectangular button with a small radius. Pass `to` for an in-app link, `href` for external. */
+export function Button({ children, variant = 'ruby', size = 'md', to, href, onClick, type = 'button', disabled, icon, iconLeft, full, className = '', ariaLabel }: ButtonProps) {
+  const cls = `group relative inline-flex max-w-full items-center justify-center whitespace-nowrap rounded-md text-center font-medium transition-[background-color,border-color,color,box-shadow] duration-200 ease-out active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ruby-bright disabled:pointer-events-none disabled:opacity-40 cursor-pointer select-none ${VARIANTS[variant]} ${SIZES[size]} ${full ? 'w-full' : ''} ${className}`
   const content = (
     <>
-      {(variant === 'ruby' || variant === 'glass-ruby') && (
-        <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full" />
-      )}
-      {iconLeft && <Icon name={iconLeft} size={size === 'sm' ? 15 : 17} />}
-      <span className="relative leading-tight">{children}</span>
-      {icon && <Icon name={icon} size={size === 'sm' ? 15 : 17} className="relative transition-transform duration-300 group-hover:translate-x-0.5" />}
+      {iconLeft && <Icon name={iconLeft} size={size === 'sm' ? 15 : 16} className="shrink-0" />}
+      <span className="min-w-0 truncate leading-tight">{children}</span>
+      {icon && <Icon name={icon} size={size === 'sm' ? 15 : 16} className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />}
     </>
   )
   if (to) return <Link to={to} className={cls} aria-label={ariaLabel} onClick={onClick}>{content}</Link>
@@ -82,7 +72,7 @@ function PlainButton({ children, variant = 'ruby', size = 'md', to, href, onClic
 }
 
 export function IconButton({ icon, onClick, label, variant = 'glass', size = 40, className = '', to }: { icon: IconName; onClick?: () => void; label: string; variant?: Variant; size?: number; className?: string; to?: string }) {
-  const cls = `inline-flex items-center justify-center rounded-full transition-all duration-300 active:scale-95 cursor-pointer ${VARIANTS[variant]} ${className}`
+  const cls = `inline-flex items-center justify-center rounded-full transition-colors duration-200 active:translate-y-px cursor-pointer ${VARIANTS[variant]} ${className}`
   if (to) return <Link to={to} aria-label={label} title={label} className={cls} style={{ width: size, height: size }}><Icon name={icon} size={Math.round(size * 0.45)} /></Link>
   return (
     <button type="button" onClick={onClick} aria-label={label} title={label} className={cls} style={{ width: size, height: size }}>
@@ -200,7 +190,7 @@ export function Img({ k, src, alt, w = 1200, ratio, sizes = '100vw', className =
   }, [url])
 
   return (
-    <div className={`${positioned(className)} overflow-hidden ${loaded ? '' : dark ? 'skeleton-dark' : 'skeleton'} ${className}`}>
+    <div data-img={k} className={`${positioned(className)} overflow-hidden ${loaded ? '' : dark ? 'skeleton-dark' : 'skeleton'} ${className}`}>
       <img
         ref={ref}
         src={url}
@@ -234,7 +224,7 @@ export function LangImg({ pair, className = '', ...rest }: Omit<ImgProps, 'k' | 
 
 // ─── Form controls ───────────────────────────────────────────────────────────
 
-const fieldBase = 'w-full rounded-2xl border bg-white/80 px-4 text-[16px] md:text-[15px] text-ink placeholder:text-ink/35 outline-none transition-all duration-200 focus:border-ruby focus:bg-white focus:ring-4 focus:ring-ruby/10'
+const fieldBase = 'w-full rounded-2xl border bg-white/80 px-4 text-[16px] md:pointer-fine:text-[15px] text-ink placeholder:text-ink/35 outline-none transition-all duration-200 focus:border-ruby focus:bg-white focus:ring-4 focus:ring-ruby/10'
 
 export function Field({
   label, value, onChange, type = 'text', placeholder, required, hint, error, rows, icon, autoFocus, inputMode, maxLength, dark = false, name, autoComplete, enterKeyHint,
@@ -297,7 +287,7 @@ export function Segmented<T extends string>({ value, onChange, options, dark = f
             role="radio"
             aria-checked={active}
             onClick={() => onChange(o.value)}
-            className={`relative z-10 rounded-full font-medium transition-colors duration-300 cursor-pointer ${size === 'sm' ? 'h-10 px-3.5 text-xs md:h-7 md:px-3' : 'h-10 px-4 text-sm md:h-9'} ${active ? (dark ? 'text-ink' : 'text-ink') : dark ? 'text-white/70 hover:text-white' : 'text-ink/55 hover:text-ink'}`}
+            className={`relative z-10 whitespace-nowrap rounded-full font-medium transition-colors duration-300 cursor-pointer ${size === 'sm' ? 'h-10 px-3.5 text-xs md:pointer-fine:h-7 md:px-3' : 'h-10 px-4 text-sm md:pointer-fine:h-9'} ${active ? (dark ? 'text-ink' : 'text-ink') : dark ? 'text-white/70 hover:text-white' : 'text-ink/55 hover:text-ink'}`}
           >
             {active && <motion.span layoutId={`seg-${id}`} className="absolute inset-0 -z-10 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.08),0_4px_14px_-4px_rgba(0,0,0,0.18)]" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
             {o.label}
@@ -355,7 +345,7 @@ export function Badge({ children, tone = 'muted', className = '' }: { children: 
     outline: 'border border-ink/15 text-ink/70',
     white: 'bg-white/90 text-ink',
   }
-  return <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide ${tones[tone]} ${className}`}>{children}</span>
+  return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide ${tones[tone]} ${className}`}>{children}</span>
 }
 
 // ─── Modal ───────────────────────────────────────────────────────────────────
@@ -425,7 +415,7 @@ export function Modal({ open, onClose, children, className = '', label }: { open
             transition={{ duration: 0.5, ease: EASE }}
           >
             <span className="pointer-events-none absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-fg/15 sm:hidden" aria-hidden="true" />
-            <button type="button" onClick={onClose} aria-label={lang === 'ta' ? 'மூடு' : 'Close'} className="absolute right-3 top-3 z-10 flex h-11 w-11 sm:right-4 sm:top-4 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-fg/[0.06] text-ink/60 transition hover:bg-fg/10 hover:text-ink cursor-pointer">
+            <button type="button" onClick={onClose} aria-label={lang === 'ta' ? 'மூடு' : 'Close'} className="absolute right-3 top-3 z-10 flex h-11 w-11 sm:right-4 sm:top-4 sm:pointer-fine:h-9 sm:pointer-fine:w-9 items-center justify-center rounded-full bg-fg/[0.06] text-ink/60 transition hover:bg-fg/10 hover:text-ink cursor-pointer">
               <Icon name="x" size={16} />
             </button>
             {children}
@@ -449,7 +439,7 @@ export function ListenButton({ text, dark = false, className = '' }: { text: Bi;
     <button
       type="button"
       onClick={() => (speaking ? stop() : speak(text[lang]))}
-      className={`inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium transition cursor-pointer ${dark ? 'glass-dark hover:bg-white/10' : 'glass hover:bg-white'} ${className}`}
+      className={`inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition cursor-pointer ${dark ? 'glass-dark hover:bg-white/10' : 'glass hover:bg-white'} ${className}`}
       aria-label={speaking ? 'Stop' : 'Listen'}
     >
       <span className="relative flex h-4 w-4 items-center justify-center">
@@ -476,8 +466,8 @@ export function EmptyState({ icon, title, body, action }: { icon: IconName; titl
 
 export function BackLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="group inline-flex items-center gap-2 text-sm font-medium text-ink/55 transition hover:text-ink">
-      <Icon name="arrowLeft" size={16} className="transition-transform group-hover:-translate-x-0.5" />
+    <Link to={to} className="group inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium text-ink/55 transition hover:text-ink">
+      <Icon name="arrowLeft" size={16} className="shrink-0 transition-transform group-hover:-translate-x-0.5" />
       {children}
     </Link>
   )
@@ -582,11 +572,11 @@ export function DatePicker({ value, onChange, min, lang = 'en', className = '', 
   return (
     <div className={`flex flex-col rounded-[22px] border border-ruby/12 bg-white p-3 shadow-[0_1px_2px_rgba(159,10,48,0.04),0_14px_36px_-20px_rgba(159,10,48,0.25)] sm:p-4 ${className}`}>
       <div className="flex items-center justify-between px-1">
-        <button type="button" onClick={() => shift(-1)} disabled={!canPrev} aria-label="Previous month" className="flex h-11 w-11 items-center justify-center rounded-full text-ink/60 transition hover:bg-ruby-soft sm:h-9 sm:w-9 hover:text-ruby disabled:opacity-25 cursor-pointer disabled:cursor-default"><Icon name="chevronLeft" size={18} /></button>
+        <button type="button" onClick={() => shift(-1)} disabled={!canPrev} aria-label="Previous month" className="flex h-11 w-11 items-center justify-center rounded-full text-ink/60 transition hover:bg-ruby-soft sm:pointer-fine:h-9 sm:pointer-fine:w-9 hover:text-ruby disabled:opacity-25 cursor-pointer disabled:cursor-default"><Icon name="chevronLeft" size={18} /></button>
         <AnimatePresence mode="wait" initial={false}>
           <motion.p key={monthLabel} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2 }} className={`whitespace-nowrap font-display font-semibold text-ink ${lang === 'ta' ? 'text-[0.98rem]' : 'text-[1.15rem]'}`}>{monthLabel}</motion.p>
         </AnimatePresence>
-        <button type="button" onClick={() => shift(1)} aria-label="Next month" className="flex h-11 w-11 items-center justify-center rounded-full text-ink/60 transition hover:bg-ruby-soft sm:h-9 sm:w-9 hover:text-ruby cursor-pointer"><Icon name="chevronRight" size={18} /></button>
+        <button type="button" onClick={() => shift(1)} aria-label="Next month" className="flex h-11 w-11 items-center justify-center rounded-full text-ink/60 transition hover:bg-ruby-soft sm:pointer-fine:h-9 sm:pointer-fine:w-9 hover:text-ruby cursor-pointer"><Icon name="chevronRight" size={18} /></button>
       </div>
       <div className="mt-3 grid grid-cols-7 text-center">
         {weekdays.map((w, i) => <span key={i} className={`py-1 font-semibold uppercase tracking-wider text-ink/40 ${lang === 'ta' ? 'text-[10px]' : 'text-[11px]'}`}>{w}</span>)}

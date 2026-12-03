@@ -12,19 +12,19 @@ export const PACKAGE_ALBUM_TITLE: Bi = { en: 'How packages and albums work', ta:
 export const PACKAGE_ALBUM_POINTS: Bi[] = [
   {
     en: 'Every package that lists an album includes that size and sheet count.',
-    ta: 'ஆல்பம் உள்ள ஒவ்வொரு தொகுப்பிலும், அதில் சொன்ன அளவும் தாள் எண்ணிக்கையும் அடங்கும்.',
+    ta: 'தொகுப்பில் சொன்ன ஆல்ப அளவும் தாள்களும் அடங்கும்.',
   },
   {
     en: 'You can move up to a bigger album or another line and pay only the difference.',
-    ta: 'பெரிய ஆல்பத்துக்கோ வேறு வகைக்கோ மாற்றலாம்; வித்தியாசத் தொகையை மட்டும் கட்டினால் போதும்.',
+    ta: 'பெரிய ஆல்பத்துக்கு மாற்றலாம்; வித்தியாசம் மட்டும் கட்டுங்கள்.',
   },
   {
     en: 'The package album holds individual and candid portraits chosen from your online gallery; group photos go in a landscape album.',
-    ta: 'தொகுப்பு ஆல்பத்தில், உங்கள் ஆன்லைன் கேலரியிலிருந்து நீங்கள் தேர்ந்தெடுக்கும் தனிப் படங்களும் கேண்டிட் படங்களும் வரும்; குழுப் படங்கள் landscape ஆல்பத்தில் வரும்.',
+    ta: 'கேலரியில் நீங்கள் தேர்ந்த தனி, கேண்டிட் படங்கள் தொகுப்பு ஆல்பத்தில்; குழுப் படங்கள் landscape ஆல்பத்தில்.',
   },
   {
     en: 'Running over on the day is charged per extra hour.',
-    ta: 'அன்று நேரம் கூடினால், கூடுதல் ஒவ்வொரு மணி நேரத்துக்கும் கட்டணம் உண்டு.',
+    ta: 'நேரம் கூடினால், மணிக்குக் கூடுதல் கட்டணம்.',
   },
   {
     en: 'Your gallery stays open for six months.',

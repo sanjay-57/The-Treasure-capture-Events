@@ -8,7 +8,8 @@ import { useTitle } from '../../lib/ui'
 import { supportsFsa } from '../scan'
 import { useCurrentStudio, useStudioStore } from '../store'
 import { DRV } from './copy'
-import { CapacityBar, Counts, StaleTag, StatusTag } from './parts'
+import { CapacityBar, Counts, NotSeenTag, OffsiteTag, StaleTag, StatusTag } from './parts'
+import { lastSeenOf, useCatalogueUpload } from './data'
 import { ScanFlow } from './ScanFlow'
 import { drivesOf } from '../scope'
 
@@ -25,6 +26,7 @@ export default function Drives() {
   const [adding, setAdding] = useState(false)
   const [fsa, setFsa] = useState<boolean | null>(null)
   useEffect(() => setFsa(supportsFsa()), [])
+  useCatalogueUpload(drives)
   if (!studio) return null
 
   return (
@@ -35,6 +37,7 @@ export default function Drives() {
         subtitle={t.subtitle}
         actions={
           <>
+            <Button variant="outline" iconLeft="calendar" to="/studio/drives/events">{t.eventsBtn}</Button>
             <Button variant="outline" iconLeft="search" to="/studio/drives/search">{t.search}</Button>
             <Button variant="ink" iconLeft="plus" onClick={() => setAdding(true)}>{t.add}</Button>
           </>
@@ -73,8 +76,10 @@ export default function Drives() {
               <div className="mt-auto flex flex-wrap items-center gap-2 border-t hairline pt-3">
                 <StatusTag drive={d} />
                 <StaleTag drive={d} />
+                <NotSeenTag drive={d} />
+                <OffsiteTag drive={d} />
                 <span className="ml-auto text-[12px] text-ink/45">
-                  {t.lastScan}: {d.lastScanAt ? relTime(d.lastScanAt, lang) : t.never}
+                  {t.lastSeen}: {lastSeenOf(d) ? relTime(lastSeenOf(d)!, lang) : t.never}
                 </span>
               </div>
             </Link>

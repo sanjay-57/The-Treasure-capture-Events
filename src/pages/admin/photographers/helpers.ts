@@ -129,7 +129,7 @@ export function wingTotals(d: WingData, now = new Date()) {
     awaitingSelection: d.events.filter(e => e.status === 'open' && live.some(r => r.studio.id === e.studioId)).length,
     storage: live.reduce((n, r) => n + r.storage, 0),
     dues: live.reduce((n, r) => n + r.due, 0),
-    collected: d.terms.reduce((n, t) => n + t.amount, 0),
+    collected: d.terms.reduce((n, t) => n + (t.voidedAt ? 0 : t.amount), 0),
   }
 }
 

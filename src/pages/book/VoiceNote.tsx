@@ -16,10 +16,10 @@ const copy = {
   recording: { en: 'Recording… tap to stop', ta: 'பதிவாகிறது… நிறுத்தத் தொடுங்கள்' },
   again: { en: 'Record again', ta: 'மீண்டும் பதிவு' },
   remove: { en: 'Delete', ta: 'நீக்கு' },
-  saved: { en: 'Saved with your booking. We will listen before we call.', ta: 'உங்கள் பதிவுடன் சேமிக்கப்பட்டது. அழைக்கும் முன் கேட்போம்.' },
+  saved: { en: 'Saved with your booking. We will listen before we call.', ta: 'சேமிக்கப்பட்டது. அழைக்கும் முன் கேட்போம்.' },
   limit: { en: 'Up to 2 minutes, in Tamil or English.', ta: '2 நிமிடம் வரை, தமிழிலோ ஆங்கிலத்திலோ.' },
-  denied: { en: 'We could not use the microphone. Allow it in your browser’s site settings, or type a note on the next step.', ta: 'மைக்ரோஃபோனைப் பயன்படுத்த முடியவில்லை. உலாவி அமைப்பில் அனுமதி தாருங்கள், அல்லது அடுத்த படியில் குறிப்பை எழுதுங்கள்.' },
-  unsupported: { en: 'This browser cannot record audio. Type a note on the next step instead.', ta: 'இந்த உலாவியில் குரல் பதிவு இயலாது. அடுத்த படியில் குறிப்பை எழுதுங்கள்.' },
+  denied: { en: 'We could not use the microphone. Allow it in your browser’s site settings, or type a note on the next step.', ta: 'மைக் கிடைக்கவில்லை. அனுமதி தாருங்கள், அல்லது அடுத்த படியில் எழுதுங்கள்.' },
+  unsupported: { en: 'This browser cannot record audio. Type a note on the next step instead.', ta: 'இங்கே குரல் பதிவு இயலாது. அடுத்த படியில் எழுதுங்கள்.' },
 }
 
 const MAX_SECONDS = 120
@@ -137,7 +137,7 @@ export function VoiceNote() {
             <div className="mt-5 flex flex-wrap items-center gap-3 border-t hairline pt-4">
               <audio controls src={note.url} className="h-10 min-w-0 flex-1" />
               <span className="text-[12px] tabular-nums text-ink/50">{clock(note.seconds)}</span>
-              <button type="button" onClick={() => updateDraft({ voiceNote: undefined })} className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink/55 transition hover:bg-fg/[0.05] hover:text-ruby cursor-pointer">
+              <button type="button" onClick={() => updateDraft({ voiceNote: undefined })} className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-medium text-ink/55 transition hover:bg-fg/[0.05] hover:text-ruby cursor-pointer">
                 <Icon name="trash" size={14} />
                 {t.remove}
               </button>

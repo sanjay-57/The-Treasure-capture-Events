@@ -55,8 +55,12 @@ describe('subscription', () => {
     expect(addMonths('2027-12-31T00:00:00.000Z', 2)).toBe('2028-02-29T00:00:00.000Z')
     expect(addMonths('2026-08-31T00:00:00.000Z', 1)).toBe('2026-09-30T00:00:00.000Z')
   })
-  it('formats bytes', () => {
-    expect(formatBytes(340 * 1024 * 1024)).toBe('340 MB')
+  it('formats bytes in decimal units, as drives are sold', () => {
+    expect(formatBytes(340_000_000)).toBe('340 MB')
     expect(formatBytes(1536)).toBe('1.5 KB')
+    expect(formatBytes(1e12)).toBe('1 TB')
+    expect(formatBytes(2_000_398_934_016)).toBe('2 TB')
+    expect(formatBytes(999_900_000)).toBe('1 GB')
+    expect(formatBytes(512)).toBe('512 B')
   })
 })

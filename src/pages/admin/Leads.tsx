@@ -117,7 +117,7 @@ export default function Leads() {
               {['all', ...sources].map(s => {
                 const on = src === s
                 return (
-                  <button key={s} type="button" onClick={() => setSrc(s)} aria-pressed={on} className={`relative h-10 shrink-0 rounded-full px-3.5 text-[13px] font-medium transition-colors md:h-9 cursor-pointer ${on ? 'text-white' : 'text-ink/60 hover:text-ink'}`}>
+                  <button key={s} type="button" onClick={() => setSrc(s)} aria-pressed={on} className={`relative h-10 shrink-0 rounded-full px-3.5 text-[13px] font-medium transition-colors md:pointer-fine:h-9 cursor-pointer ${on ? 'text-white' : 'text-ink/60 hover:text-ink'}`}>
                     {on ? <motion.span layoutId="lead-src" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 420, damping: 36 }} /> : <span className="absolute inset-0 rounded-full border border-ink/[0.08] bg-white" />}
                     <span className="relative whitespace-nowrap">{s === 'all' ? t.all : sourceLabel(s, lang)}</span>
                   </button>
@@ -160,8 +160,8 @@ export default function Leads() {
                           </div>
                           <p className="shrink-0 whitespace-nowrap text-right text-[11.5px] leading-relaxed text-ink/45 md:hidden">{relTime(l.at, lang)}<br />{sourceLabel(l.source, lang)}</p>
                           <div className="col-span-2 flex items-center gap-2 pl-[50px] md:col-span-1 md:justify-end md:gap-1.5 md:pl-0">
-                            <a href={telHref(l.contact)} aria-label={`${t.call} ${l.name}`} title={t.call} className="flex h-10 w-10 shrink-0 items-center md:h-9 md:w-9 justify-center rounded-full border border-ink/10 text-ink/60 transition hover:border-ink/30 hover:text-ink"><Icon name="phone" size={15} /></a>
-                            <a href={waHref(l.contact, greeting)} target="_blank" rel="noreferrer" aria-label={`${t.wa} ${l.name}`} title={t.wa} className="flex h-10 w-10 shrink-0 items-center md:h-9 md:w-9 justify-center rounded-full border border-ink/10 text-ink/60 transition hover:border-ink/30 hover:text-ink"><Icon name="whatsapp" size={15} /></a>
+                            <a href={telHref(l.contact)} aria-label={`${t.call} ${l.name}`} title={t.call} className="flex h-10 w-10 shrink-0 items-center md:pointer-fine:h-9 md:pointer-fine:w-9 justify-center rounded-full border border-ink/10 text-ink/60 transition hover:border-ink/30 hover:text-ink"><Icon name="phone" size={15} /></a>
+                            <a href={waHref(l.contact, greeting)} target="_blank" rel="noreferrer" aria-label={`${t.wa} ${l.name}`} title={t.wa} className="flex h-10 w-10 shrink-0 items-center md:pointer-fine:h-9 md:pointer-fine:w-9 justify-center rounded-full border border-ink/10 text-ink/60 transition hover:border-ink/30 hover:text-ink"><Icon name="whatsapp" size={15} /></a>
                             <Button size="sm" variant={orderId ? 'outline' : 'ink'} icon="arrowRight" onClick={() => start(l)} className="flex-1 max-md:!h-10 md:flex-none">{t.book}</Button>
                           </div>
                         </div>

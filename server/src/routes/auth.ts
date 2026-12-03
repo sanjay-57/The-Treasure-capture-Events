@@ -6,6 +6,9 @@ import type { Change } from '../../../src/api/collections'
 import { saveGrants, type Ctx } from '../context'
 import { brand, maskPin } from '../policy/scope'
 import { HttpError, bad, digits, notFound, now, phone10, sameText } from '../util'
+import { linksLive } from '../../../src/saas/usage'
+
+type D = Record<string, any>
 
 const CODE_MINUTES = 10
 const limit = (max: number) => ({ config: { rateLimit: { max, timeWindow: '1 minute' } } })
@@ -60,14 +63,15 @@ export default async function authRoutes(app: FastifyInstance, ctx: Ctx) {
       if (st) name = st.name
     }
     const since = new Date(Date.now() - CODE_MINUTES * 60_000).toISOString()
-    if ((q.recent.get(phone, since) as { n: number }).n >= 3) throw new HttpError(429, 'too_many_codes', 'Three codes were sent already. Wait 10 minutes.')
+    const fixed = ctx.cfg.fixedCode
+    if (!fixed && (q.recent.get(phone, since) as { n: number }).n >= 3) throw new HttpError(429, 'too_many_codes', 'Three codes were sent already. Wait 10 minutes.')
     q.retire.run(now(), phone, body.purpose)
-    const code = digits(4)
+    const code = fixed ?? digits(4)
     const expiresAt = new Date(Date.now() + CODE_MINUTES * 60_000).toISOString()
     const info = q.insert.run(phone, body.purpose, code, name, now(), expiresAt)
     // On WhatsApp when it is set up; if Meta refuses, staff can still read the code off the admin screen.
     let via: 'whatsapp' | 'staff' = 'staff'
-    if (ctx.wa) {
+    if (ctx.wa && !fixed) {
       try {
         const wamid = await ctx.wa.sendOtp(phone, code)
         db.prepare("INSERT INTO wa_messages (id, phone, direction, kind, body, name, status, at) VALUES (?, ?, 'out', 'otp', 'Login code', ?, 'sent', ?)").run(wamid, phone, name, now())
@@ -76,6 +80,7 @@ export default async function authRoutes(app: FastifyInstance, ctx: Ctx) {
         app.log.warn(`WhatsApp login code to ${phone} failed: ${(e as Error).message}`)
       }
     }
+    if (fixed) return { ok: true, expiresAt, via }
     hub.toAdmins('code', { id: Number(info.lastInsertRowid), phone, purpose: body.purpose, name, code, expiresAt, via })
     if (ctx.cfg.logOtp) app.log.info(`Login code for ${name} (${phone}, ${body.purpose}): ${code}`)
     return { ok: true, expiresAt, via }
@@ -109,6 +114,10 @@ export default async function authRoutes(app: FastifyInstance, ctx: Ctx) {
     return toMe(g)
   })
 
+  /** The project a gallery was made for (same studio only); its PIN guards the gallery too. */
+  const projectOf = (event: D | undefined): D | undefined =>
+    event ? docs.by('projects', 'parent', event.id).map(d => d.doc).find(p => p.studioId === event.studioId) : undefined
+
   /** Customer link + PIN: /gallery/:code, /poses/:code, /p/:code (project) or /s/:code (gallery). */
   app.post('/api/auth/gate', limit(20), async (req, reply) => {
     const body = z.object({ code: z.string().min(4).max(32), pin: z.string().max(12).optional() }).parse(req.body)
@@ -116,9 +125,12 @@ export default async function authRoutes(app: FastifyInstance, ctx: Ctx) {
     const project = docs.by('projects', 'code', code)[0]?.doc
     const event = project ? undefined : docs.by('events', 'code', code)[0]?.doc
     if (!project && !event) throw notFound('no_link')
+    const studio = docs.get('studios', (project ?? event).studioId)
+    if (!studio || !linksLive(studio as any)) throw new HttpError(403, 'paused', 'The studio has paused this link.')
     const key = `gate:${code}:${req.ip}`
     if (attempts.locked(key)) throw new HttpError(429, 'locked', 'Too many wrong PINs. Wait 15 minutes.')
-    const pin: string | undefined = (project ?? event).pin
+    // A project's gallery opened by its own code still needs the project PIN.
+    const pin: string | undefined = project ? project.pin : projectOf(event)?.pin || event!.pin
     if (pin && !sameText(pin, body.pin ?? '')) {
       attempts.fail(key)
       throw new HttpError(401, 'wrong_pin', 'That PIN is not right.')
@@ -133,29 +145,25 @@ export default async function authRoutes(app: FastifyInstance, ctx: Ctx) {
   })
 
   /**
-   * What a customer link shows before the PIN: the studio's brand, the title, photo
-   * metadata (images stay locked except the cover). Private project parts are emptied.
+   * What a customer link shows before the PIN: the studio's brand, the title, date and cover,
+   * and photo metadata (images stay locked except the cover). Nothing private: no phone,
+   * venues, money, notes, WhatsApp group or the gallery's own code.
    */
   app.get('/api/gate/:code', limit(60), async req => {
     const code = (req.params as { code: string }).code.toLowerCase()
     const project = docs.by('projects', 'code', code)[0]?.doc
     const event = project ? (project.galleryEventId ? docs.get('events', project.galleryEventId) : undefined) : docs.by('events', 'code', code)[0]?.doc
     if (!project && !event) throw notFound('no_link')
+    if (project && event && event.studioId !== project.studioId) throw notFound('no_link')
     const studio = docs.get('studios', (project ?? event).studioId)
+    const live = !!studio && linksLive(studio as any)
     const changes: Change[] = []
     if (studio) changes.push({ coll: 'studios', id: studio.id, doc: brand(studio) })
-    const settings = studio && docs.get('settings', studio.id)
-    if (settings) changes.push({ coll: 'settings', id: studio.id, doc: settings })
-    if (project) {
-      const p = maskPin(project)
-      changes.push({
-        coll: 'projects', id: project.id,
-        doc: { ...p, phone: '', email: undefined, payments: [], requests: [], documents: [], quote: { ...p.quote, lines: [] }, contract: { ...p.contract, body: '' } },
-      })
-    }
+    if (project) changes.push({ coll: 'projects', id: project.id, doc: beforePin(project) })
     if (event) {
-      changes.push({ coll: 'events', id: event.id, doc: maskPin(event) })
-      for (const d of docs.by('proofs', 'parent', event.id)) changes.push({ coll: 'proofs', id: d.id, doc: d.doc })
+      const pin = project ? project.pin : projectOf(event)?.pin || event.pin
+      changes.push({ coll: 'events', id: event.id, doc: maskPin({ ...event, pin, clientPhone: '', code: project ? '' : event.code }) })
+      if (live) for (const d of docs.by('proofs', 'parent', event.id)) changes.push({ coll: 'proofs', id: d.id, doc: d.doc })
     }
     return { changes }
   })
@@ -165,4 +173,18 @@ export default async function authRoutes(app: FastifyInstance, ctx: Ctx) {
     saveGrants(ctx, req, reply, dropRealm(req.auth.grants, body.realm))
     return toMe(req.auth.grants)
   })
+}
+
+/** A project as its PIN screen may see it: names, date, theme and pose status only. */
+function beforePin(project: D): D {
+  const p = maskPin(project)
+  return {
+    ...p,
+    phone: '', email: undefined, externalLink: undefined, whatsappGroup: undefined,
+    events: (p.events ?? []).map((e: D) => ({ id: e.id, name: e.name, date: e.date, time: '', venue: '' })),
+    quote: { ...p.quote, lines: [] }, deliverables: [], milestones: [], payments: [], requests: [], documents: [],
+    contract: { ...p.contract, body: '', extraTerms: '' },
+    moodboard: { notes: '', images: [] },
+    poses: p.poses ? { ...p.poses, picks: {} } : undefined,
+  }
 }

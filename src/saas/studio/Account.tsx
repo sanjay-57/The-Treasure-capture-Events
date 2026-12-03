@@ -8,7 +8,7 @@ import { PRODUCT } from '../brand'
 import { useCurrentStudio, useStudioStore } from '../store'
 import { planTotal } from '../types'
 import { daysLeft, formatBytes, planOf, storageBytes } from '../usage'
-import { BrandingForm, Stat, TTC_SUPPORT_WA, brandingOf, type BrandingDraft } from './shared'
+import { BrandingForm, PayToTTC, Stat, TTC_SUPPORT_WA, brandingOf, type BrandingDraft } from './shared'
 import { termsOf } from '../scope'
 
 const copy = {
@@ -93,7 +93,8 @@ export default function Account() {
               </button>
             ))}
           </div>
-          <div className="mt-5 flex flex-col gap-4 rounded-2xl bg-fg/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <PayToTTC className="mt-5" />
+          <div className="mt-3 flex flex-col gap-4 rounded-2xl bg-fg/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-xl text-[12.5px] leading-relaxed text-ink/55">{t.howPay}</p>
             <a href={waHref(TTC_SUPPORT_WA, payMsg)} target="_blank" rel="noreferrer" className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-3">
               <Icon name="whatsapp" size={17} />{t.renew}
@@ -115,7 +116,7 @@ export default function Account() {
                     <tr key={x.id}>
                       <td className="py-2.5 text-ink">{planOf(plans, x.plan).name} <span className="text-ink/45">· {MODE_LABEL[x.mode][lang]}</span></td>
                       <td className="py-2.5 text-ink/70">{formatDate(x.from, lang)} → {formatDate(x.to, lang)}</td>
-                      <td className="py-2.5 text-right font-medium tabular-nums text-ink">{formatINR(x.amount)}</td>
+                      <td className={`py-2.5 text-right font-medium tabular-nums ${x.voidedAt ? 'text-ink/40 line-through' : 'text-ink'}`}>{formatINR(x.amount)}</td>
                     </tr>
                   ))}
                 </tbody>

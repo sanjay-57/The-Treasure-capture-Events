@@ -9,7 +9,7 @@ import { DEMO_STUDIO_PHONE, useStudioStore } from '../store'
 import { StudioMark } from '../theme'
 import { planTotal, type PlanKey } from '../types'
 import { LangToggle, logoDataUrl } from './shared'
-import { isLan } from '../../api/mode'
+import { isLan, SKIP_OTP, TEST_CODE } from '../../api/mode'
 import { requestCode, verifyCode } from '../../api/auth'
 
 const copy = {
@@ -78,17 +78,18 @@ export default function StudioLogin() {
     if (d.length < 10) return toast(t.badPhone, 'ruby')
     if (isLan()) {
       setBusy(true)
-      requestCode(pretty, 'studio').then(r => { setVia(r.via ?? 'staff'); setStep('otp') }, (e: Error) => toast(e.message, 'ruby')).finally(() => setBusy(false))
+      requestCode(pretty, 'studio').then(r => { if (SKIP_OTP) return verify(TEST_CODE); setVia(r.via ?? 'staff'); setStep('otp') }, (e: Error) => toast(e.message, 'ruby')).finally(() => setBusy(false))
       return
     }
+    if (SKIP_OTP) return verify(TEST_CODE)
     setStep('otp')
   }
-  const verify = () => {
-    if (!/^\d{4}$/.test(otp)) return toast(t.badOtp, 'ruby')
+  const verify = (code = otp) => {
+    if (!/^\d{4}$/.test(code)) return toast(t.badOtp, 'ruby')
     if (isLan()) {
       // A known phone signs in (the session effect above redirects); a new one goes on to sign-up.
       setBusy(true)
-      verifyCode(pretty, 'studio', otp).then(me => !me.studioId && setStep('signup'), (e: Error) => toast(e.message, 'ruby')).finally(() => setBusy(false))
+      verifyCode(pretty, 'studio', code).then(me => !me.studioId && setStep('signup'), (e: Error) => toast(e.message, 'ruby')).finally(() => setBusy(false))
       return
     }
     const id = loginStudio(pretty)

@@ -32,7 +32,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     serviceType: 'Wedding photography',
     intro: bi(
       'Traditional photo and video for every ritual, candid frames of the family in between, and an album you’ll open for years. We plan the day with you, from the nalangu and muhurtham to the last guest at the reception.',
-      'ஒவ்வொரு சடங்குக்கும் பாரம்பரியப் புகைப்படமும் வீடியோவும், இடையிடையே குடும்பத்தின் கேண்டிட் படங்கள், பல ஆண்டுகள் திறந்து பார்க்கும் ஆல்பம். நலங்கு, முகூர்த்தம் முதல் வரவேற்பின் கடைசி விருந்தினர் வரை, உங்களுடன் சேர்ந்து நாளைத் திட்டமிடுகிறோம்.',
+      'ஒவ்வொரு சடங்குக்கும் படமும் வீடியோவும், குடும்பத்தின் கேண்டிட் தருணங்கள், பல ஆண்டு நிலைக்கும் ஆல்பம். நலங்கு முதல் வரவேற்பு வரை உங்களுடன் திட்டமிடுகிறோம்.',
     ),
     covers: [bi('Muhurtham and every ritual', 'முகூர்த்தமும் அனைத்துச் சடங்குகளும்'), bi('Traditional photo and video', 'பாரம்பரியப் புகைப்படம் & வீடியோ'), bi('Candid photography and drone, if you want them', 'விரும்பினால் கேண்டிட் படங்கள், ட்ரோன்'), bi('Wedding album and online gallery', 'திருமண ஆல்பம் & ஆன்லைன் கேலரி')],
     setting: 'ceremony',
@@ -50,7 +50,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     serviceType: 'Engagement photography',
     intro: bi(
       'The ring exchange, the thambulam trays, both families in one frame. An engagement is shorter than a wedding, so we plan the shot list tightly and don’t miss the small moments.',
-      'மோதிரம் மாற்றுதல், தாம்பூலத் தட்டுகள், இரு குடும்பங்களும் ஒரே படத்தில். நிச்சயதார்த்தம் திருமணத்தைவிடக் குறுகியது; அதனால் படப் பட்டியலை முன்பே திட்டமிட்டு, சின்னச் சின்னத் தருணங்களையும் தவறவிடுவதில்லை.',
+      'மோதிரம் மாற்றுதல், தாம்பூலம், இரு குடும்பங்களும் ஒரே படத்தில். முன்பே திட்டமிடுவதால் சின்னத் தருணங்களும் தவறாது.',
     ),
     covers: [bi('Ring exchange and thambulam', 'மோதிரம் மாற்றுதல் & தாம்பூலம்'), bi('Family group portraits', 'குடும்பக் குழுப் படங்கள்'), bi('Couple portraits', 'ஜோடிப் படங்கள்'), bi('Photo and video, album if you want one', 'படம் & வீடியோ, விரும்பினால் ஆல்பம்')],
     setting: 'ceremony',
@@ -68,7 +68,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     serviceType: 'Wedding reception photography',
     intro: bi(
       'A reception is a long line of guests on stage, bright lights and a lot of happy noise. We light the stage properly, keep the photo queue moving and still catch the laughs at the tables.',
-      'வரவேற்பு என்றால் மேடையில் நீண்ட விருந்தினர் வரிசை, பளிச்சென்ற விளக்குகள், நிறைய மகிழ்ச்சி. மேடைக்குச் சரியான விளக்கு அமைத்து, படத்துக்கான வரிசையை நகர்த்திக்கொண்டே, மேசைகளில் சிரிப்புகளையும் கேண்டிட்டாகப் பிடிக்கிறோம்.',
+      'மேடையில் நீண்ட வரிசை, பளிச்சென்ற விளக்கு, நிறைய மகிழ்ச்சி. வரிசையை நகர்த்திக்கொண்டே சிரிப்புகளையும் பிடிக்கிறோம்.',
     ),
     covers: [bi('Stage photos with every guest', 'ஒவ்வொரு விருந்தினருடனும் மேடைப் படம்'), bi('Stage lighting kit', 'மேடை விளக்கு அமைப்பு'), bi('Candid guest moments', 'விருந்தினர்களின் கேண்டிட் தருணங்கள்'), bi('Video highlights, LED wall on request', 'வீடியோ ஹைலைட்ஸ், கேட்டால் LED திரை')],
     setting: 'ceremony',
@@ -86,7 +86,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     serviceType: 'Puberty ceremony photography',
     intro: bi(
       'Manjal Neerattu Vizha is a proud day for the whole family. We photograph the turmeric bath, the silk saree and the seer from her thai maaman with care and respect, and keep her at ease in front of the camera.',
-      'மஞ்சள் நீராட்டு விழா, குடும்பமே பெருமைப்படும் நாள். மஞ்சள் நீராட்டு, பட்டுப் புடவை, தாய்மாமன் சீர் என ஒவ்வொன்றையும் அக்கறையோடும் மரியாதையோடும் படம்பிடிக்கிறோம்; கேமரா முன் அவள் தயக்கமின்றி இருக்க உதவுகிறோம்.',
+      'மஞ்சள் நீராட்டு விழா, குடும்பமே பெருமைப்படும் நாள். நீராட்டு, பட்டுப் புடவை, தாய்மாமன் சீர் எல்லாம் மரியாதையோடு படம்பிடிக்கிறோம்.',
     ),
     covers: [bi('Turmeric bath and rituals', 'மஞ்சள் நீராட்டும் சடங்குகளும்'), bi('Thai maaman seer and family blessings', 'தாய்மாமன் சீரும் குடும்ப ஆசியும்'), bi('Portraits in her silk saree', 'பட்டுப் புடவையில் தனிப் படங்கள்'), bi('Album, calendar and frame', 'ஆல்பம், காலண்டர், பிரேம்')],
     setting: 'ceremony',
@@ -104,7 +104,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     serviceType: 'Ear piercing ceremony photography',
     intro: bi(
       'Kaadhu Kuthu is over in a minute and usually happens at the family temple. We’re in position before the moment, catch the child on the maaman’s lap, and stay for the feast and the family groups after.',
-      'காதுகுத்து சில நிமிடங்களில் முடிந்துவிடும்; பெரும்பாலும் குலதெய்வக் கோயிலில் நடக்கும். அந்தத் தருணத்துக்கு முன்பே தயாராக நின்று, மாமன் மடியில் குழந்தையைப் படம்பிடித்து, விருந்தும் குடும்பப் படங்களும் முடியும் வரை இருக்கிறோம்.',
+      'காதுகுத்து ஒரு நிமிடத்தில் முடியும்; முன்பே தயாராக நிற்போம். மாமன் மடியில் குழந்தை முதல் விருந்து வரை படம்பிடிக்கிறோம்.',
     ),
     covers: [bi('The piercing on the maaman’s lap', 'மாமன் மடியில் காதுகுத்து'), bi('Mottai, if it’s the same day', 'அதே நாளில் மொட்டை இருந்தால் அதுவும்'), bi('Family and relatives’ groups', 'குடும்ப & உறவினர் குழுப் படங்கள்'), bi('Album and frame', 'ஆல்பம் & பிரேம்')],
     setting: 'ceremony',
@@ -122,7 +122,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     serviceType: 'Naming ceremony photography',
     intro: bi(
       'Peyar Soottu is the baby’s first function: the cradle, the name whispered in the ear, grandparents everywhere. We work in soft light, with no flash in the baby’s face.',
-      'பெயர் சூட்டு விழா குழந்தையின் முதல் விழா: தொட்டில், காதில் சொல்லும் பெயர், எங்கும் தாத்தா பாட்டிகள். மென்மையான ஒளியில், குழந்தையின் முகத்தில் ஃபிளாஷ் இல்லாமல் படம்பிடிக்கிறோம்.',
+      'குழந்தையின் முதல் விழா: தொட்டில், காதில் சொல்லும் பெயர். மென்மையான ஒளியில், ஃபிளாஷ் இல்லாமல் படம்பிடிக்கிறோம்.',
     ),
     covers: [bi('Cradle ceremony and naming', 'தொட்டில் சடங்கும் பெயர் சூட்டலும்'), bi('Baby portraits in soft light', 'மென்மையான ஒளியில் குழந்தைப் படங்கள்'), bi('Three generations together', 'மூன்று தலைமுறையும் ஒன்றாக'), bi('Album and calendar', 'ஆல்பம் & காலண்டர்')],
     setting: 'ceremony',
@@ -140,7 +140,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     serviceType: 'Birthday party photography',
     intro: bi(
       'First birthdays and family milestones: the decor before the guests arrive, the cake and candles, and the happy chaos after. Easy-going coverage the kids barely notice.',
-      'முதல் பிறந்தநாளும் குடும்பத்தின் முக்கிய நாட்களும்: விருந்தினர் வருவதற்கு முன் அலங்காரம், கேக், மெழுகுவர்த்தி, அதன் பிறகு வரும் மகிழ்ச்சிக் கலாட்டா. குழந்தைகள் கவனிக்காத அளவுக்கு இயல்பான படப்பிடிப்பு.',
+      'அலங்காரம், கேக், மெழுகுவர்த்தி, அதன் பின் மகிழ்ச்சிக் கலாட்டா. குழந்தைகள் கவனிக்காத இயல்பான படப்பிடிப்பு.',
     ),
     covers: [bi('Decor and the cake table', 'அலங்காரமும் கேக் மேசையும்'), bi('Cake cutting and candles', 'கேக் வெட்டுதல் & மெழுகுவர்த்தி'), bi('Candid kids and guests', 'குழந்தைகள், விருந்தினர்களின் கேண்டிட் படங்கள்'), bi('Family portraits', 'குடும்பப் படங்கள்')],
     setting: 'ceremony',
@@ -158,7 +158,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     serviceType: 'Baby shower photography',
     intro: bi(
       'Valaikappu is bangles, blessings and a room full of people who love her. We photograph each bangle going on, the elders’ blessings and soft portraits of the mother-to-be.',
-      'வளைகாப்பு என்றால் வளையல்கள், ஆசிகள், அவளை நேசிக்கும் உறவுகள் நிறைந்த அறை. ஒவ்வொரு வளையல் அணிவிப்பையும், பெரியவர்களின் ஆசியையும், தாயாகப் போகிறவளின் மென்மையான படங்களையும் பிடிக்கிறோம்.',
+      'வளையல்கள், ஆசிகள், அன்பான உறவுகள். ஒவ்வொரு வளையலையும் ஆசியையும் மென்மையாகப் படம்பிடிக்கிறோம்.',
     ),
     covers: [bi('The bangle ceremony', 'வளையல் அணிவிப்பு'), bi('Elders’ blessings', 'பெரியவர்களின் ஆசி'), bi('Maternity portraits', 'கர்ப்பகாலத் தனிப் படங்கள்'), bi('Album and frame', 'ஆல்பம் & பிரேம்')],
     setting: 'ceremony',
@@ -176,7 +176,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     serviceType: 'Pre-wedding photography',
     intro: bi(
       'A relaxed couple shoot before the wedding (or after it), with outfit changes and a place that means something to you. Many couples use these photos on the invite and the welcome board.',
-      'திருமணத்துக்கு முன்போ பின்போ, உடை மாற்றங்களுடன், உங்களுக்குப் பிடித்த இடத்தில் நிதானமான ஜோடி படப்பிடிப்பு. பல ஜோடிகள் இந்தப் படங்களை அழைப்பிதழிலும் வரவேற்புப் பலகையிலும் பயன்படுத்துகிறார்கள்.',
+      'உங்களுக்குப் பிடித்த இடத்தில் நிதானமான ஜோடி படப்பிடிப்பு. அழைப்பிதழுக்கும் வரவேற்புப் பலகைக்கும் ஏற்றது.',
     ),
     covers: [bi('Locations planned with you', 'உங்களுடன் சேர்ந்து திட்டமிடும் இடங்கள்'), bi('Outfit changes', 'உடை மாற்றங்கள்'), bi('Edited couple portraits', 'எடிட் செய்த ஜோடிப் படங்கள்'), bi('A short film or drone, if you want', 'விரும்பினால் சிறு வீடியோ அல்லது ட்ரோன்')],
     setting: 'location',
@@ -194,7 +194,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     serviceType: 'Outdoor photography',
     intro: bi(
       'Couples, babies or a mother-to-be, photographed on location in natural light. Tell us a place you love or let us suggest one; we look after the timing and the posing.',
-      'ஜோடிகள், குழந்தைகள், தாயாகப் போகிறவர்கள், இயற்கை ஒளியில், வெளிப்புற இடத்தில். உங்களுக்குப் பிடித்த இடத்தைச் சொல்லுங்கள், அல்லது நாங்களே பரிந்துரைக்கிறோம்; நேரமும் போஸும் எங்கள் பொறுப்பு.',
+      'ஜோடிகள், குழந்தைகள், தாயாகப் போகிறவர்கள், இயற்கை ஒளியில். இடம் சொல்லுங்கள், அல்லது நாங்களே பரிந்துரைப்போம்.',
     ),
     covers: [bi('Couple, baby or maternity', 'ஜோடி, குழந்தை அல்லது கர்ப்பகாலம்'), bi('Location suggestions', 'இடப் பரிந்துரைகள்'), bi('Natural-light portraits', 'இயற்கை ஒளிப் படங்கள்'), bi('Edited photos in an online gallery', 'ஆன்லைன் கேலரியில் எடிட் செய்த படங்கள்')],
     setting: 'location',
@@ -212,7 +212,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     serviceType: 'Portfolio photography',
     intro: bi(
       'Studio or street, a set of looks that shows your range: clean headshots, full-length frames and a few with attitude. Good for modelling, acting and dance portfolios.',
-      'ஸ்டுடியோவோ தெருவோ, உங்கள் திறமையைக் காட்டும் பல தோற்றங்கள்: தெளிவான ஹெட்ஷாட், முழு உருவப் படம், சில ஸ்டைலான படங்கள். மாடலிங், நடிப்பு, நடனப் போர்ட்ஃபோலியோவுக்கு ஏற்றது.',
+      'ஹெட்ஷாட், முழு உருவம், ஸ்டைலான படங்கள். மாடலிங், நடிப்பு, நடனப் போர்ட்ஃபோலியோவுக்கு.',
     ),
     covers: [bi('Headshots', 'ஹெட்ஷாட்'), bi('Full-length looks', 'முழு உருவப் படங்கள்'), bi('Studio and outdoor', 'ஸ்டுடியோ & வெளிப்புறம்'), bi('A retouched final set', 'ரீடச் செய்த இறுதிப் படங்கள்')],
     setting: 'location',
@@ -230,7 +230,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     serviceType: 'Corporate event photography',
     intro: bi(
       'Conferences, product launches, award nights and team days. Clear shots of every speaker, the stage and the audience, with a set ready for your social media.',
-      'மாநாடுகள், அறிமுக விழாக்கள், விருது விழாக்கள், குழு நாட்கள். ஒவ்வொரு பேச்சாளர், மேடை, பார்வையாளர்களின் தெளிவான படங்கள்; சமூக ஊடகங்களுக்கு ஏற்ற தொகுப்புடன்.',
+      'மாநாடு, அறிமுக விழா, விருது விழா. பேச்சாளர், மேடை, பார்வையாளர் படங்கள், சமூக ஊடகத்துக்குத் தயாராக.',
     ),
     covers: [bi('Speakers and stage', 'பேச்சாளர்கள் & மேடை'), bi('Audience and networking', 'பார்வையாளர்கள் & சந்திப்புகள்'), bi('Branding and product shots', 'பிராண்டிங் & பொருள் படங்கள்'), bi('Event video on request', 'கேட்டால் நிகழ்வு வீடியோ')],
     setting: 'corporate',
@@ -315,7 +315,7 @@ export function landingCopy(district: DistrictKey, event: EventKey, prices: Pric
 
   const travel = bi(
     `Our ${name.en} team is local. The first ${TRAVEL_FREE_KM} km are free; after that it’s ₹${TRAVEL_PER_KM} per km, shown in your quote before you confirm.`,
-    `எங்கள் ${name.ta} குழு உள்ளூரிலேயே உள்ளது. முதல் ${TRAVEL_FREE_KM} கி.மீ இலவசம்; அதற்கு மேல் கி.மீ-க்கு ₹${TRAVEL_PER_KM}. உறுதி செய்வதற்கு முன்பே அது உங்கள் விலைப்பட்டியலில் தெரியும்.`,
+    `${name.ta} குழு உள்ளூரிலேயே. முதல் ${TRAVEL_FREE_KM} கி.மீ இலவசம்; பிறகு கி.மீ-க்கு ₹${TRAVEL_PER_KM}.`,
   )
 
   const tiers: LandingTier[] = TIERS.map(tier => ({
@@ -350,7 +350,7 @@ export function landingCopy(district: DistrictKey, event: EventKey, prices: Pric
       q: bi('How do I book?', 'எப்படிப் பதிவு செய்வது?'),
       a: bi(
         `Tap “Check your date” on this page: ${name.en} and ${ev.name.en.toLowerCase()} are already filled in. Choose the guest count, venue and package, then send it. No payment now; we call your family within the day.`,
-        `இந்தப் பக்கத்தில் “தேதியைப் பாருங்கள்” என்பதைத் தொடுங்கள்: ${name.ta}, ${ev.name.ta} ஏற்கனவே நிரப்பப்பட்டிருக்கும். விருந்தினர் எண்ணிக்கை, இடம், தொகுப்பைத் தேர்ந்தெடுத்து அனுப்புங்கள். இப்போது கட்டணம் இல்லை; அன்றே உங்கள் குடும்பத்தை அழைப்போம்.`,
+        `இந்தப் பக்கத்தில் “தேதி பார்க்க” என்பதைத் தொடுங்கள்: ${name.ta}, ${ev.name.ta} ஏற்கனவே நிரப்பப்பட்டிருக்கும். விருந்தினர் எண்ணிக்கை, இடம், தொகுப்பைத் தேர்ந்தெடுத்து அனுப்புங்கள். இப்போது கட்டணம் இல்லை; அன்றே உங்கள் குடும்பத்தை அழைப்போம்.`,
       ),
     },
   ]

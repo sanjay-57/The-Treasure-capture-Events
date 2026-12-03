@@ -49,11 +49,11 @@ export default function FamilyAlbum() {
           <>
             <EAlbumPoster spec={album.spec} photo={album.photos[0]} className="min-h-[420px] flex-1">
               <button type="button" onClick={() => setOpen(true)} aria-label={t.play} className="group absolute inset-0 flex items-end justify-center pb-8 sm:pb-10 cursor-pointer">
-                <span className="flex items-center gap-3 rounded-full bg-white py-2 pl-2 pr-6 text-[#121214] shadow-[0_20px_40px_-12px_rgba(0,0,0,0.6)] transition-transform duration-500 group-hover:scale-[1.04]">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ruby text-white">
+                <span className="flex items-center gap-3 rounded-lg border border-black/10 bg-white py-1.5 pl-1.5 pr-5 text-[#121214] shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)] transition-colors duration-200 group-hover:bg-[#ececee] group-active:translate-y-px">
+                  <span className="btn-ruby flex h-10 w-10 items-center justify-center rounded-md">
                     <Icon name="play" size={18} className="translate-x-px" />
                   </span>
-                  <span className="text-[15px] font-semibold">{t.play}</span>
+                  <span className="whitespace-nowrap text-[15px] font-semibold">{t.play}</span>
                 </span>
               </button>
               <p className="pointer-events-none absolute left-5 top-5 text-[12.5px] tabular-nums text-white/55 sm:left-7 sm:top-7">
@@ -75,7 +75,7 @@ export default function FamilyAlbum() {
 
       <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 pb-6 text-[12.5px] text-white/45">
         <span>{t.by}</span>
-        <Link to="/" className="inline-flex items-center gap-1 text-white/70 underline-offset-4 hover:text-white hover:underline">
+        <Link to="/" className="inline-flex items-center gap-1 whitespace-nowrap text-white/70 underline-offset-4 hover:text-white hover:underline">
           {t.visit} <Icon name="arrowUpRight" size={13} />
         </Link>
       </footer>

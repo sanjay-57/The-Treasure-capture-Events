@@ -14,9 +14,9 @@ import { STUDIO_COORDS, roundCoord, type LatLng } from '../lib/geo'
  */
 
 const copy = {
-  hint: { en: 'Tap the map to drop a pin. Drag it to adjust.', ta: 'பின் போட வரைபடத்தைத் தொடுங்கள். சரிசெய்ய இழுங்கள்.' },
+  hint: { en: 'Tap the map to drop a pin. Drag it to adjust.', ta: 'தொட்டுப் பின் போடுங்கள்; இழுத்துச் சரிசெய்யுங்கள்.' },
   map: { en: 'Map', ta: 'வரைபடம்' },
-  satellite: { en: 'Satellite', ta: 'செயற்கைக்கோள்' },
+  satellite: { en: 'Satellite', ta: 'சாட்டிலைட்' },
   dropHere: { en: 'Pin the centre', ta: 'நடுவில் பின் போடு' },
 }
 
@@ -147,7 +147,7 @@ export function PinMap({ value, center, onPick, label, className = '' }: {
               type="button"
               aria-pressed={mode === k}
               onClick={() => setMode(k)}
-              className={`h-8 rounded-full px-3 text-[12px] font-medium transition-colors cursor-pointer ${mode === k ? 'bg-ink text-white' : 'text-ink/70 hover:text-ink'}`}
+              className={`h-8 whitespace-nowrap rounded-full px-3 text-[12px] font-medium transition-colors cursor-pointer ${mode === k ? 'bg-ink text-white' : 'text-ink/70 hover:text-ink'}`}
             >
               {t[k]}
             </button>
@@ -157,7 +157,7 @@ export function PinMap({ value, center, onPick, label, className = '' }: {
       <button
         type="button"
         onClick={pinCentre}
-        className="glass absolute bottom-3 left-3 z-[500] inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-medium text-ink/80 transition hover:text-ruby cursor-pointer"
+        className="glass absolute bottom-3 left-3 z-[500] inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-medium text-ink/80 transition hover:text-ruby cursor-pointer"
       >
         <Icon name="mapPin" size={14} className="text-ruby" />
         {t.dropHere}

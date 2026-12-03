@@ -2,7 +2,7 @@ import { useT } from '../../lib/i18n'
 import { formatBytes } from '../usage'
 import type { Drive } from '../types'
 import { DRV } from './copy'
-import { isStale, nf } from './data'
+import { isStale, nf, notSeen } from './data'
 
 export function StatusTag({ drive }: { drive: Drive }) {
   const t = useT(DRV)
@@ -15,6 +15,19 @@ export function StaleTag({ drive }: { drive: Drive }) {
   const t = useT(DRV)
   if (!isStale(drive)) return null
   return <span className="inline-flex h-6 items-center rounded-full bg-ruby-soft px-2.5 text-[11.5px] font-semibold text-ruby-deep">{t.stale}</span>
+}
+
+/** In use but not plugged in for 30 days. Not shown when the 6-month stale tag already says more. */
+export function NotSeenTag({ drive }: { drive: Drive }) {
+  const t = useT(DRV)
+  if (!notSeen(drive) || isStale(drive)) return null
+  return <span className="inline-flex h-6 items-center rounded-full bg-ruby-soft px-2.5 text-[11.5px] font-semibold text-ruby-deep">{t.notSeen}</span>
+}
+
+export function OffsiteTag({ drive }: { drive: Drive }) {
+  const t = useT(DRV)
+  if (!drive.offsite) return null
+  return <span className="inline-flex h-6 items-center rounded-full border border-ink/15 px-2.5 text-[11.5px] font-semibold text-ink/60">{t.offsiteTag}</span>
 }
 
 /** Used vs capacity. Capacity is typed in by the photographer; browsers cannot read it. */

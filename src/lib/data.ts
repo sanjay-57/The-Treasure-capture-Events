@@ -19,12 +19,12 @@ export interface District {
 export const DISTRICTS: District[] = [
   { key: 'madurai', name: { en: 'Madurai', ta: 'மதுரை' }, note: { en: 'Head studio · Temple city', ta: 'முதன்மை ஸ்டுடியோ · கோயில் நகரம்' }, img: 'd_madurai', centre: { lat: 9.9252, lng: 78.1198 } },
   { key: 'chennai', name: { en: 'Chennai', ta: 'சென்னை' }, note: { en: 'Coastal & city weddings', ta: 'கடற்கரை & நகர விழாக்கள்' }, img: 'd_chennai', centre: { lat: 13.0827, lng: 80.2707 } },
-  { key: 'coimbatore', name: { en: 'Coimbatore', ta: 'கோயம்புத்தூர்' }, note: { en: 'Western ghats backdrops', ta: 'மேற்குத் தொடர்ச்சி மலைப் பின்னணி' }, img: 'd_coimbatore', centre: { lat: 11.0168, lng: 76.9558 } },
+  { key: 'coimbatore', name: { en: 'Coimbatore', ta: 'கோயம்புத்தூர்' }, note: { en: 'Western ghats backdrops', ta: 'மலைப் பின்னணி' }, img: 'd_coimbatore', centre: { lat: 11.0168, lng: 76.9558 } },
   { key: 'thanjavur', name: { en: 'Thanjavur', ta: 'தஞ்சாவூர்' }, note: { en: 'Big Temple heritage', ta: 'பெரிய கோயில் பாரம்பரியம்' }, img: 't_tn_big', centre: { lat: 10.787, lng: 79.1378 } },
-  { key: 'salem', name: { en: 'Salem', ta: 'சேலம்' }, note: { en: 'Yercaud hills & grand mahals', ta: 'ஏற்காடு மலை & பிரமாண்ட மண்டபங்கள்' }, img: 'd_salem', centre: { lat: 11.6643, lng: 78.146 } },
+  { key: 'salem', name: { en: 'Salem', ta: 'சேலம்' }, note: { en: 'Yercaud hills & grand mahals', ta: 'ஏற்காடு & மண்டபங்கள்' }, img: 'd_salem', centre: { lat: 11.6643, lng: 78.146 } },
   { key: 'tirunelveli', name: { en: 'Tirunelveli', ta: 'திருநெல்வேலி' }, note: { en: 'Nellaiappar & river ghats', ta: 'நெல்லையப்பர் & தாமிரபரணி' }, img: 'd_tirunelveli', centre: { lat: 8.7139, lng: 77.7567 } },
-  { key: 'theni', name: { en: 'Theni', ta: 'தேனி' }, note: { en: 'Hills, farms & outdoor shoots', ta: 'மலை, வயல் & வெளிப்புறப் படப்பிடிப்பு' }, img: 'd_theni', centre: { lat: 10.0104, lng: 77.4768 } },
-  { key: 'dindigul', name: { en: 'Dindigul', ta: 'திண்டுக்கல்' }, note: { en: 'Kodaikanal pre-wedding trails', ta: 'கொடைக்கானல் திருமணத்திற்கு முந்தைய படப்பிடிப்பு' }, img: 'd_dindigul', centre: { lat: 10.3673, lng: 77.9803 } },
+  { key: 'theni', name: { en: 'Theni', ta: 'தேனி' }, note: { en: 'Hills, farms & outdoor shoots', ta: 'மலை, வயல் படப்பிடிப்பு' }, img: 'd_theni', centre: { lat: 10.0104, lng: 77.4768 } },
+  { key: 'dindigul', name: { en: 'Dindigul', ta: 'திண்டுக்கல்' }, note: { en: 'Kodaikanal pre-wedding trails', ta: 'கொடைக்கானல் ப்ரீ-வெட்டிங்' }, img: 'd_dindigul', centre: { lat: 10.3673, lng: 77.9803 } },
 ]
 
 export const districtName = (key: string, lang: 'en' | 'ta') => DISTRICTS.find(d => d.key === key)?.name[lang] ?? key
@@ -177,7 +177,7 @@ export type CrowdKey = 'intimate' | 'medium' | 'large' | 'grand'
 export const CROWDS: { key: CrowdKey; name: Bi; range: string; add: number; note: Bi }[] = [
   { key: 'intimate', name: { en: 'Intimate', ta: 'சிறிய விழா' }, range: '< 50', add: 0, note: { en: 'Homes, close family', ta: 'வீடு, நெருங்கிய உறவினர்' } },
   { key: 'medium', name: { en: 'Medium', ta: 'நடுத்தரம்' }, range: '50–150', add: 0, note: { en: 'Small halls', ta: 'சிறிய மண்டபம்' } },
-  { key: 'large', name: { en: 'Large', ta: 'பெரியது' }, range: '150–400', add: 0, note: { en: 'We plan a second photographer', ta: 'இரண்டாவது புகைப்படக் கலைஞரைத் திட்டமிடுவோம்' } },
+  { key: 'large', name: { en: 'Large', ta: 'பெரியது' }, range: '150–400', add: 0, note: { en: 'We plan a second photographer', ta: 'இரு புகைப்படக் கலைஞர்கள்' } },
   { key: 'grand', name: { en: 'Grand', ta: 'பிரமாண்டம்' }, range: '400+', add: 0, note: { en: 'Three-person team', ta: 'மூவர் குழு' } },
 ]
 
@@ -217,7 +217,7 @@ export const STATUS_ORDER: OrderStatus[] = [
 export const STATUS_META: Record<OrderStatus, { name: Bi; desc: Bi; cta?: { label: Bi; to: string } }> = {
   ENQUIRY: {
     name: { en: 'Enquiry received', ta: 'விசாரணை பெறப்பட்டது' },
-    desc: { en: 'Thank you for trusting us with your day — we’ll call your family to confirm the date.', ta: 'உங்கள் நாளை எங்களிடம் நம்பி ஒப்படைத்ததற்கு நன்றி — தேதியை உறுதிசெய்ய உங்கள் குடும்பத்தை அழைப்போம்.' },
+    desc: { en: 'Thank you for trusting us with your day — we’ll call your family to confirm the date.', ta: 'நன்றி! தேதியை உறுதிசெய்ய அழைப்போம்.' },
     cta: { label: { en: 'Track order', ta: 'ஆர்டர் நிலை' }, to: '/dashboard/track' },
   },
   TEAM_MEETING: {
@@ -231,13 +231,13 @@ export const STATUS_META: Record<OrderStatus, { name: Bi; desc: Bi; cta?: { labe
     cta: { label: { en: 'Track order', ta: 'ஆர்டர் நிலை' }, to: '/dashboard/track' },
   },
   EVENT_PICTURES: {
-    name: { en: 'Event captured', ta: 'நிகழ்வு படம்பிடிக்கப்பட்டது' },
+    name: { en: 'Event captured', ta: 'படப்பிடிப்பு முடிந்தது' },
     desc: { en: 'The day is done. Your photos are being culled and graded.', ta: 'விழா முடிந்தது. படங்கள் தேர்ந்தெடுத்து மெருகேற்றப்படுகின்றன.' },
     cta: { label: { en: 'Track order', ta: 'ஆர்டர் நிலை' }, to: '/dashboard/track' },
   },
   SELECT_PHOTOS: {
-    name: { en: 'Select your photos', ta: 'படங்களைத் தேர்ந்தெடுக்கவும்' },
-    desc: { en: 'Your proofing gallery is open. Pick favourites for the album.', ta: 'உங்கள் தேர்வு கேலரி திறந்துள்ளது. ஆல்பத்திற்கான படங்களைத் தேர்ந்தெடுங்கள்.' },
+    name: { en: 'Select your photos', ta: 'படத் தேர்வு' },
+    desc: { en: 'Your proofing gallery is open. Pick favourites for the album.', ta: 'கேலரி திறந்துள்ளது. ஆல்பத்துக்குப் படங்களைத் தேருங்கள்.' },
     cta: { label: { en: 'Select photos', ta: 'படங்களைத் தேர்ந்தெடு' }, to: '/dashboard/photos' },
   },
   ALBUM_CUSTOMIZATION: {
@@ -252,7 +252,7 @@ export const STATUS_META: Record<OrderStatus, { name: Bi; desc: Bi; cta?: { labe
   },
   DELIVERED: {
     name: { en: 'Delivered', ta: 'ஒப்படைக்கப்பட்டது' },
-    desc: { en: 'Your album is home. We would love your review.', ta: 'உங்கள் ஆல்பம் வீடு வந்துவிட்டது. உங்கள் கருத்தை எதிர்பார்க்கிறோம்.' },
+    desc: { en: 'Your album is home. We would love your review.', ta: 'ஆல்பம் வீடு வந்தது. உங்கள் கருத்தைச் சொல்லுங்கள்.' },
     cta: { label: { en: 'Leave a review', ta: 'கருத்து தெரிவி' }, to: '/dashboard/review' },
   },
 }
@@ -406,7 +406,7 @@ export const PROOF_CATEGORIES: { key: ProofCategory; name: Bi; blurb: Bi }[] = [
   {
     key: 'traditional',
     name: { en: 'Traditional', ta: 'பாரம்பரியம்' },
-    blurb: { en: 'Rituals, jewellery, lamps and the details that carry the ceremony.', ta: 'சடங்குகள், நகைகள், விளக்குகள் — விழாவைச் சுமக்கும் நுணுக்கங்கள்.' },
+    blurb: { en: 'Rituals, jewellery, lamps and the details that carry the ceremony.', ta: 'சடங்குகள், நகைகள், விளக்குகள்.' },
   },
   {
     key: 'groups',
@@ -443,6 +443,8 @@ export interface GalleryCover {
   banner: ImgKey[]
   /** Display picture shown in the middle of the cover. */
   dp: ImgKey
+  /** A photo uploaded just for the display picture; wins over `dp` when set. */
+  dpUrl?: string
   name: string
   date: string
 }

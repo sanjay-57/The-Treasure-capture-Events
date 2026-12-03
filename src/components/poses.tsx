@@ -1,6 +1,7 @@
 import { Icon } from './Icon'
 import { useLang } from '../lib/i18n'
 import { WHO, poseSrc, type PoseDef } from '../lib/poses'
+import { useStoredUrl } from '../lib/idbUrl'
 
 /*
  * Pose pieces shared by the client's pose guide and the admin library /
@@ -12,7 +13,9 @@ const ITEMS = { en: 'Useful items', ta: 'தேவையான பொருட�
 
 export function PoseImage({ pose, className = '', eager = false }: { pose: PoseDef; className?: string; eager?: boolean }) {
   const lang = useLang()
-  return <img src={poseSrc(pose)} alt={pose.title[lang]} width={300} height={400} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} className={`block aspect-[3/4] w-full select-none object-cover ${className}`} />
+  const src = useStoredUrl(poseSrc(pose))
+  if (!src) return <span className={`block aspect-[3/4] w-full bg-fg/[0.05] ${className}`} aria-hidden="true" />
+  return <img src={src} alt={pose.title[lang]} width={300} height={400} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} className={`block aspect-[3/4] w-full select-none object-cover ${className}`} />
 }
 
 export function HowToPose({ pose, compact = false, dark = false }: { pose: PoseDef; compact?: boolean; dark?: boolean }) {

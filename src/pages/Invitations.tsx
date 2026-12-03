@@ -4,8 +4,8 @@ import { Button, Container, Eyebrow, SectionHeading } from '../components/ui'
 import { Reveal, RevealText, Stagger, StaggerItem } from '../components/motion'
 import { InviteBuilder } from '../components/InviteBuilder'
 import { ThemeThumb } from './invite/Invite'
-import { formatINR, useLang, useT, type Bi } from '../lib/i18n'
-import { FREE_THEMES, PREMIUM_INVITE_ITEM, PREMIUM_THEMES, THEME_META, invitePath, type Invite, type InviteTheme } from '../lib/invite'
+import { formatINR, useLang, useT, type Bi, siteCopy } from '../lib/i18n'
+import { BIRTHDAY_THEMES, FREE_THEMES, PREMIUM_INVITE_ITEM, PREMIUM_THEMES, THEME_META, birthdaySample, invitePath, isPremium, type Invite, type InviteTheme } from '../lib/invite'
 import { inviteUnlocked, saveInviteUnlock } from '../lib/inviteUnlock'
 import { usePrices, useStore } from '../lib/store'
 import { toast, useDarkHero, useSeo, useTitle } from '../lib/ui'
@@ -17,73 +17,91 @@ import { toast, useDarkHero, useSeo, useTitle } from '../lib/ui'
  * (src/lib/inviteUnlock.ts). The builder is the same one the dashboard uses.
  */
 
-const copy = {
-  eyebrow: { en: 'E-invitations · free to make', ta: 'மின் அழைப்பிதழ் · இலவசமாக உருவாக்கலாம்' },
+const copy = siteCopy({ scope: 'invitations', page: 'Invitations', section: 'Invitations page', route: '/invitations' }, {
+  eyebrow: { en: 'E-invitations · free to make', ta: 'மின் அழைப்பிதழ் · இலவசம்' },
   title: { en: 'An invitation that\nopens like the day itself', ta: 'அந்த நாளைப் போலவே\nதிறக்கும் அழைப்பிதழ்' },
   lead: {
     en: 'Doors swing open, the names write themselves, and your guests get the date, the map and a WhatsApp reply in one link. Make yours in five minutes, in Tamil and English.',
-    ta: 'கதவுகள் திறக்கும், பெயர்கள் தானாக எழுதப்படும்; தேதி, வரைபடம், WhatsApp பதில் எல்லாம் ஒரே இணைப்பில் உங்கள் விருந்தினருக்குக் கிடைக்கும். ஐந்து நிமிடத்தில், தமிழிலும் ஆங்கிலத்திலும் உருவாக்குங்கள்.',
+    ta: 'தேதி, வரைபடம், WhatsApp பதில் எல்லாம் ஒரே இணைப்பில். ஐந்து நிமிடத்தில் உருவாக்குங்கள்.',
   },
-  make: { en: 'Make your invitation', ta: 'அழைப்பிதழை உருவாக்குங்கள்' },
-  sample: { en: 'Open a sample', ta: 'மாதிரியைப் பாருங்கள்' },
+  make: { en: 'Make your invitation', ta: 'உருவாக்குங்கள்' },
+  sample: { en: 'Open a sample', ta: 'மாதிரி பார்க்க' },
 
   faithEyebrow: { en: 'Temple · Church · Mosque', ta: 'கோயில் · தேவாலயம் · பள்ளிவாசல்' },
-  faithTitle: { en: 'An opening for\nevery wedding', ta: 'ஒவ்வொரு திருமணத்திற்கும்\nஒரு திறப்பு' },
-  faithLead: { en: 'Three animated invitations: tap, and the doors open into a page your guests scroll through.', ta: 'மூன்று அசையும் அழைப்பிதழ்கள்: தொட்டதும் கதவுகள் திறந்து, விருந்தினர் உருட்டிப் பார்க்கும் பக்கம் வரும்.' },
-  open: { en: 'Open the sample', ta: 'மாதிரியைத் திறக்க' },
-  getEyebrow: { en: 'What your guests get', ta: 'விருந்தினருக்குக் கிடைப்பவை' },
-  getTitle: { en: 'One link does the work\nof ten phone calls', ta: 'பத்து அழைப்புகளின் வேலையை\nஒரே இணைப்பு செய்யும்' },
+  faithTitle: { en: 'An opening for\nevery wedding', ta: 'ஒவ்வொரு\nதிருமணத்திற்கும்' },
+  faithLead: { en: 'Three animated invitations: tap, and the doors open into a page your guests scroll through.', ta: 'தொட்டதும் கதவுகள் திறக்கும் மூன்று அசையும் அழைப்பிதழ்கள்.' },
+  open: { en: 'Open the sample', ta: 'மாதிரி பார்க்க' },
+
+  bdayEyebrow: { en: 'Birthdays · first to eightieth', ta: 'பிறந்தநாள்' },
+  bdayTitle: { en: 'A party invite\nfor every age', ta: 'ஒவ்வொரு வயதுக்கும்\nஓர் அழைப்பிதழ்' },
+  bdayLead: {
+    en: 'One name, the age and the hosts. Two are free; each opens its own way and plays “Happy Birthday” on a music box (the Manivizha plays a raga).',
+    ta: 'பெயர், வயது, அழைப்பவர்கள் போதும். இரண்டு இலவசம்; ஒவ்வொன்றும் இசையுடன் திறக்கும்.',
+  },
+  bdayUse: { en: 'Use this design', ta: 'இதைத் தேர்வு' },
+  freeTag: { en: 'Free', ta: 'இலவசம்' },
+  premiumTag: { en: 'Premium', ta: 'பிரீமியம்' },
+  getEyebrow: { en: 'What your guests get', ta: 'விருந்தினருக்கு' },
+  getTitle: { en: 'One link does the work\nof ten phone calls', ta: 'பத்து அழைப்புகளுக்கு\nஒரே இணைப்பு' },
 
   tiersEyebrow: { en: 'Two ways to make one', ta: 'இரண்டு வழிகள்' },
-  tiersTitle: { en: 'Free to share.\nPaid when you want more.', ta: 'பகிர இலவசம்.\nகூடுதல் வேண்டுமானால் கட்டணம்.' },
+  tiersTitle: { en: 'Free to share.\nPaid when you want more.', ta: 'பகிர இலவசம்.\nகூடுதலுக்குக் கட்டணம்.' },
   freeName: { en: 'Free', ta: 'இலவசம்' },
   freePrice: { en: '₹0, always', ta: '₹0, எப்போதும்' },
   paidName: { en: 'Premium', ta: 'பிரீமியம்' },
-  paidOnce: { en: 'once, for one invitation', ta: 'ஒரு அழைப்பிதழுக்கு, ஒரே முறை' },
+  paidOnce: { en: 'once, for one invitation', ta: 'ஒரு அழைப்பிதழுக்கு' },
   howPay: {
     en: 'Message us on WhatsApp and pay by UPI. We send a code for your phone number, and the premium designs open here.',
-    ta: 'WhatsApp-ல் எங்களுக்குச் செய்தி அனுப்பி, UPI-ல் செலுத்துங்கள். உங்கள் எண்ணுக்கான குறியீட்டை அனுப்புவோம்; பிரீமியம் வடிவங்கள் இங்கே திறக்கும்.',
+    ta: 'WhatsApp-ல் கேட்டு UPI-ல் செலுத்துங்கள். குறியீடு அனுப்புவோம்; பிரீமியம் இங்கே திறக்கும்.',
   },
-  askPaid: { en: 'Ask for premium on WhatsApp', ta: 'WhatsApp-ல் பிரீமியம் கேளுங்கள்' },
-  haveCode: { en: 'Already paid? Enter your code', ta: 'ஏற்கெனவே செலுத்திவிட்டீர்களா? குறியீட்டை இடுங்கள்' },
-  phone: { en: 'Your phone number', ta: 'உங்கள் தொலைபேசி எண்' },
+  askPaid: { en: 'Ask for premium on WhatsApp', ta: 'WhatsApp-ல் கேளுங்கள்' },
+  haveCode: { en: 'Already paid? Enter your code', ta: 'செலுத்தியாச்சா? குறியீடு இடுங்கள்' },
+  phone: { en: 'Your phone number', ta: 'தொலைபேசி எண்' },
   code: { en: 'Unlock code', ta: 'திறப்புக் குறியீடு' },
-  unlock: { en: 'Unlock premium designs', ta: 'பிரீமியம் வடிவங்களைத் திற' },
-  unlocked: { en: 'Premium designs are open on this device', ta: 'இந்தக் கருவியில் பிரீமியம் வடிவங்கள் திறந்துள்ளன' },
-  badCode: { en: 'That code does not match this phone number. Check both and try again.', ta: 'இந்தக் குறியீடு இந்த எண்ணுடன் பொருந்தவில்லை. இரண்டையும் சரிபார்த்து மீண்டும் முயலுங்கள்.' },
+  unlock: { en: 'Unlock premium designs', ta: 'திறக்க' },
+  unlocked: { en: 'Premium designs are open on this device', ta: 'பிரீமியம் திறந்துள்ளது' },
+  badCode: { en: 'That code does not match this phone number. Check both and try again.', ta: 'குறியீடு இந்த எண்ணுடன் பொருந்தவில்லை. சரிபார்த்து மீண்டும் முயலுங்கள்.' },
 
-  buildEyebrow: { en: 'Make yours', ta: 'உங்களுடையதை உருவாக்குங்கள்' },
-  buildTitle: { en: 'Pick a design, fill in the day,\nshare the link', ta: 'வடிவம் தேர்வு செய்து, நாளை நிரப்பி,\nஇணைப்பைப் பகிருங்கள்' },
+  buildEyebrow: { en: 'Make yours', ta: 'உருவாக்குங்கள்' },
+  buildTitle: { en: 'Pick a design, fill in the day,\nshare the link', ta: 'வடிவம், விவரம்,\nபகிர்வு' },
   buildLead: {
     en: 'Nothing to install and no account. Your draft stays on this device until you share it.',
-    ta: 'எதையும் நிறுவ வேண்டாம், கணக்கும் வேண்டாம். பகிரும் வரை உங்கள் வரைவு இந்தக் கருவியிலேயே இருக்கும்.',
+    ta: 'செயலியும் கணக்கும் வேண்டாம். வரைவு உங்கள் கருவியிலேயே இருக்கும்.',
   },
 
-  shootTitle: { en: 'Want the day photographed too?', ta: 'அந்த நாளைப் படம்பிடிக்கவும் வேண்டுமா?' },
-  shootLead: { en: 'Book the shoot and your invitation starts filled in with your names, date and venue.', ta: 'படப்பிடிப்பை முன்பதிவு செய்தால், உங்கள் பெயர், தேதி, மண்டபம் நிரப்பப்பட்டே அழைப்பிதழ் தொடங்கும்.' },
-  shootCta: { en: 'See packages and book', ta: 'பேக்கேஜ்களைப் பார்த்து முன்பதிவு செய்யுங்கள்' },
-}
+  shootTitle: { en: 'Want the day photographed too?', ta: 'படப்பிடிப்பும் வேண்டுமா?' },
+  shootLead: { en: 'Book the shoot and your invitation starts filled in with your names, date and venue.', ta: 'முன்பதிவு செய்தால், பெயர், தேதி, மண்டபம் தானாக நிரம்பும்.' },
+  shootCta: { en: 'See packages and book', ta: 'முன்பதிவு' },
+})
 
 const GETS: { icon: IconName; title: Bi; body: Bi }[] = [
-  { icon: 'clock', title: { en: 'A countdown to the muhurtham', ta: 'முகூர்த்தம் வரை நேரக் கணக்கு' }, body: { en: 'Days, hours and minutes, with a scratch card that reveals the date.', ta: 'நாட்கள், மணி, நிமிடம்; தேதியைக் காட்டும் சுரண்டும் அட்டையுடன்.' } },
-  { icon: 'mapPin', title: { en: 'The venue, pinned', ta: 'மண்டபம், வரைபடத்தில்' }, body: { en: 'A map, directions from where they are, and a QR for the driver.', ta: 'வரைபடம், அவர்கள் இருக்கும் இடத்திலிருந்து வழி, ஓட்டுநருக்கு QR.' } },
-  { icon: 'whatsapp', title: { en: 'RSVP on WhatsApp', ta: 'WhatsApp-ல் வருகை பதில்' }, body: { en: 'One tap opens WhatsApp with their reply, sent straight to you.', ta: 'ஒரு தட்டலில் WhatsApp திறந்து, அவர்களின் பதில் நேராக உங்களுக்கு வரும்.' } },
-  { icon: 'calendar', title: { en: 'Every function, in order', ta: 'எல்லா நிகழ்வுகளும், வரிசையாக' }, body: { en: 'Nichayathartham, nalangu, muhurtham, reception: each with its time.', ta: 'நிச்சயதார்த்தம், நலங்கு, முகூர்த்தம், வரவேற்பு: ஒவ்வொன்றும் அதன் நேரத்துடன்.' } },
+  { icon: 'clock', title: { en: 'A countdown to the muhurtham', ta: 'முகூர்த்த நேரக் கணக்கு' }, body: { en: 'Days, hours and minutes, with a scratch card that reveals the date.', ta: 'நாள், மணி, நிமிடம்; சுரண்டினால் தேதி தெரியும்.' } },
+  { icon: 'mapPin', title: { en: 'The venue, pinned', ta: 'மண்டபம், வரைபடத்தில்' }, body: { en: 'A map, directions from where they are, and a QR for the driver.', ta: 'வரைபடம், வழி, ஓட்டுநருக்கு QR.' } },
+  { icon: 'whatsapp', title: { en: 'RSVP on WhatsApp', ta: 'WhatsApp-ல் வருகை பதில்' }, body: { en: 'One tap opens WhatsApp with their reply, sent straight to you.', ta: 'ஒரு தட்டலில் பதில் நேராக உங்களுக்கு.' } },
+  { icon: 'calendar', title: { en: 'Every function, in order', ta: 'எல்லா நிகழ்வுகளும், வரிசையாக' }, body: { en: 'Nichayathartham, nalangu, muhurtham, reception: each with its time.', ta: 'நிச்சயதார்த்தம் முதல் வரவேற்பு வரை, நேரத்துடன்.' } },
 ]
 
 const FREE_POINTS: Bi[] = [
   { en: `${FREE_THEMES.length} designs, each with its own opening`, ta: `${FREE_THEMES.length} வடிவங்கள், ஒவ்வொன்றுக்கும் தனித் திறப்பு` },
-  { en: 'Ten background colourways', ta: 'பத்து பின்னணி நிறத் தொகுப்புகள்' },
-  { en: 'Share the link, download the card as a picture', ta: 'இணைப்பைப் பகிரலாம், அட்டையைப் படமாகப் பதிவிறக்கலாம்' },
-  { en: 'Tamil and English, guests choose', ta: 'தமிழும் ஆங்கிலமும்; விருந்தினரே தேர்வு செய்யலாம்' },
+  { en: 'Ten background colourways', ta: 'பத்து பின்னணி நிறங்கள்' },
+  { en: 'Share the link, download the card as a picture', ta: 'இணைப்பாகப் பகிரலாம், படமாகவும் சேமிக்கலாம்' },
+  { en: 'Tamil and English, guests choose', ta: 'தமிழ், ஆங்கிலம் இரண்டும்' },
 ]
 const PAID_POINTS: Bi[] = [
   { en: `${PREMIUM_THEMES.length} more designs: silk curtains, temple doors, lotus gates`, ta: `மேலும் ${PREMIUM_THEMES.length} வடிவங்கள்: பட்டுத் திரைகள், கோயில் கதவுகள், தாமரை வாயில்கள்` },
-  { en: 'Your caricature as the hero of the invite', ta: 'அழைப்பிதழின் நாயகமாக உங்கள் கேரிகேச்சர்' },
+  { en: 'Your caricature as the hero of the invite', ta: 'உங்கள் கேரிகேச்சர் படம்' },
   { en: 'Everything in Free', ta: 'இலவசத்தில் உள்ள அனைத்தும்' },
 ]
 
 const HERO_THEMES: InviteTheme[] = ['kovil', 'bloom', 'palace']
+
+/** Who each birthday design is for, shown on its card. */
+const BIRTHDAY_FOR: Record<(typeof BIRTHDAY_THEMES)[number], Bi> = {
+  thottil: { en: 'First birthday', ta: 'முதல் பிறந்தநாள்' },
+  balloons: { en: 'Kids’ party', ta: 'குழந்தைகள் விழா' },
+  neon: { en: 'Teens & grown-ups', ta: 'இளைஞர், பெரியோர்' },
+  manivizha: { en: '60th · 70th · 80th', ta: '60 · 70 · 80' },
+}
 
 /** The three animated scroll invitations, one for each faith, with the invocation that goes with it. */
 const FAITHS: { theme: InviteTheme; tradition: Invite['tradition']; place: Bi; venue: string }[] = [
@@ -95,8 +113,8 @@ const FAITHS: { theme: InviteTheme; tradition: Invite['tradition']; place: Bi; v
 export default function Invitations() {
   useTitle({ en: 'E-invitations', ta: 'மின் அழைப்பிதழ்' })
   useSeo({
-    en: 'Make a free Tamil wedding e-invitation in five minutes: opening animation, countdown, venue map and WhatsApp RSVP in one link. Premium designs with a caricature.',
-    ta: 'ஐந்து நிமிடத்தில் இலவசத் தமிழ்த் திருமண மின் அழைப்பிதழ்: திறக்கும் அசைவு, நேரக் கணக்கு, மண்டப வரைபடம், WhatsApp வருகை பதில் எல்லாம் ஒரே இணைப்பில்.',
+    en: 'Make a free Tamil wedding or birthday e-invitation in five minutes: opening animation, countdown, venue map and WhatsApp RSVP in one link. Premium designs with a caricature.',
+    ta: 'ஐந்து நிமிடத்தில் இலவசத் தமிழ்த் திருமண, பிறந்தநாள் மின் அழைப்பிதழ்: திறக்கும் அசைவு, நேரக் கணக்கு, மண்டப வரைபடம், WhatsApp வருகை பதில் எல்லாம் ஒரே இணைப்பில்.',
   })
   useDarkHero()
   const t = useT(copy)
@@ -110,7 +128,17 @@ export default function Invitations() {
   const [bad, setBad] = useState(false)
   // The builder reads the browser (saved draft, page address), so it mounts after the static page.
   const [mounted, setMounted] = useState(false)
-  useEffect(() => { setMounted(true); setPremium(inviteUnlocked()) }, [])
+  // A design picked from the birthday cards (or `?occasion=birthday`) goes straight into the builder.
+  const [pick, setPick] = useState<{ theme: InviteTheme; at: number } | undefined>()
+  useEffect(() => {
+    setMounted(true)
+    setPremium(inviteUnlocked())
+    if (new URLSearchParams(window.location.search).get('occasion') === 'birthday') setPick({ theme: 'balloons', at: Date.now() })
+  }, [])
+  const chooseDesign = (theme: InviteTheme) => {
+    setPick({ theme, at: Date.now() })
+    document.getElementById('make')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   const ask = `https://wa.me/${wa}?text=${encodeURIComponent('Hi! I would like the premium e-invitation. Please send me the payment details.')}`
   // A filled-in invite two months out, so "Open a sample" shows a live countdown.
@@ -134,6 +162,8 @@ export default function Invitations() {
     venue: f.venue, address: 'Madurai', lat: 9.9195, lng: 78.1193,
     theme: f.theme, tradition: f.tradition, layout: 'story',
   })), [])
+
+  const birthdaySamples = useMemo(() => BIRTHDAY_THEMES.map(k => invitePath(birthdaySample(k, new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)))), [])
 
   const tryUnlock = () => {
     if (saveInviteUnlock(phone, code)) {
@@ -197,12 +227,39 @@ export default function Invitations() {
                 <a href={faithSamples[i]} className="group block">
                   <div className="relative overflow-hidden rounded-[22px] ring-1 ring-ink/10 transition duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.55)]">
                     <ThemeThumb theme={f.theme} initials="N & V" className="aspect-[9/14] w-full transition duration-700 group-hover:scale-[1.03]" />
-                    <span className="t-label absolute left-3 top-3 rounded-full bg-black/55 px-3 py-1 text-white backdrop-blur-md">{f.place[lang]}</span>
+                    <span className="t-label absolute left-3 top-3 whitespace-nowrap rounded-full bg-black/55 px-3 py-1 text-white backdrop-blur-md">{f.place[lang]}</span>
                   </div>
                   <p className="mt-4 text-[17px] font-semibold text-ink">{THEME_META[f.theme].name[lang]}</p>
                   <p className="mt-1 text-[14px] leading-relaxed text-ink/60">{THEME_META[f.theme].blurb[lang]}</p>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-ruby">{t.open}<Icon name="arrowRight" size={15} className="transition-transform duration-300 group-hover:translate-x-1" /></span>
+                  <span className="mt-3 inline-flex items-center gap-1.5 whitespace-nowrap text-[14px] font-semibold text-ruby">{t.open}<Icon name="arrowRight" size={15} className="transition-transform duration-300 group-hover:translate-x-1" /></span>
                 </a>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </Container>
+      </section>
+
+      <section className="pb-4 pt-20 md:pt-32">
+        <Container wide>
+          <SectionHeading eyebrow={t.bdayEyebrow} title={t.bdayTitle} lead={t.bdayLead} size="t-2" />
+          <Stagger className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-5" gap={0.08}>
+            {BIRTHDAY_THEMES.map((k, i) => (
+              <StaggerItem key={k}>
+                <a href={birthdaySamples[i]} className="group block">
+                  <div className="relative overflow-hidden rounded-[22px] ring-1 ring-ink/10 transition duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.55)]">
+                    <ThemeThumb theme={k} initials="K" className="aspect-[9/14] w-full transition duration-700 group-hover:scale-[1.03]" />
+                    <span className="t-label absolute left-3 top-3 whitespace-nowrap rounded-full bg-black/55 px-3 py-1 text-white backdrop-blur-md">{BIRTHDAY_FOR[k][lang]}</span>
+                    <span className="t-label absolute right-3 top-3 flex items-center gap-1 whitespace-nowrap rounded-full bg-white/90 px-2.5 py-1 text-[#1c1a18]">
+                      {isPremium(k) && <Icon name="gem" size={11} />}{isPremium(k) ? t.premiumTag : t.freeTag}
+                    </span>
+                  </div>
+                  <p className="mt-4 text-[17px] font-semibold text-ink">{THEME_META[k].name[lang]}</p>
+                  <p className="mt-1 text-[14px] leading-relaxed text-ink/60">{THEME_META[k].blurb[lang]}</p>
+                  <span className="mt-3 inline-flex items-center gap-1.5 whitespace-nowrap text-[14px] font-semibold text-ruby">{t.open}<Icon name="arrowRight" size={15} className="transition-transform duration-300 group-hover:translate-x-1" /></span>
+                </a>
+                <button type="button" onClick={() => chooseDesign(k)} className="mt-2 inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md border border-ink/20 px-4 text-[13.5px] font-semibold text-ink transition-colors duration-200 hover:border-ink/60 active:translate-y-px cursor-pointer">
+                  <Icon name="sparkle" size={14} />{t.bdayUse}
+                </button>
               </StaggerItem>
             ))}
           </Stagger>
@@ -268,7 +325,7 @@ export default function Invitations() {
         <Container wide>
           <SectionHeading eyebrow={t.buildEyebrow} title={t.buildTitle} lead={t.buildLead} size="t-2" />
           <div className="mt-12">
-            {mounted ? <InviteBuilder initial={{}} premium={premium} storageKey="public" unlock={{ label: t.askPaid, href: ask }} /> : <div className="min-h-[70svh]" />}
+            {mounted ? <InviteBuilder initial={{}} premium={premium} storageKey="public" unlock={{ label: t.askPaid, href: ask }} pick={pick} /> : <div className="min-h-[70svh]" />}
           </div>
         </Container>
       </section>

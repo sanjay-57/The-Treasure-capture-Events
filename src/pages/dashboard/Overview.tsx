@@ -6,7 +6,7 @@ import { EASE, Reveal, Stagger, StaggerItem } from '../../components/motion'
 import { COMMON, formatDate, formatINR, useLang, useT, type Bi } from '../../lib/i18n'
 import { CROWDS, ROLES, STATUS_META, STATUS_ORDER, VENUES, districtName, eventByKey, statusName } from '../../lib/data'
 import { cartExtras, cartLabel, cartTierName } from '../../lib/catalogue'
-import { balanceDue, paidTotal, useMyOrder, useStore, type Order } from '../../lib/store'
+import { balanceDue, livePayments, paidTotal, useMyOrder, useStore, type Order } from '../../lib/store'
 import { useTitle } from '../../lib/ui'
 import { Watermark } from './proofing'
 import { Fact, ProgressRing, SECTIONS, StageBar, TamilCorners, formatTime, isProof, photoQuota, photosUnlocked, resolveCover, posesEnabled, sectionState, selectionClosed, visibleSections, stageIdx, stageSince, useProofs, type SectionState } from './shared'
@@ -25,13 +25,14 @@ const copy = {
   total: { en: 'Total', ta: 'மொத்தம்' },
   received: { en: 'Received', ta: 'பெறப்பட்டது' },
   balance: { en: 'Balance due', ta: 'நிலுவை' },
-  settled: { en: 'Fully settled — thank you', ta: 'முழுமையாகச் செலுத்தப்பட்டது — நன்றி' },
-  credit: { en: '{n} extra received — we will settle it with you', ta: '{n} கூடுதலாகப் பெறப்பட்டது — உங்களுடன் சரிசெய்வோம்' },
+  settled: { en: 'Fully settled — thank you', ta: 'முழுதும் செலுத்தியாயிற்று — நன்றி' },
+  preparing: { en: 'Your quote is being prepared. We will call you, then send it here and on WhatsApp. Please don’t pay anything until then.', ta: 'மதிப்பீடு தயாராகிறது. அழைத்த பின் இங்கும் WhatsApp-லும் அனுப்புவோம்; அதுவரை பணம் வேண்டாம்.' },
+  credit: { en: '{n} extra received — we will settle it with you', ta: '{n} கூடுதல் — சரிசெய்து தருவோம்' },
   invoice: { en: 'View invoice', ta: 'ரசீது பார்க்க' },
 
   details: { en: 'Your event', ta: 'உங்கள் நிகழ்வு' },
   event: { en: 'Event', ta: 'நிகழ்வு' },
-  hours: { en: 'hours of coverage', ta: 'மணிநேரப் படப்பிடிப்பு' },
+  hours: { en: 'hours of coverage', ta: 'மணிநேரம்' },
   when: { en: 'Date & time', ta: 'தேதி & நேரம்' },
   tentative: { en: 'Tentative date', ta: 'தற்காலிகத் தேதி' },
   venue: { en: 'Venue', ta: 'இடம்' },
@@ -42,8 +43,8 @@ const copy = {
   addons: { en: 'Add-ons', ta: 'கூடுதல் சேவைகள்' },
 
   photos: { en: 'Your event photos', ta: 'உங்கள் நிகழ்வுப் படங்கள்' },
-  photosLead: { en: 'Your proofs are uploaded. Pick your favourites for the album.', ta: 'உங்கள் படங்கள் பதிவேற்றப்பட்டுள்ளன. ஆல்பத்திற்குப் பிடித்தவற்றைத் தேர்வு செய்யுங்கள்.' },
-  photosLeadDone: { en: 'Your selection is with our album designers.', ta: 'உங்கள் தேர்வு எங்கள் ஆல்ப வடிவமைப்பாளர்களிடம் உள்ளது.' },
+  photosLead: { en: 'Your proofs are uploaded. Pick your favourites for the album.', ta: 'படங்கள் தயார். ஆல்பத்துக்குப் பிடித்தவற்றைத் தேருங்கள்.' },
+  photosLeadDone: { en: 'Your selection is with our album designers.', ta: 'உங்கள் தேர்வு வடிவமைப்பாளர்களிடம் உள்ளது.' },
   uploaded: { en: 'uploaded', ta: 'பதிவேற்றம்' },
   chosen: { en: 'selected', ta: 'தேர்ந்தவை' },
   more: { en: 'more', ta: 'மேலும்' },
@@ -51,7 +52,7 @@ const copy = {
   viewGallery: { en: 'View gallery', ta: 'கேலரியைப் பார்க்க' },
 
   team: { en: 'Your team', ta: 'உங்கள் குழு' },
-  noTeam: { en: 'We assign your photographers right after the team meeting.', ta: 'குழு கூட்டம் முடிந்ததும் உங்கள் புகைப்படக் கலைஞர்களை ஒதுக்குவோம்.' },
+  noTeam: { en: 'We assign your photographers right after the team meeting.', ta: 'குழு கூட்டத்துக்குப் பின் கலைஞர்களை ஒதுக்குவோம்.' },
   jobs: { en: 'events', ta: 'நிகழ்வுகள்' },
 
   shortcuts: { en: 'Everything in one place', ta: 'அனைத்தும் ஒரே இடத்தில்' },
@@ -60,9 +61,9 @@ const copy = {
   done: { en: 'Done', ta: 'முடிந்தது' },
   open: { en: 'Open', ta: 'திறந்துள்ளது' },
   termsDesc: { en: 'Booking, payment & delivery policy', ta: 'பதிவு, கட்டணம், ஒப்படைப்பு விதிகள்' },
-  help: { en: 'Questions? We reply on WhatsApp within the hour.', ta: 'சந்தேகமா? ஒரு மணி நேரத்தில் வாட்ஸ்அப்பில் பதில்.' },
-  whatsapp: { en: 'WhatsApp the studio', ta: 'ஸ்டுடியோவுக்கு வாட்ஸ்அப்' },
-  poses: { en: 'Step 1 · Choose your poses', ta: 'படி 1 · போஸ்களைத் தேர்வு செய்க' },
+  help: { en: 'Questions? We reply on WhatsApp within the hour.', ta: 'சந்தேகமா? வாட்ஸ்அப்பில் உடனே பதில்.' },
+  whatsapp: { en: 'WhatsApp the studio', ta: 'வாட்ஸ்அப்' },
+  poses: { en: 'Step 1 · Choose your poses', ta: 'படி 1 · போஸ் தேர்வு' },
 }
 
 export default function Overview() {
@@ -97,11 +98,11 @@ function StatusHero({ order }: { order: Order }) {
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/50 to-transparent" aria-hidden="true" />
 
         <div className="absolute left-5 top-5 flex flex-wrap items-center gap-2 md:left-7 md:top-7">
-          <span className="glass-dark inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium text-white/85">
+          <span className="glass-dark inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] font-medium text-white/85">
             {t.stage} {cur + 1} {t.of} {STATUS_ORDER.length}
           </span>
-          <span className="glass-dark hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] text-white/70 sm:inline-flex">
-            <Icon name="clock" size={13} />
+          <span className="glass-dark hidden items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] text-white/70 sm:inline-flex">
+            <Icon name="clock" size={13} className="shrink-0" />
             {t.since} {formatDate(stageSince(order), lang)}
           </span>
         </div>
@@ -157,13 +158,27 @@ function PaymentCard({ order }: { order: Order }) {
   // A price revision can leave more received than the new total: the ring stops at 100% and the rest shows as credit.
   const pct = total > 0 ? Math.min(1, paid / total) : 0
   const credit = Math.max(0, paid - total)
+  const preparing = !order.invoice.sentAt && livePayments(order).length === 0
+
+  if (preparing) {
+    return (
+      <Reveal delay={0.08} className="lg:col-span-4">
+        <Card className="relative flex h-full flex-col p-5 sm:p-6 md:p-7">
+          <TamilCorners />
+          <p className="t-label text-ink/50">{t.payment}</p>
+          <span className="mt-6 flex h-11 w-11 items-center justify-center rounded-2xl bg-ruby-soft text-ruby"><Icon name="clock" size={20} /></span>
+          <p className="mt-4 text-[14px] leading-relaxed text-ink/65">{t.preparing}</p>
+        </Card>
+      </Reveal>
+    )
+  }
 
   return (
     <Reveal delay={0.08} className="lg:col-span-4">
       <Card className="relative flex h-full flex-col p-5 sm:p-6 md:p-7">
         <TamilCorners />
-        <div className="flex items-center justify-between">
-          <p className="t-label text-ink/50">{t.payment}</p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="t-label min-w-0 truncate text-ink/50">{t.payment}</p>
           <Badge tone={due === 0 ? 'ruby' : 'muted'}>{order.invoiceId}</Badge>
         </div>
         <div className="my-6 flex justify-center">
@@ -417,7 +432,7 @@ function Shortcuts({ order }: { order: Order }) {
                     <span className={`text-[15.5px] font-semibold ${st === 'locked' ? 'text-ink/50' : 'text-ink'}`}>{tile.label[lang]}</span>
                     {st && st !== 'open' && (
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${
+                        className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${
                           st === 'action' ? 'bg-ruby text-white' : st === 'done' ? 'bg-ink text-white' : 'bg-fg/[0.06] text-ink/50'
                         }`}
                       >

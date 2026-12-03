@@ -40,7 +40,7 @@ const DEVICE_HOOKS: Record<string, (local: (...a: unknown[]) => unknown, args: u
   // One server reset covers all three stores; the other two are no-ops.
   'ttc.resetDemo': () => {
     if (!currentMe().admin) return toast('Only the studio admin can reset the demo.', 'ruby')
-    void api('/api/admin/reset', { body: { mode: 'demo' } }).then(fullSync, (e: Error) => toast(e.message, 'ruby'))
+    void api('/api/admin/reset', { body: { mode: 'demo', confirm: 'RESET' } }).then(fullSync, (e: Error) => toast(e.message, 'ruby'))
   },
   'studio.resetStudioDemo': () => {},
   'os.resetOsDemo': () => {},

@@ -62,6 +62,7 @@ const copy = {
   termsSub: { en: 'One line per payment. Print a receipt for any of them.', ta: 'ஒவ்வொரு கட்டணத்திற்கும் ஒரு வரி.' },
   noTerms: { en: 'No payments yet.', ta: 'இன்னும் கட்டணம் இல்லை.' },
   receipt: { en: 'Receipt', ta: 'ரசீது' },
+  voidedTerm: { en: 'Revoked, not counted ·', ta: 'ரத்து, கணக்கில் இல்லை ·' },
   // messages
   remind: { en: 'Send on WhatsApp', ta: 'WhatsApp-ல் அனுப்பு' },
   reminder: { en: 'WhatsApp', ta: 'WhatsApp' },
@@ -348,10 +349,11 @@ function TermsPanel({ studio }: { studio: Studio }) {
           {mine.map(x => (
             <li key={x.id} className="flex items-center gap-3 px-5 py-3.5 md:px-6">
               <div className="min-w-0 flex-1">
-                <p className="text-[14px] font-semibold tabular-nums text-ink">{formatINR(x.amount)} <span className="font-normal text-ink/50">· {planOf(plans, x.plan).name} · {MODE_LABEL[x.mode][lang]}</span></p>
+                <p className={`text-[14px] font-semibold tabular-nums ${x.voidedAt ? 'text-ink/40 line-through' : 'text-ink'}`}>{formatINR(x.amount)} <span className="font-normal text-ink/50">· {planOf(plans, x.plan).name} · {MODE_LABEL[x.mode][lang]}</span></p>
+                {x.voidedAt && <p className="text-[12px] font-medium text-ruby">{t.voidedTerm} {formatDate(x.voidedAt, lang)}</p>}
                 <p className="truncate text-[12px] text-ink/45">{formatDate(x.from, lang)} → {formatDate(x.to, lang)}{x.note ? ` · ${x.note}` : ''}</p>
               </div>
-              <Button size="sm" variant="outline" iconLeft="receipt" onClick={() => setPrinting({ ...x })}>{t.receipt}</Button>
+              {!x.voidedAt && <Button size="sm" variant="outline" iconLeft="receipt" onClick={() => setPrinting({ ...x })}>{t.receipt}</Button>}
             </li>
           ))}
         </ul>

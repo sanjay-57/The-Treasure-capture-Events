@@ -97,7 +97,14 @@ export interface StoryTheme {
    * cross the page, and the bride and the groom each get a page of their own (bloom.tsx).
    */
   watercolor?: boolean
+  /**
+   * A birthday design (birthday.tsx): its own opener, hero and single card for one honoree,
+   * the age and the hosts; the rest of the page (date, programme, venue, RSVP, wishes) is shared.
+   */
+  birthday?: BirthdayKind
 }
+
+export type BirthdayKind = 'thottil' | 'balloons' | 'neon' | 'manivizha'
 
 /** Painted assets as they arrive: `ASSETS.lotus = { frame: '/invite/lotus/frame.webp' }`. */
 const ASSETS: Partial<Record<InviteTheme, StoryArt>> = {}
@@ -324,6 +331,52 @@ const DRAWN: Partial<Record<InviteTheme, Drawn>> = {
       ink: '#fbf0e0', muted: 'rgba(251,240,224,0.78)', accent: '#f2c66b', line: 'rgba(242,198,107,0.42)', paper: 'rgba(255,255,255,0.06)', cards: ['#5a0f2a', '#1c2a5a'],
     },
   },
+  // ── Birthdays (birthday.tsx). `opener` is only the picker's fallback face; each draws its own. ──
+  // First birthday: nursery pastels, a saree thottil and a cot mobile.
+  thottil: {
+    opener: 'curtains', gate: 'none',
+    bg: `url("${dotTile('#b8466a', 0.07)}") center top / 34px 34px, linear-gradient(180deg, #fff6ef 0%, #fdeae8 55%, #efe9f7 100%)`, paper: '#fffaf6',
+    ink: '#43344f', muted: 'rgba(67,52,79,0.72)', accent: '#b8466a', onAccent: '#fff8f3', line: 'rgba(184,70,106,0.24)', dark: false,
+    shell: ['#f7d6dc', '#e7aebb', '#fff0f2'], trim: '#e8b96a', seal: '#b8466a',
+    blooms: ['jasmine', 'rose'], petal: ['#f7c6d0', '#fde6ea', '#fbe3a6'], leaf: '#8fc2a6',
+    finale: 'stars', fx: ['#f7c6d0', '#bfe3d6', '#fbe3a6', '#c9d8f5'],
+    script: 'Fredoka', serif: 'Fredoka', ta: 'Baloo Thambi 2', nameScale: 0.82,
+    birthday: 'thottil',
+  },
+  // Kids' party: sunny paper, primary balloons, a cake with candles to blow out.
+  balloons: {
+    opener: 'strings', gate: 'none',
+    bg: `url("${dotTile('#ff5a5f', 0.12)}") center top / 34px 34px, linear-gradient(180deg, #fffbe6 0%, #fff1c2 100%)`, paper: '#ffffff',
+    ink: '#2b2350', muted: 'rgba(43,35,80,0.72)', accent: '#d6361f', onAccent: '#ffffff', line: 'rgba(43,35,80,0.18)', dark: false,
+    shell: ['#3ec1d3', '#2a8f9e', '#7fdbe6'], trim: '#ffc83d', seal: '#d6361f',
+    blooms: [], petal: ['#ff5a5f', '#ffc83d', '#3ec1d3'], leaf: '#7bd389',
+    finale: 'confetti', fx: ['#ff5a5f', '#ffc83d', '#3ec1d3', '#7bd389', '#8e6cf0'],
+    script: 'Lilita One', serif: 'Fredoka', ta: 'Baloo Thambi 2', nameScale: 0.9,
+    birthday: 'balloons',
+  },
+  // Teen or grown-up: a night club ticket, neon tubes and a disco ball.
+  neon: {
+    opener: 'envelope', gate: 'none',
+    bg: `url("${gridTile('#38e8ff')}") center bottom / 48px 48px, radial-gradient(120% 70% at 50% 0%, #2a0f4a 0%, #14082a 55%, #07030f 100%)`, paper: 'rgba(255,255,255,0.06)',
+    ink: '#f6efff', muted: 'rgba(246,239,255,0.74)', accent: '#ff6ad9', onAccent: '#14082a', line: 'rgba(56,232,255,0.34)', dark: true,
+    shell: ['#2a0f4a', '#14082a', '#4a1f7a'], trim: '#38e8ff', seal: '#ff4fd8',
+    blooms: [], petal: ['#ff4fd8', '#38e8ff', '#ffe066'], leaf: '#38e8ff',
+    finale: 'stars', fx: ['#ff4fd8', '#38e8ff', '#ffe066', '#ffffff'],
+    script: 'Yellowtail', serif: 'Unbounded', ta: 'Catamaran', nameScale: 0.9,
+    birthday: 'neon',
+  },
+  // Elders' milestone: silk, brass lamps, mango leaves and jasmine; the family's blessings.
+  manivizha: {
+    opener: 'doors', gate: 'none',
+    bg: `url("${jaalTile('#8c1c13', 0.06)}") center top / 56px 56px, linear-gradient(180deg, #fdf3e1 0%, #f6e2c0 100%)`, paper: '#fffaf0',
+    ink: '#3f0d0a', muted: 'rgba(63,13,10,0.72)', accent: '#8c1c13', onAccent: '#fff6e6', line: 'rgba(140,28,19,0.24)', dark: false,
+    shell: ['#8c1c13', '#5a0f0a', '#b8321f'], trim: '#d9a43e', seal: '#d9a43e',
+    blooms: ['jasmine', 'marigold'], petal: ['#fffdf6', '#f5e6b8', '#f2c14e'], leaf: '#3f6f34',
+    finale: 'diyas', fx: ['#ffcf6b', '#ffe9b0', '#fff6e0'],
+    script: 'Yeseva One', serif: 'Cinzel', ta: 'Noto Serif Tamil', nameScale: 0.78,
+    eventCards: 'arches', jasmine: true, zigzag: ['#8c1c13', '#fbefd9', '#d9a43e'],
+    birthday: 'manivizha',
+  },
   bloom: {
     opener: 'envelope', gate: 'none',
     bg: `url("${newsTile()}") center top / 240px 240px, radial-gradient(60% 40% at 12% 18%, rgba(127,179,194,0.16), transparent 70%), radial-gradient(50% 36% at 92% 62%, rgba(240,165,147,0.14), transparent 70%), linear-gradient(180deg, #f7f2e8 0%, #f1e9da 100%)`,
@@ -351,6 +404,14 @@ function newsTile(): string {
   return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><g fill="#5e584c" opacity="0.06"><rect x="8" y="10" width="68" height="5"/><rect x="8" y="18" width="50" height="5"/>${rows}</g></svg>`)
 }
 
+/** Soft polka dots: two staggered dots per tile. */
+function dotTile(c: string, o: number): string {
+  return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 34 34"><g fill="${c}" opacity="${o}"><circle cx="8" cy="8" r="3"/><circle cx="25" cy="25" r="3"/></g></svg>`)
+}
+/** A faint neon floor grid. */
+function gridTile(c: string): string {
+  return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><path d="M0 0.5H48M0.5 0V48" stroke="${c}" stroke-width="1" opacity="0.09"/></svg>`)
+}
 /** A gold lattice (jaal) tile: diamonds with a rosette, dots at the crossings. */
 function jaalTile(c: string, o: number): string {
   return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56"><g fill="none" stroke="${c}" stroke-width="0.9" opacity="${o}"><path d="M28 2C36 14 42 20 54 28C42 36 36 42 28 54C20 42 14 36 2 28C14 20 20 14 28 2Z"/><circle cx="28" cy="28" r="5"/><path d="M28 23v-6M28 33v6M23 28h-6M33 28h6"/></g><g fill="${c}" opacity="${Math.min(1, o * 1.6)}"><circle cx="0" cy="0" r="2"/><circle cx="56" cy="0" r="2"/><circle cx="0" cy="56" r="2"/><circle cx="56" cy="56" r="2"/><circle cx="28" cy="28" r="1.6"/></g></svg>`)
@@ -425,7 +486,7 @@ export function storyTheme(id: InviteTheme, colourway?: Colourway): StoryTheme {
   return t
 }
 
-export const storyFonts = (t: StoryTheme) => [t.script, t.serif, t.ta]
+export const storyFonts = (t: StoryTheme) => [t.script, t.serif, t.ta, ...(t.birthday === 'neon' ? ['Monoton'] : [])]
 
 /** The sheets (map, fortune, share) are drawn by the classic page; they get this theme's colours. */
 export function sheetStyle(t: StoryTheme): ThemeStyle {

@@ -19,7 +19,7 @@ const copy = {
   title: { en: 'Choose the moments for your album.', ta: 'ஆல்பத்திற்கான தருணங்களைத் தேர்ந்தெடுங்கள்.' },
   lead: {
     en: 'Tap the heart on every photo you love. These are low-resolution, watermarked proofs — your album and final files are full quality.',
-    ta: 'பிடித்த ஒவ்வொரு படத்திலும் இதயத்தைத் தொடுங்கள். இவை குறைந்த தெளிவுள்ள, நீர்க்குறியிட்ட மாதிரிகள் — ஆல்பமும் இறுதிக் கோப்புகளும் முழுத் தரத்தில் இருக்கும்.',
+    ta: 'பிடித்த படங்களில் இதயத்தைத் தொடுங்கள். இவை மாதிரிகள் மட்டும்; ஆல்பம் முழுத் தரத்தில் வரும்.',
   },
   studio: { en: 'The Treasure Capture', ta: 'தி ட்ரெஷர் கேப்சர்' },
   edition: { en: 'Proofing edition', ta: 'தேர்வுப் பதிப்பு' },
@@ -35,7 +35,7 @@ const copy = {
   forAlbum: { en: 'for your album', ta: 'ஆல்பத்திற்கு' },
   submit: { en: 'Submit selection', ta: 'தேர்வைச் சமர்ப்பி' },
   source: { en: 'Streaming low-res proofs from', ta: 'குறைந்த தெளிவு மாதிரிகள் இங்கிருந்து:' },
-  onlyIds: { en: 'Only your list of selected file names is saved.', ta: 'தேர்ந்த கோப்புப் பெயர்களின் பட்டியல் மட்டுமே சேமிக்கப்படும்.' },
+  onlyIds: { en: 'Only your list of selected file names is saved.', ta: 'தேர்ந்த கோப்புப் பெயர்கள் மட்டுமே சேமிக்கப்படும்.' },
   select: { en: 'Select', ta: 'தேர்ந்தெடு' },
   unselect: { en: 'Selected', ta: 'தேர்வானது' },
   view: { en: 'View larger', ta: 'பெரிதாகப் பார்க்க' },
@@ -43,9 +43,9 @@ const copy = {
   prev: { en: 'Previous photo', ta: 'முந்தைய படம்' },
   next: { en: 'Next photo', ta: 'அடுத்த படம்' },
   keys: { en: '← → browse · S select · Esc close', ta: '← → உலாவ · S தேர்வு · Esc மூட' },
-  noneSelected: { en: 'Nothing selected in this chapter yet', ta: 'இந்த அத்தியாயத்தில் இன்னும் எதுவும் தேர்வாகவில்லை' },
-  noneSelectedBody: { en: 'Tap the heart on a photo to add it to your album.', ta: 'படத்திலுள்ள இதயத்தைத் தொட்டு ஆல்பத்தில் சேர்க்கவும்.' },
-  allSelected: { en: 'You’ve selected every photo in this chapter', ta: 'இந்த அத்தியாயத்தின் எல்லாப் படங்களையும் தேர்ந்தெடுத்துவிட்டீர்கள்' },
+  noneSelected: { en: 'Nothing selected in this chapter yet', ta: 'இங்கு இன்னும் தேர்வு இல்லை' },
+  noneSelectedBody: { en: 'Tap the heart on a photo to add it to your album.', ta: 'இதயத்தைத் தொட்டு ஆல்பத்தில் சேருங்கள்.' },
+  allSelected: { en: 'You’ve selected every photo in this chapter', ta: 'இங்குள்ள எல்லாப் படங்களும் தேர்வாகின' },
   showAll: { en: 'Show all photos', ta: 'அனைத்தையும் காட்டு' },
   photos: { en: 'photos', ta: 'படங்கள்' },
   quotaToast: { en: 'You’ve reached the album quota', ta: 'ஆல்ப வரம்பை அடைந்துவிட்டீர்கள்' },
@@ -53,16 +53,16 @@ const copy = {
   lockedTitle: { en: 'Your proofs are being prepared', ta: 'உங்கள் மாதிரிப் படங்கள் தயாராகின்றன' },
   lockedBody: {
     en: 'We cull and colour-grade every frame before the gallery opens. You’ll get a WhatsApp the moment it’s ready.',
-    ta: 'கேலரி திறக்கும் முன் ஒவ்வொரு படத்தையும் தேர்ந்து மெருகேற்றுகிறோம். தயாரானதும் வாட்ஸ்அப்பில் தெரிவிப்போம்.',
+    ta: 'படங்களை மெருகேற்றுகிறோம். தயாரானதும் வாட்ஸ்அப்பில் சொல்வோம்.',
   },
 
   doneEyebrow: { en: 'Selection submitted', ta: 'தேர்வு சமர்ப்பிக்கப்பட்டது' },
-  doneTitle: { en: 'Your favourites are with our designers.', ta: 'உங்களுக்குப் பிடித்தவை எங்கள் வடிவமைப்பாளர்களிடம்.' },
-  doneLead: { en: 'The gallery is now read-only. Need a change? Message the studio and we’ll reopen it.', ta: 'கேலரி இப்போது பார்வைக்கு மட்டும். மாற்றம் வேண்டுமா? ஸ்டுடியோவுக்குச் செய்தி அனுப்புங்கள், மீண்டும் திறப்போம்.' },
+  doneTitle: { en: 'Your favourites are with our designers.', ta: 'பிடித்தவை வடிவமைப்பாளர்களிடம் உள்ளன.' },
+  doneLead: { en: 'The gallery is now read-only. Need a change? Message the studio and we’ll reopen it.', ta: 'கேலரி இனி பார்வைக்கு மட்டும். மாற்றம் வேண்டுமெனில் எங்களிடம் சொல்லுங்கள்.' },
   submittedOn: { en: 'Submitted', ta: 'சமர்ப்பித்தது' },
   designAlbum: { en: 'Design your album', ta: 'ஆல்பம் வடிவமை' },
   watchAlbum: { en: 'Watch e-album', ta: 'இ-ஆல்பம் பார்க்க' },
-  finalised: { en: 'Your selection was finalised with the studio in person.', ta: 'உங்கள் தேர்வு ஸ்டுடியோவில் நேரில் இறுதி செய்யப்பட்டது.' },
+  finalised: { en: 'Your selection was finalised with the studio in person.', ta: 'தேர்வு ஸ்டுடியோவில் நேரில் முடிந்தது.' },
 }
 
 type Filter = 'all' | 'selected' | 'unselected'
@@ -169,7 +169,7 @@ export function CoverMasthead({ order, compact = false }: { order: Order; compac
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.9, ease: EASE, delay: 0.35 }}
         >
-          <Img k={cover.dp} w={480} ratio={1} sizes="200px" className="h-full w-full rounded-full" />
+          {cover.dpUrl ? <Img src={cover.dpUrl} className="h-full w-full rounded-full" /> : <Img k={cover.dp} w={480} ratio={1} sizes="200px" className="h-full w-full rounded-full" />}
         </motion.div>
         {ev && <p className={`t-label text-ruby ${compact ? 'mt-3' : 'mt-5'}`}>{ev.name[lang]}</p>}
         <Name className={`${compact ? 'mt-1 font-display text-[28px] font-medium leading-tight' : 't-1 mt-2'} max-w-4xl text-balance px-2`}>{cover.name}</Name>
@@ -285,10 +285,10 @@ function Proofing({ order }: { order: Order }) {
                 type="button"
                 onClick={() => setCat(c.key)}
                 aria-current={on ? 'page' : undefined}
-                className="group relative flex shrink-0 items-baseline gap-2 px-3 py-4 cursor-pointer md:px-5 md:py-5"
+                className="group relative flex shrink-0 items-baseline gap-2 whitespace-nowrap px-3 py-4 cursor-pointer md:px-5 md:py-5"
               >
                 <span className="font-display text-[13px] italic text-ruby">{pad2(i + 1)}</span>
-                <span className={`font-display text-[19px] leading-none transition-colors md:text-[23px] ${on ? 'text-ink' : 'text-ink/40 group-hover:text-ink/70'}`}>{c.name[lang]}</span>
+                <span className={`font-display leading-none transition-colors ${lang === 'ta' ? 'text-[16px] md:text-[19px]' : 'text-[19px] md:text-[23px]'} ${on ? 'text-ink' : 'text-ink/40 group-hover:text-ink/70'}`}>{c.name[lang]}</span>
                 <span className={`text-[11px] tabular-nums ${s ? 'text-ruby' : 'text-ink/35'}`}>
                   {s}/{n}
                 </span>
@@ -620,22 +620,21 @@ function Lightbox({ ids, index, onIndex, selected, onToggle, readOnly = false }:
               <Icon name="chevronLeft" size={20} />
             </button>
             {readOnly ? (
-              <span className="inline-flex h-12 items-center gap-2.5 rounded-full bg-ruby px-6 text-[14px] font-semibold text-white shadow-ruby">
+              <span className="inline-flex h-12 items-center gap-2.5 whitespace-nowrap rounded-md btn-ruby px-6 text-[14px] font-semibold">
                 <Icon name="heart" size={18} className="fill-white" />
                 {t.unselect}
               </span>
             ) : (
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.95 }}
               onClick={() => onToggle(id)}
               aria-pressed={isSel}
-              className={`inline-flex h-12 items-center gap-2.5 rounded-full px-6 text-[14px] font-semibold transition-colors duration-300 cursor-pointer ${isSel ? 'bg-ruby text-white shadow-ruby' : 'glass-dark text-white hover:bg-white/15'}`}
+              className={`inline-flex h-12 items-center gap-2.5 whitespace-nowrap rounded-md px-6 text-[14px] font-semibold transition-colors duration-200 active:translate-y-px cursor-pointer ${isSel ? 'btn-ruby' : 'btn-dark'}`}
             >
               <Icon name="heart" size={18} className={isSel ? 'fill-white' : ''} />
               {isSel ? t.unselect : t.select}
               <span className={`rounded-full px-2 py-0.5 text-[11px] tabular-nums ${isSel ? 'bg-white/20' : 'bg-white/10'}`}>{selected.size}</span>
-            </motion.button>
+            </button>
             )}
             <button type="button" onClick={() => go(1)} aria-label={t.next} className="glass-dark flex h-12 w-12 items-center justify-center rounded-full md:hidden cursor-pointer">
               <Icon name="chevronRight" size={20} />
@@ -674,7 +673,7 @@ function Submitted({ order }: { order: Order }) {
             </span>
             <div className="min-w-0">
               <p className="t-label text-ruby">{t.doneEyebrow}</p>
-              <p className="mt-1 font-display text-[24px] font-medium leading-tight">{t.doneTitle}</p>
+              <p className={`mt-1 font-display font-medium leading-tight ${lang === 'ta' ? 'text-[19px]' : 'text-[24px]'}`}>{t.doneTitle}</p>
               <p className="mt-1 text-[13px] text-ink/50">
                 {ids.length} {t.photos} · {order.selectionSubmittedAt ? `${t.submittedOn} ${formatDateTime(order.selectionSubmittedAt, lang)}` : formatDate(order.createdAt, lang)}
               </p>
@@ -699,7 +698,7 @@ function Submitted({ order }: { order: Order }) {
           {chapters.map(c => (
             <section key={c.key}>
               <div className="mb-4 flex items-baseline justify-between gap-4 border-b border-ink/10 pb-3">
-                <h3 className="font-display text-[26px] font-medium leading-none md:text-[32px]">
+                <h3 className={`font-display font-medium leading-none ${lang === 'ta' ? 'text-[21px] md:text-[25px]' : 'text-[26px] md:text-[32px]'}`}>
                   <span className="mr-3 text-[15px] italic text-ruby">{pad2(PROOF_CATEGORIES.findIndex(x => x.key === c.key) + 1)}</span>
                   {c.name[lang]}
                 </h3>

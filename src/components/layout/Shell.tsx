@@ -7,9 +7,9 @@ import { Footer } from './Footer'
 import { LeadPopup } from './LeadPopup'
 import { EASE } from '../motion'
 import { Icon, LogoMark } from '../Icon'
-import { useUi } from '../../lib/ui'
+import { toast, useUi } from '../../lib/ui'
 import { useStore } from '../../lib/store'
-import { COMMON, isAdminPath, useLang, useT } from '../../lib/i18n'
+import { COMMON, COPY_REGISTRY, LOCATE_PARAM, isAdminPath, useLang, useT } from '../../lib/i18n'
 import { langFromSearch, withLangParam } from '../../lib/seo'
 
 /**
@@ -148,12 +148,12 @@ function MobileCtaBar() {
           transition={{ duration: 0.45, ease: EASE }}
           className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:hidden print:hidden"
         >
-          <div className="glass-ruby-dark mx-auto flex max-w-md items-center gap-2 rounded-full p-1.5 shadow-2xl">
-            <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-medium text-white/90 transition active:scale-[0.97]">
-              <Icon name="whatsapp" size={18} />
-              {t.whatsapp}
+          <div className="glass-ruby-dark mx-auto flex max-w-md items-center gap-2 rounded-xl p-1.5 shadow-2xl">
+            <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 text-[14px] font-medium text-white/90 transition-colors duration-200 hover:bg-white/10 active:translate-y-px min-[400px]:px-4">
+              <Icon name="whatsapp" size={18} className="shrink-0" />
+              <span className="max-[399px]:sr-only">{t.whatsapp}</span>
             </a>
-            <Link to="/book" className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-ruby px-4 text-[14px] font-semibold text-white shadow-ruby transition active:scale-[0.97]">
+            <Link to="/book" className="btn-ruby flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-4 text-[14px] font-semibold transition-colors duration-200 active:translate-y-px">
               <span className="truncate">{c.book}</span>
               <Icon name="arrowRight" size={15} className="shrink-0" />
             </Link>
@@ -239,6 +239,110 @@ export function SiteLayout() {
       <Footer ctaBar={ctaBar} />
       {ctaBar && <MobileCtaBar />}
       <LeadPopup />
+      <CmsLocate />
+    </div>
+  )
+}
+
+// ─── "Show on site" from the CMS ─────────────────────────────────────────────
+
+/** Spaces vary once words are split into animated spans, so compare without them. */
+const squash = (s: string) => s.replace(/\s+/g, '').toLowerCase()
+
+/** The smallest visible element whose text contains the needle, or a field whose placeholder/label does. */
+function findTextElement(value: string): HTMLElement | null {
+  // Text with runtime placeholders ({n}, %s) only matches up to the first one; long text by its opening.
+  const needle = squash(value.split(/[{%]/)[0].split('\n')[0]).slice(0, 48)
+  if (needle.length < 2) return null
+  const root = document.body
+  let best: HTMLElement | null = null
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT, {
+    acceptNode: n => {
+      const el = n as HTMLElement
+      if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.dataset.cmsLocate) return NodeFilter.FILTER_REJECT
+      if (!squash(el.textContent ?? '').includes(needle)) return NodeFilter.FILTER_REJECT
+      return el.getClientRects().length ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+    },
+  })
+  // Walk down the first matching branch to its deepest element; stop at the next separate match.
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (best && !best.contains(n)) break
+    best = n as HTMLElement
+  }
+  if (best) return best
+  for (const el of root.querySelectorAll<HTMLElement>('[placeholder],[aria-label],[title]')) {
+    const attr = el.getAttribute('placeholder') ?? el.getAttribute('aria-label') ?? el.getAttribute('title') ?? ''
+    if (squash(attr).includes(needle) && el.getClientRects().length) return el
+  }
+  return null
+}
+
+/**
+ * Opened from Admin → Website CMS with ?cms-find=<target>: scrolls to the content
+ * and rings it for a few seconds. Targets: `scope.key` (page text), `img:<key>` (photo slot), `#id` (section), `text:<literal>`.
+ */
+function CmsLocate() {
+  const { search, pathname } = useLocation()
+  const lang = useLang()
+  const lenis = useLenis()
+  const [box, setBox] = useState<DOMRect | null>(null)
+  const target = new URLSearchParams(search).get(LOCATE_PARAM)
+
+  useEffect(() => {
+    if (!target) return
+    const find = (): HTMLElement | null => {
+      if (target.startsWith('img:')) return document.querySelector<HTMLElement>(`[data-img="${CSS.escape(target.slice(4))}"]`)
+      if (target.startsWith('#')) return document.getElementById(target.slice(1))
+      if (target.startsWith('text:')) return findTextElement(target.slice(5))
+      const dot = target.indexOf('.')
+      const entry = COPY_REGISTRY.get(target.slice(0, dot))
+      const key = target.slice(dot + 1)
+      const value = useStore.getState().cms.text?.[target]?.[lang]?.trim() || (entry?.dict[key]?.[lang] as unknown)
+      return typeof value === 'string' ? findTextElement(value) : null
+    }
+    let tries = 0
+    let raf = 0
+    let timer = 0
+    let until = 0
+    const follow = (el: HTMLElement) => {
+      setBox(el.getBoundingClientRect())
+      if (performance.now() < until) raf = requestAnimationFrame(() => follow(el))
+      else setBox(null)
+    }
+    const tick = () => {
+      const el = find()
+      if (!el) {
+        // Pages fade in and lazy sections mount late; keep looking for a few seconds.
+        if (++tries < 30) timer = window.setTimeout(tick, 200)
+        else toast(lang === 'ta' ? 'இந்தப் பகுதி இப்போது இந்தப் பக்கத்தில் தெரியவில்லை' : 'That item isn\'t showing on this page right now', 'ruby')
+        return
+      }
+      const offset = -Math.round(window.innerHeight / 3)
+      if (lenis) lenis.scrollTo(el, { offset, duration: 1.1 })
+      else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset, behavior: 'smooth' })
+      until = performance.now() + 5000
+      follow(el)
+    }
+    timer = window.setTimeout(tick, 700)
+    return () => {
+      clearTimeout(timer)
+      cancelAnimationFrame(raf)
+      setBox(null)
+    }
+  }, [target, pathname, lang, lenis])
+
+  if (!box) return null
+  const pad = 8
+  return (
+    <div
+      data-cms-locate="1"
+      aria-hidden
+      className="pointer-events-none fixed z-[200] rounded-2xl ring-[3px] ring-ruby shadow-[0_0_0_9999px_rgba(0,0,0,0.25)] transition-opacity"
+      style={{ top: box.top - pad, left: box.left - pad, width: box.width + pad * 2, height: box.height + pad * 2 }}
+    >
+      <span className="absolute -top-7 left-0 rounded-full bg-ruby px-2.5 py-1 text-[11px] font-semibold text-white shadow">
+        {lang === 'ta' ? 'இங்கே' : 'Here'}
+      </span>
     </div>
   )
 }

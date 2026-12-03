@@ -12,11 +12,14 @@ import { cartHours, cartLabel } from '../../lib/catalogue'
 import { formatDate, formatDateTime, formatINR, useLang, useT, useTx } from '../../lib/i18n'
 import type { ImgKey } from '../../lib/images'
 import { toast, useTitle } from '../../lib/ui'
+import { isLan } from '../../api/mode'
+import { uploadFile } from '../../api/upload'
 import { CoverMasthead } from '../dashboard/Photos'
 import { PosesPanel } from './PosesPanel'
 import { OrderControls } from './photographers/CustomerControls'
 import { proofFile, resolveCover, useProofs } from '../dashboard/shared'
-import { balanceDue, invoiceState, paidTotal, useStore, type Order, type OutboxMessage, type Payment, statusMessage } from '../../lib/store'
+import { balanceDue, creditDue, invoiceState, paidTotal, useStore, type Order, type OutboxMessage, statusMessage } from '../../lib/store'
+import { GstControl, PaymentLedger, RecordMoney, RemoveAdjustment } from './MoneyTools'
 import {
   AC, Avatar, ConfirmModal, CopyButton, MODE_LABEL, Meta, PageHeader, Panel, Progress, StatusPill, Stars, TextInput, WaBubble, WaFrame,
   daysUntil, inDays, nextStatus, relTime, stageIndex, telHref, waHref,
@@ -31,6 +34,13 @@ const copy = {
   dpMode: { en: 'Display picture', ta: 'முகப்புப் படம்' },
   pickBanner: { en: 'Tap 4–5 uploaded proofs for the banner collage, in order.', ta: 'பேனர் தொகுப்புக்கு 4–5 படங்களை வரிசையாகத் தொடுங்கள்.' },
   pickDp: { en: 'Tap the proof to use as the display picture.', ta: 'முகப்புப் படமாக வேண்டிய படத்தைத் தொடுங்கள்.' },
+  dpSub: { en: 'The round photo in the middle of the cover.', ta: 'அட்டையின் நடுவில் உள்ள வட்டப் படம்.' },
+  dpUploaded: { en: 'Uploaded photo', ta: 'பதிவேற்றிய படம்' },
+  changeDp: { en: 'Change DP', ta: 'முகப்புப் படத்தை மாற்று' },
+  choosingDp: { en: 'Pick below ↓', ta: 'கீழே தேர்ந்தெடுங்கள் ↓' },
+  uploadDp: { en: 'Upload photo', ta: 'படம் பதிவேற்று' },
+  uploading: { en: 'Uploading…', ta: 'பதிவேற்றுகிறது…' },
+  uploadFailed: { en: 'Upload failed', ta: 'பதிவேற்றம் தோல்வி' },
   needBanner: { en: 'Choose at least 4 banner images', ta: 'குறைந்தது 4 பேனர் படங்களைத் தேர்வுசெய்யுங்கள்' },
   saveCover: { en: 'Save cover', ta: 'அட்டையைச் சேமி' },
   resetCover: { en: 'Use defaults', ta: 'இயல்புநிலை' },
@@ -94,19 +104,16 @@ const copy = {
   paid: { en: 'Paid', ta: 'செலுத்தியது' },
   pending: { en: 'Pending', ta: 'நிலுவை' },
   total: { en: 'Total', ta: 'மொத்தம்' },
-  record: { en: 'Record payment', ta: 'கட்டணம் பதிவு செய்' },
+  record: { en: 'Record a payment or refund', ta: 'கட்டணம் அல்லது திருப்பிச் செலுத்துதலைப் பதிவு செய்' },
+  credit: { en: 'Credit / refund due', ta: 'திருப்பித் தர வேண்டியது' },
   amount: { en: 'Amount', ta: 'தொகை' },
   mode: { en: 'Mode', ta: 'முறை' },
   note: { en: 'Note (optional)', ta: 'குறிப்பு (விருப்பம்)' },
   notePh: { en: 'Optional note', ta: 'குறிப்பு (விருப்பம்)' },
   fullBal: { en: 'Full balance', ta: 'முழு நிலுவை' },
   half: { en: 'Half', ta: 'பாதி' },
-  recorded: { en: 'Payment recorded · receipt sent on WhatsApp', ta: 'கட்டணம் பதிவானது · WhatsApp ரசீது அனுப்பப்பட்டது' },
   noPayments: { en: 'No payments recorded yet.', ta: 'இன்னும் கட்டணம் எதுவும் பதிவாகவில்லை.' },
-  removePay: { en: 'Remove this payment?', ta: 'இந்தக் கட்டணத்தை நீக்கவா?' },
-  removePayBody: { en: 'It will also be reversed on the invoice.', ta: 'ரசீதிலும் இது திரும்பப் பெறப்படும்.' },
   remove: { en: 'Remove', ta: 'நீக்கு' },
-  removed: { en: 'Payment removed', ta: 'கட்டணம் நீக்கப்பட்டது' },
   invalidAmt: { en: 'Enter an amount above zero', ta: 'பூஜ்ஜியத்திற்கு மேல் தொகை உள்ளிடவும்' },
   invoiceTitle: { en: 'Invoice', ta: 'ரசீது' },
   invoiceSub: { en: 'Managed in the billing area', ta: 'கட்டணப் பகுதியில் நிர்வகிக்கப்படும்' },
@@ -213,7 +220,7 @@ export default function OrderDetail() {
               {next ? (
                 <Button size="sm" icon="arrowRight" onClick={() => setTarget(next)} className="w-full max-md:!h-11 md:w-auto">{t.advanceTo} {statusName(next, o.eventType, lang)}</Button>
               ) : (
-                <span className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-medium text-white md:h-9 md:w-auto md:justify-start"><Icon name="check" size={15} />{t.complete}</span>
+                <span className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-medium text-white md:pointer-fine:h-9 md:w-auto md:justify-start"><Icon name="check" size={15} />{t.complete}</span>
               )}
             </>
           }
@@ -372,8 +379,6 @@ function QuotePanel({ o }: { o: Order }) {
   const tx = useTx()
   const lang = useLang()
   const addAdjustment = useStore(s => s.addAdjustment)
-  const removeAdjustment = useStore(s => s.removeAdjustment)
-  const setInvoiceMeta = useStore(s => s.setInvoiceMeta)
   const sendInvoice = useStore(s => s.sendInvoice)
   const [adding, setAdding] = useState(false)
   const [kind, setKind] = useState<'discount' | 'extra'>('discount')
@@ -404,7 +409,7 @@ function QuotePanel({ o }: { o: Order }) {
       subtitle={t.quoteSub}
       icon="receipt"
       action={
-        <Link to={`/admin/billing/${o.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ink/10 px-3 text-[12px] font-medium text-ink/65 transition hover:border-ink/30 hover:text-ink md:h-8">
+        <Link to={`/admin/billing/${o.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ink/10 px-3 text-[12px] font-medium text-ink/65 transition hover:border-ink/30 hover:text-ink md:pointer-fine:h-8">
           <Icon name="edit" size={13} />
           {t.editItems}
         </Link>
@@ -440,26 +445,14 @@ function QuotePanel({ o }: { o: Order }) {
             <span className="min-w-0 truncate text-ink/60">{a.label}</span>
             <span className="flex shrink-0 items-center gap-1">
               <span className={`tabular-nums font-semibold ${a.amount < 0 ? 'text-ruby' : 'text-ink'}`}>{a.amount < 0 ? '−' : '+'}{formatINR(Math.abs(a.amount))}</span>
-              <button type="button" onClick={() => removeAdjustment(o.id, a.id)} aria-label={t.remove} className="flex h-7 w-7 items-center justify-center rounded-full text-ink/35 transition hover:bg-fg/[0.06] hover:text-ruby cursor-pointer">
-                <Icon name="x" size={13} />
-              </button>
+              <RemoveAdjustment o={o} a={a} className="!h-7 !w-7" />
             </span>
           </div>
         ))}
         <div className="flex items-center justify-between gap-2 py-1 text-[13px]">
           <span className="text-ink/50">{t.gst}</span>
           <span className="flex items-center gap-2">
-            <select
-              value={o.invoice.gstPct}
-              onChange={e => setInvoiceMeta(o.id, { gstPct: Number(e.target.value) })}
-              aria-label={t.gst}
-              className="h-7 rounded-full border border-ink/10 bg-white px-2 text-[12px] text-ink/70 outline-none focus:border-ruby cursor-pointer"
-            >
-              <option value={0}>{t.noGst}</option>
-              <option value={5}>5%</option>
-              <option value={12}>12%</option>
-              <option value={18}>18%</option>
-            </select>
+            <GstControl o={o} small />
             {q.tax > 0 && <span className="tabular-nums text-ink/70">{formatINR(q.tax)}</span>}
           </span>
         </div>
@@ -515,92 +508,34 @@ function Row({ label, value, muted, ruby }: { label: string; value: string; mute
 function PaymentsPanel({ o }: { o: Order }) {
   const t = useT(copy)
   const lang = useLang()
-  const logPayment = useStore(s => s.logPayment)
-  const removePayment = useStore(s => s.removePayment)
   const paid = paidTotal(o)
   const due = balanceDue(o)
-  const [amount, setAmount] = useState('')
-  const [mode, setMode] = useState<Payment['mode']>('upi')
-  const [note, setNote] = useState('')
-  const [err, setErr] = useState('')
-  const [removing, setRemoving] = useState<Payment | null>(null)
-
-  const submit = () => {
-    const n = Math.round(Number(amount))
-    if (!n || n <= 0) return setErr(t.invalidAmt)
-    logPayment(o.id, { amount: n, mode, note: note.trim() || undefined })
-    setAmount('')
-    setNote('')
-    setErr('')
-    toast(t.recorded)
-  }
+  const credit = creditDue(o)
 
   return (
     <Panel title={t.payments} subtitle={t.paymentsSub} icon="receipt" bodyClass="p-0" kolam>
       <div className="px-5 pb-5 pt-5 md:px-6">
         <div className="grid grid-cols-3 gap-2">
           <Figure label={t.paid} value={formatINR(paid)} />
-          <Figure label={t.pending} value={formatINR(due)} strong={due > 0} />
+          {credit > 0 ? <Figure label={t.credit} value={formatINR(credit)} strong /> : <Figure label={t.pending} value={formatINR(due)} strong={due > 0} />}
           <Figure label={t.total} value={formatINR(o.quote.total)} />
         </div>
         <Progress value={o.quote.total ? Math.min(1, paid / o.quote.total) : 0} className="mt-4" />
-        <p className="mt-2 text-[12px] text-ink/45">{due === 0 ? AC.fullyPaid[lang] : `${Math.round((paid / Math.max(1, o.quote.total)) * 100)}% · ${AC.due[lang]} ${formatINR(due)}`}</p>
+        <p className="mt-2 text-[12px] text-ink/45">{credit > 0 ? `${t.credit} · ${formatINR(credit)}` : due === 0 ? AC.fullyPaid[lang] : `${Math.round((paid / Math.max(1, o.quote.total)) * 100)}% · ${AC.due[lang]} ${formatINR(due)}`}</p>
       </div>
 
       <div className="border-t hairline bg-fg/[0.015] px-5 py-5 md:px-6">
         <p className="mb-3 text-[13px] font-semibold text-ink">{t.record}</p>
-        <div className="space-y-3">
-          <TextInput label={t.amount} value={amount} onChange={v => { setAmount(v.replace(/[^\d]/g, '')); setErr('') }} inputMode="numeric" prefix="₹" placeholder="0" />
-          {due > 0 && (
-            <div className="-mt-1 flex flex-wrap gap-1.5">
-              <QuickFill label={`${t.fullBal} · ${formatINR(due)}`} onClick={() => setAmount(String(due))} />
-              {due >= 2000 && <QuickFill label={`${t.half} · ${formatINR(Math.round(due / 2))}`} onClick={() => setAmount(String(Math.round(due / 2)))} />}
-            </div>
-          )}
-          <div>
-            <p className="t-label mb-1.5 text-ink/50">{t.mode}</p>
-            <Segmented<Payment['mode']> size="sm" value={mode} onChange={setMode} className="w-full [&>button]:flex-1" options={(['upi', 'cash', 'bank'] as const).map(m => ({ value: m, label: MODE_LABEL[m][lang] }))} />
-          </div>
-          <TextInput label={t.note} value={note} onChange={setNote} placeholder={t.notePh} />
-          {err && <p className="text-[12.5px] text-ruby">{err}</p>}
-          <Button variant="ink" full size="md" iconLeft="plus" onClick={submit}>{t.record}</Button>
-        </div>
+        <RecordMoney o={o} />
       </div>
 
       <div className="border-t hairline px-3 py-3">
         {o.payments.length === 0 ? (
           <p className="px-2 py-3 text-center text-[13px] text-ink/40">{t.noPayments}</p>
         ) : (
-          <ul>
-            <AnimatePresence initial={false}>
-              {[...o.payments].reverse().map(p => (
-                <motion.li key={p.id} layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.35, ease: EASE }} className="overflow-hidden">
-                  <div className="group flex items-center gap-3 rounded-2xl px-2 py-2.5 transition hover:bg-fg/[0.03]">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-fg/[0.05] text-[10.5px] font-bold text-ink/60">{p.mode === 'upi' ? 'UPI' : p.mode === 'cash' ? '₹' : <Icon name="building" size={15} />}</span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[14px] font-semibold tabular-nums text-ink">{formatINR(p.amount)}</p>
-                      <p className="truncate text-[11.5px] text-ink/45">{MODE_LABEL[p.mode][lang]} · {formatDate(p.at, lang)}{p.note ? ` · ${p.note}` : ''}</p>
-                    </div>
-                    <button type="button" onClick={() => setRemoving(p)} aria-label={t.remove} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/30 transition md:h-8 md:w-8 hover:bg-ruby-soft hover:text-ruby [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100 cursor-pointer">
-                      <Icon name="trash" size={15} />
-                    </button>
-                  </div>
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </ul>
+          <PaymentLedger o={o} newestFirst />
         )}
       </div>
-
-      <ConfirmModal
-        open={!!removing}
-        onClose={() => setRemoving(null)}
-        onConfirm={() => { if (removing) { removePayment(o.id, removing.id); toast(t.removed) } }}
-        title={t.removePay}
-        body={removing ? `${formatINR(removing.amount)} · ${MODE_LABEL[removing.mode][lang]} · ${formatDate(removing.at, lang)}. ${t.removePayBody}` : ''}
-        confirmLabel={t.remove}
-        icon="trash"
-      />
     </Panel>
   )
 }
@@ -634,7 +569,7 @@ function InvoicePanel({ o }: { o: Order }) {
       subtitle={t.invoiceSub}
       icon="receipt"
       action={
-        <Link to={`/admin/billing/${o.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ink/10 px-3 text-[12px] md:h-8 font-medium text-ink/65 transition hover:border-ink/30 hover:text-ink">
+        <Link to={`/admin/billing/${o.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ink/10 px-3 text-[12px] md:pointer-fine:h-8 font-medium text-ink/65 transition hover:border-ink/30 hover:text-ink">
           <Icon name="receipt" size={13} />
           {t.openBilling}
         </Link>
@@ -702,8 +637,8 @@ function CrewPanel({ o }: { o: Order }) {
                   <p className="truncate text-[14px] font-semibold">{w.name[lang]}</p>
                   <p className="truncate text-[11.5px] text-white/55">{ROLES[w.role][lang]} · {districtName(w.district, lang)}</p>
                 </div>
-                <a href={telHref(w.phone)} aria-label={`${t.call} ${w.name[lang]}`} className="flex h-10 w-10 shrink-0 items-center md:h-8 md:w-8 justify-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white"><Icon name="phone" size={14} /></a>
-                <button type="button" onClick={() => { unassign(o.id, w.id); toast(`${w.name[lang]} ${t.unassigned}`) }} aria-label={t.unassign} title={t.unassign} className="flex h-10 w-10 shrink-0 items-center md:h-8 md:w-8 justify-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white cursor-pointer">
+                <a href={telHref(w.phone)} aria-label={`${t.call} ${w.name[lang]}`} className="flex h-10 w-10 shrink-0 items-center md:pointer-fine:h-8 md:pointer-fine:w-8 justify-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white"><Icon name="phone" size={14} /></a>
+                <button type="button" onClick={() => { unassign(o.id, w.id); toast(`${w.name[lang]} ${t.unassigned}`) }} aria-label={t.unassign} title={t.unassign} className="flex h-10 w-10 shrink-0 items-center md:pointer-fine:h-8 md:pointer-fine:w-8 justify-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white cursor-pointer">
                   <Icon name="x" size={14} />
                 </button>
               </motion.li>
@@ -737,7 +672,7 @@ function CrewPanel({ o }: { o: Order }) {
             })}
           </ul>
           {pool.length > 4 && (
-            <button type="button" onClick={() => setShowAll(s => !s)} className="mt-1 inline-flex min-h-10 items-center gap-1 text-[13px] md:mt-2 md:min-h-0 font-medium text-ink/55 transition hover:text-ruby cursor-pointer">
+            <button type="button" onClick={() => setShowAll(s => !s)} className="mt-1 inline-flex min-h-10 items-center gap-1 text-[13px] md:mt-2 md:pointer-fine:min-h-0 font-medium text-ink/55 transition hover:text-ruby cursor-pointer">
               {showAll ? t.showLess : `${t.showAll} (${pool.length})`}
               <Icon name="chevronDown" size={14} className={`transition-transform ${showAll ? 'rotate-180' : ''}`} />
             </button>
@@ -826,27 +761,51 @@ function CoverPanel({ o }: { o: Order }) {
   const current = resolveCover(o, lang)
   const [banner, setBanner] = useState<ImgKey[]>(current.banner)
   const [dp, setDp] = useState<ImgKey>(current.dp)
+  const [dpUrl, setDpUrl] = useState<string | undefined>(current.dpUrl)
   const [name, setName] = useState(current.name)
   const [date, setDate] = useState(current.date)
   const [mode, setMode] = useState<'banner' | 'dp'>('banner')
+  const [uploading, setUploading] = useState(false)
+  const grid = useRef<HTMLDivElement>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
 
-  const draft = { banner, dp, name: name.trim(), date: date.trim() }
+  const draft = { banner, dp, ...(dpUrl ? { dpUrl } : {}), name: name.trim(), date: date.trim() }
   const dirty = JSON.stringify(draft) !== JSON.stringify(current)
   const valid = banner.length >= 4 && !!draft.name && !!draft.date
 
   const load = (c: typeof current) => {
     setBanner(c.banner)
     setDp(c.dp)
+    setDpUrl(c.dpUrl)
     setName(c.name)
     setDate(c.date)
   }
   const pick = (id: ImgKey) => {
-    if (mode === 'dp') return setDp(id)
+    if (mode === 'dp') {
+      setDp(id)
+      setDpUrl(undefined)
+      return
+    }
     setBanner(b => (b.includes(id) ? b.filter(x => x !== id) : b.length >= 5 ? b : [...b, id]))
   }
   const save = () => {
     setGalleryCover(o.id, draft)
     toast(t.coverSaved)
+  }
+  const changeDp = () => {
+    setMode('dp')
+    grid.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }
+  const uploadDp = async (file: File) => {
+    setUploading(true)
+    try {
+      setDpUrl((await uploadFile(file, file.name)).url)
+    } catch (e) {
+      toast(`${t.uploadFailed}: ${e instanceof Error ? e.message : String(e)}`, 'ruby')
+    } finally {
+      setUploading(false)
+      if (fileInput.current) fileInput.current.value = ''
+    }
   }
   const reset = () => {
     setGalleryCover(o.id, undefined)
@@ -862,6 +821,25 @@ function CoverPanel({ o }: { o: Order }) {
     >
       <div className="rounded-2xl bg-fg/[0.025] p-3 pb-5">
         <CoverMasthead order={{ ...o, cover: { ...draft, name: draft.name || '—', date: draft.date || '—' } }} compact />
+      </div>
+
+      <div className={`mt-4 flex flex-wrap items-center gap-3 rounded-2xl border p-3 transition-colors ${mode === 'dp' ? 'border-ruby/40 bg-ruby-soft/40' : 'hairline'}`}>
+        <button type="button" onClick={changeDp} aria-label={t.changeDp} className="h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-full ring-2 ring-ruby/50 ring-offset-2 ring-offset-white transition hover:ring-ruby">
+          {dpUrl ? <Img src={dpUrl} className="h-full w-full" /> : <Img k={dp} w={160} ratio={1} sizes="56px" className="h-full w-full" />}
+        </button>
+        <div className="min-w-0 flex-1">
+          <p className="text-[13.5px] font-medium text-ink">{t.dpMode}</p>
+          <p className="truncate text-[12px] text-ink/45">{mode === 'dp' ? t.pickDp : `${t.dpSub} · ${dpUrl ? t.dpUploaded : proofFile(dp)}`}</p>
+        </div>
+        <div className="flex w-full gap-2 sm:w-auto">
+          {isLan() && (
+            <>
+              <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={e => e.target.files?.[0] && uploadDp(e.target.files[0])} />
+              <Button variant="outline" size="sm" iconLeft="image" disabled={uploading} onClick={() => fileInput.current?.click()} className="max-sm:!h-10 max-sm:flex-1">{uploading ? t.uploading : t.uploadDp}</Button>
+            </>
+          )}
+          <Button variant={mode === 'dp' ? 'ink' : 'outline'} size="sm" iconLeft="refresh" onClick={changeDp} className="max-sm:!h-10 max-sm:flex-1">{mode === 'dp' ? t.choosingDp : t.changeDp}</Button>
+        </div>
       </div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -882,10 +860,10 @@ function CoverPanel({ o }: { o: Order }) {
         <p className="text-[12px] text-ink/45">{mode === 'dp' ? t.pickDp : t.pickBanner}</p>
       </div>
 
-      <div className="-mx-1 mt-2 grid max-h-[340px] grid-cols-4 gap-2 overflow-y-auto p-1 sm:grid-cols-6" data-lenis-prevent>
+      <div ref={grid} className="-mx-1 mt-2 grid max-h-[340px] scroll-mt-24 grid-cols-4 gap-2 overflow-y-auto p-1 sm:grid-cols-6" data-lenis-prevent>
         {proofs.map(id => {
           const bi = banner.indexOf(id)
-          const isDp = dp === id
+          const isDp = dp === id && !dpUrl
           const on = mode === 'dp' ? isDp : bi >= 0
           return (
             <button

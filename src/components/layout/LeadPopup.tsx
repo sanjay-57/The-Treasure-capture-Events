@@ -4,26 +4,26 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Button, Chip, Field, LangImg, Modal } from '../ui'
 import { Icon } from '../Icon'
 import { Kolam } from '../tamil'
-import { useLang, useT } from '../../lib/i18n'
+import { useLang, useT, siteCopy } from '../../lib/i18n'
 import { useStore } from '../../lib/store'
 import { requestLang, useUi } from '../../lib/ui'
 
-const copy = {
+const copy = siteCopy({ scope: 'leadPopup', page: 'Every page', section: 'Enquiry pop-up', route: '/' }, {
   eyebrow: { en: 'Welcome', ta: 'நல்வரவு' },
-  title: { en: 'Our wedding guide, for your family', ta: 'உங்கள் குடும்பத்திற்காக எங்கள் திருமண வழிகாட்டி' },
-  lead: { en: 'Leave your name and number — we’ll share our 2026–27 wedding guide on WhatsApp and look into your auspicious date, with no obligation.', ta: 'பெயரும் எண்ணும் தாருங்கள் — 2026–27 திருமண வழிகாட்டியை வாட்ஸ்அப்பில் பகிர்ந்து, உங்கள் சுபதினத்தைச் சரிபார்க்கிறோம்.' },
-  language: { en: 'Preferred language', ta: 'விருப்ப மொழி' },
+  title: { en: 'Our wedding guide, for your family', ta: 'எங்கள் திருமண வழிகாட்டி' },
+  lead: { en: 'Leave your name and number — we’ll share our 2026–27 wedding guide on WhatsApp and look into your auspicious date, with no obligation.', ta: 'பெயரும் எண்ணும் தாருங்கள் — வழிகாட்டியை வாட்ஸ்அப்பில் அனுப்புவோம்.' },
+  language: { en: 'Preferred language', ta: 'மொழி' },
   name: { en: 'Your name', ta: 'உங்கள் பெயர்' },
-  namePh: { en: 'Your full name', ta: 'உங்கள் முழுப் பெயர்' },
+  namePh: { en: 'Your full name', ta: 'முழுப் பெயர்' },
   phone: { en: 'Mobile number', ta: 'மொபைல் எண்' },
   phonePh: { en: 'Mobile number', ta: 'கைபேசி எண்' },
   phoneErr: { en: 'Enter a valid 10-digit mobile number', ta: 'சரியான 10 இலக்க எண்ணை உள்ளிடவும்' },
-  submit: { en: 'Send me the guide', ta: 'வழிகாட்டியை அனுப்புங்கள்' },
-  later: { en: 'Maybe later', ta: 'பிறகு பார்க்கலாம்' },
-  privacy: { en: 'We only use this to contact you about your event.', ta: 'உங்கள் நிகழ்வு குறித்துத் தொடர்பு கொள்ள மட்டுமே பயன்படுத்துவோம்.' },
+  submit: { en: 'Send me the guide', ta: 'அனுப்புங்கள்' },
+  later: { en: 'Maybe later', ta: 'பிறகு' },
+  privacy: { en: 'We only use this to contact you about your event.', ta: 'உங்கள் விழா பற்றி மட்டுமே அழைப்போம்.' },
   thanks: { en: 'Nandri! We’ll be in touch shortly.', ta: 'நன்றி! விரைவில் தொடர்பு கொள்கிறோம்.' },
-  thanksSub: { en: 'Expect a WhatsApp message within the hour.', ta: 'ஒரு மணி நேரத்திற்குள் வாட்ஸ்அப் செய்தி வரும்.' },
-}
+  thanksSub: { en: 'Expect a WhatsApp message within the hour.', ta: 'ஒரு மணி நேரத்தில் வாட்ஸ்அப் வரும்.' },
+})
 
 /** PRD lead capture: shown once, on the first visit to any public page. */
 export function LeadPopup() {
@@ -117,7 +117,7 @@ export function LeadPopup() {
                 <Button type="submit" full size="lg" icon="arrowRight">{t.submit}</Button>
                 <div className="flex flex-col-reverse items-center gap-2 text-center sm:flex-row sm:justify-between sm:gap-4 sm:text-left">
                   <p className="text-[11.5px] leading-snug text-ink/40">{t.privacy}</p>
-                  <button type="button" onClick={close} className="shrink-0 py-2 text-[13px] sm:py-0 font-medium text-ink/50 underline-offset-4 hover:text-ink hover:underline cursor-pointer">{t.later}</button>
+                  <button type="button" onClick={close} className="shrink-0 whitespace-nowrap py-2 text-[13px] sm:py-0 font-medium text-ink/50 underline-offset-4 hover:text-ink hover:underline cursor-pointer">{t.later}</button>
                 </div>
               </motion.form>
             )}

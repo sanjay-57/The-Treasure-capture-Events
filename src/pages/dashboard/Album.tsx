@@ -16,10 +16,10 @@ import { FloatingBar, includedSheets, LockedPanel, PageIntro, TamilCorners, albu
 
 const copy = {
   eyebrow: { en: 'Album studio', ta: 'ஆல்பம் ஸ்டுடியோ' },
-  title: { en: 'Design the album you’ll keep for a lifetime.', ta: 'வாழ்நாள் முழுதும் போற்றும் ஆல்பத்தை வடிவமையுங்கள்.' },
+  title: { en: 'Design the album you’ll keep for a lifetime.', ta: 'வாழ்நாள் ஆல்பத்தை வடிவமையுங்கள்.' },
   lead: {
     en: 'Every choice updates the preview instantly — it’s exactly what our binders will make by hand.',
-    ta: 'ஒவ்வொரு தேர்வும் முன்னோட்டத்தில் உடனே தெரியும் — எங்கள் கைவினைஞர்கள் அப்படியே உருவாக்குவார்கள்.',
+    ta: 'ஒவ்வொரு தேர்வும் முன்னோட்டத்தில் உடனே தெரியும்.',
   },
   cover: { en: 'Cover', ta: 'அட்டை' },
   inside: { en: 'Inside', ta: 'உள்ளே' },
@@ -30,43 +30,43 @@ const copy = {
 
   s1: { en: 'Cover material', ta: 'அட்டைப் பொருள்' },
   s2: { en: 'Colour', ta: 'நிறம்' },
-  s2acrylic: { en: 'Used for the spine and back of the acrylic cover.', ta: 'அக்ரிலிக் அட்டையின் முதுகு, பின்பக்கத்திற்குப் பயன்படும்.' },
+  s2acrylic: { en: 'Used for the spine and back of the acrylic cover.', ta: 'அக்ரிலிக் அட்டையின் முதுகு, பின்பக்கத்துக்கு.' },
   s3: { en: 'Page size', ta: 'பக்க அளவு' },
   s4: { en: 'Paper finish', ta: 'தாள் தரம்' },
   s5: { en: 'Sheets', ta: 'தாள்கள்' },
-  s5note: { en: 'Each sheet is a two-page lay-flat spread.', ta: 'ஒவ்வொரு தாளும் இரு பக்க லே-ஃப்ளாட் விரிப்பு.' },
+  s5note: { en: 'Each sheet is a two-page lay-flat spread.', ta: 'ஒரு தாள் = இரு பக்கம்.' },
   pages: { en: 'pages', ta: 'பக்கங்கள்' },
   included: { en: 'Included', ta: 'அடங்கும்' },
-  inPkg: { en: 'sheets included in your package', ta: 'தாள்கள் உங்கள் தொகுப்பில் அடங்கும்' },
-  noneInPkg: { en: 'No album in your package yet; pick a size to add one.', ta: 'உங்கள் தொகுப்பில் இன்னும் ஆல்பம் இல்லை; ஒரு அளவைத் தேர்ந்தெடுங்கள்.' },
-  payDiff: { en: 'Move up and pay only the difference.', ta: 'பெரிய ஆல்பத்திற்கு மாறினால் வித்தியாசம் மட்டும் செலுத்துங்கள்.' },
+  inPkg: { en: 'sheets included in your package', ta: 'தாள்கள் தொகுப்பில்' },
+  noneInPkg: { en: 'No album in your package yet; pick a size to add one.', ta: 'தொகுப்பில் ஆல்பம் இல்லை; ஒரு அளவைத் தேருங்கள்.' },
+  payDiff: { en: 'Move up and pay only the difference.', ta: 'பெரிதாக்கினால் வித்தியாசம் மட்டும்.' },
   sLayout: { en: 'Page layout', ta: 'பக்க அமைப்பு' },
-  sLayoutNote: { en: 'Sample layouts. The real ones from our album maker arrive soon.', ta: 'மாதிரி அமைப்புகள். ஆல்பம் தயாரிப்பாளரின் உண்மையான அமைப்புகள் விரைவில்.' },
+  sLayoutNote: { en: 'Sample layouts. The real ones from our album maker arrive soon.', ta: 'மாதிரி அமைப்புகள்; உண்மையானவை விரைவில்.' },
   sample: { en: 'Sample', ta: 'மாதிரி' },
   s6: { en: 'Typography', ta: 'எழுத்துரு' },
   s7: { en: 'Cover text', ta: 'அட்டை வாசகம்' },
   titleLabel: { en: 'Title', ta: 'தலைப்பு' },
   subtitleLabel: { en: 'Subtitle', ta: 'துணைத் தலைப்பு' },
-  subtitleHint: { en: 'A date, place or a line that matters to you.', ta: 'தேதி, இடம் அல்லது உங்களுக்குப் பிடித்த ஒரு வரி.' },
+  subtitleHint: { en: 'A date, place or a line that matters to you.', ta: 'தேதி, இடம் அல்லது ஒரு வரி.' },
 
   upgrade: { en: 'Album upgrade', ta: 'ஆல்ப மேம்பாடு' },
-  noExtra: { en: 'No extra cost', ta: 'கூடுதல் கட்டணம் இல்லை' },
-  save: { en: 'Save design', ta: 'வடிவமைப்பைச் சேமி' },
-  saved: { en: 'Saved', ta: 'சேமிக்கப்பட்டது' },
-  savedToast: { en: 'Album design saved — our designers have it', ta: 'ஆல்பம் வடிவமைப்பு சேமிக்கப்பட்டது — வடிவமைப்பாளர்களுக்கு அனுப்பப்பட்டது' },
+  noExtra: { en: 'No extra cost', ta: 'கூடுதல் இல்லை' },
+  save: { en: 'Save design', ta: 'சேமி' },
+  saved: { en: 'Saved', ta: 'சேமித்தது' },
+  savedToast: { en: 'Album design saved — our designers have it', ta: 'சேமித்து வடிவமைப்பாளர்களுக்கு அனுப்பினோம்' },
   lastSaved: { en: 'Last saved', ta: 'கடைசியாகச் சேமித்தது' },
-  unsaved: { en: 'Unsaved changes', ta: 'சேமிக்கப்படாத மாற்றங்கள்' },
+  unsaved: { en: 'Unsaved changes', ta: 'சேமிக்கவில்லை' },
 
-  lockedTitle: { en: 'Choose your photos first', ta: 'முதலில் படங்களைத் தேர்ந்தெடுங்கள்' },
+  lockedTitle: { en: 'Choose your photos first', ta: 'முதலில் படங்களைத் தேருங்கள்' },
   lockedBody: {
     en: 'The album studio opens as soon as you submit your photo selection — so the preview can use your own pictures.',
-    ta: 'படத் தேர்வைச் சமர்ப்பித்தவுடன் ஆல்பம் ஸ்டுடியோ திறக்கும் — அப்போதுதான் முன்னோட்டத்தில் உங்கள் படங்களே தெரியும்.',
+    ta: 'படத் தேர்வைச் சமர்ப்பித்ததும் ஆல்பம் ஸ்டுடியோ திறக்கும்.',
   },
   productionTitle: { en: 'Your album is in production', ta: 'உங்கள் ஆல்பம் தயாரிப்பில் உள்ளது' },
-  productionBody: { en: 'The design is locked while our binders work on it. Need a change? Message the studio.', ta: 'கைவினைஞர்கள் வேலை செய்வதால் வடிவமைப்பு பூட்டப்பட்டுள்ளது. மாற்றம் வேண்டுமா? ஸ்டுடியோவுக்குச் செய்தி அனுப்புங்கள்.' },
+  productionBody: { en: 'The design is locked while our binders work on it. Need a change? Message the studio.', ta: 'தயாரிப்பில் உள்ளதால் வடிவமைப்பு பூட்டப்பட்டது. மாற்றத்துக்கு எங்களிடம் சொல்லுங்கள்.' },
   spec: { en: 'Specification', ta: 'விவரக்குறிப்பு' },
   watch: { en: 'Watch the e-album', ta: 'இ-ஆல்பத்தைப் பார்க்க' },
-  watchNote: { en: 'Your photos as a page-turning album, with this cover and layout.', ta: 'இந்த அட்டை, அமைப்புடன் பக்கம் புரட்டும் ஆல்பமாக உங்கள் படங்கள்.' },
+  watchNote: { en: 'Your photos as a page-turning album, with this cover and layout.', ta: 'பக்கம் புரட்டும் ஆல்பமாக உங்கள் படங்கள்.' },
 }
 
 const COVER_NOTES: Record<string, Bi> = {
@@ -324,7 +324,7 @@ function Studio({ order }: { order: Order }) {
                         ))}
                       </span>
                       <span className="mt-2 block text-[12.5px] font-medium leading-snug text-ink/70">{l.name[lang]}</span>
-                      {l.sample && <span className="mt-1 inline-block rounded-full bg-fg/[0.06] px-2 py-0.5 text-[11.5px] font-semibold text-ink/50 md:text-[10.5px]">{t.sample}</span>}
+                      {l.sample && <span className="mt-1 inline-block whitespace-nowrap rounded-full bg-fg/[0.06] px-2 py-0.5 text-[11.5px] font-semibold text-ink/50 md:text-[10.5px]">{t.sample}</span>}
                     </div>
                   </ChoiceCard>
                 ))}
@@ -413,7 +413,7 @@ function Group({ n, title, note, children }: { n: number; title: string; note?: 
       <section>
         <div className="mb-4 flex items-baseline gap-3">
           <span className="font-mono text-[12px] font-semibold text-ruby">{String(n).padStart(2, '0')}</span>
-          <h3 className="text-[18px] font-semibold tracking-tight">{title}</h3>
+          <h3 className="min-w-0 text-[18px] font-semibold leading-snug tracking-tight">{title}</h3>
         </div>
         {note && <p className="-mt-2 mb-4 text-[13px] text-ink/50">{note}</p>}
         {children}

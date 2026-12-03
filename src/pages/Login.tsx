@@ -4,11 +4,11 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Icon, LogoMark } from '../components/Icon'
 import { Button, Container, Eyebrow, LangImg } from '../components/ui'
 import { EASE } from '../components/motion'
-import { GopuramSkyline, KolamCorner, TamilOnly, Vilakku } from '../components/tamil'
+import { KolamCorner, TamilOnly, VaasalKolam, Vilakku } from '../components/tamil'
 import { useLang, useT } from '../lib/i18n'
 import { DEMO_CLIENT_PHONE, normalizePhone, useStore } from '../lib/store'
 import { toast, useDarkHero, useTitle } from '../lib/ui'
-import { isLan } from '../api/mode'
+import { isLan, SKIP_OTP, TEST_CODE } from '../api/mode'
 import { ApiError } from '../api/client'
 import { requestCode, verifyCode } from '../api/auth'
 
@@ -19,26 +19,26 @@ const copy = {
   heroB: { en: 'in one place.', ta: 'ஒரே இடத்தில்.' },
   heroLead: {
     en: 'Follow every stage of your order, choose favourites from your proofs and design the album you’ll keep for a lifetime.',
-    ta: 'ஆர்டரின் ஒவ்வொரு கட்டத்தையும் பின்தொடருங்கள், பிடித்த படங்களைத் தேர்ந்தெடுங்கள், வாழ்நாள் முழுதும் போற்றும் ஆல்பத்தை வடிவமையுங்கள்.',
+    ta: 'ஆர்டர் நிலையைப் பாருங்கள், படங்களைத் தேருங்கள், ஆல்பத்தை வடிவமையுங்கள்.',
   },
-  f1: { en: 'Live order tracking', ta: 'ஆர்டர் நிலை நேரலையில்' },
+  f1: { en: 'Live order tracking', ta: 'ஆர்டர் நிலை' },
   f2: { en: 'Photo selection', ta: 'படத் தேர்வு' },
   f3: { en: 'Album design', ta: 'ஆல்பம் வடிவமைப்பு' },
 
-  step1Title: { en: 'Sign in with your mobile', ta: 'கைபேசி எண்ணுடன் உள்நுழையுங்கள்' },
-  step1Sub: { en: 'Use the number you booked with. We’ll text you a 4-digit code.', ta: 'பதிவு செய்த எண்ணைப் பயன்படுத்துங்கள். 4 இலக்கக் குறியீட்டை அனுப்புவோம்.' },
+  step1Title: { en: 'Sign in with your mobile', ta: 'கைபேசி எண்ணுடன் நுழையுங்கள்' },
+  step1Sub: { en: 'Use the number you booked with. We’ll text you a 4-digit code.', ta: 'பதிவு செய்த எண்ணுக்கு 4 இலக்கக் குறியீடு அனுப்புவோம்.' },
   mobile: { en: 'Mobile number', ta: 'கைபேசி எண்' },
   invalid: { en: 'Enter a valid 10-digit Indian mobile number.', ta: 'சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடுங்கள்.' },
   sendCode: { en: 'Send code', ta: 'குறியீட்டை அனுப்பு' },
   sending: { en: 'Sending…', ta: 'அனுப்புகிறது…' },
 
-  step2Title: { en: 'Enter the 4-digit code', ta: '4 இலக்கக் குறியீட்டை உள்ளிடுங்கள்' },
+  step2Title: { en: 'Enter the 4-digit code', ta: '4 இலக்கக் குறியீடு' },
   sentTo: { en: 'Sent on WhatsApp to', ta: 'வாட்ஸ்அப்பில் அனுப்பப்பட்டது:' },
   staffSent: { en: 'Code ready for', ta: 'குறியீடு தயார்:' },
   change: { en: 'Change', ta: 'மாற்று' },
   digit: { en: 'Digit', ta: 'இலக்கம்' },
   verifying: { en: 'Verifying…', ta: 'சரிபார்க்கிறது…' },
-  verified: { en: 'Verified — opening your dashboard', ta: 'சரிபார்க்கப்பட்டது — உங்கள் பக்கம் திறக்கிறது' },
+  verified: { en: 'Verified — opening your dashboard', ta: 'சரி — உங்கள் பக்கம் திறக்கிறது' },
   resendIn: { en: 'Resend code in', ta: 'மீண்டும் அனுப்ப' },
   seconds: { en: 's', ta: ' வி.' },
   resend: { en: 'Resend code', ta: 'மீண்டும் அனுப்பு' },
@@ -48,19 +48,19 @@ const copy = {
   noOrderTitle: { en: 'No booking on this number yet', ta: 'இந்த எண்ணில் பதிவு எதுவும் இல்லை' },
   noOrderBody: {
     en: 'Your family’s page opens once you’ve shared your day with us. Begin your story with us — or try the number you booked with.',
-    ta: 'உங்கள் நாளை எங்களுடன் பகிர்ந்த பிறகே உங்கள் குடும்பப் பக்கம் திறக்கும். உங்கள் கதையை எங்களுடன் தொடங்குங்கள் — அல்லது பதிவு செய்த எண்ணை முயலுங்கள்.',
+    ta: 'முன்பதிவு செய்த பின்பே உங்கள் பக்கம் திறக்கும். புதிதாகத் தொடங்குங்கள், அல்லது பதிவு செய்த எண்ணை முயலுங்கள்.',
   },
-  getQuote: { en: 'Begin your story', ta: 'உங்கள் கதையைத் தொடங்குங்கள்' },
+  getQuote: { en: 'Begin your story', ta: 'தொடங்குங்கள்' },
   tryAnother: { en: 'Try another number', ta: 'வேறு எண்' },
 
   demo: { en: 'Demo: 98765 43210, any 4-digit code', ta: 'டெமோ: 98765 43210, ஏதேனும் 4 இலக்கம்' },
-  openFailed: { en: 'Your code was right, but your dashboard didn’t open. Please try again.', ta: 'குறியீடு சரி, ஆனால் உங்கள் பக்கம் திறக்கவில்லை. மீண்டும் முயலுங்கள்.' },
-  waSent: { en: 'Check WhatsApp for a message from The Treasure Capture Events.', ta: 'The Treasure Capture Events அனுப்பிய வாட்ஸ்அப் செய்தியைப் பாருங்கள்.' },
-  lanDemo: { en: 'Your 4-digit code appears on the studio screen. Ask the staff to read it out.', ta: 'உங்கள் 4 இலக்கக் குறியீடு ஸ்டுடியோ திரையில் தெரியும். ஊழியர்களிடம் கேளுங்கள்.' },
+  openFailed: { en: 'Your code was right, but your dashboard didn’t open. Please try again.', ta: 'பக்கம் திறக்கவில்லை. மீண்டும் முயலுங்கள்.' },
+  waSent: { en: 'Check WhatsApp for a message from The Treasure Capture Events.', ta: 'வாட்ஸ்அப்பில் குறியீட்டைப் பாருங்கள்.' },
+  lanDemo: { en: 'Your 4-digit code appears on the studio screen. Ask the staff to read it out.', ta: 'குறியீட்டை ஊழியர்களிடம் கேளுங்கள்.' },
   useDemo: { en: 'Use demo', ta: 'டெமோ நிரப்பு' },
   staff: { en: 'Studio staff?', ta: 'ஸ்டுடியோ பணியாளரா?' },
   staffLink: { en: 'Staff login', ta: 'பணியாளர் நுழைவு' },
-  secure: { en: 'One-time codes expire in 5 minutes.', ta: 'ஒருமுறைக் குறியீடு 5 நிமிடத்தில் காலாவதியாகும்.' },
+  secure: { en: 'One-time codes expire in 5 minutes.', ta: 'குறியீடு 5 நிமிடம் மட்டும்.' },
 }
 
 type Phase = 'idle' | 'sending' | 'verifying' | 'success'
@@ -70,8 +70,15 @@ const validPhone = (d: string) => /^[6-9]\d{9}$/.test(d)
 
 /** Only allow in-app redirects. */
 function safeNext(raw: string | null) {
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return '/dashboard'
-  return raw
+  if (!raw || !raw.startsWith('/')) return '/dashboard'
+  try {
+    // "//host" and "/\\host" both leave the site in some browsers; resolve and compare origins.
+    const u = new URL(raw, window.location.origin)
+    if (u.origin !== window.location.origin || raw.includes('\\')) return '/dashboard'
+    return u.pathname + u.search + u.hash
+  } catch {
+    return '/dashboard'
+  }
 }
 
 export default function Login() {
@@ -111,6 +118,7 @@ export default function Login() {
       setPhase('sending')
       requestCode(digits, 'customer').then(
         r => {
+          if (SKIP_OTP) return verify(TEST_CODE)
           setVia(r.via ?? 'staff')
           setPhase('idle')
           setStep(2)
@@ -128,6 +136,7 @@ export default function Login() {
       setNoOrder(true)
       return
     }
+    if (SKIP_OTP) return verify(TEST_CODE)
     setPhase('sending')
     later(() => {
       setPhase('idle')
@@ -177,7 +186,7 @@ export default function Login() {
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-ink/70 via-ink/45 to-ink/90 lg:bg-gradient-to-r lg:from-ink/85 lg:via-ink/55 lg:to-ink/30" aria-hidden="true" />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-t from-ink to-transparent" aria-hidden="true" />
       <TamilOnly>
-        <GopuramSkyline className="pointer-events-none absolute inset-x-0 bottom-0 -z-10" color="var(--color-ruby)" opacity={0.28} />
+        <VaasalKolam className="pointer-events-none absolute inset-x-0 bottom-0 -z-10" opacity={0.4} />
       </TamilOnly>
 
       <Container wide className="grid min-h-[100svh] items-center gap-8 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-28 sm:pt-36 md:gap-10 md:pb-16 md:pt-44 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-16 lg:px-16 lg:pb-24">
@@ -307,8 +316,8 @@ export default function Login() {
                       </motion.p>
                     )}
                   </AnimatePresence>
-                  <Button type="submit" size="lg" full className="mt-6" disabled={phase === 'sending'} icon={phase === 'sending' ? undefined : 'arrowRight'}>
-                    {phase === 'sending' ? (
+                  <Button type="submit" size="lg" full className="mt-6" disabled={phase !== 'idle'} icon={phase !== 'idle' ? undefined : 'arrowRight'}>
+                    {phase !== 'idle' ? (
                       <span className="inline-flex items-center gap-2">
                         <Spinner />
                         {t.sending}
@@ -324,7 +333,7 @@ export default function Login() {
                 <h2 className="t-3 mt-6 text-balance sm:mt-8">{t.step2Title}</h2>
                 <p className="mt-2 flex flex-wrap items-center gap-x-2 text-[14.5px] text-ink/60">
                   {isLan() && via === 'staff' ? t.staffSent : t.sentTo} <span className="font-mono text-ink">+91 {formatPhone(digits)}</span>
-                  <button type="button" onClick={reset} className="-my-2 inline-flex min-h-11 items-center font-medium text-ruby underline-offset-4 hover:underline cursor-pointer sm:my-0 sm:min-h-0">
+                  <button type="button" onClick={reset} className="-my-2 inline-flex min-h-11 items-center whitespace-nowrap font-medium text-ruby underline-offset-4 hover:underline cursor-pointer sm:my-0 sm:min-h-0">
                     {t.change}
                   </button>
                 </p>
@@ -355,7 +364,7 @@ export default function Login() {
           {/* Demo hint */}
           <div className="glass-ruby-tint mt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-2xl px-4 py-3 sm:mt-8">
             <span className="inline-flex items-center gap-2 text-[13px] font-medium text-ruby-deep">
-              <Icon name="sparkle" size={15} className="text-ruby" />
+              <Icon name="sparkle" size={15} className="shrink-0 text-ruby" />
               {isLan() ? (via === 'whatsapp' ? t.waSent : t.lanDemo) : t.demo}
             </span>
             {step === 1 && !noOrder && !isLan() && (
@@ -365,7 +374,7 @@ export default function Login() {
                   setDigits(DEMO_CLIENT_PHONE)
                   setError('')
                 }}
-                className="inline-flex h-10 items-center rounded-full bg-white/80 px-3.5 text-[12px] font-semibold text-ruby transition hover:bg-white cursor-pointer sm:h-auto sm:px-3 sm:py-1"
+                className="inline-flex h-10 items-center whitespace-nowrap rounded-full bg-white/80 px-3.5 text-[12px] font-semibold text-ruby transition hover:bg-white cursor-pointer sm:h-auto sm:px-3 sm:py-1"
               >
                 {t.useDemo}
               </button>
@@ -379,7 +388,7 @@ export default function Login() {
             </span>
             <span className="text-ink/50">
               {t.staff}{' '}
-              <Link to="/admin/login" className="font-medium text-ink underline-offset-4 hover:text-ruby hover:underline">
+              <Link to="/admin/login" className="whitespace-nowrap font-medium text-ink underline-offset-4 hover:text-ruby hover:underline">
                 {t.staffLink}
               </Link>
             </span>
@@ -545,7 +554,7 @@ function Resend({ onResend }: { onResend: () => void }) {
             onResend()
             setLeft(30)
           }}
-          className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ruby underline-offset-4 hover:underline cursor-pointer sm:min-h-0"
+          className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap font-medium text-ruby underline-offset-4 hover:underline cursor-pointer sm:min-h-0"
         >
           <Icon name="refresh" size={14} />
           {t.resend}

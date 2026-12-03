@@ -8,7 +8,7 @@ import { mapsLink } from '../../components/MapEmbed'
 import { PinMap } from '../../components/PinMap'
 import { Reveal, Sweep, EASE } from '../../components/motion'
 import { KolamCorner, Ornament, TempleBorder } from '../../components/tamil'
-import { formatDate, formatINR, useLang, useT } from '../../lib/i18n'
+import { formatDate, formatINR, useLang, useT, siteCopy } from '../../lib/i18n'
 import { useTitle } from '../../lib/ui'
 import { useStore } from '../../lib/store'
 import { TRAVEL_FREE_KM, TRAVEL_PER_KM, VENUES, districtName, type VenueType } from '../../lib/data'
@@ -17,16 +17,16 @@ import { districtCentre, hasGooglePlaces, resolveSuggestion, reverseGeocode, rou
 import { StepGuard, StepHeader, StepNav, SubHeading, LEAD_DAYS, earliestEventISO, todayISO } from './shared'
 import { MUHURTHAM_LABEL, muhurthamDetail, muhurthamOn, nextMuhurthams } from '../../lib/muhurtham'
 
-const copy = {
+const copy = siteCopy({ scope: 'bookVenue', page: 'Booking', section: 'Step 3 · Date & venue', route: '/book/venue' }, {
   title: { en: 'Where, and when?', ta: 'எங்கே, எப்போது?' },
   lead: {
     en: 'Tell us about the venue and the date. Travel within 20 km of our studio is always free.',
-    ta: 'இடம் மற்றும் தேதியைச் சொல்லுங்கள். எங்கள் ஸ்டுடியோவிலிருந்து 20 கி.மீ-க்குள் பயணம் எப்போதும் இலவசம்.',
+    ta: 'இடமும் தேதியும் சொல்லுங்கள். ஸ்டுடியோவிலிருந்து 20 கி.மீ வரை பயணம் இலவசம்.',
   },
   venueType: { en: 'Venue type', ta: 'இட வகை' },
   venueTypeLabel: { en: 'Choose venue type', ta: 'இட வகையைத் தேர்ந்தெடுக்கவும்' },
-  homeCrowd: { en: 'Usually under 50 guests', ta: 'பொதுவாக 50-க்கும் குறைவான விருந்தினர்' },
-  mahalCrowd: { en: 'Usually 100+ guests', ta: 'பொதுவாக 100-க்கும் மேற்பட்ட விருந்தினர்' },
+  homeCrowd: { en: 'Usually under 50 guests', ta: 'பொதுவாக 50-க்குள் விருந்தினர்' },
+  mahalCrowd: { en: 'Usually 100+ guests', ta: 'பொதுவாக 100+ விருந்தினர்' },
   noSurcharge: { en: 'No venue surcharge', ta: 'இடக் கூடுதல் கட்டணம் இல்லை' },
   lightingKit: { en: 'stage lighting kit', ta: 'மேடை விளக்கு அமைப்பு' },
   address: { en: 'Venue address', ta: 'இட முகவரி' },
@@ -35,16 +35,16 @@ const copy = {
   mahalName: { en: 'Mahal / hall name', ta: 'மண்டபம் / அரங்கின் பெயர்' },
   homeNamePh: { en: 'House name', ta: 'இல்லத்தின் பெயர்' },
   mahalNamePh: { en: 'Mahal or hall name', ta: 'மண்டபத்தின் பெயர்' },
-  optional: { en: 'Optional', ta: 'விருப்பத்திற்கு' },
+  optional: { en: 'Optional', ta: 'விரும்பினால்' },
   fullAddress: { en: 'Full address', ta: 'முழு முகவரி' },
   addressPh: { en: 'Full address', ta: 'முழு முகவரி' },
-  distTitle: { en: 'Distance from our studio', ta: 'எங்கள் ஸ்டுடியோவிலிருந்து தூரம்' },
+  distTitle: { en: 'Distance from our studio', ta: 'ஸ்டுடியோவிலிருந்து தூரம்' },
   estimate: { en: 'Estimate', ta: 'தோராயம்' },
   enterAddress: { en: 'Enter the address to estimate distance.', ta: 'தூரத்தை மதிப்பிட முகவரியை உள்ளிடுங்கள்.' },
-  needPin: { en: 'Search for the venue or use your location to estimate distance.', ta: 'தூரத்தைக் கணக்கிட, இடத்தைத் தேடுங்கள் அல்லது உங்கள் இருப்பிடத்தைப் பயன்படுத்துங்கள்.' },
+  needPin: { en: 'Search for the venue or use your location to estimate distance.', ta: 'தூரம் கணக்கிட இடத்தைத் தேடுங்கள் அல்லது பின் போடுங்கள்.' },
   fromPin: { en: 'Measured to your pin.', ta: 'நீங்கள் குறித்த இடம் வரை கணக்கிட்டது.' },
-  fromCentre: { en: 'Measured to {d} town centre. Pin the venue for a closer figure.', ta: '{d} நகர மையம் வரை கணக்கிட்டது. இடத்தைக் குறித்தால் இன்னும் சரியாக வரும்.' },
-  within: { en: 'Within the free 20 km radius — no travel charge.', ta: 'இலவச 20 கி.மீ வரம்புக்குள் — பயணக் கட்டணம் இல்லை.' },
+  fromCentre: { en: 'Measured to {d} town centre. Pin the venue for a closer figure.', ta: '{d} நகர மையம் வரை. பின் போட்டால் துல்லியமாகும்.' },
+  within: { en: 'Within the free 20 km radius — no travel charge.', ta: '20 கி.மீ-க்குள் — பயணக் கட்டணம் இல்லை.' },
   beyond: { en: 'beyond the free radius', ta: 'இலவச வரம்புக்கு அப்பால்' },
   perKm: { en: `₹${TRAVEL_PER_KM}/km`, ta: `கி.மீ-க்கு ₹${TRAVEL_PER_KM}` },
   free: { en: 'Free', ta: 'இலவசம்' },
@@ -52,34 +52,34 @@ const copy = {
   km: { en: 'km', ta: 'கி.மீ' },
   distNote: {
     en: 'An estimate: the straight line from our Madurai studio, plus 30% for the roads. We confirm the actual route when we call you.',
-    ta: 'இது தோராயமான தூரம்: எங்கள் மதுரை ஸ்டுடியோவிலிருந்து நேர்கோட்டுத் தூரத்துடன், சாலைக்காக 30% கூட்டியுள்ளோம். அழைக்கும்போது சரியான வழியை உறுதிசெய்வோம்.',
+    ta: 'தோராயம்: மதுரையிலிருந்து நேர்கோட்டுத் தூரம் + 30% சாலைக்கு. அழைப்பில் உறுதிசெய்வோம்.',
   },
   search: { en: 'Search for the venue', ta: 'இடத்தைத் தேடுங்கள்' },
-  searchPh: { en: 'Search a mahal, street or area', ta: 'மண்டபம், தெரு அல்லது பகுதியைத் தேடுங்கள்' },
-  searchHint: { en: 'Pick a suggestion to pin it, or tap the map below to drop the pin yourself.', ta: 'ஒரு பரிந்துரையைத் தேர்ந்தால் குறிக்கப்படும்; அல்லது கீழே வரைபடத்தைத் தொட்டு நீங்களே பின் போடுங்கள்.' },
+  searchPh: { en: 'Search a mahal, street or area', ta: 'மண்டபம், தெரு, பகுதி' },
+  searchHint: { en: 'Pick a suggestion to pin it, or tap the map below to drop the pin yourself.', ta: 'பரிந்துரையைத் தேர்ந்தெடுங்கள், அல்லது வரைபடத்தைத் தொடுங்கள்.' },
   searching: { en: 'Searching…', ta: 'தேடுகிறது…' },
   found: { en: 'places found', ta: 'இடங்கள் கிடைத்தன' },
-  noResults: { en: 'No match yet. Drop a pin on the map instead, or type the full address below.', ta: 'பொருத்தம் இல்லை. வரைபடத்தில் பின் போடுங்கள், அல்லது கீழே முழு முகவரியை எழுதுங்கள்.' },
+  noResults: { en: 'No match yet. Drop a pin on the map instead, or type the full address below.', ta: 'பொருத்தம் இல்லை. வரைபடத்தில் பின் போடுங்கள் அல்லது முகவரியை எழுதுங்கள்.' },
   google: { en: 'Powered by Google', ta: 'Google வழங்குகிறது' },
   results: { en: 'Places found', ta: 'கிடைத்த இடங்கள்' },
   osm: { en: '© OpenStreetMap contributors', ta: '© OpenStreetMap பங்களிப்பாளர்கள்' },
-  myLocation: { en: 'Use my location', ta: 'என் இருப்பிடத்தைப் பயன்படுத்து' },
+  myLocation: { en: 'Use my location', ta: 'என் இருப்பிடம்' },
   locating: { en: 'Finding you…', ta: 'இருப்பிடம் தேடுகிறது…' },
   pinned: { en: 'Pinned on the map', ta: 'வரைபடத்தில் குறிக்கப்பட்டது' },
   unpin: { en: 'Remove pin', ta: 'குறியை நீக்கு' },
   pinnedAddress: { en: 'Pinned location', ta: 'குறித்த இடம்' },
-  noLocation: { en: 'We could not get your location. Type the address instead.', ta: 'உங்கள் இருப்பிடம் கிடைக்கவில்லை. முகவரியைத் தட்டச்சு செய்யுங்கள்.' },
+  noLocation: { en: 'We could not get your location. Type the address instead.', ta: 'இருப்பிடம் கிடைக்கவில்லை. முகவரியை எழுதுங்கள்.' },
   deniedLocation: {
     en: 'Location is turned off for this site. Allow it in your browser’s site settings (the icon beside the address bar), or just type the address.',
-    ta: 'இந்தத் தளத்திற்கு இருப்பிட அனுமதி இல்லை. உலாவியின் தள அமைப்புகளில் (முகவரிப் பட்டைக்கு அருகிலுள்ள குறி) அனுமதி தாருங்கள், அல்லது முகவரியைத் தட்டச்சு செய்யுங்கள்.',
+    ta: 'இருப்பிட அனுமதி இல்லை. உலாவி அமைப்பில் அனுமதி தாருங்கள், அல்லது முகவரியை எழுதுங்கள்.',
   },
   mapTitle: { en: 'Venue on the map', ta: 'வரைபடத்தில் இடம்' },
   openMaps: { en: 'Open in Google Maps', ta: 'Google Maps-ல் திற' },
   when: { en: 'Date & time', ta: 'தேதி & நேரம்' },
-  whenNote: { en: 'Not fixed yet? Mark it tentative and we will pencil it in.', ta: 'இன்னும் உறுதியாகவில்லையா? தற்காலிகம் எனக் குறியுங்கள்; நாங்கள் குறித்து வைக்கிறோம்.' },
+  whenNote: { en: 'Not fixed yet? Mark it tentative and we will pencil it in.', ta: 'உறுதியாகவில்லையா? “தற்காலிகம்” எனக் குறியுங்கள்.' },
   leadNote: {
     en: `We plan every shoot with the family, so bookings open ${LEAD_DAYS} days ahead. The earliest date is {d}. Sooner than that? Call or WhatsApp us.`,
-    ta: `ஒவ்வொரு படப்பிடிப்பையும் குடும்பத்துடன் சேர்ந்து திட்டமிடுகிறோம்; அதனால் ${LEAD_DAYS} நாட்களுக்கு முன்பே பதிவு செய்ய வேண்டும். முதல் தேதி {d}. அதற்கு முன் என்றால் அழைக்கவும் அல்லது WhatsApp செய்யவும்.`,
+    ta: `${LEAD_DAYS} நாள் முன்பே பதிவு தேவை; முதல் தேதி {d}. அதற்கு முன் வேண்டுமா? அழையுங்கள் அல்லது WhatsApp செய்யுங்கள்.`,
   },
   exact: { en: 'Exact date', ta: 'உறுதியான தேதி' },
   tentative: { en: 'Tentative', ta: 'தற்காலிகம்' },
@@ -89,22 +89,22 @@ const copy = {
   timeHint: { en: 'Muhurtham or first ritual', ta: 'முகூர்த்தம் அல்லது முதல் சடங்கு' },
   tentativeHint: {
     en: 'We will hold the month and confirm the exact date with you on our call.',
-    ta: 'அந்த மாதத்தை உங்களுக்காக ஒதுக்கி வைத்து, அழைப்பின்போது சரியான தேதியை உறுதிசெய்வோம்.',
+    ta: 'மாதத்தை ஒதுக்கி, அழைப்பில் தேதியை உறுதிசெய்வோம்.',
   },
   daysAway: { en: 'days away', ta: 'நாட்கள் உள்ளன' },
   muhurthamLegend: { en: 'Subha Muhurtham day', ta: 'சுப முகூர்த்த நாள்' },
   nextMuhurtham: { en: 'Next muhurtham', ta: 'அடுத்த முகூர்த்தம்' },
   muhurthamNote: {
     en: 'Gold days are Subha Muhurtham dates from the Tamil calendar for 2026–27. Please confirm the exact window with your family astrologer.',
-    ta: '2026–27 தமிழ் நாட்காட்டியின் சுப முகூர்த்த நாட்கள் தங்க நிறத்தில் உள்ளன. சரியான நேரத்தை உங்கள் குடும்ப ஜோதிடரிடம் உறுதிசெய்யுங்கள்.',
+    ta: 'தங்க நாட்கள் = சுப முகூர்த்தம் (2026–27). நேரத்தை ஜோதிடரிடம் உறுதிசெய்யுங்கள்.',
   },
   today: { en: 'Today', ta: 'இன்று' },
   next: { en: 'Continue to package', ta: 'தொகுப்புக்குத் தொடர்க' },
-  needAddress: { en: 'Add the venue address', ta: 'இட முகவரியைச் சேர்க்கவும்' },
+  needAddress: { en: 'Add the venue address', ta: 'முகவரியைச் சேர்க்கவும்' },
   needDate: { en: 'pick a date', ta: 'தேதியைத் தேர்ந்தெடுக்கவும்' },
   and: { en: ' and ', ta: ', ' },
   toContinue: { en: ' to continue', ta: ' — பின் தொடரலாம்' },
-}
+})
 
 export default function Venue() {
   return (
@@ -137,7 +137,7 @@ function VenueStep() {
 
       <Ornament className="my-10 md:my-14" />
 
-      <SubHeading index="ii." title={t.address} note={t.addressNote} />
+      <SubHeading index="ii." title={t.address} note={lang === 'ta' ? undefined : t.addressNote} />
       <Reveal className="space-y-4">
         <VenueSearch />
         <VenuePin />
@@ -416,15 +416,15 @@ function VenuePin() {
             type="button"
             onClick={locate}
             disabled={locating}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-ink/10 bg-white/80 px-4 text-[13.5px] font-medium text-ink transition hover:border-ruby/40 hover:text-ruby disabled:opacity-60 cursor-pointer"
+            className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-ink/10 bg-white/80 px-4 text-[13.5px] font-medium text-ink transition hover:border-ruby/40 hover:text-ruby disabled:opacity-60 cursor-pointer"
           >
-            <Icon name="mapPin" size={15} className="text-ruby" />
+            <Icon name="mapPin" size={15} className="shrink-0 text-ruby" />
             {locating ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-ruby/25 border-t-ruby" aria-hidden="true" /> : null}
             {locating ? t.locating : t.myLocation}
           </button>
         )}
         {venueCoords && (
-          <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ruby-soft px-3 text-[12.5px] font-medium text-ruby-deep">
+          <span className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-ruby-soft px-3 text-[12.5px] font-medium text-ruby-deep">
             <Icon name="check" size={13} strokeWidth={2.4} />
             {t.pinned}
             <button type="button" onClick={() => updateDraft({ venueCoords: undefined })} aria-label={t.unpin} className="relative -mr-1 ml-0.5 flex h-6 w-6 items-center justify-center rounded-full before:absolute before:-inset-2.5 before:content-[''] hover:bg-ruby/10 cursor-pointer">
@@ -433,7 +433,7 @@ function VenuePin() {
           </span>
         )}
         {query && (
-          <a href={mapsLink(query)} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1 px-2 text-[12.5px] font-medium text-ink/55 hover:text-ruby">
+          <a href={mapsLink(query)} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1 whitespace-nowrap px-2 text-[12.5px] font-medium text-ink/55 hover:text-ruby">
             {t.openMaps}
             <Icon name="external" size={12} />
           </a>
@@ -517,7 +517,7 @@ function VenueStage({ value, onChange }: { value: VenueType; onChange: (v: Venue
                   aria-checked={active}
                   tabIndex={active ? 0 : -1}
                   onClick={() => onChange(v.key)}
-                  className={`relative z-10 flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-3 text-[14px] font-medium transition-colors duration-300 cursor-pointer ${active ? 'text-ink' : 'text-white/75 hover:text-white'}`}
+                  className={`relative z-10 flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-3 text-[14px] font-medium transition-colors duration-300 cursor-pointer ${active ? 'text-ink' : 'text-white/75 hover:text-white'}`}
                 >
                   {active && (
                     <motion.span
@@ -526,7 +526,7 @@ function VenueStage({ value, onChange }: { value: VenueType; onChange: (v: Venue
                       transition={{ type: 'spring', stiffness: 400, damping: 36 }}
                     />
                   )}
-                  <Icon name={v.key === 'home' ? 'home' : 'building'} size={17} className={active ? 'text-ruby' : ''} />
+                  <Icon name={v.key === 'home' ? 'home' : 'building'} size={17} className={`shrink-0 ${active ? 'text-ruby' : ''}`} />
                   <span className="truncate">{v.name[lang]}</span>
                 </button>
               )
@@ -576,11 +576,11 @@ function DistanceMeter() {
     <div className="glass-ruby-tint relative h-full overflow-hidden rounded-[26px] p-5 sm:p-6">
       {has && <Sweep trigger={km} />}
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[13px] font-medium leading-snug text-ink/70">
+        <p className="min-w-0 text-[13px] font-medium leading-snug text-ink/70">
           {t.distTitle}
           {district && <span className="block text-ink/45">{districtName(district, lang)}</span>}
         </p>
-        <Badge tone="white">{t.estimate}</Badge>
+        <Badge tone="white" className="shrink-0">{t.estimate}</Badge>
       </div>
 
       <div className="mt-4 flex items-baseline gap-2">

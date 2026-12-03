@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Icon } from './Icon'
-import { Container, Eyebrow } from './ui'
+import { Button, Container, Eyebrow } from './ui'
 import { Reveal } from './motion'
-import { useLang, useT } from '../lib/i18n'
+import { useLang, useT, siteCopy } from '../lib/i18n'
 import { LEAD_DAYS, muhurthamDetail, muhurthamsInMonth, type Muhurtham } from '../lib/muhurtham'
 import { useStore } from '../lib/store'
 
@@ -14,18 +14,18 @@ import { useStore } from '../lib/store'
  * (the page is pre-rendered, and "today" must be the guest's, not the build's).
  */
 
-const copy = {
+const copy = siteCopy({ scope: 'muhurtham', page: 'Home', section: 'Muhurtham calendar', route: '/' }, {
   eyebrow: { en: 'Subha muhurtham', ta: 'சுப முகூர்த்தம்' },
   title: { en: 'Muhurtham days in {month}', ta: '{month} முகூர்த்த நாட்கள்' },
-  lead: { en: 'These dates fill first. A free e-invitation and e-album come with every booking.', ta: 'இந்த நாட்கள் முதலில் நிரம்பும். ஒவ்வொரு முன்பதிவிலும் இலவச மின் அழைப்பிதழும் மின் ஆல்பமும் உண்டு.' },
-  book: { en: 'Book your date', ta: 'உங்கள் நாளை முன்பதிவு செய்யுங்கள்' },
+  lead: { en: 'These dates fill first. A free e-invitation and e-album come with every booking.', ta: 'இந்த நாட்கள் முதலில் நிரம்பும். மின் அழைப்பிதழும் மின் ஆல்பமும் இலவசம்.' },
+  book: { en: 'Book your date', ta: 'முன்பதிவு' },
   past: { en: 'Gone', ta: 'முடிந்தது' },
-  soon: { en: 'Too close to book online · WhatsApp us', ta: 'இணையத்தில் பதிய நாள் குறைவு · WhatsApp செய்யுங்கள்' },
-  pick: { en: 'Book this day', ta: 'இந்த நாளைப் பதிவு செய்' },
-}
+  soon: { en: 'Too close to book online · WhatsApp us', ta: 'WhatsApp செய்யுங்கள்' },
+  pick: { en: 'Book this day', ta: 'பதிவு செய்' },
+})
 
 /** Today in India, as YYYY-MM-DD. */
-const todayIST = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10)
+export const todayIST = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10)
 
 /**
  * This month's muhurtham days, or next month's once none of this month's can
@@ -64,12 +64,10 @@ export function MuhurthamMonth() {
         <Reveal className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div className="max-w-xl">
             <Eyebrow>{t.eyebrow}</Eyebrow>
-            <h2 className="mt-3 font-display text-[clamp(1.6rem,3.4vw,2.6rem)] leading-[1.15] text-ink">{t.title.replace('{month}', monthName)}</h2>
+            <h2 className={`mt-3 font-display text-ink ${lang === 'ta' ? 'text-[clamp(1.4rem,2.8vw,2.1rem)]' : 'text-[clamp(1.6rem,3.4vw,2.6rem)] leading-[1.15]'}`}>{t.title.replace('{month}', monthName)}</h2>
             <p className="mt-3 text-[15px] leading-relaxed text-ink/65">{t.lead}</p>
           </div>
-          <Link to="/book" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ruby px-5 text-[14px] font-semibold text-white transition active:scale-[0.97]">
-            {t.book} <Icon name="arrowRight" size={15} />
-          </Link>
+          <Button to="/book" icon="arrowRight">{t.book}</Button>
         </Reveal>
         <Reveal delay={0.08}>
           <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { Icon } from '../../components/Icon'
@@ -7,7 +7,8 @@ import { EASE } from '../../components/motion'
 import { DISTRICTS, EVENTS, STATUS_ORDER, districtName, eventByKey, statusName, type OrderStatus, type Worker } from '../../lib/data'
 import { formatDate, formatINR, useLang, useT, type Lang } from '../../lib/i18n'
 import { toast, useTitle } from '../../lib/ui'
-import { balanceDue, normalizePhone, paidTotal, useStore, type Order } from '../../lib/store'
+import { balanceDue, creditDue, normalizePhone, paidTotal, useStore, type Order } from '../../lib/store'
+import { CrewAssignModal } from './CrewAssign'
 import { AC, AvatarStack, MiniSelect, PageHeader, SearchInput, StageMeter, StatusPill, daysUntil, initials, nextStatus, relTime } from './kit'
 
 const copy = {
@@ -35,10 +36,14 @@ const copy = {
   showing: { en: 'orders', ta: 'ஆர்டர்கள்' },
   advance: { en: 'Advance', ta: 'அடுத்த நிலை' },
   moved: { en: 'Moved to', ta: 'நிலை மாற்றம்:' },
-  dragHint: { en: 'Drag cards between columns, or use Advance.', ta: 'அட்டைகளை நெடுவரிசைகளுக்கு இழுக்கலாம், அல்லது “அடுத்த நிலை” அழுத்தவும்.' },
+  dragHint: { en: 'Drag a card to another stage — hold it near the edge to scroll. Tap the crew to assign.', ta: 'அட்டையை வேறு நிலைக்கு இழுக்கவும் — நகர்த்த ஓரத்தில் பிடித்திருக்கவும். குழுவை ஒதுக்க குழுவைத் தொடவும்.' },
   empty: { en: 'Drop here', ta: 'இங்கே விடவும்' },
   newOrder: { en: 'New booking', ta: 'புதிய பதிவு' },
   unassigned: { en: 'Unassigned', ta: 'ஒதுக்கப்படவில்லை' },
+  assignCrew: { en: 'Assign crew', ta: 'குழுவை ஒதுக்கு' },
+  editCrew: { en: 'Change crew', ta: 'குழுவை மாற்று' },
+  scrollLeft: { en: 'Earlier stages', ta: 'முந்தைய நிலைகள்' },
+  scrollRight: { en: 'Later stages', ta: 'அடுத்த நிலைகள்' },
 }
 
 type Sort = 'created' | 'date' | 'balance'
@@ -119,7 +124,7 @@ export default function Orders() {
               type="button"
               onClick={() => setParam('status', s, 'all')}
               aria-pressed={active}
-              className={`relative flex h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium transition-colors md:h-9 cursor-pointer ${active ? 'text-white' : 'text-ink/60 hover:text-ink'}`}
+              className={`relative flex h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium transition-colors md:pointer-fine:h-9 cursor-pointer ${active ? 'text-white' : 'text-ink/60 hover:text-ink'}`}
             >
               {active && <motion.span layoutId="orders-status-chip" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
               {!active && <span className="absolute inset-0 rounded-full border border-ink/[0.08] bg-white" />}
@@ -207,7 +212,7 @@ function OrderTable({ orders, workers }: { orders: Order[]; workers: Worker[] })
                       <p className="truncate text-[12px] text-ink/45"><span className="font-mono">{o.id}</span> · {relTime(o.createdAt, lang)}</p>
                     </div>
                     <div className="shrink-0 text-right lg:hidden">
-                      <p className={`whitespace-nowrap text-[14px] font-semibold tabular-nums ${due > 0 ? 'text-ink' : 'text-ink/40'}`}>{due > 0 ? formatINR(due) : AC.paid[lang]}</p>
+                      <p className={`whitespace-nowrap text-[14px] font-semibold tabular-nums ${creditDue(o) > 0 ? 'text-ruby' : due > 0 ? 'text-ink' : 'text-ink/40'}`}>{creditDue(o) > 0 ? `+${formatINR(creditDue(o))}` : due > 0 ? formatINR(due) : AC.paid[lang]}</p>
                       <p className="mt-0.5 whitespace-nowrap text-[11px] text-ink/40">{o.date ? formatDate(o.date, lang, { day: 'numeric', month: 'short' }) : AC.tbc[lang]}</p>
                     </div>
                   </div>
@@ -233,7 +238,7 @@ function OrderTable({ orders, workers }: { orders: Order[]; workers: Worker[] })
                   </div>
                   {/* Balance */}
                   <div className="hidden text-right lg:block">
-                    <p className={`text-[14px] font-semibold tabular-nums ${due > 0 ? 'text-ink' : 'text-ink/40'}`}>{due > 0 ? formatINR(due) : AC.paid[lang]}</p>
+                    <p className={`text-[14px] font-semibold tabular-nums ${creditDue(o) > 0 ? 'text-ruby' : due > 0 ? 'text-ink' : 'text-ink/40'}`}>{creditDue(o) > 0 ? `+${formatINR(creditDue(o))}` : due > 0 ? formatINR(due) : AC.paid[lang]}</p>
                     <p className="text-[11.5px] tabular-nums text-ink/40">{formatINR(paidTotal(o))} / {formatINR(o.quote.total)}</p>
                   </div>
                   <Icon name="chevronRight" size={16} className="hidden text-ink/25 transition group-hover:translate-x-0.5 group-hover:text-ruby lg:block" />
@@ -255,6 +260,38 @@ function Board({ orders, focus, workers }: { orders: Order[]; focus: OrderStatus
   const setStatus = useStore(s => s.setStatus)
   const [dragId, setDragId] = useState<string | null>(null)
   const [over, setOver] = useState<OrderStatus | null>(null)
+  const [assignId, setAssignId] = useState<string | null>(null)
+  const scroller = useRef<HTMLDivElement>(null)
+  const [edges, setEdges] = useState({ left: false, right: false })
+
+  const measure = useCallback(() => {
+    const el = scroller.current
+    if (!el) return
+    setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 })
+  }, [])
+  useEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [measure, orders.length])
+
+  // dragover fires every ~50ms while a card is held, so nudging scrollLeft here scrolls the board toward hidden stages.
+  const edgeScroll = (e: DragEvent) => {
+    const el = scroller.current
+    if (!el || !dragId) return
+    const r = el.getBoundingClientRect()
+    const left = Math.max(r.left, 0)
+    const right = Math.min(r.right, window.innerWidth)
+    const zone = 110
+    const dl = e.clientX - left
+    const dr = right - e.clientX
+    if (dl < zone) el.scrollLeft -= Math.ceil((zone - Math.max(dl, 0)) / 3.5)
+    else if (dr < zone) el.scrollLeft += Math.ceil((zone - Math.max(dr, 0)) / 3.5)
+  }
+  const page = (dir: 1 | -1) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.8, behavior: 'smooth' })
 
   const move = (id: string, to: OrderStatus) => {
     const o = orders.find(x => x.id === id)
@@ -265,9 +302,29 @@ function Board({ orders, focus, workers }: { orders: Order[]; focus: OrderStatus
 
   return (
     <div>
-      <p className="mb-3 hidden items-center gap-2 text-[12.5px] text-ink/45 md:flex"><Icon name="info" size={14} />{t.dragHint}</p>
+      <div className="mb-3 hidden items-center justify-between gap-4 md:flex">
+        <p className="flex min-w-0 items-center gap-2 text-[12.5px] text-ink/45 pointer-coarse:invisible"><Icon name="info" size={14} className="shrink-0" /><span className="truncate">{t.dragHint}</span></p>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {([['left', -1, 'chevronLeft', t.scrollLeft], ['right', 1, 'chevronRight', t.scrollRight]] as const).map(([side, dir, icon, label]) => (
+            <button
+              key={side}
+              type="button"
+              aria-label={label}
+              title={label}
+              disabled={!edges[side]}
+              onClick={() => page(dir)}
+              onDragEnter={() => page(dir)}
+              onDragOver={e => e.preventDefault()}
+              className="flex h-10 w-10 pointer-fine:h-8 pointer-fine:w-8 items-center justify-center rounded-full border hairline bg-white text-ink/70 transition hover:border-ruby/40 hover:text-ruby active:scale-95 disabled:pointer-events-none disabled:opacity-35 cursor-pointer"
+            >
+              <Icon name={icon} size={15} />
+            </button>
+          ))}
+        </div>
+      </div>
       <LayoutGroup>
-        <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-6 md:-mx-8 md:scroll-px-8 md:px-8" data-lenis-prevent>
+        <div className="relative" onDragOver={edgeScroll}>
+        <div ref={scroller} onScroll={measure} className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-6 md:mx-0 md:snap-none md:px-0" data-lenis-prevent>
           {STATUS_ORDER.map(s => {
             const col = orders.filter(o => o.status === s).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))
             const dim = focus !== 'all' && focus !== s
@@ -283,62 +340,75 @@ function Board({ orders, focus, workers }: { orders: Order[]; focus: OrderStatus
                   setOver(null)
                   setDragId(null)
                 }}
-                className={`flex w-[82vw] max-w-[320px] shrink-0 snap-start flex-col rounded-[24px] p-2 sm:w-[278px] sm:max-w-none transition-all duration-300 ${over === s ? 'bg-ruby-soft ring-2 ring-ruby/30' : 'bg-fg/[0.035]'} ${dim ? 'opacity-45' : ''}`}
+                className={`flex w-[78vw] max-w-[300px] shrink-0 snap-start flex-col rounded-[20px] p-1.5 sm:w-[218px] sm:max-w-none transition-all duration-300 ${over === s ? 'bg-ruby-soft ring-2 ring-ruby/30' : 'bg-fg/[0.035]'} ${dim ? 'opacity-45' : ''}`}
               >
-                <header className="flex items-center gap-2 px-2.5 pb-2.5 pt-2">
+                <header className="flex items-center gap-2 px-2 pb-2 pt-1.5">
                   <span className={`h-2 w-2 rounded-full ${s === 'ENQUIRY' ? 'bg-ruby-bright' : s === 'DELIVERED' || s === 'BILLED' ? 'bg-ink' : 'bg-ruby'}`} />
-                  <h3 className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink">{statusName(s, undefined, lang)}</h3>
+                  <h3 className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink" title={statusName(s, undefined, lang)}>{statusName(s, undefined, lang)}</h3>
                   <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold tabular-nums text-ink/55">{col.length}</span>
                 </header>
-                <div className="flex min-h-[120px] flex-1 flex-col gap-2">
+                <div className="flex min-h-[96px] flex-1 flex-col gap-1.5">
                   {col.map(o => (
-                    <BoardCard key={o.id} o={o} workers={workers} dragging={dragId === o.id} onDragStart={() => setDragId(o.id)} onDragEnd={() => { setDragId(null); setOver(null) }} onAdvance={() => { const n = nextStatus(o.status); if (n) move(o.id, n) }} />
+                    <BoardCard key={o.id} o={o} workers={workers} dragging={dragId === o.id} onDragStart={() => setDragId(o.id)} onDragEnd={() => { setDragId(null); setOver(null) }} onAssign={() => setAssignId(o.id)} onAdvance={() => { const n = nextStatus(o.status); if (n) move(o.id, n) }} />
                   ))}
                   {col.length === 0 && (
-                    <div className={`flex flex-1 items-center justify-center rounded-2xl border border-dashed text-[12px] transition ${over === s ? 'border-ruby/50 text-ruby' : 'border-ink/10 text-ink/30'}`}>{t.empty}</div>
+                    <div className={`flex flex-1 items-center justify-center rounded-[14px] border border-dashed text-[12px] transition ${over === s ? 'border-ruby/50 text-ruby' : 'border-ink/10 text-ink/30'}`}>{t.empty}</div>
                   )}
                 </div>
               </section>
             )
           })}
         </div>
+        </div>
       </LayoutGroup>
+      <CrewAssignModal order={orders.find(o => o.id === assignId) ?? null} onClose={() => setAssignId(null)} />
     </div>
   )
 }
 
-function BoardCard({ o, workers, dragging, onDragStart, onDragEnd, onAdvance }: { o: Order; workers: Worker[]; dragging: boolean; onDragStart: () => void; onDragEnd: () => void; onAdvance: () => void }) {
+function BoardCard({ o, workers, dragging, onDragStart, onDragEnd, onAssign, onAdvance }: { o: Order; workers: Worker[]; dragging: boolean; onDragStart: () => void; onDragEnd: () => void; onAssign: () => void; onAdvance: () => void }) {
   const t = useT(copy)
   const lang = useLang()
   const due = balanceDue(o)
   const next = nextStatus(o.status)
   const d = daysUntil(o.date)
+  const crew = crewNames(o, workers, lang)
   return (
     <motion.div layout layoutId={`card-${o.id}`} transition={{ type: 'spring', stiffness: 380, damping: 34 }}>
       <div
         draggable
         onDragStart={e => { e.dataTransfer.setData('text/plain', o.id); e.dataTransfer.effectAllowed = 'move'; onDragStart() }}
         onDragEnd={onDragEnd}
-        className={`group rounded-[18px] border hairline bg-white p-3.5 shadow-[0_1px_2px_rgba(10,10,11,0.05)] transition hover:shadow-soft cursor-grab active:cursor-grabbing ${dragging ? 'rotate-[1.5deg] opacity-50' : ''}`}
+        className={`group rounded-[14px] border hairline bg-white p-2.5 shadow-[0_1px_2px_rgba(10,10,11,0.05)] transition hover:shadow-soft cursor-grab active:cursor-grabbing ${dragging ? 'rotate-[1.5deg] opacity-50' : ''}`}
       >
         <Link to={`/admin/orders/${o.id}`} className="block" draggable={false}>
           <div className="flex items-start justify-between gap-2">
-            <p className="min-w-0 truncate text-[14px] font-semibold text-ink group-hover:text-ruby">{o.client.name}</p>
-            <span className="shrink-0 font-mono text-[10.5px] text-ink/35">{o.id.slice(-4)}</span>
+            <p className="min-w-0 truncate text-[13px] font-semibold leading-snug text-ink group-hover:text-ruby">{o.client.name}</p>
+            <span className="shrink-0 pt-px font-mono text-[10px] text-ink/35">{o.id.slice(-4)}</span>
           </div>
-          <p className="mt-0.5 truncate text-[12px] text-ink/50">{eventByKey(o.eventType)?.name[lang]} · {districtName(o.district, lang)}</p>
-          <div className="mt-3 flex items-center gap-2 text-[11.5px]">
-            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${d !== null && d >= 0 && d <= 7 ? 'bg-ruby-soft text-ruby-deep' : 'bg-fg/[0.04] text-ink/55'}`}>
+          <p className="truncate text-[11.5px] text-ink/50">{eventByKey(o.eventType)?.name[lang]} · {districtName(o.district, lang)}</p>
+          <div className="mt-1.5 flex items-center gap-2 text-[11px]">
+            <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-px font-medium ${d !== null && d >= 0 && d <= 7 ? 'bg-ruby-soft text-ruby-deep' : 'bg-fg/[0.04] text-ink/55'}`}>
               <Icon name="calendar" size={11} />
               {o.date ? formatDate(o.date, lang, { day: 'numeric', month: 'short' }) : AC.tbc[lang]}
             </span>
-            <span className={`ml-auto font-semibold tabular-nums ${due > 0 ? 'text-ink' : 'text-ink/35'}`}>{due > 0 ? formatINR(due) : AC.paid[lang]}</span>
+            <span className={`ml-auto font-semibold tabular-nums ${creditDue(o) > 0 ? 'text-ruby' : due > 0 ? 'text-ink' : 'text-ink/35'}`}>{creditDue(o) > 0 ? `+${formatINR(creditDue(o))}` : due > 0 ? formatINR(due) : AC.paid[lang]}</span>
           </div>
         </Link>
-        <div className="mt-3 flex items-center justify-between gap-2 border-t hairline pt-2.5">
-          <AvatarStack names={crewNames(o, workers, lang)} size={24} empty={<span className="text-[11px] text-ruby/80">{t.unassigned}</span>} />
+        <div className="mt-2 flex items-center justify-between gap-2 border-t hairline pt-2">
+          {crew.length === 0 ? (
+            <button type="button" onClick={onAssign} className="inline-flex h-9 min-w-0 items-center gap-1 rounded-full border border-dashed border-ruby/40 px-2 text-[11px] font-semibold text-ruby transition hover:border-ruby hover:bg-ruby-soft active:scale-95 md:pointer-fine:h-7 cursor-pointer">
+              <Icon name="plus" size={12} className="shrink-0" />
+              <span className="truncate">{t.assignCrew}</span>
+            </button>
+          ) : (
+            <button type="button" onClick={onAssign} aria-label={`${t.editCrew} · ${crew.join(', ')}`} title={crew.join(', ')} className="-m-1 inline-flex min-h-9 items-center gap-1 rounded-full p-1 pr-1.5 text-ink/40 transition hover:bg-fg/[0.05] hover:text-ruby active:scale-95 md:pointer-fine:min-h-0 cursor-pointer">
+              <AvatarStack names={crew} size={22} />
+              <Icon name="plus" size={12} />
+            </button>
+          )}
           {next && (
-            <button type="button" onClick={onAdvance} className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-ink px-3.5 text-[12px] font-semibold text-white md:h-7 md:px-2.5 md:text-[11.5px] transition hover:bg-ruby active:scale-95 cursor-pointer" title={statusName(next, o.eventType, lang)}>
+            <button type="button" onClick={onAdvance} className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-ink px-3 text-[12px] font-semibold text-white md:pointer-fine:h-7 md:px-2.5 md:text-[11px] transition hover:bg-ruby active:scale-95 cursor-pointer" title={statusName(next, o.eventType, lang)}>
               {t.advance}
               <Icon name="arrowRight" size={12} />
             </button>

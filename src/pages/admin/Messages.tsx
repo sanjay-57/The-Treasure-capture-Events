@@ -279,7 +279,7 @@ function Thread({ c, wa, onBack }: { c: Convo; wa: WaLink; onBack: () => void })
   return (
     <>
       <header className="flex items-center gap-2.5 border-b hairline px-2 py-2.5 md:gap-3 md:px-5 md:py-3">
-        <button type="button" onClick={onBack} aria-label={t.back} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/60 transition hover:bg-fg/[0.05] md:h-9 md:w-9 lg:hidden cursor-pointer"><Icon name="arrowLeft" size={18} /></button>
+        <button type="button" onClick={onBack} aria-label={t.back} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/60 transition hover:bg-fg/[0.05] md:pointer-fine:h-9 md:pointer-fine:w-9 lg:hidden cursor-pointer"><Icon name="arrowLeft" size={18} /></button>
         <Avatar name={c.name} size={40} tone={c.audience === 'client' ? 'ink' : 'soft'} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold text-ink">{c.name}</p>
@@ -292,7 +292,7 @@ function Thread({ c, wa, onBack }: { c: Convo; wa: WaLink; onBack: () => void })
             <Link key={id} to={`/admin/orders/${id}`} className="rounded-full border border-ink/10 px-2.5 py-1 font-mono text-[11px] text-ink/60 transition hover:border-ruby/40 hover:text-ruby">{id}</Link>
           ))}
         </div>
-        <a href={telHref(c.phone)} aria-label={t.call} title={t.call} className="flex h-10 w-10 shrink-0 items-center md:h-9 md:w-9 justify-center rounded-full text-ink/55 transition hover:bg-fg/[0.05] hover:text-ink"><Icon name="phone" size={16} /></a>
+        <a href={telHref(c.phone)} aria-label={t.call} title={t.call} className="flex h-10 w-10 shrink-0 items-center md:pointer-fine:h-9 md:pointer-fine:w-9 justify-center rounded-full text-ink/55 transition hover:bg-fg/[0.05] hover:text-ink"><Icon name="phone" size={16} /></a>
       </header>
 
       <div ref={scroller} className="relative flex-1 overscroll-contain overflow-y-auto bg-mist px-3 py-5 md:px-8" data-lenis-prevent>
@@ -341,7 +341,7 @@ function Thread({ c, wa, onBack }: { c: Convo; wa: WaLink; onBack: () => void })
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit() } }}
             rows={Math.min(5, Math.max(1, text.split('\n').length + Math.floor(text.length / 70)))}
             placeholder={t.placeholder}
-            className="max-h-40 min-h-[44px] min-w-0 flex-1 resize-none rounded-[22px] border border-ink/10 bg-mist/60 px-4 py-2.5 text-[16px] md:text-[14px] leading-relaxed text-ink outline-none transition placeholder:text-ink/35 focus:border-ruby focus:bg-white focus:ring-4 focus:ring-ruby/10"
+            className="max-h-40 min-h-[44px] min-w-0 flex-1 resize-none rounded-[22px] border border-ink/10 bg-mist/60 px-4 py-2.5 text-[16px] md:pointer-fine:text-[14px] leading-relaxed text-ink outline-none transition placeholder:text-ink/35 focus:border-ruby focus:bg-white focus:ring-4 focus:ring-ruby/10"
           />
           <button type="button" onClick={submit} disabled={!text.trim() || sending} aria-label={t.send} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ruby text-white shadow-ruby transition hover:bg-ruby-bright active:scale-95 disabled:bg-fg/15 disabled:shadow-none cursor-pointer disabled:cursor-default">
             <Icon name="send" size={18} />

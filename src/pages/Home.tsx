@@ -4,67 +4,67 @@ import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTrans
 import { Icon } from '../components/Icon'
 import { Button, Container, Eyebrow, Img, LangImg, ListenButton, SectionHeading, CrossfadeImg } from '../components/ui'
 import { Counter, EASE, ImageReveal, Marquee, Reveal, RevealText, ScrollText, Stagger, StaggerItem, SweepInView, Tilt } from '../components/motion'
-import { GopuramSkyline, Kolam, Ornament, TamilOnly, Thoranam, Vilakku } from '../components/tamil'
+import { Kolam, Ornament, TamilOnly, Thoranam, VaasalKolam, Vilakku } from '../components/tamil'
 import { StoryCard, useGalleryItems } from '../components/gallery'
 import { MuhurthamMonth } from '../components/MuhurthamMonth'
 import { DISTRICTS, EVENTS, districtName, type DistrictKey, type EventKey } from '../lib/data'
 import { GALLERY, storiesForLang } from '../lib/gallery'
 import { IMG, photoUrl, type ImgKey, DISTRICT_GALLERY } from '../lib/images'
-import { formatINR, useLang, useT, type Bi } from '../lib/i18n'
+import { formatINR, useLang, useT, type Bi, siteCopy } from '../lib/i18n'
 import { startingPrice } from '../lib/pricing'
 import { useStore } from '../lib/store'
 import { useDarkHero, useTitle, useSeo } from '../lib/ui'
 
-const copy = {
+const copy = siteCopy({ scope: 'home', page: 'Home', section: 'Hero & sections', route: '/' }, {
   eyebrow: { en: 'Madurai · Est. 2018 · Eight districts', ta: 'மதுரை · 2018 முதல் · எட்டு மாவட்டங்கள்' },
   heroA: { en: 'Moments,', ta: 'காலத்தால்' },
   heroB: { en: 'treasured', ta: 'அழியாத' },
   heroC: { en: 'forever.', ta: 'நினைவுகள்.' },
-  heroLead: { en: 'Wedding, ceremony and portrait photography across Tamil Nadu — documented quietly, edited with care, bound into albums built to outlive us.', ta: 'தமிழ்நாடு முழுவதும் திருமணம், சடங்கு, உருவப்படக் கலை — அமைதியாகப் படம்பிடித்து, அக்கறையுடன் மெருகேற்றி, தலைமுறைகள் தாண்டும் ஆல்பங்களாக.' },
-  quote: { en: 'Begin your story with us', ta: 'உங்கள் கதையை எங்களுடன் தொடங்குங்கள்' },
-  explore: { en: 'Explore the gallery', ta: 'காட்சியகத்தைப் பார்க்க' },
+  heroLead: { en: 'Wedding, ceremony and portrait photography across Tamil Nadu — documented quietly, edited with care, bound into albums built to outlive us.', ta: 'தமிழ்நாடு முழுவதும் திருமணம், விழாப் படங்கள். அமைதியாகப் படம்பிடித்து, தலைமுறை தாண்டும் ஆல்பங்களாகத் தருகிறோம்.' },
+  quote: { en: 'Begin your story with us', ta: 'கதையைத் தொடங்குவோம்' },
+  explore: { en: 'Explore the gallery', ta: 'காட்சியகம்' },
   nowShowing: { en: 'Now showing', ta: 'இப்போது' },
   manifestoEyebrow: { en: 'The studio', ta: 'எங்கள் ஸ்டுடியோ' },
   manifesto: {
     en: 'We are photographers, filmmakers and album makers from Madurai. For eight years we have followed Tamil families through their most sacred days — quietly, respectfully, and with an eye for the moments nobody posed for.',
-    ta: 'நாங்கள் மதுரையைச் சேர்ந்த புகைப்படக் கலைஞர்கள், திரைக் கலைஞர்கள், ஆல்பம் வடிவமைப்பாளர்கள். எட்டு ஆண்டுகளாக தமிழ்க் குடும்பங்களின் புனித நாட்களில் உடனிருந்து — அமைதியாக, மரியாதையுடன், யாரும் போஸ் கொடுக்காத தருணங்களைத் தேடிப் படம்பிடிக்கிறோம்.',
+    ta: 'நாங்கள் மதுரையின் புகைப்பட, வீடியோ, ஆல்பக் கலைஞர்கள். எட்டு ஆண்டுகளாக தமிழ்க் குடும்பங்களின் புனித நாட்களில் அமைதியாக உடனிருந்து, யாரும் போஸ் கொடுக்காத தருணங்களைப் படம்பிடிக்கிறோம்.',
   },
   listen: { en: 'Vanakkam, and welcome to The Treasure Capture Events. Tell us where your families will gather and let us begin your story together — or take a quiet walk through our gallery.', ta: 'வணக்கம், The Treasure Capture Events-க்கு அன்புடன் வரவேற்கிறோம். உங்கள் குடும்பங்கள் கூடும் ஊரைச் சொல்லுங்கள், உங்கள் கதையை இணைந்து தொடங்குவோம் — அல்லது எங்கள் காட்சியகத்தில் சற்று உலாவுங்கள்.' },
-  districtEyebrow: { en: 'Where it begins', ta: 'இங்கே தொடங்குகிறது' },
+  districtEyebrow: { en: 'Where it begins', ta: 'தொடக்கம்' },
   districtTitle: { en: 'Where will your families gather?', ta: 'உங்கள் குடும்பங்கள் எங்கே கூடுகின்றன?' },
-  districtLead: { en: 'Choose your hometown — we come to you, and plan our crew and every ritual around your auspicious day.', ta: 'உங்கள் ஊரைத் தேர்ந்தெடுங்கள் — நாங்கள் உங்களிடம் வருவோம்; உங்கள் சுபதினத்தைச் சுற்றியே குழுவையும் ஒவ்வொரு சடங்கையும் திட்டமிடுவோம்.' },
+  districtLead: { en: 'Choose your hometown — we come to you, and plan our crew and every ritual around your auspicious day.', ta: 'உங்கள் ஊரைத் தேர்ந்தெடுங்கள் — நாங்கள் அங்கே வருவோம்.' },
   storiesEyebrow: { en: 'Stories', ta: 'கதைகள்' },
   storiesTitle: { en: 'Recent stories', ta: 'சமீபத்திய கதைகள்' },
   storiesAll: { en: 'All stories', ta: 'அனைத்துக் கதைகள்' },
-  eventsEyebrow: { en: 'What we photograph', ta: 'நாங்கள் படம்பிடிப்பவை' },
+  eventsEyebrow: { en: 'What we photograph', ta: 'எங்கள் சேவைகள்' },
   eventsTitle: { en: 'Every ceremony,\nevery family.', ta: 'ஒவ்வொரு சடங்கும்,\nஒவ்வொரு குடும்பமும்.' },
   from: { en: 'from', ta: 'முதல்' },
-  contactUs: { en: 'Contact us', ta: 'தொடர்பு கொள்ள' },
+  contactUs: { en: 'Contact us', ta: 'அழையுங்கள்' },
   stat1: { en: 'Events captured', ta: 'படம்பிடித்த நிகழ்வுகள்' },
-  stat2: { en: 'Districts served', ta: 'சேவை மாவட்டங்கள்' },
+  stat2: { en: 'Districts served', ta: 'மாவட்டங்கள்' },
   stat3: { en: 'Albums delivered', ta: 'வழங்கிய ஆல்பங்கள்' },
-  stat4: { en: 'Average Google rating', ta: 'சராசரி கூகிள் மதிப்பீடு' },
-  processEyebrow: { en: 'How it works', ta: 'எப்படி செயல்படுகிறது' },
-  processTitle: { en: 'From the first hello to an album your grandchildren will hold.', ta: 'முதல் வணக்கம் முதல் உங்கள் பேரக்குழந்தைகள் புரட்டும் ஆல்பம் வரை.' },
+  stat4: { en: 'Average Google rating', ta: 'கூகிள் மதிப்பீடு' },
+  processEyebrow: { en: 'How it works', ta: 'செயல்முறை' },
+  processTitle: { en: 'From the first hello to an album your grandchildren will hold.', ta: 'முதல் வணக்கம் முதல் ஆல்பம் வரை.' },
   galleryEyebrow: { en: 'From the gallery', ta: 'காட்சியகத்திலிருந்து' },
   galleryTitle: { en: 'Seen through our lens', ta: 'எங்கள் லென்ஸ் வழியே' },
-  galleryCta: { en: 'Enter the gallery', ta: 'காட்சியகம் செல்ல' },
+  galleryCta: { en: 'Enter the gallery', ta: 'காட்சியகம்' },
   loveEyebrow: { en: 'Kind words', ta: 'அன்பான வார்த்தைகள்' },
   traditionEyebrow: { en: 'Rooted in tradition', ta: 'மரபில் வேரூன்றி' },
-  traditionTitle: { en: 'We know the rituals before they begin.', ta: 'சடங்குகள் தொடங்கும் முன்பே அவற்றை அறிவோம்.' },
+  traditionTitle: { en: 'We know the rituals before they begin.', ta: 'சடங்குகள் எங்களுக்குத் தெரியும்.' },
   traditionBody: {
     en: 'Maalai maatral, kanyadaanam, the tying of the thaali, the first kolam of a Manjal Neerattu morning — our crew is from here. We stand where the priest expects us to, and never where the family needs to be.',
-    ta: 'மாலை மாற்றல், கன்னிகாதானம், தாலி கட்டுதல், மஞ்சள் நீராட்டு காலையின் முதல் கோலம் — எங்கள் குழு இந்த மண்ணைச் சேர்ந்தது. அர்ச்சகர் எதிர்பார்க்கும் இடத்தில் நிற்போம்; குடும்பத்திற்குத் தேவையான இடத்தை ஒருபோதும் மறைக்கமாட்டோம்.',
+    ta: 'எங்கள் குழு இந்த மண்ணைச் சேர்ந்தது. அர்ச்சகர் எதிர்பார்க்கும் இடத்தில் நிற்போம்; குடும்பத்தை ஒருபோதும் மறைக்கமாட்டோம்.',
   },
   traditionCta: { en: 'Our services', ta: 'எங்கள் சேவைகள்' },
-}
+})
 
 const PROCESS = [
-  { icon: 'calendar', en: ['Your auspicious day', 'Share your muhurtham date and hometown — we will hold it dear.'], ta: ['உங்கள் சுபதினம்', 'முகூர்த்த தேதியும் ஊரும் சொல்லுங்கள் — அதை அன்புடன் ஒதுக்கி வைப்போம்.'] },
-  { icon: 'users', en: ['Meet as family', 'We sit with you to plan the rituals, the timings and every cherished moment.'], ta: ['குடும்பமாகச் சந்திப்போம்', 'சடங்குகள், நேரம், ஒவ்வொரு இனிய தருணத்தையும் உங்களுடன் அமர்ந்து திட்டமிடுவோம்.'] },
-  { icon: 'camera', en: ['The day', 'Our crew arrives early and stays until the last guest.'], ta: ['விழா நாள்', 'எங்கள் குழு முன்னதாக வந்து கடைசி விருந்தினர் வரை இருக்கும்.'] },
-  { icon: 'heart', en: ['Pick favourites', 'Choose album photos in your private online gallery.'], ta: ['பிடித்தவை தேர்வு', 'உங்கள் தனிப்பட்ட கேலரியில் ஆல்பப் படங்களைத் தேர்ந்தெடுங்கள்.'] },
-  { icon: 'book', en: ['Your album', 'Design the cover, paper and type — delivered to your door.'], ta: ['உங்கள் ஆல்பம்', 'அட்டை, தாள், எழுத்துருவை வடிவமைத்து — வீட்டுக்கே வழங்கல்.'] },
+  { icon: 'calendar', en: ['Your auspicious day', 'Share your muhurtham date and hometown — we will hold it dear.'], ta: ['உங்கள் சுபதினம்', 'முகூர்த்த தேதியும் ஊரும் சொல்லுங்கள்.'] },
+  { icon: 'users', en: ['Meet as family', 'We sit with you to plan the rituals, the timings and every cherished moment.'], ta: ['சந்திப்பு', 'சடங்கு, நேரம் எல்லாம் சேர்ந்து திட்டமிடுவோம்.'] },
+  { icon: 'camera', en: ['The day', 'Our crew arrives early and stays until the last guest.'], ta: ['விழா நாள்', 'முன்னதாக வந்து கடைசி வரை இருப்போம்.'] },
+  { icon: 'heart', en: ['Pick favourites', 'Choose album photos in your private online gallery.'], ta: ['படத் தேர்வு', 'ஆன்லைன் கேலரியில் ஆல்பப் படங்களைத் தேர்ந்தெடுங்கள்.'] },
+  { icon: 'book', en: ['Your album', 'Design the cover, paper and type — delivered to your door.'], ta: ['உங்கள் ஆல்பம்', 'வடிவமைத்து வீட்டுக்கே அனுப்புவோம்.'] },
 ] as const
 
 // The home page only shows frames without faces: hands, rituals, decor, lamps and places.
@@ -147,7 +147,7 @@ function Hero() {
   const caption = GALLERY.find(g => g.img === current)
 
   return (
-    <section ref={ref} className="relative min-h-[100svh] overflow-hidden bg-ink text-white md:h-[100svh] md:min-h-[680px]">
+    <section ref={ref} id="hero" className="relative min-h-[100svh] overflow-hidden bg-ink text-white md:h-[100svh] md:min-h-[680px]">
       <motion.div style={{ scale: imgScale }} className="absolute inset-0">
         <AnimatePresence initial={false}>
           <motion.div key={current + lang} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.6, ease: 'easeInOut' }}>
@@ -163,8 +163,8 @@ function Hero() {
 
       <motion.div
         style={{ y: contentY, opacity: contentOpacity }}
-        // In Tamil the temple skyline (height = max(110px, 14.4vw)) sits at the bottom, so content rests above it.
-        className={`relative z-10 flex min-h-[100svh] items-end md:h-full md:min-h-0 ${lang === 'ta' ? 'pb-[calc(max(110px,14.4vw)+3.25rem)] md:pb-[calc(max(110px,14.4vw)+2rem)]' : 'pb-20 sm:pb-28 md:items-center md:pb-0'}`}
+        // In Tamil the threshold kolam (about 3.74 dot spacings tall) runs along the bottom, so content rests above it.
+        className={`relative z-10 flex min-h-[100svh] items-end md:h-full md:min-h-0 ${lang === 'ta' ? 'pb-[calc(clamp(20px,2.2vw,30px)*3.74+3.5rem)] md:pb-[calc(clamp(20px,2.2vw,30px)*3.74+2rem)]' : 'pb-20 sm:pb-28 md:items-center md:pb-0'}`}
       >
         <Container wide>
           <div className={`max-w-4xl md:pt-24 ${lang === 'ta' ? 'pt-40' : 'pt-28'}`}>
@@ -199,15 +199,15 @@ function Hero() {
               {t.heroLead}
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.15, duration: 1, ease: EASE }} className="mt-8 grid gap-3 sm:flex sm:flex-wrap md:mt-9">
-              <Button magnetic to="/book" size="lg" icon="arrowRight" className="w-full sm:w-auto">{t.quote}</Button>
-              <Button magnetic to="/gallery" size="lg" variant="glass-ruby-clear" className="w-full sm:w-auto">{t.explore}</Button>
+              <Button to="/book" size="lg" icon="arrowRight" className="w-full sm:w-auto">{t.quote}</Button>
+              <Button to="/gallery" size="lg" variant="glass-ruby-clear" className="w-full sm:w-auto">{t.explore}</Button>
             </motion.div>
           </div>
         </Container>
       </motion.div>
 
       {slides.length > 1 && (
-        <div className={`absolute inset-x-5 z-10 flex gap-1.5 md:hidden ${lang === 'ta' ? 'bottom-[calc(max(110px,14.4vw)+0.25rem)]' : 'bottom-5'}`}>
+        <div className={`absolute inset-x-5 z-10 flex gap-1.5 md:hidden ${lang === 'ta' ? 'bottom-[calc(clamp(20px,2.2vw,30px)*3.74+0.5rem)]' : 'bottom-5'}`}>
           {slides.map((s, n) => (
             <button key={s + n} type="button" onClick={() => setI(n)} aria-label={`Slide ${n + 1}`} className="flex h-6 flex-1 items-center cursor-pointer">
               <span className="block h-[2px] w-full overflow-hidden rounded-full bg-white/25">
@@ -220,7 +220,7 @@ function Hero() {
       )}
 
       {/* Slide caption with story-style progress */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.5, duration: 0.9, ease: EASE }} className={`absolute right-4 z-10 hidden w-72 md:right-8 md:block ${lang === 'ta' ? 'bottom-[calc(max(110px,14.4vw)+1.5rem)]' : 'bottom-6'}`}>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.5, duration: 0.9, ease: EASE }} className={`absolute right-4 z-10 hidden w-72 md:right-8 md:block ${lang === 'ta' ? 'bottom-[calc(clamp(20px,2.2vw,30px)*3.74+1.25rem)]' : 'bottom-6'}`}>
         <div className="glass-ruby-dark rounded-2xl p-4">
           <div className="mb-3 flex gap-1.5">
             {slides.map((s, n) => (
@@ -233,14 +233,14 @@ function Hero() {
           <AnimatePresence mode="wait">
             <motion.div key={current} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
               <p className="text-[11px] uppercase tracking-[0.2em] text-white/45">{t.nowShowing}</p>
-              <p className="mt-1 truncate font-display text-lg">{caption ? caption.title[lang] : '—'}</p>
+              <p className={`mt-1 font-display ${lang === 'ta' ? 'line-clamp-2 text-base' : 'truncate text-lg'}`}>{caption ? caption.title[lang] : '—'}</p>
               {caption && <p className="text-[12px] text-white/55">{districtName(caption.district, lang)}</p>}
             </motion.div>
           </AnimatePresence>
         </div>
       </motion.div>
 
-      <GopuramSkyline className="pointer-events-none absolute inset-x-0 bottom-0 z-[5]" color="#0a0a0b" opacity={0.94} />
+      {lang === 'ta' && <VaasalKolam key="vaasal" className="pointer-events-none absolute inset-x-0 bottom-0 z-[5]" opacity={0.9} ground draw />}
     </section>
   )
 }
@@ -273,9 +273,9 @@ function Manifesto() {
           <Reveal><Eyebrow>{t.manifestoEyebrow}</Eyebrow></Reveal>
           <Reveal><ListenButton text={copy.listen} /></Reveal>
         </div>
-        <ScrollText text={t.manifesto} className={`mt-6 font-display text-ink md:mt-8 md:text-[clamp(1.7rem,3.6vw,3.2rem)] md:leading-[1.22] ${lang === 'ta' ? 'text-[1.35rem] leading-[1.6]' : 'text-[1.7rem] leading-[1.22]'}`} />
+        <ScrollText text={t.manifesto} className={`mt-6 font-display text-ink md:mt-8 ${lang === 'ta' ? 'text-[1.3rem] leading-[1.6]! md:text-[clamp(1.5rem,2.8vw,2.4rem)] md:leading-[1.5]!' : 'text-[1.7rem] leading-[1.22] md:text-[clamp(1.7rem,3.6vw,3.2rem)] md:leading-[1.22]'}`} />
         <Reveal delay={0.1} className="mt-10 md:mt-12">
-          <Link to="/about" className="group inline-flex items-center gap-2 border-b border-ink/20 pb-1 pt-2 text-sm md:pt-0 font-medium transition hover:border-ruby hover:text-ruby">
+          <Link to="/about" className="group inline-flex items-center gap-2 whitespace-nowrap border-b border-ink/20 pb-1 pt-2 text-sm md:pt-0 font-medium transition hover:border-ruby hover:text-ruby">
             {lang === 'ta' ? 'எங்கள் கதை' : 'Our story'}
             <Icon name="arrowRight" size={15} className="transition-transform group-hover:translate-x-1" />
           </Link>
@@ -309,7 +309,7 @@ function DistrictGateway() {
                 <CrossfadeImg keys={DISTRICT_GALLERY[d.key] ?? [d.img]} offset={n * 900} w={700} ratio={4 / 5} sizes="(max-width: 768px) 50vw, 25vw" className="absolute inset-0" imgClassName="transition-transform duration-[1.4s] ease-out group-hover:scale-[1.07]" />
                 <span className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/5 to-transparent" />
                 {n === 0 && (
-                  <span className="glass-ruby absolute left-2.5 top-2.5 overflow-hidden rounded-full px-2.5 py-1 text-[11.5px] font-semibold md:left-3 md:top-3 md:px-3 md:text-[11px]">
+                  <span className="glass-ruby absolute left-2.5 top-2.5 overflow-hidden whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-semibold md:left-3 md:top-3 md:px-3 md:text-[11px]">
                     {lang === 'ta' ? 'தலைமையகம்' : 'Head studio'}
                     <SweepInView delay={0.9} />
                   </span>
@@ -317,8 +317,8 @@ function DistrictGateway() {
                 <span className="absolute inset-x-2.5 bottom-2.5 md:inset-x-3 md:bottom-3">
                   <span className="glass flex items-center justify-between gap-2 rounded-2xl px-3 py-2.5 transition-all md:px-3.5 md:py-3 duration-500 group-hover:bg-white/90">
                     <span className="min-w-0">
-                      <span className="block font-display text-base leading-tight text-ink [overflow-wrap:anywhere] md:truncate md:text-xl">{d.name[lang]}</span>
-                      <span className="mt-0.5 block truncate text-[12px] text-ink/55 md:mt-0 md:text-[11.5px]">{d.note[lang]}</span>
+                      <span className={`block font-display text-base leading-tight text-ink [overflow-wrap:anywhere] ${lang === 'ta' ? 'md:text-lg' : 'md:truncate md:text-xl'}`}>{d.name[lang]}</span>
+                      {lang === 'ta' ? null : <span className="mt-0.5 block truncate text-[12px] text-ink/55 md:mt-0 md:text-[11.5px]">{d.note[lang]}</span>}
                     </span>
                     <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-white sm:flex transition-colors duration-300 group-hover:bg-ruby">
                       <Icon name="arrowUpRight" size={15} />

@@ -200,7 +200,7 @@ export function StageBar({ order, dark = false, className = '' }: { order: Order
 }
 
 const lockedCopy = {
-  locked: { en: 'Not open yet', ta: 'இன்னும் திறக்கப்படவில்லை' },
+  locked: { en: 'Not open yet', ta: 'இன்னும் திறக்கவில்லை' },
   opens: { en: 'Opens at', ta: 'திறக்கும் நிலை' },
   youAre: { en: 'You are at', ta: 'தற்போதைய நிலை' },
   track: { en: 'See your progress', ta: 'முன்னேற்றத்தைப் பார்க்க' },
@@ -285,13 +285,13 @@ export function Fact({ icon, label, value, sub }: { icon: IconName; label: strin
 export type SectionKey = 'overview' | 'poses' | 'track' | 'photos' | 'album' | 'billing' | 'invite' | 'review'
 
 export const SECTIONS: { key: SectionKey; to: string; icon: IconName; label: Bi; desc: Bi }[] = [
-  { key: 'overview', to: '/dashboard', icon: 'dashboard', label: { en: 'Overview', ta: 'மேலோட்டம்' }, desc: { en: 'Everything at a glance', ta: 'அனைத்தும் ஒரே பார்வையில்' } },
+  { key: 'overview', to: '/dashboard', icon: 'dashboard', label: { en: 'Overview', ta: 'முகப்பு' }, desc: { en: 'Everything at a glance', ta: 'அனைத்தும் ஒரே பார்வையில்' } },
   { key: 'poses', to: '/dashboard/poses', icon: 'camera', label: { en: 'Poses', ta: 'போஸ்கள்' }, desc: { en: 'Pick the poses you love', ta: 'பிடித்த போஸ்களைத் தேர்வு' } },
-  { key: 'track', to: '/dashboard/track', icon: 'clock', label: { en: 'Track', ta: 'நிலை' }, desc: { en: 'Every stage, as it happens', ta: 'ஒவ்வொரு கட்டமும் உடனுக்குடன்' } },
-  { key: 'photos', to: '/dashboard/photos', icon: 'heart', label: { en: 'Photos', ta: 'படங்கள்' }, desc: { en: 'Choose favourites for the album', ta: 'ஆல்பத்திற்குப் பிடித்தவற்றைத் தேர்வு' } },
+  { key: 'track', to: '/dashboard/track', icon: 'clock', label: { en: 'Track', ta: 'நிலை' }, desc: { en: 'Every stage, as it happens', ta: 'ஒவ்வொரு கட்டமும் உடனே' } },
+  { key: 'photos', to: '/dashboard/photos', icon: 'heart', label: { en: 'Photos', ta: 'படங்கள்' }, desc: { en: 'Choose favourites for the album', ta: 'ஆல்பத்துக்குப் பிடித்தவை' } },
   { key: 'album', to: '/dashboard/album', icon: 'book', label: { en: 'Album', ta: 'ஆல்பம்' }, desc: { en: 'Cover, paper, size & type', ta: 'அட்டை, தாள், அளவு, எழுத்துரு' } },
   { key: 'billing', to: '/dashboard/billing', icon: 'receipt', label: { en: 'Billing', ta: 'கட்டணம்' }, desc: { en: 'Invoice & offline payments', ta: 'ரசீது & நேரடிக் கட்டணம்' } },
-  { key: 'invite', to: '/dashboard/invite', icon: 'mail', label: { en: 'E-invite', ta: 'அழைப்பிதழ்' }, desc: { en: 'Make and share your wedding invite', ta: 'திருமண அழைப்பிதழை உருவாக்கிப் பகிருங்கள்' } },
+  { key: 'invite', to: '/dashboard/invite', icon: 'mail', label: { en: 'E-invite', ta: 'அழைப்பிதழ்' }, desc: { en: 'Make and share your e-invite', ta: 'அழைப்பிதழ் செய்து பகிர' } },
   { key: 'review', to: '/dashboard/review', icon: 'star', label: { en: 'Review', ta: 'கருத்து' }, desc: { en: 'Tell others about us', ta: 'மற்றவர்களுக்குச் சொல்லுங்கள்' } },
 ]
 

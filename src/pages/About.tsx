@@ -3,70 +3,69 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/rea
 import { Icon, type IconName } from '../components/Icon'
 import { Container, Eyebrow, IconButton, Img, LangImg, SectionHeading } from '../components/ui'
 import { Counter, EASE, ImageReveal, Parallax, Reveal, RevealText, Stagger, StaggerItem } from '../components/motion'
-import { GopuramSkyline, Kolam, KolamCorner, Ornament, TamilOnly, TempleBorder, Vilakku } from '../components/tamil'
-import { COMMON, useLang, useT, type Bi } from '../lib/i18n'
+import { Kolam, KolamCorner, Ornament, TamilOnly, TempleBorder, VaasalKolam, Vilakku } from '../components/tamil'
+import { COMMON, useLang, useT, type Bi, siteCopy } from '../lib/i18n'
 import { DISTRICTS, ROLES, SEED_WORKERS, type DistrictKey } from '../lib/data'
 import type { ImgKey } from '../lib/images'
 import { useDarkHero, useTitle, useSeo } from '../lib/ui'
 import { CenterIntro, ClosingCta } from './content/shared'
-import { MandapamTurntable } from '../components/MandapamTurntable'
 
 // ─── Copy ────────────────────────────────────────────────────────────────────
 
 const TITLE = { en: 'The Studio', ta: 'எங்களைப் பற்றி' }
 
-const copy = {
+const copy = siteCopy({ scope: 'about', page: 'About', section: 'About page', route: '/about' }, {
   heroEyebrow: { en: 'The Studio · Madurai · Est. 2018', ta: 'ஸ்டுடியோ · மதுரை · 2018 முதல்' },
   heroTitle: { en: 'Rooted in Madurai.\nMade for memory.', ta: 'மதுரையில் வேரூன்றி,\nநினைவுகளில் நிலைத்து.' },
   heroLead: {
     en: 'We began in 2018 with one camera and a small room on West Masi Street. Today forty-odd photographers, filmmakers and album artisans carry the same promise across eight districts: see the ritual, respect the family, and make something that lasts.',
-    ta: '2018-இல் ஒரே ஒரு கேமராவுடன், மேற்கு மாசி வீதியில் ஒரு சிறு அறையில் தொடங்கினோம். இன்று நாற்பதுக்கும் மேற்பட்ட புகைப்படக் கலைஞர்கள், ஒளிப்பதிவாளர்கள், ஆல்பக் கைவினைஞர்கள் எட்டு மாவட்டங்களில் அதே வாக்குறுதியைச் சுமந்து செல்கிறார்கள்: சடங்கைப் புரிந்துகொள், குடும்பத்தை மதி, நிலைத்து நிற்பதை உருவாக்கு.',
+    ta: '2018-இல் மேற்கு மாசி வீதியில் ஒரு கேமராவுடன் தொடங்கினோம். இன்று எட்டு மாவட்டங்களில் நாற்பதுக்கும் மேற்பட்ட கலைஞர்கள்.',
   },
   scroll: { en: 'Our story', ta: 'எங்கள் கதை' },
 
   storyEyebrow: { en: 'Our story', ta: 'எங்கள் கதை' },
   quote: {
     en: 'We don’t direct your day. We learn it — every ritual, every elder, every in-between — and then we stay out of its way.',
-    ta: 'உங்கள் விழாவை நாங்கள் இயக்குவதில்லை. ஒவ்வொரு சடங்கையும், ஒவ்வொரு பெரியவரையும், இடையில் நிகழும் ஒவ்வொரு தருணத்தையும் முதலில் அறிந்துகொள்கிறோம் — பிறகு அதன் வழியில் குறுக்கிடாமல் நிற்கிறோம்.',
+    ta: 'உங்கள் விழாவை நாங்கள் இயக்குவதில்லை. அதை முதலில் அறிந்துகொண்டு, குறுக்கிடாமல் நிற்கிறோம்.',
   },
   quoteBy: { en: 'The studio’s first rule', ta: 'ஸ்டுடியோவின் முதல் விதி' },
 
   numEyebrow: { en: 'In numbers', ta: 'எண்களில்' },
   numEvents: { en: 'Celebrations photographed', ta: 'படம்பிடித்த விழாக்கள்' },
-  numDistricts: { en: 'Districts with local crews', ta: 'உள்ளூர்க் குழுக்கள் உள்ள மாவட்டங்கள்' },
+  numDistricts: { en: 'Districts with local crews', ta: 'மாவட்டங்களில் உள்ளூர்க் குழு' },
   numAwards: { en: 'Photography awards', ta: 'புகைப்பட விருதுகள்' },
-  numCrew: { en: 'Photographers, filmmakers & artisans', ta: 'கலைஞர்கள், ஒளிப்பதிவாளர்கள் & கைவினைஞர்கள்' },
+  numCrew: { en: 'Photographers, filmmakers & artisans', ta: 'கலைஞர்கள் & கைவினைஞர்கள்' },
 
   valEyebrow: { en: 'What we believe', ta: 'எங்கள் நம்பிக்கைகள்' },
-  valTitle: { en: 'Four promises we\nkeep at every event', ta: 'ஒவ்வொரு விழாவிலும்\nகாக்கும் நான்கு வாக்குறுதிகள்' },
+  valTitle: { en: 'Four promises we\nkeep at every event', ta: 'ஒவ்வொரு விழாவிலும்\nநான்கு வாக்குறுதிகள்' },
 
   ritEyebrow: { en: 'Tradition', ta: 'மரபு' },
   ritTitle: { en: 'How we honour\nthe ritual', ta: 'சடங்குகளைப்\nபோற்றும் விதம்' },
   ritLead: {
     en: 'A Tamil ceremony is choreography handed down for centuries. We learn its order before we lift a camera.',
-    ta: 'தமிழ்ச் சடங்கு என்பது நூற்றாண்டுகளாகக் கைமாறி வந்த ஒரு நடனம். கேமராவைத் தூக்கும் முன்பே அதன் வரிசையைக் கற்றுக்கொள்கிறோம்.',
+    ta: 'தமிழ்ச் சடங்கு தலைமுறைகளாக வந்த ஒரு நடனம். கேமராவுக்கு முன் அதன் வரிசையைக் கற்கிறோம்.',
   },
   templeTitle: { en: 'Temple weddings', ta: 'கோயில் திருமணங்கள்' },
   templeBody: {
     en: 'Meenakshi Amman, Thiruparankundram, Pazhamudircholai — every temple has its own photography rules. We never shoot inside the sanctum or interrupt the priest, and we help you secure permissions well in advance.',
-    ta: 'மீனாட்சி அம்மன் கோயில், திருப்பரங்குன்றம், பழமுதிர்சோலை — ஒவ்வொரு கோயிலுக்கும் தனிப் புகைப்பட விதிகள் உண்டு. கருவறையில் படம் எடுப்பதில்லை; அர்ச்சகரின் பணிக்கு இடையூறு செய்வதில்லை. தேவையான அனுமதிகளை முன்கூட்டியே பெற உங்களுக்கு உதவுகிறோம்.',
+    ta: 'ஒவ்வொரு கோயிலுக்கும் தனி விதிகள். கருவறையில் படம் இல்லை, அர்ச்சகருக்கு இடையூறு இல்லை. அனுமதி பெற உதவுகிறோம்.',
   },
   lampTitle: { en: 'The first light', ta: 'முதல் தீபம்' },
   lampBody: {
     en: 'No flash when the kuthu vilakku is lit. The flame must be the brightest light in the frame — that is our rule. We wait until all five faces glow.',
-    ta: 'குத்துவிளக்கு ஏற்றும் தருணத்தில் ஃபிளாஷ் இல்லை. சுடரே சட்டகத்தின் பிரகாசமான ஒளியாக இருக்க வேண்டும் — அதுவே எங்கள் விதி. ஐந்து முகங்களும் ஒளிரும் வரை காத்திருப்போம்.',
+    ta: 'குத்துவிளக்கு ஏற்றும்போது ஃபிளாஷ் இல்லை. ஐந்து முகங்களும் ஒளிரும் வரை காத்திருப்போம்.',
   },
   kolamTitle: { en: 'The doorstep kolam', ta: 'வாசல் கோலம்' },
   kolamBody: {
     en: 'A kolam drawn at dawn must be photographed before anyone steps on it. That is why we arrive before the guests — for the kolam, and for the hands that drew it.',
-    ta: 'விடியலில் வரையப்படும் கோலம் யாரும் மிதிக்கும் முன்பே படமாக வேண்டும். அதனால்தான் விருந்தினர்களுக்கு முன்பே நாங்கள் வந்துவிடுகிறோம் — கோலத்தையும், அதை வரைந்த கைகளையும் படம்பிடிக்க.',
+    ta: 'விடியல் கோலம் யாரும் மிதிக்கும் முன் படமாக வேண்டும். அதனால் விருந்தினருக்கு முன்பே வருகிறோம்.',
   },
 
   btsEyebrow: { en: 'Behind the lens', ta: 'லென்ஸுக்குப் பின்னால்' },
-  btsTitle: { en: 'Quiet craft,\nlong before the day', ta: 'விழாவுக்கு முன்பே\nதொடங்கும் அமைதியான உழைப்பு' },
+  btsTitle: { en: 'Quiet craft,\nlong before the day', ta: 'விழாவுக்கு முன்பே\nஅமைதியான உழைப்பு' },
   btsLead: {
     en: 'Scouting light at five in the morning, charging forty batteries the night before, culling two thousand frames before breakfast. The part you never see is why the album feels effortless.',
-    ta: 'அதிகாலை ஐந்து மணிக்கே ஒளியைத் தேடிப் பார்ப்பது, முந்தைய இரவே நாற்பது பேட்டரிகளை சார்ஜ் செய்வது, காலை உணவுக்கு முன் இரண்டாயிரம் படங்களைத் தேர்ந்தெடுப்பது. நீங்கள் பார்க்காத இந்த உழைப்பே ஆல்பத்தை இயல்பாக்குகிறது.',
+    ta: 'அதிகாலை ஒளித் தேடல், இரவே பேட்டரி சார்ஜ், காலைக்குள் படத் தேர்வு. நீங்கள் பார்க்காத இந்த உழைப்பே ஆல்பத்தின் அழகு.',
   },
   bts1: { en: 'Dual-card bodies, always', ta: 'எப்போதும் இரட்டை மெமரி கார்டு' },
   bts2: { en: 'Scouting light at 5 am', ta: 'அதிகாலை 5 மணி ஒளித் தேடல்' },
@@ -74,21 +73,21 @@ const copy = {
   bts4: { en: 'The edit suite, Madurai', ta: 'எடிட் அறை, மதுரை' },
 
   teamEyebrow: { en: 'The team', ta: 'எங்கள் குழு' },
-  teamTitle: { en: 'The people behind\nthe frames', ta: 'படங்களுக்குப் பின்னால்\nஉள்ள மனிதர்கள்' },
+  teamTitle: { en: 'The people behind\nthe frames', ta: 'படங்களுக்குப்\nபின்னால் உள்ளவர்கள்' },
   teamLead: {
     en: 'A core crew in Madurai and trusted leads in every district — plus thirty-odd freelancers we have trained and worked beside for years.',
-    ta: 'மதுரையில் ஒரு மையக் குழு, ஒவ்வொரு மாவட்டத்திலும் நம்பிக்கைக்குரிய முன்னணிக் கலைஞர்கள் — கூடவே பல ஆண்டுகளாக நாங்களே பயிற்றுவித்து உடன் பணியாற்றும் முப்பதுக்கும் மேற்பட்ட ஃப்ரீலான்ஸ் கலைஞர்கள்.',
+    ta: 'மதுரையில் மையக் குழு, ஒவ்வொரு மாவட்டத்திலும் நம்பகமான கலைஞர்கள், கூடவே நாங்கள் பயிற்றுவித்த 30+ ஃப்ரீலான்ஸர்கள்.',
   },
   events: { en: 'events', ta: 'விழாக்கள்' },
   core: { en: 'Core team', ta: 'மையக் குழு' },
   partner: { en: 'Partner', ta: 'கூட்டாளர்' },
-  joinUs: { en: '+ 30 more across Tamil Nadu', ta: '+ தமிழ்நாடு முழுவதும் மேலும் 30 பேர்' },
+  joinUs: { en: '+ 30 more across Tamil Nadu', ta: '+ மேலும் 30 பேர்' },
 
-  netEyebrow: { en: 'The network', ta: 'எங்கள் வலையமைப்பு' },
+  netEyebrow: { en: 'The network', ta: 'வலையமைப்பு' },
   netTitle: { en: 'One studio,\neight districts', ta: 'ஒரே ஸ்டுடியோ,\nஎட்டு மாவட்டங்கள்' },
   netLead: {
     en: 'Madurai is home. Every district crew trains here, edits here and follows the same checklist — so a wedding in Chennai looks as considered as one on West Masi Street.',
-    ta: 'மதுரையே எங்கள் இல்லம். ஒவ்வொரு மாவட்டக் குழுவும் இங்கேயே பயிற்சி பெற்று, இங்கேயே எடிட் செய்து, ஒரே சரிபார்ப்புப் பட்டியலைப் பின்பற்றுகிறது — அதனால் சென்னைத் திருமணமும் மேற்கு மாசி வீதித் திருமணம் போலவே நேர்த்தியாக அமைகிறது.',
+    ta: 'மதுரையே எங்கள் இல்லம். எல்லா மாவட்டக் குழுக்களும் இங்கே பயிற்சி பெற்று, ஒரே தரத்தைப் பின்பற்றுகின்றன.',
   },
   hq: { en: 'Head studio', ta: 'முதன்மை ஸ்டுடியோ' },
   bay: { en: 'Bay of Bengal', ta: 'வங்காள விரிகுடா' },
@@ -98,14 +97,14 @@ const copy = {
   prev: { en: 'Previous', ta: 'முந்தையது' },
   next: { en: 'Next', ta: 'அடுத்தது' },
 
-  ctaEyebrow: { en: 'Visit us', ta: 'எங்களைச் சந்தியுங்கள்' },
+  ctaEyebrow: { en: 'Visit us', ta: 'நேரில் வாருங்கள்' },
   ctaTitle: { en: 'Come by for\na filter coffee.', ta: 'ஒரு ஃபில்டர் காபிக்கு\nவாருங்கள்.' },
   ctaLead: {
     en: 'Leaf through real albums, feel the papers and meet the people who will photograph your day.',
-    ta: 'உண்மையான ஆல்பங்களைப் புரட்டிப் பாருங்கள், தாள்களைத் தொட்டுணருங்கள், உங்கள் விழாவைப் படம்பிடிக்கப் போகும் கலைஞர்களைச் சந்தியுங்கள்.',
+    ta: 'ஆல்பங்களைப் புரட்டிப் பாருங்கள், உங்கள் விழாவைப் படம்பிடிக்கும் கலைஞர்களைச் சந்தியுங்கள்.',
   },
   ctaSecondary: { en: 'Directions & hours', ta: 'வழி & நேரம்' },
-}
+})
 
 const TIMELINE: { year: string; title: Bi; body: Bi; img: Bi<ImgKey> }[] = [
   {
@@ -113,7 +112,7 @@ const TIMELINE: { year: string; title: Bi; body: Bi; img: Bi<ImgKey> }[] = [
     title: { en: 'A room on West Masi Street', ta: 'மேற்கு மாசி வீதியில் ஒரு அறை' },
     body: {
       en: 'Founded in Madurai, a short walk from the Meenakshi Amman temple — photographing neighbours’ weddings and kaadhu kuthu ceremonies with a single camera.',
-      ta: 'மீனாட்சி அம்மன் கோயிலிலிருந்து சில அடி தூரத்தில், மதுரையில் தொடக்கம் — ஒரே கேமராவுடன் அக்கம்பக்கத்தாரின் திருமணங்களையும் காதுகுத்து விழாக்களையும் படம்பிடித்தோம்.',
+      ta: 'மீனாட்சி கோயில் அருகே, ஒரே கேமராவுடன் அக்கம்பக்கத்துத் திருமணங்களையும் காதுகுத்துகளையும் படம்பிடித்தோம்.',
     },
     img: { en: 'm_cam_eye', ta: 't_meenakshi_corridor' },
   },
@@ -122,7 +121,7 @@ const TIMELINE: { year: string; title: Bi; body: Bi; img: Bi<ImgKey> }[] = [
     title: { en: 'Small weddings, big lessons', ta: 'சிறிய திருமணங்கள், பெரிய பாடங்கள்' },
     body: {
       en: 'When ceremonies shrank to fifty guests, we learned to make intimate days feel grand — and began delivering proof galleries online.',
-      ta: 'விழாக்கள் ஐம்பது பேராகச் சுருங்கியபோது, சிறிய நாட்களையும் பிரமாண்டமாக உணரச் செய்யக் கற்றோம் — தேர்வு கேலரிகளை இணையத்தில் வழங்கவும் தொடங்கினோம்.',
+      ta: 'விழாக்கள் ஐம்பது பேராகச் சுருங்கியபோது, சிறிய நாட்களையும் பிரமாண்டமாக்கக் கற்றோம்; கேலரிகளை இணையத்தில் தரத் தொடங்கினோம்.',
     },
     img: { en: 'm_haldi_laugh', ta: 't_diya_hands' },
   },
@@ -140,7 +139,7 @@ const TIMELINE: { year: string; title: Bi; body: Bi; img: Bi<ImgKey> }[] = [
     title: { en: 'The Heirloom album', ta: 'பரம்பரைப் பொக்கிஷ ஆல்பம்' },
     body: {
       en: 'Hand-bound albums on archival papers, with Kanchipuram silk covers woven to order for each family.',
-      ta: 'நீடித்து நிலைக்கும் தாள்களில் கையால் தைத்த ஆல்பங்கள் — ஒவ்வொரு குடும்பத்திற்கும் ஆர்டருக்கேற்ப நெய்த காஞ்சிப் பட்டு அட்டைகளுடன்.',
+      ta: 'கையால் தைத்த ஆல்பங்கள், ஆர்டருக்கேற்ப நெய்த காஞ்சிப் பட்டு அட்டைகளுடன்.',
     },
     img: { en: 'm_album_open', ta: 't_saree_fabric' },
   },
@@ -149,7 +148,7 @@ const TIMELINE: { year: string; title: Bi; body: Bi; img: Bi<ImgKey> }[] = [
     title: { en: '1,400 celebrations', ta: '1,400 கொண்டாட்டங்கள்' },
     body: {
       en: 'Eight districts, forty-plus crew, twelve awards — and a client portal to select photos and design albums from home.',
-      ta: 'எட்டு மாவட்டங்கள், நாற்பதுக்கும் மேற்பட்ட கலைஞர்கள், பன்னிரண்டு விருதுகள் — வீட்டிலிருந்தே படங்களைத் தேர்ந்தெடுத்து ஆல்பம் வடிவமைக்க ஒரு வாடிக்கையாளர் தளமும்.',
+      ta: 'எட்டு மாவட்டங்கள், 40+ கலைஞர்கள், 12 விருதுகள், வீட்டிலிருந்தே படம் தேர்வு செய்ய ஒரு தளம்.',
     },
     img: { en: 'm_couple_swing', ta: 't_couple_garland' },
   },
@@ -161,7 +160,7 @@ const VALUES: { icon: IconName; title: Bi; body: Bi }[] = [
     title: { en: 'Ritual first', ta: 'சடங்கே முதன்மை' },
     body: {
       en: 'Before the day, we learn the order of your ceremonies — when the oonjal begins, who the thai maaman is, which elder blesses first. Nothing sacred is missed, and nothing is staged.',
-      ta: 'விழாவுக்கு முன்பே உங்கள் சடங்குகளின் வரிசையை அறிந்துகொள்கிறோம் — ஊஞ்சல் எப்போது, தாய்மாமன் யார், முதலில் ஆசீர்வதிக்கும் பெரியவர் யார். புனிதமான எதுவும் தவறுவதில்லை; எதுவும் செயற்கையாக அமைக்கப்படுவதில்லை.',
+      ta: 'ஊஞ்சல் எப்போது, தாய்மாமன் யார், முதலில் ஆசீர்வதிப்பவர் யார் என முன்பே அறிவோம். புனிதமான எதுவும் தவறாது.',
     },
   },
   {
@@ -169,7 +168,7 @@ const VALUES: { icon: IconName; title: Bi; body: Bi }[] = [
     title: { en: 'Quietly present', ta: 'அமைதியான இருப்பு' },
     body: {
       en: 'Long lenses, no flash during pujas, never between the priest and the fire. Families tell us they forgot we were there — until they saw the album.',
-      ta: 'நீண்ட லென்ஸ்கள், பூஜையின்போது ஃபிளாஷ் இல்லை, அர்ச்சகருக்கும் அக்னிக்கும் இடையே ஒருபோதும் இல்லை. நாங்கள் இருந்ததையே மறந்துவிட்டதாகக் குடும்பங்கள் சொல்வார்கள் — ஆல்பத்தைப் பார்க்கும் வரை.',
+      ta: 'நீண்ட லென்ஸ், பூஜையில் ஃபிளாஷ் இல்லை. நாங்கள் இருந்ததையே மறந்துவிட்டதாகக் குடும்பங்கள் சொல்வார்கள்.',
     },
   },
   {
@@ -177,7 +176,7 @@ const VALUES: { icon: IconName; title: Bi; body: Bi }[] = [
     title: { en: 'Honest pricing', ta: 'நேர்மையான கட்டணம்' },
     body: {
       en: 'An instant quote online, a clear invoice and no surprise add-ons on the day. Travel beyond 20 km is shown before you book, not after.',
-      ta: 'இணையத்தில் உடனடி மதிப்பீடு, தெளிவான ரசீது, விழா நாளில் எதிர்பாராத கூடுதல் கட்டணம் இல்லை. 20 கி.மீக்கு மேலான பயணக் கட்டணம் பதிவுக்கு முன்பே தெரியும்.',
+      ta: 'உடனடி மதிப்பீடு, தெளிவான ரசீது, விழா நாளில் கூடுதல் கட்டணம் இல்லை. பயணக் கட்டணம் முன்பே தெரியும்.',
     },
   },
   {
@@ -185,7 +184,7 @@ const VALUES: { icon: IconName; title: Bi; body: Bi }[] = [
     title: { en: 'Made to outlast us', ta: 'எங்களையும் தாண்டி நிலைக்கும்' },
     body: {
       en: 'Archival papers, hand-bound spines and every file backed up in two places. An album should reach your grandchildren in better shape than it reached you.',
-      ta: 'நீடித்த தாள்கள், கையால் தைத்த முதுகு, ஒவ்வொரு கோப்பும் இரண்டு இடங்களில் பாதுகாப்பு. ஆல்பம் உங்கள் பேரக்குழந்தைகளைச் சென்றடைய வேண்டும் — இன்னும் அழகாக.',
+      ta: 'நீடித்த தாள்கள், கையால் தைத்த முதுகு, இரு இடங்களில் கோப்புப் பாதுகாப்பு. பேரக்குழந்தைகள் வரை நிலைக்கும்.',
     },
   },
 ]
@@ -195,7 +194,7 @@ const RITUALS: { title: Bi; body: Bi; img: Bi<ImgKey> }[] = [
     title: { en: 'Muhurtham', ta: 'முகூர்த்தம்' },
     body: {
       en: 'We confirm the auspicious time with your family priest and place two cameras before the thaali — one on the couple, one on the parents’ faces.',
-      ta: 'உங்கள் குடும்ப அர்ச்சகரிடம் நல்ல நேரத்தை உறுதி செய்து, தாலி கட்டும் முன் இரண்டு கேமராக்களை அமைக்கிறோம் — ஒன்று மணமக்கள் மீது, மற்றொன்று பெற்றோரின் முகங்களில்.',
+      ta: 'அர்ச்சகரிடம் நல்ல நேரத்தை உறுதி செய்து, மணமக்கள் மீதும் பெற்றோர் மீதும் இரு கேமராக்கள்.',
     },
     img: { en: 'm_decor_mandap', ta: 't_couple_seated' },
   },
@@ -203,7 +202,7 @@ const RITUALS: { title: Bi; body: Bi; img: Bi<ImgKey> }[] = [
     title: { en: 'The lamp', ta: 'குத்துவிளக்கு' },
     body: {
       en: 'Lamp lighting is shot with available light only. The flame should be the brightest thing in the frame.',
-      ta: 'விளக்கேற்றும் தருணம் இயற்கை ஒளியில் மட்டுமே. சுடரே சட்டகத்தின் பிரகாசமான ஒளியாக இருக்க வேண்டும்.',
+      ta: 'விளக்கேற்றுவது இயற்கை ஒளியில் மட்டும். சுடரே பிரகாசமான ஒளி.',
     },
     img: { en: 'm_decor_candle', ta: 't_lamp_brass' },
   },
@@ -211,7 +210,7 @@ const RITUALS: { title: Bi; body: Bi; img: Bi<ImgKey> }[] = [
     title: { en: 'The kolam', ta: 'கோலம்' },
     body: {
       en: 'We arrive early enough to photograph the kolam before anyone walks on it — and the hands that drew it.',
-      ta: 'யாரும் மிதிக்கும் முன்பே கோலத்தைப் படம்பிடிக்கவும், அதை வரைந்த கைகளைப் பதிவு செய்யவும் முன்னதாகவே வருகிறோம்.',
+      ta: 'யாரும் மிதிக்கும் முன் கோலத்தையும், வரைந்த கைகளையும் படம்பிடிக்க முன்னதாக வருகிறோம்.',
     },
     img: { en: 'm_hands_mehndi', ta: 't_kolam_hand' },
   },
@@ -219,7 +218,7 @@ const RITUALS: { title: Bi; body: Bi; img: Bi<ImgKey> }[] = [
     title: { en: 'The blessing', ta: 'ஆசீர்வாதம்' },
     body: {
       en: 'Every elder who blesses the couple gets a frame. We keep a list with the family, and we check it twice.',
-      ta: 'மணமக்களை ஆசீர்வதிக்கும் ஒவ்வொரு பெரியவருக்கும் ஒரு படம். குடும்பத்துடன் சேர்ந்து பட்டியல் வைத்து, இருமுறை சரிபார்க்கிறோம்.',
+      ta: 'ஆசீர்வதிக்கும் ஒவ்வொரு பெரியவருக்கும் ஒரு படம். பட்டியலை இருமுறை சரிபார்க்கிறோம்.',
     },
     img: { en: 'm_baby_family', ta: 't_ritual_garland' },
   },
@@ -290,7 +289,6 @@ export default function About() {
       <Numbers />
       <Values />
       <Rituals />
-      <Mandapam />
       <BehindTheScenes />
       <Team />
       <Network />
@@ -312,7 +310,7 @@ function Hero() {
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/50 to-ink/40" />
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_12%_0%,rgba(159,10,48,0.32),transparent_70%)]" />
       <TamilOnly>
-        <GopuramSkyline className="pointer-events-none absolute inset-x-0 bottom-0 -z-10" color="var(--color-ruby)" opacity={0.3} />
+        <VaasalKolam className="pointer-events-none absolute inset-x-0 bottom-0 -z-10" opacity={0.4} />
       </TamilOnly>
 
       <Container wide className="flex min-h-[100svh] flex-col justify-end pb-12 pt-32 md:pb-20 md:pt-44">
@@ -352,14 +350,14 @@ const FOUNDERS: [Founder, Founder] = [
     role: { en: 'Photography · Albums', ta: 'புகைப்படம் · ஆல்பங்கள்' },
     bio: {
       en: 'She reads a room before she raises the camera: who the elders are, where the light falls, which cousin will cry first. Every album that leaves the studio passes through her hands, spread by spread.',
-      ta: 'கேமராவை உயர்த்தும் முன்பே அந்த இடத்தைப் புரிந்துகொள்வார்: பெரியவர்கள் யார், வெளிச்சம் எங்கே விழுகிறது, யார் முதலில் கண் கலங்குவார்கள். ஸ்டுடியோவிலிருந்து வெளியேறும் ஒவ்வொரு ஆல்பமும் பக்கம் பக்கமாக அவர் கைகளைக் கடந்தே செல்கிறது.',
+      ta: 'கேமராவை உயர்த்தும் முன் அந்த இடத்தைப் புரிந்துகொள்வார். ஒவ்வொரு ஆல்பமும் அவர் கைகளைக் கடந்தே செல்கிறது.',
     },
     craft: [
       { en: 'Bridal portraits', ta: 'மணப்பெண் படங்கள்' },
       { en: 'Family rituals', ta: 'குடும்பச் சடங்குகள்' },
       { en: 'Album design', ta: 'ஆல்ப வடிவமைப்பு' },
     ],
-    line: { en: 'The quiet frames are the ones families keep.', ta: 'அமைதியான தருணங்களையே குடும்பங்கள் பொக்கிஷமாக வைத்திருக்கின்றன.' },
+    line: { en: 'The quiet frames are the ones families keep.', ta: 'அமைதியான தருணங்களே பொக்கிஷம்.' },
   },
   {
     img: 'founder_him',
@@ -367,26 +365,26 @@ const FOUNDERS: [Founder, Founder] = [
     role: { en: 'Films · The crew', ta: 'திரைப்படங்கள் · குழு' },
     bio: {
       en: 'He plans the day like a director and shoots it like a guest. He leads the crew on the ground, keeps the timeline honest, and cuts the films that families replay at every anniversary.',
-      ta: 'ஒரு இயக்குநரைப் போல நாளைத் திட்டமிட்டு, ஒரு விருந்தினரைப் போலப் படம்பிடிப்பார். களத்தில் குழுவை வழிநடத்தி, நேரத்தைச் சரியாகக் காத்து, ஒவ்வொரு ஆண்டுவிழாவிலும் குடும்பங்கள் மீண்டும் பார்க்கும் படங்களைத் தொகுக்கிறார்.',
+      ta: 'இயக்குநரைப் போலத் திட்டமிட்டு, விருந்தினரைப் போலப் படம்பிடிப்பார். குழுவை வழிநடத்தி, வீடியோக்களைத் தொகுக்கிறார்.',
     },
     craft: [
       { en: 'Cinematic films', ta: 'சினிமா பாணி படங்கள்' },
       { en: 'Drone & outdoor', ta: 'ட்ரோன் & வெளிப்புறம்' },
       { en: 'Crew & timeline', ta: 'குழு & நேர அட்டவணை' },
     ],
-    line: { en: 'If you noticed us, we were standing in the wrong place.', ta: 'நாங்கள் கண்ணில் பட்டால், தவறான இடத்தில் நின்றிருக்கிறோம் என்று அர்த்தம்.' },
+    line: { en: 'If you noticed us, we were standing in the wrong place.', ta: 'எங்களைக் கவனித்தால், தவறான இடத்தில் நிற்கிறோம்.' },
   },
 ]
 
-const founderCopy = {
+const founderCopy = siteCopy({ scope: 'aboutFounder', page: 'About', section: 'Founders', route: '/about' }, {
   eyebrow: { en: 'The two of us', ta: 'நாங்கள் இருவர்' },
   title: { en: 'One studio,\ntwo ways of seeing', ta: 'ஒரே ஸ்டுடியோ,\nஇரு பார்வைகள்' },
-  lead: { en: 'Husband and wife, partners behind every frame. Hover or tap either of us to hear our side.', ta: 'கணவன் மனைவி, ஒவ்வொரு படத்துக்கும் பின்னால் இணைந்த கைகள். எங்கள் பக்கத்தைக் கேட்க ஒருவர் மேல் தொடுங்கள்.' },
+  lead: { en: 'Husband and wife, partners behind every frame. Hover or tap either of us to hear our side.', ta: 'கணவன் மனைவி. எங்கள் கதையைப் படிக்க ஒருவரைத் தொடுங்கள்.' },
   tap: { en: 'Tap to read', ta: 'படிக்கத் தட்டவும்' },
   hover: { en: 'Hover to read', ta: 'படிக்க மேலே வையுங்கள்' },
   craft: { en: 'What I look after', ta: 'என் பொறுப்பு' },
   close: { en: 'Close', ta: 'மூடு' },
-}
+})
 
 /**
  * One founder's half. The photo leans toward the pointer in 3D and the layers
@@ -448,8 +446,8 @@ function FounderHalf({ f, i, on, dim, onEnter, onTap, tap, hover }: {
         <div className="absolute inset-x-0 bottom-0 p-6 md:p-10" style={layer(90)}>
           <span className="block h-px w-10 bg-white/50 transition-[width] duration-500 group-hover:w-20" />
           <p className="t-label mt-4 text-white/65">{f.role[lang]}</p>
-          <p className="mt-2 font-display text-[2.1rem] leading-[1.05] text-white md:text-6xl">{f.name[lang]}</p>
-          <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/25 px-3 py-1.5 text-[12px] text-white/70 backdrop-blur-sm">
+          <p className={`mt-2 font-display leading-[1.05] text-white ${lang === 'ta' ? 'text-[1.8rem] md:text-5xl' : 'text-[2.1rem] md:text-6xl'}`}>{f.name[lang]}</p>
+          <span className="mt-4 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/25 px-3 py-1.5 text-[12px] text-white/70 backdrop-blur-sm">
             <Icon name={i === 0 ? 'arrowRight' : 'arrowLeft'} size={13} className="max-md:rotate-90" />
             <span className="[@media(hover:hover)]:hidden">{tap}</span>
             <span className="hidden [@media(hover:hover)]:inline">{hover}</span>
@@ -738,64 +736,6 @@ function Values() {
 
 // ─── Rituals ─────────────────────────────────────────────────────────────────
 
-const mandapamCopy = {
-  eyebrow: { en: 'Before your day', ta: 'உங்கள் நாளுக்கு முன்' },
-  title: { en: 'We walk the mandapam\nfrom every side', ta: 'மண்டபத்தை எல்லாப்\nபக்கமும் சுற்றிப் பார்க்கிறோம்' },
-  body: {
-    en: 'A week before the wedding we visit the hall. Where the morning light falls, which pillar hides the thaali moment, where the parents will stand, where the drone can rise. On the day nobody is guessing.',
-    ta: 'திருமணத்திற்கு ஒரு வாரம் முன் மண்டபத்துக்குச் செல்கிறோம். காலை வெளிச்சம் எங்கே விழும், எந்தத் தூண் தாலி கட்டும் தருணத்தை மறைக்கும், பெற்றோர் எங்கே நிற்பார்கள், ட்ரோன் எங்கிருந்து எழும் என்று பார்க்கிறோம். அன்று யாரும் யூகிக்க வேண்டியதில்லை.',
-  },
-  hint: { en: 'Drag to turn it, or use the arrow keys', ta: 'இழுத்துச் சுற்றலாம், அல்லது அம்புக்குறி விசைகள்' },
-  label: { en: 'A wedding mandapam with four pillars, marigold garlands and a red roof. Drag to turn it.', ta: 'நான்கு தூண்கள், சாமந்தி மாலைகள், சிவப்புக் கூரை கொண்ட திருமண மண்டபம். இழுத்துச் சுற்றலாம்.' },
-}
-
-const MANDAPAM_POINTS: Bi<string>[] = [
-  { en: 'Light at muhurtham time', ta: 'முகூர்த்த நேர வெளிச்சம்' },
-  { en: 'Clear sightlines past the pillars', ta: 'தூண்களைத் தாண்டிய தெளிவான பார்வை' },
-  { en: 'A spot for every family photo', ta: 'ஒவ்வொரு குடும்பப் படத்துக்கும் இடம்' },
-]
-
-function Mandapam() {
-  const t = useT(mandapamCopy)
-  const lang = useLang()
-  return (
-    <section className="relative isolate overflow-hidden py-24 md:py-36">
-      <TamilOnly>
-        <div className="kolam-bg pointer-events-none absolute inset-0 -z-10 opacity-[0.06]" />
-      </TamilOnly>
-      <Container wide>
-        <div className="grid items-center gap-10 md:gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
-          <div>
-            <SectionHeading eyebrow={t.eyebrow} title={t.title} />
-            <Reveal delay={0.1}>
-              <p className="mt-6 max-w-xl text-[16px] leading-[1.85] text-ink/65">{t.body}</p>
-            </Reveal>
-            <Stagger className="mt-8 space-y-3" gap={0.06}>
-              {MANDAPAM_POINTS.map(p => (
-                <StaggerItem key={p.en} y={12}>
-                  <p className="flex items-center gap-3 text-[15px] text-ink/75">
-                    <Kolam size={18} className="shrink-0 text-ruby" strokeWidth={2.4} />
-                    {p[lang]}
-                  </p>
-                </StaggerItem>
-              ))}
-            </Stagger>
-          </div>
-          <Reveal delay={0.15}>
-            <div className="relative rounded-[32px] bg-fg/[0.03] px-2 pb-6 pt-2 ring-1 ring-fg/[0.06]">
-              <MandapamTurntable label={t.label} />
-              <p className="flex items-center justify-center gap-2 text-[12.5px] text-ink/45">
-                <Icon name="refresh" size={13} />
-                {t.hint}
-              </p>
-            </div>
-          </Reveal>
-        </div>
-      </Container>
-    </section>
-  )
-}
-
 function Rituals() {
   const t = useT(copy)
   const lang = useLang()
@@ -1026,7 +966,7 @@ function Network() {
                 aria-hidden="true"
               />
               <TamilOnly>
-                <GopuramSkyline className="pointer-events-none absolute inset-x-0 bottom-0" color="var(--color-ruby)" opacity={0.25} />
+                <VaasalKolam className="pointer-events-none absolute inset-x-0 bottom-0" opacity={0.35} unit="18px" />
               </TamilOnly>
               <span className="t-label absolute right-3 top-1/2 md:right-5 origin-right -translate-y-1/2 rotate-90 whitespace-nowrap text-white/30">{t.bay}</span>
               <span className="t-label absolute left-3 top-[62%] md:left-5 origin-left -rotate-90 whitespace-nowrap text-white/25">{t.ghats}</span>

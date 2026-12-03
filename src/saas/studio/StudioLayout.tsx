@@ -11,7 +11,7 @@ import { StudioMark, StudioTheme } from '../theme'
 import { planTotal } from '../types'
 import { daysLeft, deriveStatus, expiredOn, graceLeftDays, planOf } from '../usage'
 import { anyUploadActive } from './uploadQueue'
-import { LangToggle, TTC_SUPPORT_WA } from './shared'
+import { LangToggle, PayToTTC, TTC_SUPPORT_WA } from './shared'
 
 const copy = {
   title: { en: 'Studio', ta: 'ஸ்டுடியோ' },
@@ -167,6 +167,7 @@ export default function StudioLayout() {
               </div>
             </div>
           )}
+          {status !== 'cancelled' && <PayToTTC className="mt-3 w-full rounded-[22px] p-5" />}
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button href={waHref(TTC_SUPPORT_WA, status === 'cancelled' ? `${studio.name} (${studio.phone})` : ask)} iconLeft="whatsapp" variant="ink">{t.ask}</Button>
             {status === 'pending' && <Button to="/studio/welcome" variant="outline">{t.pendingEdit}</Button>}

@@ -3,29 +3,29 @@ import { Link, useLocation } from 'react-router'
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react'
 import { useLenis } from 'lenis/react'
 import { Icon } from '../components/Icon'
-import { Container, Eyebrow } from '../components/ui'
+import { Button, Container, Eyebrow } from '../components/ui'
 import { EASE, Reveal, RevealText } from '../components/motion'
 import { Kolam, Ornament, TamilOnly, TempleBorder } from '../components/tamil'
-import { formatDate, useLang, useT } from '../lib/i18n'
+import { formatDate, useLang, useT, siteCopy } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { useSeo, useTitle, useUi } from '../lib/ui'
 import { useTopPad } from './content/shared'
 import { PRIVACY, TERMS, type LegalBlock, type LegalDoc } from './content/legalContent'
 
-const copy = {
-  updated: { en: 'Last updated', ta: 'கடைசியாகப் புதுப்பித்தது' },
+const copy = siteCopy({ scope: 'legal', page: 'Terms & privacy', section: 'Page chrome', route: '/terms' }, {
+  updated: { en: 'Last updated', ta: 'புதுப்பிப்பு' },
   read: { en: '{n} min read', ta: '{n} நிமிட வாசிப்பு' },
   print: { en: 'Print', ta: 'அச்சிடு' },
   contents: { en: 'Contents', ta: 'உள்ளடக்கம்' },
-  alsoTerms: { en: 'Read our Terms & Conditions', ta: 'எங்கள் விதிமுறைகளைப் படிக்க' },
-  alsoPrivacy: { en: 'Read our Privacy Policy', ta: 'எங்கள் தனியுரிமைக் கொள்கையைப் படிக்க' },
+  alsoTerms: { en: 'Read our Terms & Conditions', ta: 'விதிமுறைகள்' },
+  alsoPrivacy: { en: 'Read our Privacy Policy', ta: 'தனியுரிமைக் கொள்கை' },
   questions: { en: 'Still have a question?', ta: 'இன்னும் கேள்வி உள்ளதா?' },
-  talk: { en: 'Talk to the studio', ta: 'ஸ்டுடியோவுடன் பேசுங்கள்' },
+  talk: { en: 'Talk to the studio', ta: 'பேசுங்கள்' },
   top: { en: 'Back to top', ta: 'மேலே செல்' },
   phone: { en: 'Phone & WhatsApp', ta: 'தொலைபேசி & வாட்ஸ்அப்' },
   email: { en: 'Email', ta: 'மின்னஞ்சல்' },
   address: { en: 'Address', ta: 'முகவரி' },
-}
+})
 
 export function Terms() {
   return <LegalPage doc={TERMS} />
@@ -150,23 +150,23 @@ function LegalPage({ doc }: { doc: LegalDoc }) {
           <Reveal>
             <Eyebrow>{doc.eyebrow[lang]}</Eyebrow>
           </Reveal>
-          <RevealText as="h1" immediate delay={0.1} text={doc.title[lang]} className="t-hero mt-5 text-ink md:mt-6" />
+          <RevealText as="h1" immediate delay={0.1} text={doc.title[lang]} className={`${lang === 'ta' ? 't-1' : 't-hero'} mt-5 text-ink md:mt-6`} />
           <Reveal delay={0.3}>
             <p className="t-lead mt-5 max-w-2xl text-ink/60 md:mt-7">{doc.intro[lang]}</p>
           </Reveal>
           <Reveal delay={0.45} className="mt-6 flex flex-wrap items-center gap-2 md:mt-8 md:gap-2.5">
-            <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] text-ink/70">
-              <Icon name="calendar" size={15} className="text-ruby" />
+            <span className="glass inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[13px] text-ink/70">
+              <Icon name="calendar" size={15} className="shrink-0 text-ruby" />
               {t.updated} · <span className="font-medium text-ink">{formatDate(doc.updated, lang, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
             </span>
-            <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] text-ink/70">
-              <Icon name="clock" size={15} className="text-ruby" />
+            <span className="glass inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[13px] text-ink/70">
+              <Icon name="clock" size={15} className="shrink-0 text-ruby" />
               {t.read.replace('{n}', String(minutes))}
             </span>
             <button
               type="button"
               onClick={() => window.print()}
-              className="legal-noprint hidden h-[38px] cursor-pointer items-center sm:inline-flex gap-2 rounded-full border border-ink/15 px-4 text-[13px] font-medium text-ink transition hover:border-ink/40 hover:bg-fg/[0.03]"
+              className="legal-noprint hidden h-[38px] cursor-pointer items-center whitespace-nowrap sm:inline-flex gap-2 rounded-full border border-ink/15 px-4 text-[13px] font-medium text-ink transition hover:border-ink/40 hover:bg-fg/[0.03]"
             >
               <PrinterIcon />
               {t.print}
@@ -249,23 +249,16 @@ function LegalPage({ doc }: { doc: LegalDoc }) {
               <div className="mt-8 flex flex-col gap-6 rounded-[28px] bg-ink p-6 text-white sm:flex-row md:mt-10 sm:items-center sm:justify-between md:p-9">
                 <div>
                   <p className="t-3">{t.questions}</p>
-                  <Link to={other.to} className="mt-2 inline-flex items-center gap-1.5 text-[14px] text-white/60 transition hover:text-white lg:hidden">
+                  <Link to={other.to} className="mt-2 inline-flex items-center gap-1.5 whitespace-nowrap text-[14px] text-white/60 transition hover:text-white lg:hidden">
                     {other.label}
                     <Icon name="arrowRight" size={14} />
                   </Link>
                 </div>
                 <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                  <Link to="/contact" className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ruby px-5 text-sm font-medium text-white transition hover:bg-ruby-bright">
-                    {t.talk}
-                    <Icon name="arrowRight" size={16} />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => (lenis ? lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: 'smooth' }))}
-                    className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/20 px-5 text-sm font-medium text-white transition hover:border-white/50"
-                  >
+                  <Button to="/contact" icon="arrowRight">{t.talk}</Button>
+                  <Button variant="outline-light" onClick={() => (lenis ? lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: 'smooth' }))}>
                     {t.top}
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>

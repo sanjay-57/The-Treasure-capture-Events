@@ -48,13 +48,13 @@ const copy = {
   stopMic: { en: 'Stop listening', ta: 'கேட்பதை நிறுத்து' },
   listening: { en: 'Listening…', ta: 'கேட்கிறேன்…' },
   transcribing: { en: 'Understanding…', ta: 'புரிந்துகொள்கிறேன்…' },
-  hint: { en: 'Tamil or English — just talk', ta: 'தமிழிலோ ஆங்கிலத்திலோ பேசுங்கள்' },
-  type: { en: 'Type instead', ta: 'தட்டச்சு செய்ய' },
-  placeholder: { en: 'Type what you would say…', ta: 'சொல்ல நினைப்பதைத் தட்டச்சு செய்யுங்கள்…' },
+  hint: { en: 'Tamil or English — just talk', ta: 'தமிழ் / ஆங்கிலம் — பேசுங்கள்' },
+  type: { en: 'Type instead', ta: 'தட்டச்சு' },
+  placeholder: { en: 'Type what you would say…', ta: 'சொல்ல நினைப்பதை எழுதுங்கள்…' },
   send: { en: 'Send', ta: 'அனுப்பு' },
   you: { en: 'You', ta: 'நீங்கள்' },
-  hears: { en: 'hears', ta: 'கேட்கும் மொழி' },
-  noMic: { en: 'Voice input is not available in this browser — type instead.', ta: 'இந்த உலாவியில் குரல் உள்ளீடு இல்லை — தட்டச்சு செய்யுங்கள்.' },
+  hears: { en: 'hears', ta: 'மொழி' },
+  noMic: { en: 'Voice input is not available in this browser — type instead.', ta: 'குரல் இல்லை — தட்டச்சு செய்யுங்கள்.' },
   log: { en: 'Conversation', ta: 'உரையாடல்' },
   trySaying: { en: 'Try saying', ta: 'இப்படிச் சொல்லிப் பாருங்கள்' },
   language: { en: 'Language', ta: 'மொழி' },
@@ -633,7 +633,7 @@ export function VoiceGuide() {
                 )}
               </AnimatePresence>
               <div className="grid grid-cols-[1fr_auto_1fr] items-center">
-                <button type="button" onClick={() => setTyping(v => !v)} aria-pressed={typing} className={`justify-self-start inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium transition cursor-pointer ${typing ? 'bg-ink text-white' : 'text-ink/55 hover:bg-fg/[0.05] hover:text-ink'}`}>
+                <button type="button" onClick={() => setTyping(v => !v)} aria-pressed={typing} className={`justify-self-start inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12px] font-medium transition cursor-pointer ${typing ? 'bg-ink text-white' : 'text-ink/55 hover:bg-fg/[0.05] hover:text-ink'}`}>
                   <Icon name="edit" size={14} />
                   {t.type}
                 </button>

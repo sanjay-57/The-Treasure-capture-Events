@@ -19,6 +19,7 @@ export class Sessions {
       upd: db.prepare('UPDATE sessions SET grants = ?, expires_at = ? WHERE token_hash = ?'),
       del: db.prepare('DELETE FROM sessions WHERE token_hash = ?'),
       sweep: db.prepare('DELETE FROM sessions WHERE expires_at < ?'),
+      adminOk: db.prepare('SELECT 1 ok FROM admins WHERE id = ? AND disabled = 0'),
     }
   }
 
@@ -35,7 +36,10 @@ export class Sessions {
   readHash(h: string): Auth {
     const row = this.q.get.get(h) as { grants: string; expires_at: string } | undefined
     if (!row || row.expires_at < now()) return { grants: emptyGrants() }
-    return { tokenHash: h, grants: { ...emptyGrants(), ...JSON.parse(row.grants) } }
+    const grants: Grants = { ...emptyGrants(), ...JSON.parse(row.grants) }
+    // A disabled or removed admin loses admin rights on their next request, on every device.
+    if (grants.admin && !this.q.adminOk.get(grants.admin.id)) delete grants.admin
+    return { tokenHash: h, grants }
   }
 
   /** Saves new grants. Returns a fresh token when the device had no session. */

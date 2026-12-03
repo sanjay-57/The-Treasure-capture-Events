@@ -172,6 +172,10 @@ export interface Drive {
   kept: string
   notes: string
   lastScanAt?: string
+  /** Last time the drive was plugged in here (scan, verify or a stopped scan). Not seen for 30 days is flagged. */
+  lastSeenAt?: string
+  /** Kept away from the studio (home, bank locker): counts as the offsite copy for 3-2-1. */
+  offsite?: boolean
   fileCount: number
   photoCount: number
   videoCount: number
@@ -214,6 +218,10 @@ export interface Scan {
   added: number
   removed: number
   changed: number
+  /** Files found at a new path (renamed or moved folder); they kept their camera details. */
+  moved?: number
+  /** Rows kept although the walk did not see them (unreadable folder, folder-only scan, removal declined). */
+  kept?: number
   durationSec: number
 }
 
@@ -228,6 +236,8 @@ export interface StudioTerm {
   paidAt: string
   mode: 'upi' | 'cash' | 'bank'
   note: string
+  /** Set when admin revoked this payment: kept on record, no longer counted or extending the plan. */
+  voidedAt?: string
 }
 
 export interface StudioMessage {

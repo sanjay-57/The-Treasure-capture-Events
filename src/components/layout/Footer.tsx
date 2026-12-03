@@ -3,26 +3,26 @@ import { Link } from 'react-router'
 import { Icon } from '../Icon'
 import { Button, Container } from '../ui'
 import { Reveal, RevealText } from '../motion'
-import { GopuramSkyline, TamilOnly, TempleBorder } from '../tamil'
+import { TamilOnly, TempleBorder, VaasalKolam } from '../tamil'
 import { Logo, LangToggle } from './Nav'
-import { COMMON, useLang, useT } from '../../lib/i18n'
+import { COMMON, useLang, useT, siteCopy } from '../../lib/i18n'
 import { DISTRICTS, EVENTS } from '../../lib/data'
 import { usePrices, useStore } from '../../lib/store'
 import { TIER_META } from '../../lib/catalogue'
 import { tierPrice } from '../../lib/pricing'
 import { landingPath, studioJsonLd } from '../../lib/seo'
 
-const copy = {
-  cta: { en: 'Let’s make something\nworth treasuring.', ta: 'போற்றிப் பாதுகாக்கும்\nநினைவுகளை உருவாக்குவோம்.' },
-  ctaLead: { en: 'Share your auspicious date with us. We’ll call your family within the day — to listen first, then plan together.', ta: 'உங்கள் சுபதினத்தை எங்களுடன் பகிருங்கள். அன்றே உங்கள் குடும்பத்தை அழைத்து, முதலில் கேட்டு, பின் இணைந்து திட்டமிடுவோம்.' },
+const copy = siteCopy({ scope: 'footer', page: 'Every page', section: 'Footer', route: '/' }, {
+  cta: { en: 'Let’s make something\nworth treasuring.', ta: 'போற்றும் நினைவுகளை\nஉருவாக்குவோம்.' },
+  ctaLead: { en: 'Share your auspicious date with us. We’ll call your family within the day — to listen first, then plan together.', ta: 'சுபதினத்தைச் சொல்லுங்கள். அன்றே அழைத்து, சேர்ந்து திட்டமிடுவோம்.' },
   whatsapp: { en: 'WhatsApp us', ta: 'வாட்ஸ்அப்' },
-  explore: { en: 'Explore', ta: 'பார்வையிட' },
+  explore: { en: 'Explore', ta: 'பக்கங்கள்' },
   events: { en: 'Events', ta: 'நிகழ்வுகள்' },
-  districts: { en: 'Areas we cover', ta: 'நாங்கள் வரும் இடங்கள்' },
+  districts: { en: 'Areas we cover', ta: 'சேவை இடங்கள்' },
   studio: { en: 'Studio', ta: 'ஸ்டுடியோ' },
   staff: { en: 'Staff login', ta: 'பணியாளர் நுழைவு' },
   hours: { en: 'Mon–Sat · 9:30 am – 8 pm', ta: 'திங்கள்–சனி · காலை 9:30 – இரவு 8' },
-}
+})
 
 /** `ctaBar`: the phone CTA bar is pinned over this page, so leave room for it below the last row. */
 export function Footer({ ctaBar = false }: { ctaBar?: boolean }) {
@@ -44,7 +44,7 @@ export function Footer({ ctaBar = false }: { ctaBar?: boolean }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <TamilOnly>
         <TempleBorder flip />
-        <GopuramSkyline className="pointer-events-none absolute inset-x-0 top-3" color="var(--color-ruby)" opacity={0.16} />
+        <VaasalKolam className="pointer-events-none absolute inset-x-0 top-5" color="var(--color-ruby-bright)" opacity={0.3} />
       </TamilOnly>
       <div className="ambient-dark grain absolute inset-0 opacity-80" />
 
@@ -97,17 +97,17 @@ export function Footer({ ctaBar = false }: { ctaBar?: boolean }) {
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-white/10 py-6 text-[13px] text-white/40 md:items-start md:gap-y-2">
           <Link to="/photography" className="t-label w-full py-1 text-white/30 transition hover:text-white md:w-auto md:py-0">{t.districts}</Link>
           {/* Each district's wedding page; the rest of its events are linked from there and from /photography. */}
-          {DISTRICTS.map(d => <Link key={d.key} to={landingPath(d.key, 'wedding')} className="py-1.5 transition hover:text-white md:py-0">{d.name[lang]}</Link>)}
+          {DISTRICTS.map(d => <Link key={d.key} to={landingPath(d.key, 'wedding')} className="whitespace-nowrap py-1.5 transition hover:text-white md:py-0">{d.name[lang]}</Link>)}
         </div>
 
         <div className="flex flex-col gap-4 border-t border-white/10 pt-6 text-[13px] text-white/40 md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} {c.brand}. {c.copyright}</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Link to="/terms" className="py-1.5 hover:text-white md:py-0">{c.terms}</Link>
-            <Link to="/privacy" className="py-1.5 hover:text-white md:py-0">{c.privacy}</Link>
-            <Link to="/for-photographers" className="py-1.5 hover:text-white md:py-0">{lang === 'ta' ? 'புகைப்படக் கலைஞர்களுக்கு' : 'For photographers'}</Link>
-            <Link to="/login" className="flex items-center gap-1.5 rounded-full border border-white/25 px-4 py-1.5 font-medium text-white/85 transition hover:border-white/50 hover:text-white"><Icon name="users" size={13} />{c.login}</Link>
-            <Link to="/admin/login" className="flex items-center gap-1.5 py-1.5 hover:text-white md:py-0"><Icon name="lock" size={13} />{t.staff}</Link>
+            <Link to="/terms" className="whitespace-nowrap py-1.5 hover:text-white md:py-0">{c.terms}</Link>
+            <Link to="/privacy" className="whitespace-nowrap py-1.5 hover:text-white md:py-0">{c.privacy}</Link>
+            <Link to="/for-photographers" className="whitespace-nowrap py-1.5 hover:text-white md:py-0">{lang === 'ta' ? 'கலைஞர்களுக்கு' : 'For photographers'}</Link>
+            <Link to="/login" className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 px-4 py-1.5 font-medium text-white/85 transition hover:border-white/50 hover:text-white"><Icon name="users" size={13} className="shrink-0" />{c.login}</Link>
+            <Link to="/admin/login" className="flex items-center gap-1.5 whitespace-nowrap py-1.5 hover:text-white md:py-0"><Icon name="lock" size={13} className="shrink-0" />{t.staff}</Link>
             <LangToggle dark />
           </div>
         </div>

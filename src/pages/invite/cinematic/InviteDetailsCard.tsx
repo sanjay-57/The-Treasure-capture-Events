@@ -147,6 +147,9 @@ export function InviteDetailsCard({
           {names[0]}
         </h2>
 
+        {/* One name (no partner) prints alone: never "X weds" with nobody after it. */}
+        {names[1] && (
+        <>
         <div className="my-1.5 flex items-center justify-center gap-2">
           <span
             className="h-px w-8 opacity-40"
@@ -174,6 +177,8 @@ export function InviteDetailsCard({
         >
           {names[1]}
         </h2>
+        </>
+        )}
 
         {/* Secondary language names */}
         <p
@@ -184,7 +189,7 @@ export function InviteDetailsCard({
             color: style.muted,
           }}
         >
-          {otherNames[0]} &amp; {otherNames[1]}
+          {otherNames[1] ? `${otherNames[0]} & ${otherNames[1]}` : otherNames[0]}
         </p>
       </div>
 

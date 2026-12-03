@@ -6,7 +6,7 @@ import { LangImg, ChoiceCard, Chip } from '../../components/ui'
 import { Icon } from '../../components/Icon'
 import { Stagger, StaggerItem, Reveal, Sweep, Tilt, EASE } from '../../components/motion'
 import { KolamCorner, Ornament } from '../../components/tamil'
-import { formatINR, useLang, useT } from '../../lib/i18n'
+import { formatINR, useLang, useT, siteCopy } from '../../lib/i18n'
 import { useTitle } from '../../lib/ui'
 import { usePrices, useStore } from '../../lib/store'
 import { BUCKETS, CROWDS, EVENTS, eventByKey, type EventKey } from '../../lib/data'
@@ -15,40 +15,40 @@ import { MAX_HOURS, MIN_HOURS, OVERTIME_NOTE, coverageFor, sessionsForHours } fr
 
 import { StepGuard, StepHeader, StepNav, SubHeading } from './shared'
 
-const copy = {
+const copy = siteCopy({ scope: 'bookEvent', page: 'Booking', section: 'Step 2 · Event', route: '/book/event' }, {
   title: { en: 'What are we celebrating?', ta: 'நாம் எதைக் கொண்டாடுகிறோம்?' },
   lead: {
     en: 'Pick the occasion, how long you would like us there, and roughly how many guests to expect.',
-    ta: 'நிகழ்வு, நாங்கள் எவ்வளவு நேரம் இருக்க வேண்டும், எத்தனை விருந்தினர்கள் வருவார்கள் என்பதைத் தேர்ந்தெடுங்கள்.',
+    ta: 'நிகழ்வு, நேரம், விருந்தினர் எண்ணிக்கையைத் தேர்ந்தெடுங்கள்.',
   },
   occasion: { en: 'The occasion', ta: 'நிகழ்வு' },
   from: { en: 'from', ta: 'தொடக்கம்' },
   duration: { en: 'Hours of coverage', ta: 'படப்பிடிப்பு நேரம்' },
   durationNote: {
     en: 'We quote in sessions of about five hours. Tell us roughly how long the function runs and we will size the crew to match.',
-    ta: 'சுமார் ஐந்து மணி நேர அமர்வுகளாகக் கணக்கிடுகிறோம். விழா எவ்வளவு நேரம் என்று சொல்லுங்கள், குழுவை அதற்கேற்ப அமைப்போம்.',
+    ta: 'சுமார் 5 மணி நேர அமர்வுகளாகக் கணக்கிடுகிறோம்.',
   },
   hours: { en: 'hours', ta: 'மணி நேரம்' },
   sessions: { en: 'session', ta: 'அமர்வு' },
   sessionsPl: { en: 'sessions', ta: 'அமர்வுகள்' },
-  sessionNote: { en: 'about 5 hours each · adjust in the package step', ta: 'ஒவ்வொன்றும் சுமார் 5 மணி · தொகுப்புப் படியில் மாற்றலாம்' },
+  sessionNote: { en: 'about 5 hours each · adjust in the package step', ta: 'ஒவ்வொன்றும் சுமார் 5 மணி' },
   unlimited: { en: 'All photos delivered as soft copies', ta: 'அனைத்துப் படங்களும் சாஃப்ட் காப்பியாக' },
   slider: { en: 'Coverage duration in hours', ta: 'படப்பிடிப்பு நேரம் (மணி)' },
   crowd: { en: 'Crowd volume', ta: 'விருந்தினர் எண்ணிக்கை' },
   crowdNote: {
     en: 'Homes usually host under 50; mahals often 100 or more. Tell us so we plan the crew — it does not change the price.',
-    ta: 'வீடுகளில் பொதுவாக 50-க்கும் குறைவு; மண்டபங்களில் 100-க்கும் மேல். குழுவைத் திட்டமிடச் சொல்லுங்கள் — விலை மாறாது.',
+    ta: 'குழுவைத் திட்டமிட மட்டும்; விலை மாறாது.',
   },
   guests: { en: 'guests', ta: 'பேர்' },
   next: { en: 'Continue to venue', ta: 'இடத்திற்குத் தொடர்க' },
   needEvent: { en: 'Choose an occasion to continue', ta: 'தொடர ஒரு நிகழ்வைத் தேர்ந்தெடுங்கள்' },
-}
+})
 
 const PRESETS: { h: number; label: { en: string; ta: string } }[] = [
   { h: 2, label: { en: 'Just the ritual', ta: 'சடங்கு மட்டும்' } },
   { h: 4, label: { en: 'Half day', ta: 'அரை நாள்' } },
   { h: 8, label: { en: 'Full day', ta: 'முழு நாள்' } },
-  { h: 12, label: { en: 'Muhurtham to reception', ta: 'முகூர்த்தம் முதல் வரவேற்பு' } },
+  { h: 12, label: { en: 'Muhurtham to reception', ta: 'முகூர்த்தம்–வரவேற்பு' } },
 ]
 
 export default function Event() {
@@ -97,7 +97,7 @@ function EventStep() {
       <div key={b.key} className={bi ? 'mt-8 md:mt-10' : ''}>
       <div className="mb-3 flex items-baseline gap-3">
         <h3 className="font-display text-[1.15rem] font-semibold text-ink">{b.name[lang]}</h3>
-        <p className="hidden text-[12.5px] text-ink/45 sm:block">{b.blurb[lang]}</p>
+        {lang !== 'ta' && <p className="hidden text-[12.5px] text-ink/45 sm:block">{b.blurb[lang]}</p>}
       </div>
       <Stagger className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4" gap={0.05}>
         {EVENTS.filter(e => e.bucket === b.key && e.bookable !== false).map((e, i) => {

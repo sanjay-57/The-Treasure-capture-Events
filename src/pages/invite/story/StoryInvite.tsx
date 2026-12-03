@@ -13,6 +13,7 @@ import { Ambient, Couple, Events, Finale, Hero, People, Rsvp, SaveTheDate, Scrol
 import { BLUE, BLUSH, Flower, PEACH, Posy } from './bloom'
 import { Scene } from './scenes'
 import { RagaMusic } from './music'
+import { BirthdayCard, BirthdayHero, BirthdayNote, BirthdayOpener, BirthdayThumb, birthdayVenueArt } from './birthday'
 import { sheetStyle, shade, storyFonts, storyTheme, type StoryTheme } from './theme'
 
 /*
@@ -75,14 +76,15 @@ export function StoryInvite({ invite, lang, sample = false, size, still = false,
   const [playing, setPlaying] = useState(false)
   useEffect(() => () => music.current?.dispose(), [])
   const toggleMusic = () => {
-    const m = (music.current ??= new RagaMusic())
+    // Birthdays play "Happy Birthday" on a music box; the elders' Manivizha keeps the raga.
+    const m = (music.current ??= new RagaMusic(th.birthday && th.birthday !== 'manivizha' ? 'birthday' : 'raga'))
     if (m.playing) m.stop()
     else m.start()
     setPlaying(m.playing)
   }
   const onStart = () => {
     setStarted(true)
-    if ((th.scene || th.watercolor) && !size && !music.current?.playing) toggleMusic()
+    if ((th.scene || th.watercolor || th.birthday) && !size && !music.current?.playing) toggleMusic()
   }
 
   useEffect(() => {
@@ -160,12 +162,18 @@ export function StoryInvite({ invite, lang, sample = false, size, still = false,
               <Card th={th} invite={invite} lang={lang} still={still} />
             ) : (
               <div key={round}>
-                <Hero th={th} invite={invite} lang={lang} play={started} />
+                {th.birthday ? <BirthdayHero th={th} invite={invite} lang={lang} play={started} /> : <Hero th={th} invite={invite} lang={lang} play={started} />}
                 {opened && (
                   <>
-                    {th.scene && <Welcome th={th} invite={invite} lang={lang} />}
-                    <People th={th} invite={invite} lang={lang} art={art} />
-                    <Couple th={th} invite={invite} lang={lang} art={art} />
+                    {th.birthday ? (
+                      <BirthdayNote th={th} invite={invite} lang={lang} />
+                    ) : (
+                      <>
+                        {th.scene && <Welcome th={th} invite={invite} lang={lang} />}
+                        <People th={th} invite={invite} lang={lang} art={art} />
+                        <Couple th={th} invite={invite} lang={lang} art={art} />
+                      </>
+                    )}
                     <SaveTheDate th={th} invite={invite} lang={lang} still={still} />
                     {th.band ? (
                       <div style={{ background: th.band.bg }}>
@@ -174,7 +182,7 @@ export function StoryInvite({ invite, lang, sample = false, size, still = false,
                     ) : (
                       <Events th={th} invite={invite} lang={lang} />
                     )}
-                    <Venue th={th} invite={invite} lang={lang} onMap={() => setSheet('map')} />
+                    <Venue th={th} invite={invite} lang={lang} onMap={() => setSheet('map')} art={birthdayVenueArt(th)} />
                     <Rsvp th={th} invite={invite} lang={lang} />
                     <Wishes th={th} invite={invite} lang={lang} />
                     <Finale th={th} invite={invite} lang={lang} onShare={share ? () => setSheet('share') : undefined} onFortune={() => setSheet('cookie')} />
@@ -237,7 +245,9 @@ export function StoryInvite({ invite, lang, sample = false, size, still = false,
 
         {!card && (
           <AnimatePresence>
-            {!opened && <Opener key={round} th={th} invite={invite} lang={lang} onStart={onStart} onOpened={() => setOpened(true)} />}
+            {!opened && (th.birthday
+              ? <BirthdayOpener key={round} th={th} invite={invite} lang={lang} onStart={onStart} onOpened={() => setOpened(true)} />
+              : <Opener key={round} th={th} invite={invite} lang={lang} onStart={onStart} onOpened={() => setOpened(true)} />)}
           </AnimatePresence>
         )}
 
@@ -294,6 +304,7 @@ function Card({ th, invite, lang, still }: { th: StoryTheme; invite: Invite; lan
       {n}
     </motion.p>
   )
+  if (th.birthday) return <BirthdayCard th={th} invite={invite} lang={lang} still={still} />
   if (th.scene) return <SceneCard th={th} invite={invite} lang={lang} still={still} />
   if (th.watercolor) return <BloomCard th={th} invite={invite} lang={lang} still={still} />
   return (
@@ -437,6 +448,7 @@ export function StoryThumb({ theme, initials }: { theme: Invite['theme']; initia
     chapel: { background: `linear-gradient(90deg, ${dark}, ${light} 48%, ${dark} 50%, ${light} 52%, ${dark})`, clipPath: 'polygon(16% 100%, 16% 46%, 30% 30%, 50% 22%, 70% 30%, 84% 46%, 84% 100%)' },
     jaali: { background: `radial-gradient(circle, ${th.trim} 0 24%, ${base} 28%) 0 0 / 12cqw 12cqw`, clipPath: 'polygon(14% 100%, 14% 44%, 30% 34%, 44% 24%, 50% 14%, 56% 24%, 70% 34%, 86% 44%, 86% 100%)' },
   }
+  if (th.birthday) return <BirthdayThumb th={th} initials={initials} />
   if (th.watercolor) {
     return (
       <span className="absolute inset-0 overflow-hidden" style={{ background: th.bg, containerType: 'size' }}>

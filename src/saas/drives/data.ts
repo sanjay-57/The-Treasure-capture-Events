@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { idbAll } from '../blobs'
 import type { StoredAsset } from '../scan'
+import { useStudioStore } from '../store'
 import type { Drive } from '../types'
+import { catalogueOnServer, readStamp, serverCounts, syncDrive, uploadAll, writeStamp } from './catalogue'
 
 /**
  * Asset reads for the drive screens. Assets live in IndexedDB (200k+ per
@@ -21,7 +23,9 @@ export function invalidateAssets(driveId?: string) {
 async function load(driveId: string): Promise<StoredAsset[]> {
   const hit = cache.get(driveId)
   if (hit) return hit
-  const rows = await idbAll<StoredAsset>('assets', 'driveId', driveId)
+  const local = await idbAll<StoredAsset>('assets', 'driveId', driveId)
+  // LAN mode: read the server's copy when this browser has none or an older one.
+  const rows = await syncDrive(driveId, local, useStudioStore.getState().drives.find(d => d.id === driveId)?.lastScanAt)
   cache.set(driveId, rows)
   return rows
 }
@@ -51,10 +55,48 @@ export function useDriveAssets(driveIds: string[]): StoredAsset[] | null {
   return state && state.key === key ? state.rows : null
 }
 
+/**
+ * LAN mode, on the drives list: sends this browser's rows for any drive the
+ * server holds none of (scanned before the catalogue moved to the server) or
+ * whose last push failed. Runs once per visit, quietly.
+ */
+export function useCatalogueUpload(drives: Drive[]) {
+  const key = drives.map(d => d.id).join('|')
+  useEffect(() => {
+    if (!catalogueOnServer() || !key) return
+    let live = true
+    const list = useStudioStore.getState().drives.filter(d => key.split('|').includes(d.id))
+    serverCounts()
+      .then(async counts => {
+        for (const d of list) {
+          if (!live) return
+          const stamp = readStamp(d.id)
+          if (!stamp.dirty && (counts[d.id] ?? 0) > 0) continue
+          const local = await idbAll<StoredAsset>('assets', 'driveId', d.id)
+          if (!local.length) continue
+          await uploadAll(d.id, local)
+          writeStamp(d.id, { at: d.lastScanAt })
+        }
+      })
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [key])
+}
+
 export const SIX_MONTHS_MS = 182 * 86_400_000
 
 /** Not scanned for six months (or never). Retired drives are never stale. */
 export const isStale = (d: Drive, now = Date.now()) => d.status !== 'retired' && (!d.lastScanAt || now - new Date(d.lastScanAt).getTime() > SIX_MONTHS_MS)
+
+export const NOT_SEEN_MS = 30 * 86_400_000
+
+/** When the drive was last plugged in here: a scan, a verify, or a scan that was stopped. */
+export const lastSeenOf = (d: Drive) => d.lastSeenAt ?? d.lastScanAt
+
+/** In use, but not plugged in for 30 days (counted from when it was added if never seen). Missing and retired drives aren't flagged. */
+export const notSeen = (d: Drive, now = Date.now()) => d.status === 'ok' && now - new Date(lastSeenOf(d) ?? d.createdAt).getTime() > NOT_SEEN_MS
 
 /** "2 TB", "500gb", "1.5 T", "931" (GB) → bytes (decimal units, as drives are sold). Empty → undefined. */
 export function parseCapacity(input: string): number | undefined | null {

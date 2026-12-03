@@ -81,14 +81,15 @@ export function graceLeftDays(studio: Studio, now = new Date()): number {
   return Math.max(0, Math.ceil((t + GRACE_DAYS * DAY - now.getTime()) / DAY))
 }
 
+/** Decimal units, as drives are sold and as macOS shows them: a 1 TB drive reads "1 TB", not "931 GB". */
 export function formatBytes(n: number): string {
-  if (n < 1024) return `${n} B`
+  if (n < 1000) return `${n} B`
   const u = ['KB', 'MB', 'GB', 'TB']
-  let v = n / 1024
+  let v = n / 1000
   let i = 0
-  while (v >= 1024 && i < u.length - 1) {
-    v /= 1024
+  while (v >= 999.5 && i < u.length - 1) {
+    v /= 1000
     i++
   }
-  return `${v >= 100 ? v.toFixed(0) : v.toFixed(1)} ${u[i]}`
+  return `${v >= 100 ? v.toFixed(0) : +v.toFixed(1)} ${u[i]}`
 }

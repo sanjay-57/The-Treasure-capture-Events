@@ -76,6 +76,7 @@ const StudioAccount = lazy(() => import('./saas/studio/Account'))
 const StudioDrives = lazy(() => import('./saas/drives/Drives'))
 const StudioDriveSearch = lazy(() => import('./saas/drives/Search'))
 const StudioDriveDetail = lazy(() => import('./saas/drives/DriveDetail'))
+const StudioDriveEvents = lazy(() => import('./saas/drives/EventsView'))
 const OsDashboard = lazy(() => import('./saas/os/screens/Dashboard'))
 const OsProjects = lazy(() => import('./saas/os/screens/Projects'))
 const OsProjectEditor = lazy(() => import('./saas/os/screens/ProjectEditor'))
@@ -160,6 +161,7 @@ export default function App() {
             <Route path="events/:id" element={<Lazy><StudioEventDetail /></Lazy>} />
             <Route path="drives" element={<Lazy><StudioDrives /></Lazy>} />
             <Route path="drives/search" element={<Lazy><StudioDriveSearch /></Lazy>} />
+            <Route path="drives/events" element={<Lazy><StudioDriveEvents /></Lazy>} />
             <Route path="drives/:id" element={<Lazy><StudioDriveDetail /></Lazy>} />
             <Route path="account" element={<Lazy><StudioAccount /></Lazy>} />
             <Route path="profile" element={<Lazy><OsProfile /></Lazy>} />

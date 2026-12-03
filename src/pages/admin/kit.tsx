@@ -256,7 +256,7 @@ export function AvatarStack({ names, max = 3, size = 28, empty }: { names: strin
 
 export function SearchInput({ value, onChange, placeholder, className = '', autoFocus }: { value: string; onChange: (v: string) => void; placeholder: string; className?: string; autoFocus?: boolean }) {
   return (
-    <label className={`group relative flex h-11 items-center rounded-full md:h-10 border border-ink/10 bg-white pl-10 pr-3 transition focus-within:border-ruby focus-within:ring-4 focus-within:ring-ruby/10 ${className}`}>
+    <label className={`group relative flex h-11 items-center rounded-full md:pointer-fine:h-10 border border-ink/10 bg-white pl-10 pr-3 transition focus-within:border-ruby focus-within:ring-4 focus-within:ring-ruby/10 ${className}`}>
       <Icon name="search" size={16} className="pointer-events-none absolute left-3.5 text-ink/35 transition group-focus-within:text-ruby" />
       <span className="sr-only">{placeholder}</span>
       <input
@@ -264,10 +264,10 @@ export function SearchInput({ value, onChange, placeholder, className = '', auto
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         autoFocus={autoFocus}
-        className="h-full w-full min-w-0 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink/35 md:text-[14px]"
+        className="h-full w-full min-w-0 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink/35 md:pointer-fine:text-[14px]"
       />
       {value && (
-        <button type="button" onClick={() => onChange('')} aria-label="Clear" className="-mr-1 ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-fg/[0.06] md:mr-0 md:h-6 md:w-6 text-ink/50 transition hover:bg-fg/10 hover:text-ink cursor-pointer">
+        <button type="button" onClick={() => onChange('')} aria-label="Clear" className="-mr-1 ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-fg/[0.06] md:mr-0 md:pointer-fine:h-6 md:pointer-fine:w-6 text-ink/50 transition hover:bg-fg/10 hover:text-ink cursor-pointer">
           <Icon name="x" size={12} />
         </button>
       )}
@@ -287,7 +287,7 @@ export function MiniSelect<T extends string>({ value, onChange, options, label, 
         id={id}
         value={value}
         onChange={e => onChange(e.target.value as T)}
-        className={`h-11 w-full cursor-pointer appearance-none rounded-full border bg-white pr-9 text-[16px] font-medium md:h-10 md:text-[13.5px] outline-none transition focus:border-ruby focus:ring-4 focus:ring-ruby/10 ${icon ? 'pl-9' : 'pl-4'} ${active ? 'border-ruby/40 text-ink' : 'border-ink/10 text-ink/70'}`}
+        className={`h-11 w-full cursor-pointer appearance-none rounded-full border bg-white pr-9 text-[16px] font-medium md:pointer-fine:h-10 md:pointer-fine:text-[13.5px] outline-none transition focus:border-ruby focus:ring-4 focus:ring-ruby/10 ${icon ? 'pl-9' : 'pl-4'} ${active ? 'border-ruby/40 text-ink' : 'border-ink/10 text-ink/70'}`}
       >
         {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
@@ -404,15 +404,15 @@ export function SaveBar({ show, onSave, onDiscard }: { show: boolean; onSave: ()
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.97 }}
           transition={{ duration: 0.45, ease: EASE }}
-          className="glass-ruby-dark fixed bottom-[calc(76px+env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[calc(100%-24px)] max-w-md -translate-x-1/2 items-center gap-2 rounded-full py-1.5 pl-4 pr-1.5 md:bottom-5 md:gap-3 md:py-2 md:pl-5 md:pr-2 lg:left-[calc(50%+136px)]"
+          className="glass-ruby-dark fixed bottom-[calc(76px+env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[calc(100%-24px)] max-w-md -translate-x-1/2 items-center gap-2 rounded-full py-1.5 pl-4 pr-1.5 md:bottom-5 md:gap-3 md:py-2 md:pl-5 md:pr-2 xl:left-[calc(50%+136px)]"
         >
           <span className="relative flex h-2 w-2 shrink-0">
             <span className="absolute inset-0 rounded-full bg-ruby-bright animate-pulse-ring" />
             <span className="relative h-2 w-2 rounded-full bg-ruby-bright" />
           </span>
           <span className="min-w-0 flex-1 truncate text-[13px] text-white/80">{t.unsaved}</span>
-          <button type="button" onClick={onDiscard} className="h-10 shrink-0 rounded-full px-3 text-[13px] font-medium text-white/65 transition hover:text-white md:h-9 cursor-pointer">{t.discard}</button>
-          <button type="button" onClick={onSave} className="h-10 shrink-0 rounded-full bg-ruby px-4 text-[13px] font-semibold text-white transition hover:bg-ruby-bright md:h-9 cursor-pointer">{t.save}</button>
+          <button type="button" onClick={onDiscard} className="h-10 shrink-0 rounded-full px-3 text-[13px] font-medium text-white/65 transition hover:text-white md:pointer-fine:h-9 cursor-pointer">{t.discard}</button>
+          <button type="button" onClick={onSave} className="h-10 shrink-0 rounded-full bg-ruby px-4 text-[13px] font-semibold text-white transition hover:bg-ruby-bright md:pointer-fine:h-9 cursor-pointer">{t.save}</button>
         </motion.div>
       )}
     </AnimatePresence>
@@ -489,7 +489,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
         window.clearTimeout(timer.current)
         timer.current = window.setTimeout(() => setDone(false), 1400)
       }}
-      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink/40 md:h-7 md:w-7 transition hover:bg-fg/[0.05] hover:text-ink cursor-pointer"
+      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/40 md:pointer-fine:h-7 md:pointer-fine:w-7 transition hover:bg-fg/[0.05] hover:text-ink cursor-pointer"
     >
       <Icon name={done ? 'check' : 'copy'} size={13} className={done ? 'text-ruby' : ''} />
     </button>
@@ -524,7 +524,7 @@ export function TextInput({
   prefix?: string; className?: string; rows?: number; autoFocus?: boolean; required?: boolean; lang?: string
 }) {
   const id = useId()
-  const base = 'w-full rounded-2xl border border-ink/10 bg-white text-[16px] text-ink md:text-[14px] outline-none transition placeholder:text-ink/30 focus:border-ruby focus:ring-4 focus:ring-ruby/10'
+  const base = 'w-full rounded-2xl border border-ink/10 bg-white text-[16px] text-ink md:pointer-fine:text-[14px] outline-none transition placeholder:text-ink/30 focus:border-ruby focus:ring-4 focus:ring-ruby/10'
   return (
     <div className={className}>
       <label htmlFor={id} className="t-label mb-1.5 flex items-center gap-1 text-ink/50">
@@ -550,7 +550,7 @@ export function FormSelect<T extends string>({ label, value, onChange, options, 
     <div className={className}>
       <label htmlFor={id} className="t-label mb-1.5 block text-ink/50">{label}</label>
       <div className="relative">
-        <select id={id} value={value} onChange={e => onChange(e.target.value as T)} className="h-11 w-full cursor-pointer appearance-none rounded-2xl border border-ink/10 bg-white pl-3.5 pr-9 text-[16px] text-ink md:text-[14px] outline-none transition focus:border-ruby focus:ring-4 focus:ring-ruby/10">
+        <select id={id} value={value} onChange={e => onChange(e.target.value as T)} className="h-11 w-full cursor-pointer appearance-none rounded-2xl border border-ink/10 bg-white pl-3.5 pr-9 text-[16px] text-ink md:pointer-fine:text-[14px] outline-none transition focus:border-ruby focus:ring-4 focus:ring-ruby/10">
           {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <Icon name="chevronDown" size={15} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink/40" />

@@ -5,54 +5,54 @@ import { useLenis } from 'lenis/react'
 import { Icon } from '../components/Icon'
 import { Button, Container, Eyebrow, Img, Segmented } from '../components/ui'
 import { EASE, Reveal, RevealText } from '../components/motion'
-import { GopuramSkyline, Kolam, Ornament, TamilOnly } from '../components/tamil'
+import { Kolam, Ornament, TamilOnly, VaasalKolam } from '../components/tamil'
 import { Lightbox } from '../components/Lightbox'
 import { PhotoOrbit } from '../components/PhotoOrbit'
 import { StoryCard, itemRatio, toLightbox, useGalleryItems } from '../components/gallery'
 import { DISTRICTS, districtName, type DistrictKey } from '../lib/data'
 import { GALLERY_CATS, SUB_BRANDS, STORIES, storiesForLang, type GalleryCat, type GalleryItem } from '../lib/gallery'
 import { photoUrl } from '../lib/images'
-import { formatDate, useLang, useT } from '../lib/i18n'
+import { formatDate, useLang, useT, siteCopy } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { toast, useDarkHero, useTitle, useUi, useSeo } from '../lib/ui'
 
-const copy = {
+const copy = siteCopy({ scope: 'gallery', page: 'Gallery', section: 'Gallery page', route: '/gallery' }, {
   eyebrow: { en: 'Portfolio · 2018 — 2026', ta: 'எங்கள் படைப்புகள் · 2018 — 2026' },
   the: { en: 'the', ta: '' },
   title: { en: 'Gallery', ta: 'காட்சியகம்' },
-  lead: { en: 'frames from weddings, rituals and quiet in-between moments across eight districts of Tamil Nadu.', ta: 'படங்கள் — தமிழ்நாட்டின் எட்டு மாவட்டங்களில் திருமணங்கள், சடங்குகள், இடைப்பட்ட அமைதியான தருணங்கள்.' },
+  lead: { en: 'frames from weddings, rituals and quiet in-between moments across eight districts of Tamil Nadu.', ta: 'படங்கள் — எட்டு மாவட்டங்களின் திருமணங்கள், சடங்குகள், அமைதியான தருணங்கள்.' },
   scroll: { en: 'Scroll to explore', ta: 'கீழே உருட்டுங்கள்' },
   featured: { en: 'Featured story', ta: 'சிறப்புக் கதை' },
   viewStory: { en: 'View the story', ta: 'கதையைப் பார்க்க' },
   photos: { en: 'photos', ta: 'படங்கள்' },
   guests: { en: 'guests', ta: 'விருந்தினர்' },
   orbitEyebrow: { en: 'In the round', ta: 'சுற்றிப் பாருங்கள்' },
-  orbitTitle: { en: 'Spin through\na season of frames', ta: 'ஒரு பருவத்தின் படங்களைச்\nசுழற்றிப் பாருங்கள்' },
-  orbitHint: { en: 'Drag to spin · tap a frame to open it', ta: 'இழுத்துச் சுழற்றுங்கள் · படத்தைத் தொட்டுத் திறக்கலாம்' },
+  orbitTitle: { en: 'Spin through\na season of frames', ta: 'படங்களைச்\nசுழற்றிப் பாருங்கள்' },
+  orbitHint: { en: 'Drag to spin · tap a frame to open it', ta: 'இழுத்துச் சுழற்றுங்கள்' },
   storiesEyebrow: { en: 'Stories', ta: 'கதைகள்' },
-  storiesTitle: { en: 'Whole days, told in order.', ta: 'முழு நாள், வரிசையாகச் சொல்லப்பட்ட கதை.' },
+  storiesTitle: { en: 'Whole days, told in order.', ta: 'முழு நாள், வரிசையாக.' },
   archiveEyebrow: { en: 'The archive', ta: 'படக் களஞ்சியம்' },
   archiveTitle: { en: 'Every frame, a keepsake.', ta: 'ஒவ்வொரு படமும் ஒரு பொக்கிஷம்.' },
-  archiveLead: { en: 'Filter by occasion or district. Tap the heart on anything you love to build a moodboard, then send it with your enquiry.', ta: 'விழா அல்லது மாவட்டம் வாரியாகத் தேடுங்கள். பிடித்த படங்களில் இதயத்தைத் தொட்டு மனப்பலகை உருவாக்கி, பதிவுடன் அனுப்புங்கள்.' },
+  archiveLead: { en: 'Filter by occasion or district. Tap the heart on anything you love to build a moodboard, then send it with your enquiry.', ta: 'விழா, மாவட்டம் வாரியாகப் பாருங்கள். பிடித்தவற்றை இதயம் தொட்டுச் சேமியுங்கள்.' },
   allDistricts: { en: 'All districts', ta: 'அனைத்து மாவட்டங்கள்' },
   moodboard: { en: 'Moodboard', ta: 'மனப்பலகை' },
   masonry: { en: 'Masonry', ta: 'சுவர்' },
   grid: { en: 'Grid', ta: 'கட்டம்' },
   frames: { en: 'frames', ta: 'படங்கள்' },
-  emptyMood: { en: 'Your moodboard is empty', ta: 'உங்கள் மனப்பலகை காலியாக உள்ளது' },
-  emptyMoodBody: { en: 'Tap the heart on any photo to save it here.', ta: 'எந்தப் படத்திலும் இதயத்தைத் தொட்டு இங்கே சேமியுங்கள்.' },
-  emptyFilter: { en: 'Nothing here yet', ta: 'இங்கு இன்னும் எதுவும் இல்லை' },
-  emptyFilterBody: { en: 'Try another district or occasion.', ta: 'வேறு மாவட்டம் அல்லது விழாவைத் தேர்ந்தெடுங்கள்.' },
-  reset: { en: 'Show everything', ta: 'அனைத்தையும் காட்டு' },
-  saved: { en: 'saved', ta: 'சேமிக்கப்பட்டவை' },
+  emptyMood: { en: 'Your moodboard is empty', ta: 'மனப்பலகை காலி' },
+  emptyMoodBody: { en: 'Tap the heart on any photo to save it here.', ta: 'இதயத்தைத் தொட்டுச் சேமியுங்கள்.' },
+  emptyFilter: { en: 'Nothing here yet', ta: 'இன்னும் இல்லை' },
+  emptyFilterBody: { en: 'Try another district or occasion.', ta: 'வேறு மாவட்டம் அல்லது விழா பாருங்கள்.' },
+  reset: { en: 'Show everything', ta: 'அனைத்தும்' },
+  saved: { en: 'saved', ta: 'சேமித்தவை' },
   send: { en: 'Send with enquiry', ta: 'பதிவுடன் அனுப்பு' },
   clear: { en: 'Clear', ta: 'அழி' },
-  sentMood: { en: 'Moodboard attached to your booking', ta: 'மனப்பலகை உங்கள் பதிவுடன் இணைக்கப்பட்டது' },
+  sentMood: { en: 'Moodboard attached to your booking', ta: 'மனப்பலகை இணைக்கப்பட்டது' },
   save: { en: 'Save to moodboard', ta: 'மனப்பலகையில் சேர்' },
-  ctaTitle: { en: 'See yourself in these frames?', ta: 'இந்தப் படங்களில் உங்களைக் காண்கிறீர்களா?' },
-  ctaBody: { en: 'Tell us your date and district — your quote is ready in a minute.', ta: 'தேதியும் மாவட்டமும் சொல்லுங்கள் — ஒரு நிமிடத்தில் கட்டண மதிப்பீடு.' },
-  cta: { en: 'Check my date', ta: 'என் தேதியைச் சரிபார்' },
-}
+  ctaTitle: { en: 'See yourself in these frames?', ta: 'அடுத்த கதை உங்களுடையதா?' },
+  ctaBody: { en: 'Tell us your date and district — your quote is ready in a minute.', ta: 'தேதியும் ஊரும் சொல்லுங்கள் — ஒரு நிமிடத்தில் விலை.' },
+  cta: { en: 'Check my date', ta: 'தேதி பார்க்க' },
+})
 
 const PAGE = 24
 
@@ -199,7 +199,7 @@ export default function Gallery() {
           <Ornament dark className="mb-8" />
           <RevealText text={t.ctaTitle} className="t-1 max-w-3xl text-white" />
           <Reveal delay={0.15}><p className="t-lead mt-5 max-w-xl text-white/55">{t.ctaBody}</p></Reveal>
-          <Reveal delay={0.25} className="mt-9 w-full sm:w-auto"><Button magnetic to="/book" size="lg" icon="arrowRight" className="w-full sm:w-auto">{t.cta}</Button></Reveal>
+          <Reveal delay={0.25} className="mt-9 w-full sm:w-auto"><Button to="/book" size="lg" icon="arrowRight" className="w-full sm:w-auto">{t.cta}</Button></Reveal>
         </Container>
       </section>
 
@@ -253,7 +253,7 @@ function WallHero({ items, count, storyCount, onPick }: { items: GalleryItem[]; 
       <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-ink to-transparent" />
       <TamilOnly>
         <div className="kolam-bg-white absolute inset-0 opacity-[0.06]" />
-        <GopuramSkyline className="absolute inset-x-0 bottom-0" color="#0a0a0b" />
+        <VaasalKolam className="absolute inset-x-0 bottom-0" opacity={0.55} draw />
       </TamilOnly>
 
       <motion.div style={{ y: titleY, opacity: titleOpacity }} className="relative z-10 flex h-full flex-col items-center justify-center px-5 pt-16 text-center">
@@ -279,11 +279,11 @@ function WallHero({ items, count, storyCount, onPick }: { items: GalleryItem[]; 
         )}
         <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.7, ease: EASE }} className="t-lead mt-6 max-w-xl text-white/70">
           <span className="font-semibold text-white">{count}</span> {t.lead}
-          <span className="mt-1 block text-[13px] text-white/45">{storyCount} {lang === 'ta' ? 'முழுக் கதைகள்' : 'full stories'} · 8 {lang === 'ta' ? 'மாவட்டங்கள்' : 'districts'}</span>
+          {lang === 'ta' ? null : <span className="mt-1 block text-[13px] text-white/45">{storyCount} full stories · 8 districts</span>}
         </motion.p>
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.9, ease: EASE }} className="mt-7 flex max-w-2xl flex-wrap justify-center gap-2 md:mt-9">
           {GALLERY_CATS.filter(c => c.key !== 'all').map(c => (
-            <button key={c.key} type="button" onClick={() => onPick(c.key as GalleryCat)} className="glass-dark h-10 rounded-full px-4 text-[13px] font-medium text-white/85 transition hover:bg-white/15 hover:text-white cursor-pointer">
+            <button key={c.key} type="button" onClick={() => onPick(c.key as GalleryCat)} className="glass-dark h-10 whitespace-nowrap rounded-full px-4 text-[13px] font-medium text-white/85 transition hover:bg-white/15 hover:text-white cursor-pointer">
               {c.name[lang]}
             </button>
           ))}
@@ -321,7 +321,7 @@ function SubBrandHeader({ cat }: { cat: GalleryCat }) {
         <p className="mt-2 text-[15px] font-medium text-white/75">{b.tagline[lang]}</p>
         <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-white/55">{b.note[lang]}</p>
       </div>
-      <Button to={`/contact?brand=${cat}`} variant="ruby" icon="arrowRight" className="shrink-0">{lang === 'ta' ? 'தொடர்பு கொள்ள' : 'Contact us'}</Button>
+      <Button to={`/contact?brand=${cat}`} variant="ruby" icon="arrowRight" className="shrink-0">{lang === 'ta' ? 'தொடர்புக்கு' : 'Contact us'}</Button>
     </div>
   )
 }
@@ -366,9 +366,9 @@ function FeaturedStory() {
                   <span className="flex items-center gap-1.5"><Icon name="users" size={15} />{story.guests.toLocaleString('en-IN')} {t.guests}</span>
                   <span className="flex items-center gap-1.5"><Icon name="mapPin" size={15} />{districtName(story.district, lang)}</span>
                 </div>
-                <span className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-ruby px-5 text-sm font-semibold text-white transition group-hover:bg-ruby-bright sm:inline-flex sm:h-auto sm:w-auto sm:py-2.5 md:mt-6">
+                <span className="btn-ruby mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition-colors duration-200 group-hover:bg-[#8a0829]! sm:inline-flex sm:h-auto sm:w-auto sm:py-2.5 md:mt-6">
                   {t.viewStory}
-                  <Icon name="arrowRight" size={16} className="transition-transform group-hover:translate-x-1" />
+                  <Icon name="arrowRight" size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" />
                 </span>
               </Reveal>
               <div className="hidden gap-3 lg:flex">
@@ -448,7 +448,7 @@ function FilterBar({
         </div>
 
         <div className="relative hidden shrink-0 md:block">
-          <button type="button" onClick={() => setOpen(o => !o)} className="flex h-10 items-center gap-2 rounded-full border border-white/12 px-4 text-[13px] font-medium text-white/80 transition hover:border-white/30 cursor-pointer" aria-expanded={open}>
+          <button type="button" onClick={() => setOpen(o => !o)} className="flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-white/12 px-4 text-[13px] font-medium text-white/80 transition hover:border-white/30 cursor-pointer" aria-expanded={open}>
             <Icon name="mapPin" size={15} />
             {district === 'all' ? labels.all : districtName(district, lang)}
             <Icon name="chevronDown" size={14} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -480,7 +480,7 @@ function FilterBar({
           type="button"
           onClick={onMood}
           aria-pressed={moodOnly}
-          className={`flex h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium transition cursor-pointer ${moodOnly ? 'bg-ruby text-white' : 'border border-white/12 text-white/80 hover:border-white/30'}`}
+          className={`flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition cursor-pointer ${moodOnly ? 'bg-ruby text-white' : 'border border-white/12 text-white/80 hover:border-white/30'}`}
         >
           <Icon name="heart" size={15} className={moodCount > 0 ? 'fill-current' : ''} />
           <span className="hidden sm:inline">{labels.moodboard}</span>
@@ -599,8 +599,8 @@ function Tile({ item, index, onOpen, saveLabel, ratio, compact = false }: { item
         {!compact && (
           <span className="absolute inset-x-1.5 bottom-1.5 translate-y-3 opacity-0 transition-all duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100 sm:inset-x-2 sm:bottom-2 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
             <span className="glass-dark block rounded-xl px-2.5 py-2 text-left sm:px-3.5 sm:py-2.5">
-              <span className="block truncate font-display text-[15px] leading-tight text-white sm:text-[17px]">{item.title[lang]}</span>
-              <span className="mt-0.5 block truncate text-xs text-white/55">{districtName(item.district, lang)} · {cat}</span>
+              <span className={`block font-display leading-tight text-white ${lang === 'ta' ? 'line-clamp-2 text-[14px] sm:text-[15px]' : 'truncate text-[15px] sm:text-[17px]'}`}>{item.title[lang]}</span>
+              <span className="mt-0.5 block truncate text-xs text-white/55">{districtName(item.district, lang)}{lang === 'ta' ? '' : ` · ${cat}`}</span>
             </span>
           </span>
         )}
@@ -680,8 +680,8 @@ function MoodboardBar() {
             <span className="min-w-0 flex-1 truncate text-[13px] text-white/80 sm:flex-none">
               <span className="font-semibold text-white tabular-nums">{saved.length}</span> {t.saved}
             </span>
-            <button type="button" onClick={clearMood} className="hidden rounded-full px-3 py-2 text-[13px] text-white/55 transition hover:text-white sm:block cursor-pointer">{t.clear}</button>
-            <button type="button" onClick={send} className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-ruby px-4 text-[13px] font-semibold text-white transition hover:bg-ruby-bright cursor-pointer sm:h-10">
+            <button type="button" onClick={clearMood} className="hidden whitespace-nowrap rounded-full px-3 py-2 text-[13px] text-white/55 transition hover:text-white sm:block cursor-pointer">{t.clear}</button>
+            <button type="button" onClick={send} className="btn-ruby flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-4 text-[13px] font-semibold transition-colors duration-200 active:translate-y-px cursor-pointer sm:h-10">
               {t.send}
               <Icon name="arrowRight" size={15} />
             </button>

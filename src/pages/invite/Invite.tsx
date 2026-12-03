@@ -14,11 +14,14 @@ import { Qr } from "../../components/Qr"
 import { LangToggle } from "../../components/layout/Nav"
 import { useLang, type Lang } from "../../lib/i18n"
 import {
+  birthdaySample,
   countdown,
   dateParts,
   decodeInvite,
   directionsUrl,
   inviteDay,
+  inviteTitle,
+  isBirthdayTheme,
   isPremium,
   mapEmbedUrl,
   rsvpUrl,
@@ -146,7 +149,9 @@ export default function InvitePage() {
     () =>
       payload
         ? decodeInvite(payload)
-        : {
+        : toTheme(theme) && isBirthdayTheme(toTheme(theme)!)
+          ? { ...birthdaySample(toTheme(theme)!, SAMPLE.date), layout: sampleLayout === "card" ? ("card" as const) : ("story" as const) }
+          : {
             ...SAMPLE,
             theme: toTheme(theme) ?? SAMPLE.theme,
             layout: sampleLayout === "card" || sampleLayout === "cinematic" ? sampleLayout : SAMPLE.layout,
@@ -157,7 +162,7 @@ export default function InvitePage() {
 
   useEffect(() => {
     if (!invite) return
-    document.title = `${invite[lang][0]} & ${invite[lang][1]}`
+    document.title = inviteTitle(invite, lang)
     // OG tags from the payload, for previews that run scripts.
     const set = (p: string, c: string) => {
       let m = document.head.querySelector<HTMLMetaElement>(
@@ -170,7 +175,7 @@ export default function InvitePage() {
       }
       m.content = c
     }
-    set("og:title", `${invite.en[0]} weds ${invite.en[1]}`)
+    set("og:title", isBirthdayTheme(invite.theme) ? inviteTitle(invite, "en") : `${invite.en[0]} weds ${invite.en[1]}`)
     set("og:description", `${inviteDay(invite.date, "en")} · ${invite.venue}`)
   }, [invite, lang])
 
@@ -1629,7 +1634,7 @@ export function MapSheet({
             href={directionsUrl(invite)}
             target="_blank"
             rel="noreferrer"
-            className="flex min-h-11 items-center justify-center gap-2 rounded-full text-[14px] font-semibold"
+            className="flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full text-[14px] font-semibold"
             style={{ background: s.accent, color: s.onAccent }}
           >
             <Icon name="mapPin" size={15} /> {t.directions}
@@ -1639,7 +1644,7 @@ export function MapSheet({
               href={rsvp}
               target="_blank"
               rel="noreferrer"
-              className="flex min-h-11 items-center justify-center gap-2 rounded-full border text-[14px] font-semibold"
+              className="flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border text-[14px] font-semibold"
               style={{ borderColor: sheetLine(s) }}
             >
               <Icon name="whatsapp" size={15} /> {t.rsvp}
@@ -2036,7 +2041,7 @@ export function FortuneCookie({
         <button
           type="button"
           onClick={() => setState((x) => ({ index: null, round: x.round + 1 }))}
-          className="mt-6 min-h-11 rounded-full border px-5 text-[13px] cursor-pointer"
+          className="mt-6 min-h-11 whitespace-nowrap rounded-full border px-5 text-[13px] cursor-pointer"
           style={{ borderColor: s.line, color: s.ink }}
         >
           {labels.another}

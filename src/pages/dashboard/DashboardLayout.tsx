@@ -13,13 +13,14 @@ import { districtName, eventByKey, statusName } from '../../lib/data'
 import { useMyOrder, useStore, type Order } from '../../lib/store'
 import { toast, useTitle } from '../../lib/ui'
 import { DemoSwitcher } from './DemoSwitcher'
+import { isLan } from '../../api/mode'
 import { TabBarShown, visibleSections, firstName, sectionOfPath, sectionOn, sectionState, stageIdx, useNavHidden } from './shared'
 
 const copy = {
   eyebrow: { en: 'Client dashboard', ta: 'வாடிக்கையாளர் பக்கம்' },
   hello: { en: 'Vanakkam,', ta: 'வணக்கம்,' },
   order: { en: 'Order', ta: 'ஆர்டர்' },
-  copied: { en: 'Order ID copied', ta: 'ஆர்டர் எண் நகலெடுக்கப்பட்டது' },
+  copied: { en: 'Order ID copied', ta: 'ஆர்டர் எண் நகலானது' },
   copy: { en: 'Copy order ID', ta: 'ஆர்டர் எண்ணை நகலெடு' },
   signedOut: { en: 'Signed out. See you soon.', ta: 'வெளியேறினீர்கள். விரைவில் சந்திப்போம்.' },
   sections: { en: 'Dashboard sections', ta: 'பக்கப் பிரிவுகள்' },
@@ -28,12 +29,12 @@ const copy = {
   missingTitle: { en: 'We couldn’t find your order', ta: 'உங்கள் ஆர்டரைக் கண்டறிய முடியவில்லை' },
   missingBody: {
     en: 'Your session may be from an older visit, or the order was updated by the studio. Sign in again with your mobile number, or reach us and we’ll sort it out.',
-    ta: 'இது பழைய அமர்வாக இருக்கலாம், அல்லது ஸ்டுடியோ ஆர்டரைப் புதுப்பித்திருக்கலாம். உங்கள் கைபேசி எண்ணுடன் மீண்டும் உள்நுழையுங்கள், அல்லது எங்களைத் தொடர்புகொள்ளுங்கள்.',
+    ta: 'கைபேசி எண்ணுடன் மீண்டும் உள்நுழையுங்கள், அல்லது எங்களைத் தொடர்புகொள்ளுங்கள்.',
   },
   signInAgain: { en: 'Sign in again', ta: 'மீண்டும் உள்நுழை' },
   offTitle: { en: 'This page isn’t switched on', ta: 'இந்தப் பக்கம் இயக்கப்படவில்லை' },
-  offBody: { en: 'We haven’t turned this on for your booking. Message us if you were expecting it.', ta: 'உங்கள் முன்பதிவுக்கு இதை இயக்கவில்லை. எதிர்பார்த்திருந்தால் எங்களுக்குச் செய்தி அனுப்புங்கள்.' },
-  backHome: { en: 'Back to overview', ta: 'மேலோட்டத்துக்குத் திரும்பு' },
+  offBody: { en: 'We haven’t turned this on for your booking. Message us if you were expecting it.', ta: 'உங்கள் முன்பதிவுக்கு இது இல்லை. தேவையெனில் எங்களிடம் கேளுங்கள்.' },
+  backHome: { en: 'Back to overview', ta: 'முகப்புக்குத் திரும்பு' },
 }
 
 export default function DashboardLayout() {
@@ -117,7 +118,7 @@ function Dashboard({ order, label, onSignOut }: { order: Order; label: string; o
             <AnimatedOutlet scrollTop={false} />
           )}
         </Container>
-        <DemoSwitcher order={order} />
+        {!isLan() && <DemoSwitcher order={order} />}
         <div ref={end} className="absolute inset-x-0 bottom-0 h-px" aria-hidden="true" />
       </div>
     </TabBarShown.Provider>
@@ -172,23 +173,23 @@ function Header({ order, onSignOut }: { order: Order; onSignOut: () => void }) {
             onClick={copyId}
             title={t.copy}
             aria-label={`${t.copy}: ${order.id}`}
-            className="group inline-flex h-10 items-center gap-1.5 rounded-full border border-ink/10 bg-white/70 px-3.5 font-mono text-[12.5px] md:h-auto md:px-3 md:py-1 text-ink/75 transition hover:border-ink/25 hover:text-ink cursor-pointer"
+            className="group inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/10 bg-white/70 px-3.5 font-mono text-[12.5px] md:h-auto md:px-3 md:py-1 text-ink/75 transition hover:border-ink/25 hover:text-ink cursor-pointer"
           >
             {order.id}
-            <Icon name="copy" size={13} className="text-ink/35 transition group-hover:text-ruby" />
+            <Icon name="copy" size={13} className="shrink-0 text-ink/35 transition group-hover:text-ruby" />
           </button>
-          <span className="inline-flex items-center gap-1.5">
-            <Icon name="sparkle" size={14} className="text-ruby" />
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <Icon name="sparkle" size={14} className="shrink-0 text-ruby" />
             {ev?.name[lang] ?? order.eventType}
           </span>
           <span className="hidden h-1 w-1 rounded-full bg-fg/20 md:block" aria-hidden="true" />
-          <span className="inline-flex items-center gap-1.5">
-            <Icon name="calendar" size={14} className="text-ink/40" />
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <Icon name="calendar" size={14} className="shrink-0 text-ink/40" />
             {formatDate(order.date, lang, { day: 'numeric', month: 'long', year: 'numeric' })}
           </span>
           <span className="hidden h-1 w-1 rounded-full bg-fg/20 md:block" aria-hidden="true" />
-          <span className="inline-flex items-center gap-1.5">
-            <Icon name="mapPin" size={14} className="text-ink/40" />
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <Icon name="mapPin" size={14} className="shrink-0 text-ink/40" />
             {districtName(order.district, lang)}
           </span>
         </motion.div>

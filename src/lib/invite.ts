@@ -1,7 +1,7 @@
 /*
  * E-invites without a server: the whole invite travels in the URL fragment as
- * base64url JSON, `/i/<theme>#<payload>`. Thirty-nine designs, fourteen free
- * and twenty-five premium, each in two layouts: the story page (an opening
+ * base64url JSON, `/i/<theme>#<payload>`. Forty-three designs, sixteen free
+ * and twenty-seven premium (four of them birthday designs), each in two layouts: the story page (an opening
  * ritual, then a scroll through the day) and the single card (also the PNG).
  * Eleven of them also have a 3D cinematic scene (pages/invite/cinematic).
  * Old links with the retired `gopuram` id open as Lantern Night. When the backend lands, the same page reads
@@ -24,6 +24,9 @@ export const FREE_THEMES = [
   "rose",
   "paisley",
   "landmark",
+  // Birthdays
+  "thottil",
+  "balloons",
 ] as const
 
 export const PREMIUM_THEMES = [
@@ -52,12 +55,95 @@ export const PREMIUM_THEMES = [
   "relief",
   "chapel",
   "jaali",
+  // Birthdays
+  "neon",
+  "manivizha",
 ] as const
 
 export type InviteTheme = typeof FREE_THEMES[number] | typeof PREMIUM_THEMES[number]
 
 export const isPremium = (t: InviteTheme) =>
   (PREMIUM_THEMES as readonly string[]).includes(t)
+
+/**
+ * What the invite is for. Wedding designs carry a pair of names; birthday designs one
+ * honoree, an optional age and the hosts. The design decides it, so old links stay weddings.
+ */
+export type Occasion = "wedding" | "birthday"
+
+/** The birthday designs: a first birthday, a kids' party, a teen or adult party, an elders' milestone. */
+export const BIRTHDAY_THEMES = ["thottil", "balloons", "neon", "manivizha"] as const satisfies readonly InviteTheme[]
+
+export const isBirthdayTheme = (t: InviteTheme) => (BIRTHDAY_THEMES as readonly string[]).includes(t)
+
+export const occasionOf = (i: Pick<Invite, "theme">): Occasion => (isBirthdayTheme(i.theme) ? "birthday" : "wedding")
+
+/** The designs offered for an occasion, free ones first. */
+export const themesFor = (o: Occasion, tier: "free" | "premium") =>
+  (tier === "free" ? FREE_THEMES : PREMIUM_THEMES).filter((t) => isBirthdayTheme(t) === (o === "birthday")) as InviteTheme[]
+
+/** Which design an order's invite starts on: a birthday design for a birthday, else a wedding one. */
+export function defaultThemeFor(eventType: string, premium: boolean): InviteTheme {
+  if (eventType === "birthday") return premium ? "neon" : "balloons"
+  return premium ? "lantern" : "ivory"
+}
+
+/** "1st", "2nd", "23rd", "11th". */
+export function ordinal(n: number): string {
+  const t = n % 100
+  if (t >= 11 && t <= 13) return `${n}th`
+  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`
+}
+
+/** The Tamil names of the elders' milestone birthdays (60th, 70th, 80th), as families print them. */
+export function milestone(age: number | undefined): { en: string; ta: string } | null {
+  if (age === 60) return { en: "Manivizha · Shashtiabdapoorthi", ta: "மணிவிழா · சஷ்டியப்த பூர்த்தி" }
+  if (age === 70) return { en: "Bheemaratha Shanthi", ta: "பீமரத சாந்தி" }
+  if (age === 80) return { en: "Sathabhishekam", ta: "சதாபிஷேகம்" }
+  if (age === 100) return { en: "Poornabhishekam", ta: "பூர்ணாபிஷேகம்" }
+  return null
+}
+
+/** "1st birthday" / "முதல் பிறந்தநாள்"; without an age just "birthday". */
+export function birthdayLabel(age: number | undefined, lang: "en" | "ta"): string {
+  if (!age) return lang === "ta" ? "பிறந்தநாள்" : "birthday"
+  if (lang === "ta") return age === 1 ? "முதல் பிறந்தநாள்" : `${age}-வது பிறந்தநாள்`
+  return `${ordinal(age)} birthday`
+}
+
+/** A filled-in birthday for the sample links and the /invitations page, suited to each design. */
+export function birthdaySample(theme: InviteTheme, date: string): Invite {
+  const who: Record<string, { en: string; ta: string; age: number; hosts: [string, string]; venue: string }> = {
+    thottil: { en: "Aadhya", ta: "ஆத்யா", age: 1, hosts: ["Amma & Appa", "அம்மா & அப்பா"], venue: "Sri Lakshmi Mini Hall" },
+    balloons: { en: "Kavin", ta: "கவின்", age: 6, hosts: ["Amma, Appa & Paati", "அம்மா, அப்பா & பாட்டி"], venue: "Play Planet, Anna Nagar" },
+    neon: { en: "Diya", ta: "தியா", age: 18, hosts: ["Mom, Dad & Arun", "அம்மா, அப்பா & அருண்"], venue: "The Terrace, KK Nagar" },
+    manivizha: { en: "Thiru. Rajendran", ta: "திரு. ராஜேந்திரன்", age: 60, hosts: ["Children & grandchildren", "மக்களும் பேரக்குழந்தைகளும்"], venue: "Sri Meenakshi Mahal" },
+  }
+  const w = who[theme] ?? who.balloons
+  return {
+    en: [w.en, ""],
+    ta: [w.ta, ""],
+    age: w.age,
+    parents: { en: w.hosts[0], ta: w.hosts[1] },
+    date,
+    time: theme === "manivizha" ? "09:00" : "18:30",
+    venue: w.venue,
+    address: "Madurai",
+    lat: 9.9195,
+    lng: 78.1193,
+    phone: "9876543210",
+    theme,
+    tradition: theme === "manivizha" ? "hindu" : undefined,
+    layout: "story",
+  }
+}
+
+/** The invite's title for tabs, previews and the share sheet. */
+export function inviteTitle(i: Pick<Invite, "theme" | "en" | "ta" | "age">, lang: "en" | "ta"): string {
+  const [a, b] = i[lang]
+  if (isBirthdayTheme(i.theme)) return lang === "ta" ? `${a} · ${birthdayLabel(i.age, "ta")}` : `${a}’s ${birthdayLabel(i.age, "en")}`
+  return b ? `${a} & ${b}` : a
+}
 
 /** Retired theme ids that old links and saved drafts may still carry. */
 
@@ -178,6 +264,10 @@ export interface Invite {
   /** Missing means the design's own colours. */
 
   colourway?: Colourway
+
+  /** Birthday designs: the age being celebrated ("turns 1"). The honoree is `en[0]`, the hosts are `parents`. */
+
+  age?: number
 }
 
 // Short keys keep the fragment near 300 bytes.
@@ -199,6 +289,7 @@ type Wire = {
   y?: "c" | "3"
   s?: string
   g?: string
+  n?: number
 }
 
 const TRAD_WIRE = { hindu: "h", muslim: "m", christian: "c" } as const
@@ -257,6 +348,8 @@ export function encodeInvite(i: Invite): string {
 
   if (i.colourway) w.g = i.colourway
 
+  if (i.age) w.n = i.age
+
   return toB64Url(JSON.stringify(w))
 }
 
@@ -303,6 +396,7 @@ export function decodeInvite(payload: string): Invite | null {
       layout: w.y === "c" ? "card" : w.y === "3" ? "cinematic" : undefined,
       story: typeof w.s === "string" ? w.s : undefined,
       colourway: toColourway(w.g),
+      age: typeof w.n === "number" && w.n > 0 && w.n < 130 ? Math.round(w.n) : undefined,
     }
   } catch {
     return null
@@ -341,7 +435,9 @@ export function calendarUrl(i: Invite, e?: InviteEvent): string {
   const at = (hh: number) => `${date}T${String(Math.min(23, hh)).padStart(2, "0")}${String(m).padStart(2, "0")}00`
   const q = new URLSearchParams({
     action: "TEMPLATE",
-    text: `${i.en[0]} & ${i.en[1]}${e ? ` · ${e.name}` : " · Wedding"}`,
+    text: isBirthdayTheme(i.theme)
+      ? `${inviteTitle(i, "en")}${e ? ` · ${e.name}` : ""}`
+      : `${i.en[0]} & ${i.en[1]}${e ? ` · ${e.name}` : " · Wedding"}`,
     dates: `${at(h)}/${at(h + 3)}`,
     ctz: "Asia/Kolkata",
     location: [e?.venue ?? i.venue, e?.venue ? "" : i.address ?? ""].filter(Boolean).join(", "),
@@ -358,8 +454,11 @@ export function rsvpUrl(i: Invite, lang: "en" | "ta"): string | null {
 
   const to = d.length === 10 ? "91" + d : d
 
-  const text =
-    lang === "ta"
+  const text = isBirthdayTheme(i.theme)
+    ? lang === "ta"
+      ? `${i.ta[0]} ${birthdayLabel(i.age, "ta")} விழாவுக்கு நாங்கள் வருகிறோம்!`
+      : `We'll be there for ${i.en[0]}'s ${birthdayLabel(i.age, "en")}!`
+    : lang === "ta"
       ? `${i.ta[0]} – ${i.ta[1]} திருமணத்துக்கு நாங்கள் வருகிறோம்!`
       : `We'll be there for ${i.en[0]} & ${i.en[1]}'s wedding!`
 
@@ -755,6 +854,43 @@ export const THEME_META: Record<InviteTheme, {
     },
     swatch: ["#121d3a", "#e3c47a"],
   },
+
+  // ── Birthdays ──
+  thottil: {
+    name: { en: "Little Thottil", ta: "சின்னத் தொட்டில்" },
+    blurb: {
+      en: "For a first birthday: a saree cradle swings by the nursery window, a cot mobile turns over a stitched-felt number",
+      ta: "முதல் பிறந்தநாளுக்கு: ஜன்னலோரம் சேலைத் தொட்டில் ஆட, தையல் எண்ணின் மேல் தொட்டில் பொம்மைகள் சுழலும்",
+    },
+    swatch: ["#fff6ef", "#b8466a"],
+  },
+
+  balloons: {
+    name: { en: "Balloon Pop", ta: "பலூன் கொண்டாட்டம்" },
+    blurb: {
+      en: "A kids’ party: guests pop a wall of balloons, then blow out the candles on the cake",
+      ta: "குழந்தைகளின் விழா: பலூன் சுவரை உடைத்து, கேக்கின் மெழுகுவர்த்திகளை ஊதி அணைக்கலாம்",
+    },
+    swatch: ["#fff6d2", "#d6361f"],
+  },
+
+  neon: {
+    name: { en: "Neon Night", ta: "நியான் இரவு" },
+    blurb: {
+      en: "For a teen or grown-up party: tear the ticket stub, the age flickers on in neon under a turning disco ball",
+      ta: "பதின்வயது, பெரியோர் விழாவுக்கு: டிக்கெட்டைக் கிழித்ததும் சுழலும் டிஸ்கோ பந்தின் கீழ் வயது நியானில் ஒளிரும்",
+    },
+    swatch: ["#14082a", "#ff4fd8"],
+  },
+
+  manivizha: {
+    name: { en: "Manivizha", ta: "மணிவிழா" },
+    blurb: {
+      en: "For 60th, 70th and 80th birthdays: a silk-wrapped invitation, brass lamps lit either side and the family’s blessings",
+      ta: "60, 70, 80-வது பிறந்தநாளுக்கு: பட்டில் சுற்றிய அழைப்பிதழ், இருபுறமும் குத்துவிளக்கு, குடும்பத்தின் ஆசி",
+    },
+    swatch: ["#fbefd9", "#8c1c13"],
+  },
 }
 
 /** Catalogue id of the ₹1,500 premium e-invite add-on (roadmap 1.3). */
@@ -789,6 +925,12 @@ export function inviteDay(date: string, lang: "en" | "ta") {
 /** The short message that goes with a forwarded link, in the sender's language. */
 
 export function shareText(i: Invite, lang: "en" | "ta") {
+  if (isBirthdayTheme(i.theme)) {
+    const at = i.time ? (lang === "ta" ? `, ${i.time} மணிக்கு` : `, ${i.time}`) : ""
+    return lang === "ta"
+      ? `${i.ta[0]} ${birthdayLabel(i.age, "ta")} விழா! ${inviteDay(i.date, "ta")}${at}, ${i.venue}. உங்களுக்கான அழைப்பிதழ்:`
+      : `${i.en[0]}${i.age ? ` turns ${i.age}` : "’s birthday"}! ${inviteDay(i.date, "en")}${at}, at ${i.venue}. Your invitation:`
+  }
   const time = i.time
     ? lang === "ta"
       ? `, முகூர்த்தம் ${i.time}`
@@ -830,9 +972,13 @@ export function splitCouple(name: string): [string, string] {
   return parts.length >= 2 ? [parts[0], parts[1]] : [parts[0] ?? "", ""]
 }
 
-/** What the builder form holds: plain strings, so every field can sit half-typed. */
-
+/**
+ * What the builder form holds: plain strings, so every field can sit half-typed. The design decides
+ * the occasion: a birthday design asks for one honoree, an age and the hosts.
+ */
 export interface InviteDraft {
+  /** The bride, or on a birthday the honoree. */
+
   brideEn: string
 
   groomEn: string
@@ -876,9 +1022,14 @@ export interface InviteDraft {
   /** "" keeps the design's own colours. */
 
   colourway: Colourway | ""
+
+  /** Birthdays: the age being celebrated, as typed ("" = not shown). */
+
+  age?: string
 }
 
 export const BLANK_DRAFT: InviteDraft = {
+  age: "",
   brideEn: "",
   groomEn: "",
   brideTa: "",
@@ -906,7 +1057,9 @@ export const BLANK_DRAFT: InviteDraft = {
 export function draftMissing(d: InviteDraft): ("names" | "date" | "venue")[] {
   const out: ("names" | "date" | "venue")[] = []
 
-  if (!d.brideEn.trim() || !d.groomEn.trim()) out.push("names")
+  const birthday = isBirthdayTheme(d.theme)
+
+  if (!d.brideEn.trim() || (!birthday && !d.groomEn.trim())) out.push("names")
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) out.push("date")
 
@@ -920,11 +1073,14 @@ export function draftMissing(d: InviteDraft): ("names" | "date" | "venue")[] {
 export function draftToInvite(d: InviteDraft): Invite {
   const pin = parseLatLng(d.pin)
 
-  const en: [string, string] = [d.brideEn.trim(), d.groomEn.trim()]
+  // A birthday has one honoree; the second name stays empty so nothing pairs it with anyone.
+  const birthday = isBirthdayTheme(d.theme)
+
+  const en: [string, string] = [d.brideEn.trim(), birthday ? "" : d.groomEn.trim()]
 
   const i: Invite = {
     en,
-    ta: [d.brideTa.trim() || en[0], d.groomTa.trim() || en[1]],
+    ta: [d.brideTa.trim() || en[0], birthday ? "" : d.groomTa.trim() || en[1]],
     date: d.date,
     time: d.time,
     venue: d.venue.trim(),
@@ -959,6 +1115,10 @@ export function draftToInvite(d: InviteDraft): Invite {
   if (d.story?.trim()) i.story = d.story.trim().slice(0, 280)
 
   if (toColourway(d.colourway)) i.colourway = toColourway(d.colourway)
+
+  const age = Number.parseInt(d.age ?? "", 10)
+
+  if (birthday && age > 0 && age < 130) i.age = age
 
   // Only hosted images travel in the link; data URLs would blow the fragment up.
 

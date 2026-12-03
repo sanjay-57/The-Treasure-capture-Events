@@ -1,4 +1,4 @@
-import { api } from './client'
+import { api, ApiError } from './client'
 import type { Change, Me } from './collections'
 import { restartLive } from './live'
 import { isLan } from './mode'
@@ -56,7 +56,12 @@ export async function checkPin(code: string, pin: string | undefined, expected: 
   try {
     await openGate(code, pin?.trim())
     return true
-  } catch {
+  } catch (e) {
+    // A wrong PIN is the caller's message; a lock-out, a paused studio or no network is said here.
+    if (!(e instanceof ApiError && e.status === 401)) {
+      const { toast } = await import('../lib/ui')
+      toast(e instanceof ApiError && e.status ? e.message : 'Cannot reach the studio. Check the connection and try again.', 'ruby')
+    }
     return false
   }
 }

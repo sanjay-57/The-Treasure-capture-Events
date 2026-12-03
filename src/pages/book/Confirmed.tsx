@@ -33,20 +33,20 @@ const copy = {
   thanks: { en: "Thank you,", ta: "நன்றி," },
   lead: {
     en: "Your date is pencilled in. We will call you within 24 hours to confirm everything — no payment until then.",
-    ta: "உங்கள் தேதி குறித்து வைக்கப்பட்டுள்ளது. 24 மணி நேரத்திற்குள் அழைத்து அனைத்தையும் உறுதிசெய்வோம் — அதுவரை எந்தக் கட்டணமும் இல்லை.",
+    ta: "தேதி குறிக்கப்பட்டது. 24 மணி நேரத்தில் அழைத்து உறுதிசெய்வோம் — அதுவரை கட்டணம் இல்லை.",
   },
   ref: { en: "Booking reference", ta: "பதிவு எண்" },
   copy: { en: "Copy reference", ta: "பதிவு எண்ணை நகலெடு" },
-  copied: { en: "Reference copied", ta: "பதிவு எண் நகலெடுக்கப்பட்டது" },
+  copied: { en: "Reference copied", ta: "நகலெடுக்கப்பட்டது" },
   summary: { en: "Your celebration", ta: "உங்கள் விழா" },
   total: { en: "Estimated total", ta: "மதிப்பிடப்பட்ட மொத்தம்" },
   payOffline: {
     en: "Pay offline after confirmation",
-    ta: "உறுதிப்படுத்தலுக்குப் பின் நேரடியாகச் செலுத்தலாம்",
+    ta: "உறுதியானதும் நேரடியாகச் செலுத்தலாம்",
   },
   invoice: {
     en: "Customer record & draft invoice created",
-    ta: "வாடிக்கையாளர் பதிவு & வரைவு ரசீது உருவாக்கப்பட்டது",
+    ta: "பதிவும் வரைவு ரசீதும் தயார்",
   },
   whatsapp: { en: "WhatsApp confirmation", ta: "WhatsApp உறுதிப்படுத்தல்" },
   sentTo: { en: "Sent to", ta: "அனுப்பப்பட்டது:" },
@@ -54,12 +54,12 @@ const copy = {
   today: { en: "Today", ta: "இன்று" },
   pending: {
     en: "Your confirmation is on its way.",
-    ta: "உங்கள் உறுதிப்படுத்தல் வந்துகொண்டிருக்கிறது.",
+    ta: "உறுதிப்படுத்தல் வருகிறது.",
   },
   next: { en: "What happens next", ta: "அடுத்து என்ன நடக்கும்" },
   nextNote: {
     en: "Track every stage live from your dashboard — you are already signed in.",
-    ta: "ஒவ்வொரு கட்டத்தையும் உங்கள் பக்கத்தில் நேரலையாகப் பாருங்கள் — நீங்கள் ஏற்கனவே உள்நுழைந்துள்ளீர்கள்.",
+    ta: "ஒவ்வொரு கட்டத்தையும் உங்கள் பக்கத்தில் பாருங்கள்.",
   },
   upNext: { en: "Up next", ta: "அடுத்தது" },
   dashboard: { en: "Go to my dashboard", ta: "என் பக்கத்திற்குச் செல்" },
@@ -71,7 +71,7 @@ const copy = {
   },
   notFoundBody: {
     en: "The link may be incomplete. Your reference is in your WhatsApp confirmation — or sign in with your mobile number to see your order.",
-    ta: "இணைப்பு முழுமையாக இல்லாமல் இருக்கலாம். உங்கள் பதிவு எண் WhatsApp உறுதிப்படுத்தலில் உள்ளது — அல்லது கைபேசி எண்ணுடன் உள்நுழைந்து ஆர்டரைப் பாருங்கள்.",
+    ta: "இணைப்பு முழுமையில்லை போலும். பதிவு எண் WhatsApp-இல் உள்ளது; அல்லது கைபேசி எண்ணுடன் உள்நுழையுங்கள்.",
   },
   waUs: { en: "WhatsApp us", ta: "WhatsApp" },
   callUs: { en: "Call us", ta: "அழையுங்கள்" },
@@ -193,7 +193,7 @@ function ConfirmedView({ order }: { order: Order }) {
                   href={`https://wa.me/${wa}?text=${encodeURIComponent(`${t.waText} ${order.id}`)}`}
                   target="_blank"
                   rel="noopener"
-                  className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl bg-[#25D366] px-2 py-2 text-[12.5px] font-semibold text-white shadow-soft transition active:scale-[0.97] sm:flex-row sm:gap-2 sm:text-[13.5px]"
+                  className="flex min-h-14 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-md bg-[#25D366] px-2 py-2 text-[12.5px] font-semibold text-white transition-colors duration-200 hover:bg-[#1fb857] active:translate-y-px sm:flex-row sm:gap-2 sm:text-[13.5px]"
                 >
                   <Icon name="whatsapp" size={19} />
                   {t.waUs}
@@ -201,7 +201,7 @@ function ConfirmedView({ order }: { order: Order }) {
               )}
               <a
                 href={`tel:${studio.phone.replace(/\s/g, "")}`}
-                className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl bg-ink px-2 py-2 text-[12.5px] font-semibold text-white shadow-soft transition active:scale-[0.97] sm:flex-row sm:gap-2 sm:text-[13.5px]"
+                className="flex min-h-14 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-md bg-ink px-2 py-2 text-[12.5px] font-semibold text-white transition-colors duration-200 hover:bg-ink-3 active:translate-y-px sm:flex-row sm:gap-2 sm:text-[13.5px]"
               >
                 <Icon name="phone" size={18} />
                 {t.callUs}
@@ -209,7 +209,7 @@ function ConfirmedView({ order }: { order: Order }) {
               <button
                 type="button"
                 onClick={share}
-                className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl border border-ink/10 bg-white/80 px-2 py-2 text-[12.5px] font-semibold text-ink shadow-soft transition active:scale-[0.97] cursor-pointer sm:flex-row sm:gap-2 sm:text-[13.5px]"
+                className="flex min-h-14 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-md border border-ink/20 px-2 py-2 text-[12.5px] font-semibold text-ink transition-colors duration-200 hover:border-ink/60 active:translate-y-px cursor-pointer sm:flex-row sm:gap-2 sm:text-[13.5px]"
               >
                 <Icon name="share" size={18} className="text-ruby" />
                 {t.share}
@@ -218,7 +218,7 @@ function ConfirmedView({ order }: { order: Order }) {
             <button
               type="button"
               onClick={() => setShowInvite(true)}
-              className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 px-4 text-[13.5px] font-bold text-black shadow-soft transition hover:brightness-110 active:scale-[0.98] cursor-pointer"
+              className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md border border-amber-500 bg-amber-400 px-4 text-[13.5px] font-bold text-black transition-colors duration-200 hover:bg-amber-300 active:translate-y-px cursor-pointer"
             >
               <Icon name="sparkle" size={17} />
               <span>
@@ -594,15 +594,15 @@ function Timeline({ order }: { order: Order }) {
   const steps: { icon: IconName; name: Bi; note: Bi }[] = [
     {
       icon: "phone",
-      name: { en: "Confirmation call", ta: "உறுதிப்படுத்தும் அழைப்பு" },
-      note: { en: "Within 24 hours", ta: "24 மணி நேரத்திற்குள்" },
+      name: { en: "Confirmation call", ta: "உறுதி அழைப்பு" },
+      note: { en: "Within 24 hours", ta: "24 மணி நேரத்தில்" },
     },
     {
       icon: "users",
       name: { en: "Team meeting", ta: "குழு கூட்டம்" },
       note: {
         en: "We plan coverage and assign your photographers",
-        ta: "படப்பிடிப்பைத் திட்டமிட்டு கலைஞர்களை ஒதுக்குவோம்",
+        ta: "திட்டமிட்டு கலைஞர்களை ஒதுக்குவோம்",
       },
     },
     couple
@@ -611,7 +611,7 @@ function Timeline({ order }: { order: Order }) {
           name: { en: "Couple meeting", ta: "மணமக்கள் சந்திப்பு" },
           note: {
             en: "Rituals, shot list and timings with you",
-            ta: "சடங்குகள், படப் பட்டியல், நேரம் பற்றிக் கலந்துரையாடல்",
+            ta: "சடங்குகள், படங்கள், நேரம்",
           },
         }
       : {
@@ -619,7 +619,7 @@ function Timeline({ order }: { order: Order }) {
           name: { en: "Family consultation", ta: "குடும்ப ஆலோசனை" },
           note: {
             en: "Rituals, shot list and timings with your family",
-            ta: "உங்கள் குடும்பத்துடன் சடங்குகள், நேரம் பற்றிக் கலந்துரையாடல்",
+            ta: "குடும்பத்துடன் சடங்குகள், நேரம்",
           },
         },
     {
@@ -635,7 +635,7 @@ function Timeline({ order }: { order: Order }) {
       name: { en: "Photo selection", ta: "படத் தேர்வு" },
       note: {
         en: "Pick favourites in your private gallery",
-        ta: "உங்கள் தனிப்பட்ட கேலரியில் பிடித்த படங்களைத் தேர்வு செய்யுங்கள்",
+        ta: "உங்கள் கேலரியில் பிடித்தவற்றைத் தேர்வு",
       },
     },
     {
@@ -649,7 +649,7 @@ function Timeline({ order }: { order: Order }) {
     {
       icon: "truck",
       name: { en: "Delivery", ta: "ஒப்படைப்பு" },
-      note: { en: "Your album arrives home", ta: "ஆல்பம் உங்கள் வீடு வந்து சேரும்" },
+      note: { en: "Your album arrives home", ta: "ஆல்பம் வீடு தேடி வரும்" },
     },
   ]
 

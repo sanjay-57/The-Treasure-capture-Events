@@ -4,6 +4,7 @@ import { Icon } from '../../components/Icon'
 import { Button, Card, Modal } from '../../components/ui'
 import { EASE, Reveal } from '../../components/motion'
 import { HowToPose, PoseImage } from '../../components/poses'
+import { PoseRefs } from '../../components/PoseRefs'
 import { eventByKey } from '../../lib/data'
 import { formatDate, useLang, useT } from '../../lib/i18n'
 import { poseById, posesFor, type PoseDef } from '../../lib/poses'
@@ -20,40 +21,40 @@ import { FloatingBar, PageIntro, TamilCorners } from './shared'
 
 const copy = {
   eyebrow: { en: 'Step 1 · Pose guide', ta: 'படி 1 · போஸ் வழிகாட்டி' },
-  title: { en: 'Choose the poses you love', ta: 'உங்களுக்குப் பிடித்த போஸ்களைத் தேர்ந்தெடுங்கள்' },
-  lead: { en: 'Your photographers picked these for your {event}. Tap “I like it” or “Not for me” on each, and we’ll plan the shoot around your favourites.', ta: 'உங்கள் {event}-க்காக எங்கள் கலைஞர்கள் தேர்ந்தெடுத்தவை இவை. ஒவ்வொன்றிலும் “பிடித்திருக்கிறது” அல்லது “வேண்டாம்” என்று தொடுங்கள் — உங்களுக்குப் பிடித்தவற்றைச் சுற்றியே படப்பிடிப்பைத் திட்டமிடுவோம்.' },
+  title: { en: 'Choose the poses you love', ta: 'பிடித்த போஸ்களைத் தேருங்கள்' },
+  lead: { en: 'Your photographers picked these for your {event}. Tap “I like it” or “Not for me” on each, and we’ll plan the shoot around your favourites.', ta: 'உங்கள் {event}-க்கு எங்கள் கலைஞர்கள் தேர்ந்தவை. ஒவ்வொன்றுக்கும் “பிடிக்கும்” அல்லது “வேண்டாம்” தொடுங்கள்.' },
   rated: { en: 'rated', ta: 'மதிப்பிடப்பட்டது' },
   of: { en: 'of', ta: '/' },
   pose: { en: 'Pose', ta: 'போஸ்' },
   no: { en: 'Not for me', ta: 'வேண்டாம்' },
-  yes: { en: 'I like it', ta: 'பிடித்திருக்கிறது' },
+  yes: { en: 'I like it', ta: 'பிடிக்கும்' },
   liked: { en: 'Liked', ta: 'பிடித்தது' },
   skipped: { en: 'Not for me', ta: 'வேண்டாம்' },
   prev: { en: 'Previous pose', ta: 'முந்தைய போஸ்' },
   next: { en: 'Next pose', ta: 'அடுத்த போஸ்' },
-  keys: { en: 'Tip: use ← and → on your keyboard', ta: 'குறிப்பு: விசைப்பலகையில் ← → பயன்படுத்தலாம்' },
+  keys: { en: 'Tip: use ← and → on your keyboard', ta: '← → விசைகளும் வேலை செய்யும்' },
   all: { en: 'All poses', ta: 'அனைத்து போஸ்களும்' },
-  progress: { en: '{r} of {n} rated · {l} liked', ta: '{n}-ல் {r} மதிப்பிடப்பட்டது · {l} பிடித்தவை' },
-  rateAll: { en: 'Rate every pose to send', ta: 'அனுப்ப அனைத்தையும் மதிப்பிடுங்கள்' },
-  send: { en: 'Send to the studio', ta: 'ஸ்டுடியோவுக்கு அனுப்பு' },
+  progress: { en: '{r} of {n} rated · {l} liked', ta: '{r}/{n} · {l} பிடித்தவை' },
+  rateAll: { en: 'Rate every pose to send', ta: 'எல்லாம் மதிப்பிடுக' },
+  send: { en: 'Send to the studio', ta: 'அனுப்பு' },
   confirmTitle: { en: 'Send your picks?', ta: 'உங்கள் தேர்வை அனுப்பலாமா?' },
-  confirmBody: { en: '{l} poses go to your photographers as the shot list. To change them later, just WhatsApp the studio.', ta: '{l} போஸ்கள் படப் பட்டியலாக உங்கள் கலைஞர்களுக்குச் செல்லும். பின்னர் மாற்ற, ஸ்டுடியோவுக்கு வாட்ஸ்அப் செய்யுங்கள்.' },
-  noLikes: { en: 'You haven’t liked any pose yet. We’ll still plan natural candids, or go back and pick a few.', ta: 'இன்னும் எந்த போஸும் பிடித்ததாகக் குறிக்கவில்லை. இயல்பான படங்களைத் திட்டமிடுவோம், அல்லது சிலவற்றைத் தேர்ந்தெடுங்கள்.' },
+  confirmBody: { en: '{l} poses go to your photographers as the shot list. To change them later, just WhatsApp the studio.', ta: '{l} போஸ்கள் கலைஞர்களுக்குச் செல்லும். பின்னர் மாற்ற வாட்ஸ்அப் செய்யுங்கள்.' },
+  noLikes: { en: 'You haven’t liked any pose yet. We’ll still plan natural candids, or go back and pick a few.', ta: 'எந்த போஸும் தேரவில்லை. இயல்பான படங்கள் எடுப்போம்; அல்லது சில தேருங்கள்.' },
   cancel: { en: 'Keep choosing', ta: 'தொடர்ந்து தேர்வு செய்' },
-  sentToast: { en: 'Sent! Your photographers have the shot list.', ta: 'அனுப்பப்பட்டது! கலைஞர்களிடம் படப் பட்டியல் உள்ளது.' },
+  sentToast: { en: 'Sent! Your photographers have the shot list.', ta: 'அனுப்பப்பட்டது! கலைஞர்களிடம் சேர்ந்தது.' },
 
-  doneEyebrow: { en: 'Pose guide · sent', ta: 'போஸ் வழிகாட்டி · அனுப்பப்பட்டது' },
-  doneTitle: { en: 'Your shot list is with the team', ta: 'உங்கள் படப் பட்டியல் குழுவிடம் உள்ளது' },
-  doneLead: { en: 'Sent on {date}. Your photographers will study these poses before the day. Need a change? WhatsApp us and we’ll reopen it.', ta: '{date} அன்று அனுப்பப்பட்டது. விழாவுக்கு முன் கலைஞர்கள் இவற்றைப் படிப்பார்கள். மாற்றம் வேண்டுமா? வாட்ஸ்அப் செய்யுங்கள், மீண்டும் திறப்போம்.' },
+  doneEyebrow: { en: 'Pose guide · sent', ta: 'போஸ் · அனுப்பியது' },
+  doneTitle: { en: 'Your shot list is with the team', ta: 'பட்டியல் குழுவிடம் உள்ளது' },
+  doneLead: { en: 'Sent on {date}. Your photographers will study these poses before the day. Need a change? WhatsApp us and we’ll reopen it.', ta: '{date} அன்று அனுப்பியது. மாற்றம் வேண்டுமெனில் வாட்ஸ்அப் செய்யுங்கள்.' },
   yourPicks: { en: 'Your picks', ta: 'உங்கள் தேர்வுகள்' },
   passed: { en: 'You passed on', ta: 'வேண்டாம் என்றவை' },
-  whatsapp: { en: 'WhatsApp the studio', ta: 'ஸ்டுடியோவுக்கு வாட்ஸ்அப்' },
+  whatsapp: { en: 'WhatsApp the studio', ta: 'வாட்ஸ்அப்' },
 
   lockedEyebrow: { en: 'Step 1 · Pose guide', ta: 'படி 1 · போஸ் வழிகாட்டி' },
-  lockedTitle: { en: 'Your pose guide opens after the advance', ta: 'முன்பணம் செலுத்தியதும் போஸ் வழிகாட்டி திறக்கும்' },
-  lockedBody: { en: 'Once your advance is in, your photographers hand-pick poses for your {event}. You’ll choose the ones you love here, before the day.', ta: 'முன்பணம் வந்ததும், உங்கள் {event}-க்கான போஸ்களை எங்கள் கலைஞர்கள் தேர்ந்தெடுப்பார்கள். விழாவுக்கு முன் பிடித்தவற்றை இங்கே தேர்வு செய்யலாம்.' },
-  preparingTitle: { en: 'Your photographers are picking poses', ta: 'உங்கள் கலைஞர்கள் போஸ்களைத் தேர்வு செய்கிறார்கள்' },
-  preparingBody: { en: 'Thank you for the advance. We’ll WhatsApp you as soon as your pose guide is ready.', ta: 'முன்பணத்திற்கு நன்றி. போஸ் வழிகாட்டி தயாரானதும் வாட்ஸ்அப்பில் தெரிவிப்போம்.' },
+  lockedTitle: { en: 'Your pose guide opens after the advance', ta: 'முன்பணத்துக்குப் பின் திறக்கும்' },
+  lockedBody: { en: 'Once your advance is in, your photographers hand-pick poses for your {event}. You’ll choose the ones you love here, before the day.', ta: 'முன்பணம் வந்ததும் கலைஞர்கள் போஸ்களைத் தேர்வார்கள்; பிடித்தவற்றை இங்கே தேரலாம்.' },
+  preparingTitle: { en: 'Your photographers are picking poses', ta: 'கலைஞர்கள் போஸ்களைத் தேர்கிறார்கள்' },
+  preparingBody: { en: 'Thank you for the advance. We’ll WhatsApp you as soon as your pose guide is ready.', ta: 'நன்றி! தயாரானதும் வாட்ஸ்அப்பில் சொல்வோம்.' },
   billing: { en: 'View billing', ta: 'கட்டணம் பார்க்க' },
 }
 
@@ -62,6 +63,8 @@ const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{
 export default function Poses() {
   useTitle({ en: 'Pose guide', ta: 'போஸ் வழிகாட்டி' })
   const order = useMyOrder()
+  // The studio's own poses arrive with the CMS; re-render when they do.
+  useStore(s => s.cms.poses)
   if (!order) return null
   const plan = order.poses
   if (!plan) return <NotYet order={order} />
@@ -78,7 +81,8 @@ function Rater({ order, plan }: { order: Order; plan: PosePlan }) {
   const lang = useLang()
   const rate = useStore(s => s.ratePose)
   const submit = useStore(s => s.submitPoses)
-  const poses = useMemo(() => resolve(plan), [plan])
+  const own = useStore(s => s.cms.poses)
+  const poses = useMemo(() => resolve(plan), [plan, own])
   const firstOpen = poses.findIndex(p => !plan.picks[p.id])
   const [i, setI] = useState(firstOpen < 0 ? 0 : firstOpen)
   const [flash, setFlash] = useState<'yes' | 'no' | null>(null)
@@ -165,11 +169,11 @@ function Rater({ order, plan }: { order: Order; plan: PosePlan }) {
                 </motion.div>
               </AnimatePresence>
 
-              <span className="glass absolute left-3.5 top-3.5 rounded-full px-3 py-1.5 text-[12px] font-semibold text-ink/80">
+              <span className="glass absolute left-3.5 top-3.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] font-semibold text-ink/80">
                 {t.pose} {i + 1} {t.of} {poses.length}
               </span>
               {pick && !flash && (
-                <span className={`absolute right-3.5 top-3.5 inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-semibold ${pick === 'yes' ? 'bg-ruby text-white' : 'bg-ink/80 text-white'}`}>
+                <span className={`absolute right-3.5 top-3.5 inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] font-semibold ${pick === 'yes' ? 'bg-ruby text-white' : 'bg-ink/80 text-white'}`}>
                   <Icon name={pick === 'yes' ? 'heart' : 'x'} size={13} className={pick === 'yes' ? 'fill-white' : ''} />
                   {pick === 'yes' ? t.liked : t.skipped}
                 </span>
@@ -197,12 +201,12 @@ function Rater({ order, plan }: { order: Order; plan: PosePlan }) {
             </div>
 
             <div className="mt-3 flex items-center justify-between">
-              <button type="button" onClick={() => go(i - 1)} className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink/55 transition hover:bg-fg/[0.04] hover:text-ink cursor-pointer">
+              <button type="button" onClick={() => go(i - 1)} className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-medium text-ink/55 transition hover:bg-fg/[0.04] hover:text-ink cursor-pointer">
                 <Icon name="chevronLeft" size={16} />
                 {t.prev}
               </button>
               <p className="hidden text-[11.5px] text-ink/35 md:block">{t.keys}</p>
-              <button type="button" onClick={() => go(i + 1)} className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink/55 transition hover:bg-fg/[0.04] hover:text-ink cursor-pointer">
+              <button type="button" onClick={() => go(i + 1)} className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-medium text-ink/55 transition hover:bg-fg/[0.04] hover:text-ink cursor-pointer">
                 {t.next}
                 <Icon name="chevronRight" size={16} />
               </button>
@@ -252,6 +256,8 @@ function Rater({ order, plan }: { order: Order; plan: PosePlan }) {
               })}
             </div>
           </div>
+
+          <PoseRefs order={order} by="client" className="mt-6" />
         </div>
       </div>
 
@@ -298,13 +304,13 @@ function Rater({ order, plan }: { order: Order; plan: PosePlan }) {
 
 function VerdictButton({ tone, active, onClick, label }: { tone: 'yes' | 'no'; active: boolean; onClick: () => void; label: string }) {
   const yes = tone === 'yes'
-  const base = 'flex h-14 items-center justify-center gap-2 rounded-2xl text-[15px] font-semibold transition duration-300 active:scale-[0.97] cursor-pointer'
+  const base = 'flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-2xl text-[15px] font-semibold transition duration-300 active:scale-[0.97] cursor-pointer'
   const look = yes
     ? active ? 'btn-ruby text-white ring-2 ring-ruby/40 ring-offset-2' : 'btn-ruby text-white'
     : active ? 'bg-ink text-white' : 'border border-ink/15 bg-white text-ink hover:border-ink/40'
   return (
     <button type="button" onClick={onClick} aria-pressed={active} className={`${base} ${look}`}>
-      <span className={`grid h-7 w-7 place-items-center rounded-full ${yes ? 'bg-white/20' : active ? 'bg-white/15' : 'bg-fg/[0.06]'}`}>
+      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${yes ? 'bg-white/20' : active ? 'bg-white/15' : 'bg-fg/[0.06]'}`}>
         <Icon name={yes ? 'plus' : 'minus'} size={16} strokeWidth={2.4} />
       </span>
       {label}
@@ -331,7 +337,8 @@ function Chosen({ order, plan }: { order: Order; plan: PosePlan }) {
   const t = useT(copy)
   const lang = useLang()
   const wa = useStore(s => s.cms.studio.whatsapp).replace(/\D/g, '')
-  const poses = useMemo(() => resolve(plan), [plan])
+  const own = useStore(s => s.cms.poses)
+  const poses = useMemo(() => resolve(plan), [plan, own])
   const liked = poses.filter(p => plan.picks[p.id] === 'yes')
   const passed = poses.filter(p => plan.picks[p.id] !== 'yes')
   const [open, setOpen] = useState<PoseDef | null>(null)
@@ -373,6 +380,8 @@ function Chosen({ order, plan }: { order: Order; plan: PosePlan }) {
         </div>
       )}
 
+      <PoseRefs order={order} by="client" className="mt-10" />
+
       <Modal open={!!open} onClose={() => setOpen(null)} label={open?.title[lang] ?? ''} className="max-w-3xl">
         {open && (
           <div className="grid gap-0 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -397,7 +406,7 @@ function NotYet({ order }: { order: Order }) {
   const lang = useLang()
   const paid = paidTotal(order) > 0
   const ev = eventByKey(order.eventType)
-  const teaser = posesFor(order.eventType, []).slice(0, 3)
+  const teaser = posesFor(order.eventType, [], true).slice(0, 3)
 
   return (
     <Reveal>

@@ -1,5 +1,5 @@
-import { AnimatePresence, motion } from 'motion/react'
-import { useId, type ReactNode } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { type ReactNode } from 'react'
 import { useLang } from '../lib/i18n'
 
 /*
@@ -162,200 +162,82 @@ export function Vilakku({ height = 160, className = '', tone = 'ink', lit = 5 }:
   )
 }
 
-// ─── Temple skyline ──────────────────────────────────────────────────────────
-// Dravidian temple silhouettes built from their real parts: gopurams (tiered
-// gateway towers with a barrel-vault crown and kalasams), vimanas (shrines
-// with an onion dome), pillared mandapams and the prakaram wall. Doorways and
-// pillar gaps are cut through with a mask so they read on any background.
+// ─── Vaasal kolam (threshold kolam) ──────────────────────────────────────────
+// A sikku (kambi) kolam border: unbroken lines that travel diagonally between
+// the dots of a pulli grid and turn around the outer dots. It is what is drawn
+// in rice flour on the threshold each morning, so it sits at the foot of a
+// hero the way the thoranam hangs at its head. Built once as a repeating tile
+// and painted through a CSS mask, so it takes any colour, including CSS vars.
 
-const SKY_W = 1600
-const SKY_H = 230
-const GROUND = SKY_H
+const KOLAM_ROWS = 3
+const KOLAM_PERIOD = KOLAM_ROWS * 2 // one tile, in dot spacings
+const KOLAM_PAD = 0.62 // room above and below the dots for the loops
+const KOLAM_H = KOLAM_ROWS - 1 + KOLAM_PAD * 2
+/** Height of the border in dot spacings, bottom gap included. Use with `KOLAM_UNIT` to clear it. */
+export const VAASAL_KOLAM_UNITS = KOLAM_H + 0.5
+/** Default dot spacing: scales with the viewport, clamped so the loops stay legible. */
+export const KOLAM_UNIT = 'clamp(20px, 2.2vw, 30px)'
 
-const rect = (x: number, y: number, w: number, h: number) => `M${x} ${y}h${w}v${h}h${-w}Z`
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
-
-function kalasam(x: number, baseY: number, s: number): string {
-  // Pot, collar and pointed spike.
-  const r = 2.3 * s
-  return (
-    `M${x - r} ${baseY} Q${x - r * 1.35} ${baseY - r * 1.4} ${x} ${baseY - r * 2.1} Q${x + r * 1.35} ${baseY - r * 1.4} ${x + r} ${baseY}Z` +
-    rect(x - r * 0.55, baseY - r * 2.6, r * 1.1, r * 0.55) +
-    `M${x - r * 0.45} ${baseY - r * 2.6}L${x} ${baseY - r * 5.2}L${x + r * 0.45} ${baseY - r * 2.6}Z`
-  )
-}
-
-interface Shape { d: string; cut: string }
-
-/**
- * Gopuram (gateway tower) after Madurai Meenakshi and Srirangam: a tall stone
- * storey with a doorway, then many close-set talas that taper on a concave
- * curve, each with a thin projecting cornice and small corner pavilions, and a
- * long low barrel-vault crown carrying a row of kalasams.
- */
-function gopuram(cx: number, baseW: number, h: number, tiers: number): Shape {
+const KOLAM_TILE = (() => {
+  const n = (v: number) => +v.toFixed(3)
+  const X = (x: number) => n(x + 0.5)
+  const Y = (y: number) => n(KOLAM_PAD + (KOLAM_ROWS - 1 - y))
+  const top = KOLAM_ROWS - 1
+  const bulge = 0.5
   let d = ''
-  let cut = ''
-  const s = h / 150
-  const baseH = h * 0.23
-  d += rect(cx - baseW / 2 - 5 * s, GROUND - 6 * s, baseW + 10 * s, 6 * s)
-  d += rect(cx - baseW / 2, GROUND - baseH, baseW, baseH)
-  d += rect(cx - baseW / 2 - 4 * s, GROUND - baseH - 3 * s, baseW + 8 * s, 3 * s)
-  const dw = baseW * 0.16
-  const dh = baseH * 0.86
-  cut += `M${cx - dw / 2} ${GROUND}V${GROUND - dh + dw / 2}A${dw / 2} ${dw / 2} 0 0 1 ${cx + dw / 2} ${GROUND - dh + dw / 2}V${GROUND}Z`
-  let y = GROUND - baseH - 3 * s
-
-  const towerH = h * 0.62
-  const th = towerH / tiers
-  const w0 = baseW * 0.9
-  const wTop = baseW * 0.34
-  const wAt = (t: number) => wTop + (w0 - wTop) * Math.pow(1 - t, 1.35)
-  for (let i = 0; i < tiers; i++) {
-    const wb = wAt(i / tiers)
-    const wt = wAt((i + 1) / tiers)
-    const bodyH = th * 0.72
-    d += `M${cx - wb / 2} ${y}L${cx - wt / 2} ${y - bodyH}L${cx + wt / 2} ${y - bodyH}L${cx + wb / 2} ${y}Z`
-    y -= bodyH
-    const ledgeH = th * 0.28
-    d += rect(cx - wt / 2 - 2.5 * s, y - ledgeH, wt + 5 * s, ledgeH)
-    y -= ledgeH
-    // Small corner pavilions: a low square cell, no dome, so the outline stays calm.
-    const k = Math.min(th * 0.36, wt * 0.16)
-    d += rect(cx - wt / 2 - 1.5 * s, y - k * 0.5, k, k * 0.5)
-    d += rect(cx + wt / 2 + 1.5 * s - k, y - k * 0.5, k, k * 0.5)
+  // 2R strands, each a rounded zigzag of period 2R; drawn one period either
+  // side of the tile so every piece that crosses it is present.
+  for (let k = -KOLAM_PERIOD; k < KOLAM_PERIOD * 2; k++) {
+    const x = k + 0.5
+    d += `M${X(x)} ${Y(0)}L${X(x + top)} ${Y(top)}`
+    d += `C${X(x + top + 0.5)} ${Y(top + bulge)} ${X(x + top + 0.5)} ${Y(top + bulge)} ${X(x + top + 1)} ${Y(top)}`
+    d += `L${X(x + top * 2 + 1)} ${Y(0)}`
+    d += `C${X(x + top * 2 + 1.5)} ${Y(-bulge)} ${X(x + top * 2 + 1.5)} ${Y(-bulge)} ${X(x + top * 2 + 2)} ${Y(0)}`
   }
-
-  // Crown: a long, low barrel vault that just overhangs the top tala.
-  const wc = wTop * 1.22
-  const band = h * 0.025
-  d += rect(cx - wc / 2, y - band, wc, band)
-  y -= band
-  const hc = h * 0.075
-  d += `M${cx - wc / 2} ${y}C${cx - wc / 2} ${y - hc * 1.32} ${cx + wc / 2} ${y - hc * 1.32} ${cx + wc / 2} ${y}Z`
-  // Kalasams along the ridge, small and evenly spaced.
-  const count = tiers >= 13 ? 9 : tiers >= 9 ? 7 : 5
-  for (let i = 0; i < count; i++) {
-    const t = (i / (count - 1)) * 2 - 1
-    const kx = cx + t * wc * 0.4
-    const ky = y - hc * 0.98 * Math.sqrt(1 - (t * 0.8) ** 2)
-    d += kalasam(kx, ky + 0.5, s * 0.95)
-  }
-  return { d, cut }
-}
+  let dots = ''
+  for (let i = 0; i < KOLAM_PERIOD; i++) for (let j = 0; j < KOLAM_ROWS; j++) dots += `<circle cx="${X(i)}" cy="${Y(j)}" r="0.075"/>`
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${KOLAM_PERIOD} ${n(KOLAM_H)}" preserveAspectRatio="none">` +
+    `<path d="${d}" fill="none" stroke="#000" stroke-width="0.058" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+})()
 
 /**
- * Vimana after Thanjavur's Brihadeeswarar: a plain tall sanctum wall, a steep
- * straight pyramid of close-set storeys, a square neck and the round cupola
- * with its single tall kalasam.
+ * Threshold kolam border, repeated across the full width and centred. Pass
+ * positioning classes only. `ground` lays a dark earth fade behind it so the
+ * white lines read over any photo; `draw` wipes it in from the middle outward.
  */
-function vimana(cx: number, w: number, h: number): Shape {
-  let d = ''
-  let cut = ''
-  const s = h / 110
-  const baseH = h * 0.3
-  d += rect(cx - w / 2 - 4 * s, GROUND - 5 * s, w + 8 * s, 5 * s)
-  d += rect(cx - w / 2, GROUND - baseH, w, baseH)
-  d += rect(cx - w / 2 - 3 * s, GROUND - baseH - 3 * s, w + 6 * s, 3 * s)
-  const dw = w * 0.14
-  cut += `M${cx - dw / 2} ${GROUND}V${GROUND - baseH * 0.6 + dw / 2}A${dw / 2} ${dw / 2} 0 0 1 ${cx + dw / 2} ${GROUND - baseH * 0.6 + dw / 2}V${GROUND}Z`
-  let y = GROUND - baseH - 3 * s
-
-  const steps = 7
-  const pyrH = h * 0.44
-  const sh = pyrH / steps
-  const w0 = w * 0.9
-  const wTop = w * 0.3
-  for (let i = 0; i < steps; i++) {
-    const wb = lerp(w0, wTop, i / steps)
-    const wt = lerp(w0, wTop, (i + 1) / steps)
-    d += `M${cx - wb / 2} ${y}L${cx - wt / 2} ${y - sh * 0.68}L${cx + wt / 2} ${y - sh * 0.68}L${cx + wb / 2} ${y}Z`
-    y -= sh * 0.68
-    d += rect(cx - wt / 2 - 2 * s, y - sh * 0.32, wt + 4 * s, sh * 0.32)
-    y -= sh * 0.32
-    if (i % 2 === 0) {
-      const k = Math.min(sh * 0.5, wt * 0.2)
-      d += rect(cx - wt / 2 - 1.5 * s, y - k * 0.5, k, k * 0.5)
-      d += rect(cx + wt / 2 + 1.5 * s - k, y - k * 0.5, k, k * 0.5)
-    }
+export function VaasalKolam({ className = '', color = '#ffffff', opacity = 1, unit = KOLAM_UNIT, ground = false, draw = false }: { className?: string; color?: string; opacity?: number; unit?: string; ground?: boolean; draw?: boolean }) {
+  const reduce = useReducedMotion()
+  const band = {
+    height: `calc(${unit} * ${KOLAM_H})`,
+    backgroundColor: color,
+    opacity,
+    maskImage: KOLAM_TILE,
+    WebkitMaskImage: KOLAM_TILE,
+    maskRepeat: 'repeat-x',
+    WebkitMaskRepeat: 'repeat-x',
+    maskPosition: 'center',
+    WebkitMaskPosition: 'center',
+    maskSize: `calc(${unit} * ${KOLAM_PERIOD}) 100%`,
+    WebkitMaskSize: `calc(${unit} * ${KOLAM_PERIOD}) 100%`,
   }
-  // Neck and cupola.
-  const neckW = wTop * 0.62
-  d += rect(cx - neckW / 2, y - h * 0.05, neckW, h * 0.05)
-  y -= h * 0.05
-  const cw = wTop * 1.3
-  const ch = h * 0.13
-  d += `M${cx - cw / 2} ${y}C${cx - cw / 2} ${y - ch * 0.85} ${cx - cw * 0.3} ${y - ch * 1.08} ${cx} ${y - ch}C${cx + cw * 0.3} ${y - ch * 1.08} ${cx + cw / 2} ${y - ch * 0.85} ${cx + cw / 2} ${y}Z`
-  d += kalasam(cx, y - ch + 1, s * 1.4)
-  return { d, cut }
-}
-
-function mandapam(x1: number, x2: number, h: number): Shape {
-  const s = h / 40
-  let d = rect(x1, GROUND - h, x2 - x1, h)
-  let cut = ''
-  d += `M${x1 - 4 * s} ${GROUND - h}Q${(x1 + x2) / 2} ${GROUND - h - 7 * s} ${x2 + 4 * s} ${GROUND - h}Z`
-  const n = Math.max(2, Math.round((x2 - x1) / (22 * s)))
-  for (let i = 0; i <= n; i++) {
-    const px = lerp(x1 + 6 * s, x2 - 6 * s, i / n)
-    d += `M${px - 4 * s} ${GROUND - h - 3 * s}Q${px} ${GROUND - h - 12 * s} ${px + 4 * s} ${GROUND - h - 3 * s}Z`
-  }
-  const bays = Math.max(3, Math.round((x2 - x1) / (14 * s)))
-  const bw = (x2 - x1) / bays
-  for (let i = 0; i < bays; i++) cut += rect(x1 + i * bw + bw * 0.28, GROUND - h * 0.78, bw * 0.44, h * 0.66)
-  return { d, cut }
-}
-
-function wall(): Shape {
-  const h = 16
-  let d = rect(0, GROUND - h, SKY_W, h) + rect(0, GROUND - h - 3, SKY_W, 3)
-  for (let x = 20; x < SKY_W; x += 46) d += `M${x - 4} ${GROUND - h - 3}Q${x} ${GROUND - h - 11} ${x + 4} ${GROUND - h - 3}Z`
-  return { d, cut: '' }
-}
-
-// Left to right: a Meenakshi east-type gopuram, the Thanjavur vimana, the big
-// Meenakshi south tower, Srirangam's slender rajagopuram, and a west gopuram.
-const SKYLINE: Shape[] = [
-  wall(),
-  mandapam(300, 420, 40),
-  mandapam(600, 700, 44),
-  mandapam(930, 1020, 44),
-  mandapam(1200, 1300, 40),
-  vimana(70, 60, 78),
-  vimana(1530, 66, 84),
-  gopuram(222, 112, 148, 9),
-  vimana(510, 112, 150),
-  gopuram(800, 172, 200, 13),
-  gopuram(1100, 98, 184, 13),
-  gopuram(1392, 120, 150, 9),
-]
-const SKY_PATH = SKYLINE.map(s => s.d).join('')
-const SKY_CUT = SKYLINE.map(s => s.cut).join('')
-/** The same skyline as raw path data, for canvas drawing (the invite's PNG download). */
-export const GOPURAM_SKYLINE = { w: SKY_W, h: SKY_H, path: SKY_PATH, cut: SKY_CUT }
-
-/**
- * Temple skyline silhouette. It sizes itself from its width (true proportions,
- * so tower tops are never cropped); pass only positioning classes.
- */
-export function GopuramSkyline({ className = '', color = '#0a0a0b', opacity = 1, minHeight = 110 }: { className?: string; color?: string; opacity?: number; minHeight?: number }) {
-  const id = useId().replace(/:/g, '')
   return (
-    <svg
-      viewBox={`0 0 ${SKY_W} ${SKY_H}`}
-      preserveAspectRatio="xMidYMax slice"
-      className={`block w-full ${className}`}
-      style={{ aspectRatio: `${SKY_W} / ${SKY_H}`, minHeight }}
+    <div
+      className={className}
       aria-hidden="true"
+      style={{
+        paddingBottom: `calc(${unit} * 0.5)`,
+        paddingTop: ground ? `calc(${unit} * 3)` : undefined,
+        background: ground ? 'linear-gradient(to top, #0a0a0b 0%, rgba(10,10,11,0.9) 45%, rgba(10,10,11,0) 100%)' : undefined,
+      }}
     >
-      <defs>
-        <mask id={`sky-${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width={SKY_W} height={SKY_H}>
-          <rect width={SKY_W} height={SKY_H} fill="#fff" />
-          <path d={SKY_CUT} fill="#000" />
-        </mask>
-      </defs>
-      <path d={SKY_PATH} fill={color} opacity={opacity} mask={`url(#sky-${id})`} />
-    </svg>
+      {draw && !reduce ? (
+        <motion.div style={band} initial={{ clipPath: 'inset(0% 50% 0% 50%)' }} animate={{ clipPath: 'inset(0% 0% 0% 0%)' }} transition={{ duration: 2.6, delay: 0.5, ease: [0.65, 0, 0.35, 1] }} />
+      ) : (
+        <div style={band} />
+      )}
+    </div>
   )
 }
 

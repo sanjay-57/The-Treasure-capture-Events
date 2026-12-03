@@ -202,8 +202,8 @@ function WorkerCard({ w, active, onToggle, onEdit, onRemove, onDispatch }: { w: 
 
       <div className="mt-auto flex items-center gap-1.5 border-t hairline pt-4">
         <Button variant={w.available ? 'ink' : 'outline'} size="sm" iconLeft="send" onClick={onDispatch} className="flex-1 max-md:!h-10">{t.dispatch}</Button>
-        <button type="button" onClick={onEdit} aria-label={`${t.edit} ${w.name[lang]}`} title={t.edit} className="flex h-10 w-10 shrink-0 items-center md:h-9 md:w-9 justify-center rounded-full text-ink/45 transition hover:bg-fg/[0.05] hover:text-ink cursor-pointer"><Icon name="edit" size={16} /></button>
-        <button type="button" onClick={onRemove} aria-label={`${t.remove} ${w.name[lang]}`} title={t.remove} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/45 transition hover:bg-ruby-soft md:h-9 md:w-9 hover:text-ruby cursor-pointer"><Icon name="trash" size={16} /></button>
+        <button type="button" onClick={onEdit} aria-label={`${t.edit} ${w.name[lang]}`} title={t.edit} className="flex h-10 w-10 shrink-0 items-center md:pointer-fine:h-9 md:pointer-fine:w-9 justify-center rounded-full text-ink/45 transition hover:bg-fg/[0.05] hover:text-ink cursor-pointer"><Icon name="edit" size={16} /></button>
+        <button type="button" onClick={onRemove} aria-label={`${t.remove} ${w.name[lang]}`} title={t.remove} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/45 transition hover:bg-ruby-soft md:pointer-fine:h-9 md:pointer-fine:w-9 hover:text-ruby cursor-pointer"><Icon name="trash" size={16} /></button>
       </div>
     </article>
   )

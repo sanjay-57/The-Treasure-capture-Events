@@ -14,8 +14,8 @@ import { formatINR, useLang, useT, type Lang } from '../lib/i18n'
 import { toast } from '../lib/ui'
 import { usePrices } from '../lib/store'
 import {
-  BLANK_DRAFT, COLOURWAYS, FREE_THEMES, PREMIUM_INVITE_ITEM, PREMIUM_THEMES, THEME_META, draftMissing, draftToInvite, invitePath, isPremium, parseLatLng, themeOpen, toTheme,
-  type InviteDraft, type InviteEvent, type InviteTheme,
+  BLANK_DRAFT, COLOURWAYS, FREE_THEMES, PREMIUM_INVITE_ITEM, PREMIUM_THEMES, THEME_META, draftMissing, draftToInvite, invitePath, isBirthdayTheme, isPremium, parseLatLng, themeOpen, themesFor, toTheme,
+  type InviteDraft, type InviteEvent, type InviteTheme, type Occasion,
 } from '../lib/invite'
 
 /*
@@ -24,6 +24,8 @@ import {
  * map), caricature (premium), share. The form fills an `InviteDraft`; the live
  * preview renders the real invite in a scaled phone frame, and the link and the
  * PNG use the same theme. The output is the `/i/<theme>#<payload>` link.
+ * A wedding or a birthday: the occasion switch shows that occasion's designs,
+ * and a birthday design asks for one name, an optional age and the hosts.
  * Premium themes preview freely but only make a link once the add-on is in the
  * order or cart. Premium shows our illustrated couple until the couple adds
  * theirs: made from a photo with Gemini, or uploaded. That one stays on this
@@ -120,6 +122,27 @@ const copy = {
   bride: { en: 'Bride', ta: 'மணமகள்' },
   groom: { en: 'Groom', ta: 'மணமகன்' },
   yourVenue: { en: 'Your venue', ta: 'உங்கள் மண்டபம்' },
+  // Birthdays
+  occasion: { en: 'What’s the occasion?', ta: 'எந்த விழா?' },
+  wedding: { en: 'Wedding', ta: 'திருமணம்' },
+  birthday: { en: 'Birthday', ta: 'பிறந்தநாள்' },
+  honoree: { en: 'The birthday star', ta: 'பிறந்தநாள் நாயகர்' },
+  nameEn: { en: 'Name (English)', ta: 'பெயர் (ஆங்கிலம்)' },
+  nameTa: { en: 'Name (Tamil)', ta: 'பெயர் (தமிழ்)' },
+  age: { en: 'Turning (age, optional)', ta: 'வயது (விருப்பம்)' },
+  ageHint: { en: 'Shown as “turns 1”. 60, 70 and 80 get their Tamil names, like Manivizha.', ta: '“முதல் பிறந்தநாள்” எனக் காட்டப்படும். 60, 70, 80-க்கு மணிவிழா போன்ற தமிழ்ப் பெயர்கள்.' },
+  hostsEn: { en: 'Hosts (English, optional)', ta: 'அழைப்பவர்கள் (ஆங்கிலம், விருப்பம்)' },
+  hostsTa: { en: 'Hosts (Tamil, optional)', ta: 'அழைப்பவர்கள் (தமிழ், விருப்பம்)' },
+  hostsPh: { en: 'Amma & Appa', ta: 'அம்மா & அப்பா' },
+  note: { en: 'A note for guests (optional, a line or two)', ta: 'விருந்தினருக்கு ஒரு வார்த்தை (விருப்பம், ஓரிரு வரிகள்)' },
+  notePh: { en: 'Our little one has waited all year for this party…', ta: 'இந்த விழாவுக்காக ஒரு வருடம் காத்திருந்தோம்…' },
+  partyDate: { en: 'Party date', ta: 'விழா தேதி' },
+  startTime: { en: 'Start time', ta: 'தொடங்கும் நேரம்' },
+  partyVenue: { en: 'Venue: home, hall or restaurant', ta: 'இடம்: வீடு, மண்டபம், உணவகம்' },
+  partyEventsLead: { en: 'Ayush homam, cake cutting, lunch… Each shows with its own time, “Add to calendar” and “See the route”.', ta: 'ஆயுஷ் ஹோமம், கேக் வெட்டுதல், விருந்து… ஒவ்வொன்றும் அதன் நேரத்துடன், நாட்காட்டியில் சேர்க்கவும் வழி பார்க்கவும் முடியும்.' },
+  partyLayoutHint: { en: 'Story opens with the design’s own opening (curtains, balloons, a ticket or silk), then scrolls through the day. Single card is one still page, best for forwarding as a picture.', ta: 'கதை: வடிவத்தின் தனித் திறப்புடன் (திரை, பலூன், டிக்கெட், பட்டு) தொடங்கி, நாளின் விவரங்கள் உருளும். ஒற்றை அட்டை: ஒரே பக்கம், படமாக அனுப்ப ஏற்றது.' },
+  partyNeeds: { en: 'Add the name in English, the date and the venue to make the link.', ta: 'இணைப்பு உருவாக, பெயரை ஆங்கிலத்தில், தேதி, இடம் ஆகியவற்றைச் சேருங்கள்.' },
+  partyPremium: { en: 'Premium', ta: 'பிரீமியம்' },
 }
 
 /** Tamil wedding functions offered as one-tap additions; the couple can still type any name. */
@@ -128,6 +151,14 @@ const CEREMONIES = [
   { en: 'Nalangu', ta: 'நலங்கு' },
   { en: 'Mappillai Azhaippu', ta: 'மாப்பிள்ளை அழைப்பு' },
   { en: 'Reception', ta: 'வரவேற்பு' },
+]
+
+/** Birthday functions offered as one-tap additions. */
+const PARTY_EVENTS = [
+  { en: 'Ayush Homam', ta: 'ஆயுஷ் ஹோமம்' },
+  { en: 'Cake cutting', ta: 'கேக் வெட்டுதல்' },
+  { en: 'Lunch', ta: 'மதிய விருந்து' },
+  { en: 'Dinner', ta: 'இரவு விருந்து' },
 ]
 
 const ART_MAX = 640
@@ -174,7 +205,7 @@ function useDebounced<T>(value: T, ms: number): T {
   return v
 }
 
-export function InviteBuilder({ initial, premium, storageKey, unlock }: {
+export function InviteBuilder({ initial, premium, storageKey, unlock, pick }: {
   /** Prefill from the order or showroom customer. A saved draft for `storageKey` wins over it. */
   initial: Partial<Omit<InviteDraft, 'theme'>> & { theme?: string }
   /** The premium e-invite add-on is in the order or cart. */
@@ -183,6 +214,8 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
   storageKey?: string
   /** How to get the premium add-on: a link (dashboard) or an action (showroom cart). */
   unlock: { label: string; href?: string; onClick?: () => void }
+  /** A design chosen outside the builder (the /invitations page); it replaces the current one each time it changes. */
+  pick?: { theme: InviteTheme; at: number }
 }) {
   const lang = useLang()
   const t = useT(copy)
@@ -211,6 +244,18 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
   const set = <K extends keyof InviteDraft>(k: K, v: InviteDraft[K]) => setD(x => ({ ...x, [k]: v }))
 
   useEffect(() => { if (draftKey) local.set(draftKey, JSON.stringify(d)) }, [d, draftKey])
+  useEffect(() => {
+    if (pick) setD(x => ({ ...x, theme: pick.theme, layout: x.layout === 'cinematic' && !isCinematicTheme(pick.theme) ? 'story' : x.layout }))
+  }, [pick])
+
+  // The design decides the occasion; switching occasion moves to that occasion's first free design.
+  const occasion: Occasion = isBirthdayTheme(d.theme) ? 'birthday' : 'wedding'
+  const birthday = occasion === 'birthday'
+  const setOccasion = (o: Occasion) => {
+    if (o === occasion) return
+    const theme = themesFor(o, 'free')[0]
+    setD(x => ({ ...x, theme, layout: x.layout === 'cinematic' ? 'story' : x.layout }))
+  }
 
   const pickArt = async (file: File | undefined) => {
     if (!file) return
@@ -256,9 +301,9 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
   const previewInvite = useMemo(() => {
     const p = draftToInvite({
       ...shown,
-      brideEn: shown.brideEn || copy.bride.en,
+      brideEn: shown.brideEn || (isBirthdayTheme(shown.theme) ? copy.honoree.en : copy.bride.en),
       groomEn: shown.groomEn || copy.groom.en,
-      brideTa: shown.brideTa || (shown.brideEn ? '' : copy.bride.ta),
+      brideTa: shown.brideTa || (shown.brideEn ? '' : isBirthdayTheme(shown.theme) ? copy.honoree.ta : copy.bride.ta),
       groomTa: shown.groomTa || (shown.groomEn ? '' : copy.groom.ta),
       venue: shown.venue || copy.yourVenue[previewLang],
     })
@@ -267,9 +312,11 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
   }, [shown, previewLang])
 
   // Mini previews: the theme's own background, top motif and name font.
-  const initials = `${(d.brideEn.trim()[0] ?? 'A').toUpperCase()} & ${(d.groomEn.trim()[0] ?? 'B').toUpperCase()}`
-  // The picker shows every design in its own typeface.
-  useEffect(() => { void ensureFonts([...FREE_THEMES, ...PREMIUM_THEMES].flatMap(k => themeFonts(themeStyle(k)))) }, [])
+  const initials = birthday
+    ? (d.brideEn.trim()[0] ?? 'A').toUpperCase()
+    : `${(d.brideEn.trim()[0] ?? 'A').toUpperCase()} & ${(d.groomEn.trim()[0] ?? 'B').toUpperCase()}`
+  // The picker shows every design in its own typeface (the neon birthday also needs its tube lettering).
+  useEffect(() => { void ensureFonts([...[...FREE_THEMES, ...PREMIUM_THEMES].flatMap(k => themeFonts(themeStyle(k))), 'Monoton']) }, [])
   const themeCard = (k: InviteTheme) => {
     const m = THEME_META[k]
     const active = d.theme === k
@@ -302,7 +349,9 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
       </button>
     )
   }
-  const steps = isPremium(d.theme) ? 5 : 4
+  // Birthday designs have no caricature, so no caricature step.
+  const cariStep = isPremium(d.theme) && !birthday
+  const steps = cariStep ? 5 : 4
 
   return (
     <div ref={top} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-8">
@@ -311,14 +360,18 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
       </div>
       <div className={`min-w-0 space-y-5 ${pane === 'preview' ? 'max-lg:hidden' : ''}`}>
         <Section step={1} title={t.design}>
+          <div className="mb-5 flex flex-wrap items-center gap-3">
+            <p className="t-label text-ink/55">{t.occasion}</p>
+            <Segmented size="sm" value={occasion} onChange={setOccasion} options={[{ value: 'wedding', label: t.wedding }, { value: 'birthday', label: t.birthday }]} />
+          </div>
           <p className="t-label mb-2 text-ink/45">{t.free}</p>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-6">{FREE_THEMES.map(themeCard)}</div>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-6">{themesFor(occasion, 'free').map(themeCard)}</div>
           <p className="t-label mb-2 mt-5 flex items-center gap-1.5 text-ink/45">
-            <Icon name="gem" size={12} /> {t.premium} · {formatINR(premiumPrice)}
+            <Icon name="gem" size={12} /> {birthday ? t.partyPremium : t.premium} · {formatINR(premiumPrice)}
           </p>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-6">{PREMIUM_THEMES.map(themeCard)}</div>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-6">{themesFor(occasion, 'premium').map(themeCard)}</div>
           <p className="mt-4 text-[12.5px] leading-relaxed text-ink/55">{THEME_META[d.theme].name[lang]} · {THEME_META[d.theme].blurb[lang]}</p>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div className="mt-5 grid gap-4 xl:grid-cols-2">
             <div>
               <p className="t-label mb-2 text-ink/55">{t.layout}</p>
               <Segmented
@@ -334,20 +387,20 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
               <p className="mt-2 text-[12px] leading-relaxed text-ink/50">
                 {d.layout === 'cinematic' && isCinematicTheme(d.theme)
                   ? t.layoutCinematicHint.replace('{name}', CINEMATIC_META[d.theme].name[lang]).replace('{blurb}', CINEMATIC_META[d.theme].blurb[lang])
-                  : t.layoutHint}
+                  : birthday ? t.partyLayoutHint : t.layoutHint}
               </p>
             </div>
-            <div>
+            {(!birthday || d.theme === 'manivizha') && <div>
               <p className="t-label mb-2 text-ink/55">{t.tradition}</p>
               <div className="flex flex-wrap gap-1.5">
                 {(['hindu', 'muslim', 'christian', 'none'] as const).map(k => (
                   <button key={k} type="button" onClick={() => set('tradition', k)} aria-pressed={d.tradition === k}
-                    className={`min-h-9 rounded-full border px-3 text-[12.5px] font-medium cursor-pointer transition ${d.tradition === k ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white text-ink/70 hover:border-ink/35'}`}>
+                    className={`min-h-9 whitespace-nowrap rounded-full border px-3 text-[12.5px] font-medium cursor-pointer transition ${d.tradition === k ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white text-ink/70 hover:border-ink/35'}`}>
                     {t[`trad${k[0].toUpperCase()}${k.slice(1)}` as 'tradHindu']}
                   </button>
                 ))}
               </div>
-            </div>
+            </div>}
           </div>
           <div className="mt-5">
             <p className="t-label mb-2 text-ink/55">{t.colours}</p>
@@ -359,12 +412,12 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
               <>
                 <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t.colours}>
                   <button type="button" role="radio" aria-checked={!d.colourway} onClick={() => set('colourway', '')}
-                    className={`min-h-9 rounded-full border px-3 text-[12.5px] font-medium cursor-pointer transition ${!d.colourway ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white text-ink/70 hover:border-ink/40'}`}>
+                    className={`min-h-9 whitespace-nowrap rounded-full border px-3 text-[12.5px] font-medium cursor-pointer transition ${!d.colourway ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white text-ink/70 hover:border-ink/40'}`}>
                     {t.coloursOwn}
                   </button>
                   {COLOURWAYS.map(k => (
                     <button key={k} type="button" role="radio" aria-checked={d.colourway === k} onClick={() => set('colourway', k)} title={COLOURWAY[k].name[lang]}
-                      className={`flex min-h-9 items-center gap-1.5 rounded-full border py-1 pl-1 pr-3 text-[12.5px] font-medium cursor-pointer transition ${d.colourway === k ? 'border-ruby bg-white text-ink ring-4 ring-ruby/10' : 'border-ink/15 bg-white text-ink/70 hover:border-ink/40'}`}>
+                      className={`flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border py-1 pl-1 pr-3 text-[12.5px] font-medium cursor-pointer transition ${d.colourway === k ? 'border-ruby bg-white text-ink ring-4 ring-ruby/10' : 'border-ink/15 bg-white text-ink/70 hover:border-ink/40'}`}>
                       <span className="h-7 w-7 shrink-0 rounded-full" style={{ background: COLOURWAY[k].palette.bg, boxShadow: 'inset 0 0 0 1px rgba(10,10,11,0.12)' }} />
                       {COLOURWAY[k].name[lang]}
                     </button>
@@ -376,19 +429,36 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
           </div>
         </Section>
 
-        <Section step={2} title={t.couple}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t.brideEn} value={d.brideEn} onChange={v => set('brideEn', v)} required />
-            <Field label={t.groomEn} value={d.groomEn} onChange={v => set('groomEn', v)} required />
-            <Field label={t.brideTa} value={d.brideTa} onChange={v => set('brideTa', v)} hint={t.taHint} />
-            <Field label={t.groomTa} value={d.groomTa} onChange={v => set('groomTa', v)} hint={t.taHint} />
-            <Field label={t.parentsEn} value={d.parentsEn} onChange={v => set('parentsEn', v)} placeholder={copy.parentsPh.en} />
-            <Field label={t.parentsTa} value={d.parentsTa} onChange={v => set('parentsTa', v)} placeholder={copy.parentsPh.ta} />
-          </div>
-          <div className="mt-4">
-            <Field label={t.story} value={d.story} onChange={v => set('story', v)} placeholder={t.storyPh} rows={2} maxLength={280} />
-          </div>
-        </Section>
+        {birthday ? (
+          <Section step={2} title={t.honoree}>
+            {/* One honoree: the name sits in the bride fields, the hosts in the parents' line. */}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={t.nameEn} value={d.brideEn} onChange={v => set('brideEn', v)} required />
+              <Field label={t.nameTa} value={d.brideTa} onChange={v => set('brideTa', v)} hint={t.taHint} />
+              <Field label={t.age} value={d.age ?? ''} onChange={v => set('age', v.replace(/\D/g, '').slice(0, 3))} inputMode="numeric" hint={t.ageHint} />
+              <div className="hidden sm:block" />
+              <Field label={t.hostsEn} value={d.parentsEn} onChange={v => set('parentsEn', v)} placeholder={copy.hostsPh.en} />
+              <Field label={t.hostsTa} value={d.parentsTa} onChange={v => set('parentsTa', v)} placeholder={copy.hostsPh.ta} />
+            </div>
+            <div className="mt-4">
+              <Field label={t.note} value={d.story} onChange={v => set('story', v)} placeholder={t.notePh} rows={2} maxLength={280} />
+            </div>
+          </Section>
+        ) : (
+          <Section step={2} title={t.couple}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={t.brideEn} value={d.brideEn} onChange={v => set('brideEn', v)} required />
+              <Field label={t.groomEn} value={d.groomEn} onChange={v => set('groomEn', v)} required />
+              <Field label={t.brideTa} value={d.brideTa} onChange={v => set('brideTa', v)} hint={t.taHint} />
+              <Field label={t.groomTa} value={d.groomTa} onChange={v => set('groomTa', v)} hint={t.taHint} />
+              <Field label={t.parentsEn} value={d.parentsEn} onChange={v => set('parentsEn', v)} placeholder={copy.parentsPh.en} />
+              <Field label={t.parentsTa} value={d.parentsTa} onChange={v => set('parentsTa', v)} placeholder={copy.parentsPh.ta} />
+            </div>
+            <div className="mt-4">
+              <Field label={t.story} value={d.story} onChange={v => set('story', v)} placeholder={t.storyPh} rows={2} maxLength={280} />
+            </div>
+          </Section>
+        )}
 
         <Section step={3} title={t.day}>
           <div className="mb-4">
@@ -399,9 +469,9 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
             }} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t.date} value={d.date} onChange={v => set('date', v)} type="date" required />
-            <Field label={t.time} value={d.time} onChange={v => set('time', v)} type="time" />
-            <Field label={t.venue} value={d.venue} onChange={v => set('venue', v)} icon="building" required />
+            <Field label={birthday ? t.partyDate : t.date} value={d.date} onChange={v => set('date', v)} type="date" required />
+            <Field label={birthday ? t.startTime : t.time} value={d.time} onChange={v => set('time', v)} type="time" />
+            <Field label={birthday ? t.partyVenue : t.venue} value={d.venue} onChange={v => set('venue', v)} icon="building" required />
             <Field label={t.address} value={d.address} onChange={v => set('address', v)} />
             <Field label={t.phone} value={d.phone} onChange={v => set('phone', v)} type="tel" inputMode="tel" icon="whatsapp" hint={t.phoneHint} />
           </div>
@@ -409,9 +479,9 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <p className="t-label text-ink/55">{t.pin}</p>
               {pin && (
-                <span className="flex items-center gap-2 text-[12px] text-ink/60">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-ink/60">
                   <Icon name="mapPin" size={13} /> {t.pinSet} · {pin.lat.toFixed(5)}, {pin.lng.toFixed(5)}
-                  <button type="button" onClick={() => set('pin', '')} className="min-h-8 rounded-full border border-ink/12 bg-white px-3 text-[12px] font-medium text-ink/75 cursor-pointer hover:border-ink/30">{t.clearPin}</button>
+                  <button type="button" onClick={() => set('pin', '')} className="min-h-8 whitespace-nowrap rounded-full border border-ink/12 bg-white px-3 text-[12px] font-medium text-ink/75 cursor-pointer hover:border-ink/30">{t.clearPin}</button>
                 </span>
               )}
             </div>
@@ -426,7 +496,7 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
           </div>
           <div className="mt-6">
             <p className="t-label mb-1 text-ink/55">{t.events}</p>
-            <p className="mb-3 text-[12.5px] leading-relaxed text-ink/55">{t.eventsLead}</p>
+            <p className="mb-3 text-[12.5px] leading-relaxed text-ink/55">{birthday ? t.partyEventsLead : t.eventsLead}</p>
             <div className="space-y-3">
               {d.events.map((e, i) => {
                 const edit = (patch: Partial<InviteEvent>) => set('events', d.events.map((x, j) => (j === i ? { ...x, ...patch } : x)))
@@ -434,8 +504,8 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
                   <div key={i} className="relative grid gap-3 rounded-2xl border border-ink/10 bg-white/60 p-3 pr-12 sm:grid-cols-2">
                     <Field label={t.eventName} value={e.name} onChange={v => edit({ name: v })} />
                     <Field label={t.eventVenue} value={e.venue ?? ''} onChange={v => edit({ venue: v })} />
-                    <Field label={t.date} value={e.date} onChange={v => edit({ date: v })} type="date" />
-                    <Field label={t.time} value={e.time} onChange={v => edit({ time: v })} type="time" />
+                    <Field label={birthday ? t.partyDate : t.date} value={e.date} onChange={v => edit({ date: v })} type="date" />
+                    <Field label={birthday ? t.startTime : t.time} value={e.time} onChange={v => edit({ time: v })} type="time" />
                     <button type="button" aria-label={t.remove} onClick={() => set('events', d.events.filter((_, j) => j !== i))}
                       className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-ink/50 hover:bg-fg/5 hover:text-ink cursor-pointer">
                       <Icon name="trash" size={15} />
@@ -446,14 +516,14 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
             </div>
             {d.events.length < 6 && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                {CEREMONIES.filter(c => !d.events.some(e => e.name === c.en || e.name === c.ta)).map(c => (
+                {(birthday ? PARTY_EVENTS : CEREMONIES).filter(c => !d.events.some(e => e.name === c.en || e.name === c.ta)).map(c => (
                   <button key={c.en} type="button" onClick={() => set('events', [...d.events, { name: c[lang], date: d.date, time: '', venue: '' }])}
-                    className="inline-flex min-h-9 items-center gap-1 rounded-full border border-ink/15 bg-white px-3 text-[12.5px] font-medium text-ink/70 hover:border-ink/40 cursor-pointer">
+                    className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-full border border-ink/15 bg-white px-3 text-[12.5px] font-medium text-ink/70 hover:border-ink/40 cursor-pointer">
                     <Icon name="plus" size={13} /> {c[lang]}
                   </button>
                 ))}
                 <button type="button" onClick={() => set('events', [...d.events, { name: '', date: d.date, time: '', venue: '' }])}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-dashed border-ink/25 px-4 text-[12.5px] font-medium text-ink/70 hover:border-ink/45 cursor-pointer">
+                  className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-ink/25 px-4 text-[12.5px] font-medium text-ink/70 hover:border-ink/45 cursor-pointer">
                   <Icon name="plus" size={14} /> {t.addEvent}
                 </button>
               </div>
@@ -461,7 +531,7 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
           </div>
         </Section>
 
-        {isPremium(d.theme) && (
+        {cariStep && (
           <Section step={4} title={t.caricature}>
             <p className="mb-4 text-[13px] leading-relaxed text-ink/60">{t.cariLead}</p>
             <div className="grid gap-4 sm:grid-cols-[160px_minmax(0,1fr)]">
@@ -507,7 +577,7 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
 
         <Section step={steps} title={t.link}>
           {missing.length > 0 ? (
-            <p className="text-[13.5px] leading-relaxed text-ink/60">{t.needs}</p>
+            <p className="text-[13.5px] leading-relaxed text-ink/60">{birthday ? t.partyNeeds : t.needs}</p>
           ) : !open ? (
             <div className="rounded-2xl bg-ruby-soft p-4 text-ruby-deep">
               <p className="flex items-center gap-2 text-[14px] font-semibold"><Icon name="lock" size={15} /> {t.lockedTitle}</p>
@@ -525,7 +595,7 @@ export function InviteBuilder({ initial, premium, storageKey, unlock }: {
                 art={art ?? invite.caricature}
                 tone="light"
                 extra={
-                  <a href={invitePath(invite)} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-ink/12 bg-white px-5 text-[13px] font-medium text-ink/80 transition hover:border-ink/30">
+                  <a href={invitePath(invite)} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-ink/20 bg-white px-5 text-[13px] font-medium text-ink transition-colors duration-200 hover:border-ink/60 active:translate-y-px">
                     <Icon name="external" size={15} /> {t.open}
                   </a>
                 }

@@ -5,12 +5,15 @@ import { Icon } from '../../components/Icon'
 import { BackLink, Button, Chip, EmptyState, Modal } from '../../components/ui'
 import { EASE } from '../../components/motion'
 import { HowToPose, PoseImage } from '../../components/poses'
+import { PoseRefs } from '../../components/PoseRefs'
 import { eventByKey } from '../../lib/data'
 import { formatDate, useLang, useT } from '../../lib/i18n'
-import { FAITHS, POSES, POSE_EVENTS, poseById, type Faith, type PoseDef } from '../../lib/poses'
+import { FAITHS, POSE_EVENTS, poseById, studioPoses, type Faith, type PoseDef } from '../../lib/poses'
 import { useStore, type Order } from '../../lib/store'
 import { useTitle } from '../../lib/ui'
 import { Panel, PageHeader, SearchInput, StatusPill } from './kit'
+import { PoseEditor } from './PoseEditor'
+import { toast } from '../../lib/ui'
 
 /*
  * Crew reference: the full pose library (with the ritual tags the client
@@ -36,6 +39,16 @@ const copy = {
   none: { en: 'Nothing matches these filters', ta: 'இந்த வடிகட்டிகளுக்குப் பொருந்துவது இல்லை' },
   usedIn: { en: 'Used for', ta: 'பயன்படும் நிகழ்வுகள்' },
   clientHidden: { en: 'Clients don’t see this tag', ta: 'இந்தக் குறி வாடிக்கையாளருக்குத் தெரியாது' },
+  add: { en: 'Add a pose', ta: 'போஸ் சேர்' },
+  mine: { en: 'Added by you', ta: 'நீங்கள் சேர்த்தவை' },
+  yours: { en: 'Yours', ta: 'உங்களுடையது' },
+  removed: { en: 'Removed', ta: 'நீக்கப்பட்டது' },
+  edit: { en: 'Edit', ta: 'திருத்து' },
+  remove: { en: 'Remove from library', ta: 'நூலகத்திலிருந்து நீக்கு' },
+  restore: { en: 'Put back in library', ta: 'நூலகத்தில் மீண்டும் சேர்' },
+  removedToast: { en: 'Removed from the library. Guides already sent still show it.', ta: 'நூலகத்திலிருந்து நீக்கப்பட்டது. ஏற்கனவே அனுப்பிய வழிகாட்டிகளில் தொடர்ந்து தெரியும்.' },
+  restoredToast: { en: 'Back in the library', ta: 'மீண்டும் நூலகத்தில்' },
+  mineEmpty: { en: 'You haven’t added any poses yet. Add your own shots and pick them in any order’s pose guide.', ta: 'நீங்கள் இன்னும் போஸ் சேர்க்கவில்லை. உங்கள் படங்களைச் சேர்த்து எந்த ஆர்டரின் வழிகாட்டியிலும் தேர்வு செய்யுங்கள்.' },
 }
 
 const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''))
@@ -45,22 +58,32 @@ export default function PoseLibrary() {
   const lang = useLang()
   useTitle({ en: 'Pose library', ta: 'போஸ் நூலகம்' })
   const orders = useStore(s => s.orders)
+  const own = useStore(s => s.cms.poses) ?? []
+  const hide = useStore(s => s.hidePose)
   const [event, setEvent] = useState<string>('all')
-  const [faith, setFaith] = useState<'all' | 'common' | Faith>('all')
+  const [faith, setFaith] = useState<'all' | 'common' | 'mine' | Faith>('all')
   const [q, setQ] = useState('')
   const [open, setOpen] = useState<PoseDef | null>(null)
+  const [editing, setEditing] = useState<PoseDef | 'new' | null>(null)
 
   const sent = useMemo(() => orders.filter(o => o.poses).sort((a, b) => (b.poses!.sentAt > a.poses!.sentAt ? 1 : -1)), [orders])
   const needle = q.trim().toLowerCase()
-  const list = POSES.filter(p =>
+  // "Added by you" also lists the ones taken out, so they can be put back.
+  const library = faith === 'mine' ? own.map(p => ({ ...p, custom: true })) : studioPoses()
+  const list = library.filter(p =>
     (event === 'all' || p.events.includes(event as PoseDef['events'][number])) &&
-    (faith === 'all' || (faith === 'common' ? !p.faith : p.faith === faith)) &&
+    (faith === 'all' || faith === 'mine' || (faith === 'common' ? !p.faith : p.faith === faith)) &&
     (!needle || p.title.en.toLowerCase().includes(needle) || p.title.ta.includes(q.trim())),
   )
 
   return (
     <div>
-      <PageHeader eyebrow={t.eyebrow} title={t.title} subtitle={fill(t.sub, { n: POSES.length, m: POSE_EVENTS.length })} />
+      <PageHeader
+        eyebrow={t.eyebrow}
+        title={t.title}
+        subtitle={fill(t.sub, { n: studioPoses().length, m: POSE_EVENTS.length })}
+        actions={<Button size="sm" iconLeft="plus" onClick={() => setEditing('new')}>{t.add}</Button>}
+      />
 
       <Panel title={t.shotLists} subtitle={t.shotListsSub} icon="camera" className="mb-6" bodyClass="p-2 md:p-3">
         {sent.length === 0 ? (
@@ -87,6 +110,9 @@ export default function PoseLibrary() {
       <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
         <Chip active={faith === 'all'} onClick={() => setFaith('all')}>{t.all}</Chip>
         <Chip active={faith === 'common'} onClick={() => setFaith('common')}>{t.common}</Chip>
+        <Chip active={faith === 'mine'} onClick={() => setFaith('mine')}>
+          <span className="whitespace-nowrap">{t.mine}{own.length ? ` · ${own.length}` : ''}</span>
+        </Chip>
         {FAITHS.map(f => (
           <Chip key={f.key} active={faith === f.key} onClick={() => setFaith(f.key)}>
             <span className="whitespace-nowrap">{f.label[lang]}</span>
@@ -96,7 +122,13 @@ export default function PoseLibrary() {
 
       <p className="mt-5 text-[12.5px] text-ink/45">{list.length} {t.count}</p>
       {list.length === 0 ? (
-        <div className="mt-3"><EmptyState icon="search" title={t.none} /></div>
+        <div className="mt-3">
+          {faith === 'mine' && !own.length ? (
+            <EmptyState icon="image" title={t.mineEmpty} action={<Button size="sm" iconLeft="plus" onClick={() => setEditing('new')}>{t.add}</Button>} />
+          ) : (
+            <EmptyState icon="search" title={t.none} />
+          )}
+        </div>
       ) : (
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 md:gap-4">
           {list.map((p, i) => (
@@ -113,6 +145,9 @@ export default function PoseLibrary() {
                 <PoseImage pose={p} className="transition duration-700 group-hover:scale-[1.03]" />
                 {p.faith && (
                   <span className="absolute left-2 top-2 rounded-full bg-ink/80 px-2 py-0.5 text-[10.5px] font-semibold text-white">{FAITHS.find(f => f.key === p.faith)?.label[lang]}</span>
+                )}
+                {p.custom && (
+                  <span className={`absolute right-2 top-2 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${p.hidden ? 'bg-white/90 text-ink/60' : 'bg-ruby text-white'}`}>{p.hidden ? t.removed : t.yours}</span>
                 )}
               </span>
               <span className="mt-2 block text-[13.5px] font-medium leading-snug text-ink">{p.title[lang]}</span>
@@ -139,10 +174,29 @@ export default function PoseLibrary() {
               </div>
               <p className="t-label mt-6 text-ink/40">{t.usedIn}</p>
               <p className="mt-1.5 text-[13px] text-ink/65">{open.events.map(e => eventByKey(e)?.name[lang]).join(' · ')}</p>
+              {open.custom && (
+                <div className="mt-6 flex flex-wrap gap-2 border-t hairline pt-5">
+                  <Button size="sm" variant="outline" iconLeft="edit" onClick={() => { setEditing(open); setOpen(null) }}>{t.edit}</Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    iconLeft={open.hidden ? 'refresh' : 'trash'}
+                    onClick={() => {
+                      hide(open.id, !open.hidden)
+                      toast(open.hidden ? t.restoredToast : t.removedToast)
+                      setOpen(null)
+                    }}
+                  >
+                    {open.hidden ? t.restore : t.remove}
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         )}
       </Modal>
+
+      <PoseEditor open={!!editing} pose={editing === 'new' ? undefined : editing ?? undefined} onClose={() => setEditing(null)} />
     </div>
   )
 }
@@ -236,6 +290,9 @@ export function ShotList() {
       ) : (
         <ShotBody o={o} />
       )}
+
+      <PoseRefs order={o} by="admin" className="mt-10 break-inside-avoid" />
+
     </div>
   )
 }

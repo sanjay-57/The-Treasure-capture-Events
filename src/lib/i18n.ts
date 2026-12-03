@@ -43,11 +43,59 @@ type Resolved<D> = { [K in keyof D]: D[K] extends Bi<infer T> ? T : never }
  */
 export function useT<D extends Record<string, Bi<unknown>>>(dict: D): Resolved<D> {
   const lang = useLang()
+  const meta = COPY_META.get(dict)
+  // Only dictionaries registered with siteCopy() can be edited from the CMS.
+  const text = useStore(s => (meta ? s.cms.text : undefined))
   return useMemo(() => {
     const out = {} as Record<string, unknown>
-    for (const k in dict) out[k] = dict[k][lang]
+    for (const k in dict) {
+      const base = dict[k][lang]
+      const o = meta && typeof base === 'string' ? text?.[`${meta.scope}.${k}`]?.[lang] : undefined
+      out[k] = o?.trim() ? o : base
+    }
     return out as Resolved<D>
-  }, [dict, lang])
+  }, [dict, lang, meta, text])
+}
+
+// ─── Editable site copy ──────────────────────────────────────────────────────
+
+/** Where a block of public-site text lives, so the CMS can list it and link to it. */
+export interface CopyMeta {
+  /** Unique id; overrides are stored as `${scope}.${key}`. */
+  scope: string
+  /** Page group shown in the CMS. */
+  page: string
+  /** Section name shown in the CMS. */
+  section: string
+  /** Public route where the text appears. */
+  route: string
+}
+
+const COPY_META = new WeakMap<object, CopyMeta>()
+/** Every registered dictionary, by scope. Filled as page modules load (the CMS imports them all). */
+export const COPY_REGISTRY = new Map<string, { meta: CopyMeta; dict: Record<string, Bi<unknown>> }>()
+
+/**
+ * Marks a copy dictionary as editable from Admin → Website CMS → Page text.
+ * Admin edits override the default per language; clearing an edit restores it.
+ *
+ *   const copy = siteCopy({ scope: 'home', page: 'Home', section: 'Hero & sections', route: '/' }, { ... })
+ */
+export function siteCopy<D extends Record<string, Bi<unknown>>>(meta: CopyMeta, dict: D): D {
+  COPY_META.set(dict, meta)
+  COPY_REGISTRY.set(meta.scope, { meta, dict })
+  return dict
+}
+
+/** Query param that asks a public page to scroll to and highlight a piece of content. */
+export const LOCATE_PARAM = 'cms-find'
+
+/** Link from the CMS to the spot on the site where a text key or photo slot appears. */
+export function locateHref(route: string, target: string, lang: Lang = 'en'): string {
+  const q = new URLSearchParams({ [LOCATE_PARAM]: target })
+  if (lang === 'ta') q.set('lang', 'ta')
+  const [path, hash] = route.split('#')
+  return `${path}?${q}${hash ? `#${hash}` : ''}`
 }
 
 // ─── Formatting ──────────────────────────────────────────────────────────────
@@ -77,11 +125,11 @@ export const COMMON = {
   home: { en: 'Home', ta: 'முகப்பு' },
   gallery: { en: 'Gallery', ta: 'காட்சியகம்' },
   services: { en: 'Services', ta: 'சேவைகள்' },
-  about: { en: 'Studio', ta: 'எங்களைப் பற்றி' },
+  about: { en: 'Studio', ta: 'ஸ்டுடியோ' },
   invitations: { en: 'Invitations', ta: 'அழைப்பிதழ்' },
-  contact: { en: 'Contact', ta: 'தொடர்புக்கு' },
+  contact: { en: 'Contact', ta: 'தொடர்பு' },
   book: { en: 'Reserve your day', ta: 'சுபதினம் பதிவு' },
-  getQuote: { en: 'Begin your story with us', ta: 'உங்கள் கதையை எங்களுடன் தொடங்குங்கள்' },
+  getQuote: { en: 'Begin your story with us', ta: 'உங்கள் கதையைத் தொடங்குங்கள்' },
   login: { en: 'Client login', ta: 'வாடிக்கையாளர் நுழைவு' },
   logout: { en: 'Sign out', ta: 'வெளியேறு' },
   dashboard: { en: 'My dashboard', ta: 'என் பக்கம்' },

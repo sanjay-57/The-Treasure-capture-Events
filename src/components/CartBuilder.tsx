@@ -28,32 +28,32 @@ import {
 
 const copy = {
   hours: { en: 'Hours of coverage', ta: 'படப்பிடிப்பு நேரம்' },
-  hoursNote: { en: 'From the first ritual to the last photo. A session is 4 hours; extra hours are charged as part of a session.', ta: 'முதல் சடங்கு முதல் கடைசிப் படம் வரை. ஒரு அமர்வு 4 மணி நேரம்; கூடுதல் மணி நேரம் அமர்வின் பகுதியாகக் கணக்கிடப்படும்.' },
+  hoursNote: { en: 'From the first ritual to the last photo. A session is 4 hours; extra hours are charged as part of a session.', ta: 'ஒரு அமர்வு = 4 மணி. கூடுதல் நேரம் அமர்வுக் கணக்கில் சேரும்.' },
   hoursUnit: { en: 'h', ta: 'மணி' },
-  portraitHourNote: { en: 'The portrait hour before the event is its own item, so it is not counted here.', ta: 'விழாவுக்கு முந்தைய படப்பிடிப்பு நேரம் தனிப் பொருள், அதனால் இங்கே சேர்க்கப்படவில்லை.' },
+  portraitHourNote: { en: 'The portrait hour before the event is its own item, so it is not counted here.', ta: 'விழாவுக்கு முந்தைய படப்பிடிப்பு தனியாகக் கணக்கிடப்படும்.' },
   trad: { en: 'Traditional photo & video', ta: 'பாரம்பரிய படம் & வீடியோ' },
-  tradNote: { en: 'How many of each you would like on the day. Soft copies of every photo are always included.', ta: 'அன்று ஒவ்வொன்றிலும் எத்தனை பேர் வேண்டும். அனைத்துப் படங்களின் சாஃப்ட் காப்பி எப்போதும் அடங்கும்.' },
-  candidPhoto: { en: 'Candid photography styles', ta: 'கேண்டிட் புகைப்படப் பாணிகள்' },
-  candidVideo: { en: 'Candid video styles', ta: 'கேண்டிட் வீடியோ பாணிகள்' },
+  tradNote: { en: 'How many of each you would like on the day. Soft copies of every photo are always included.', ta: 'எத்தனை பேர் வேண்டும்? சாஃப்ட் காப்பி எப்போதும் அடங்கும்.' },
+  candidPhoto: { en: 'Candid photography styles', ta: 'கேண்டிட் புகைப்படம்' },
+  candidVideo: { en: 'Candid video styles', ta: 'கேண்டிட் வீடியோ' },
   bundleSaving: { en: 'Bundle saving', ta: 'தொகுப்புச் சேமிப்பு' },
-  crewSubtotal: { en: 'Crew subtotal', ta: 'குழு கூட்டுத்தொகை' },
-  perSession: { en: 'per 4 h session', ta: 'ஒரு 4 மணி அமர்வுக்கு' },
+  crewSubtotal: { en: 'Crew subtotal', ta: 'குழு மொத்தம்' },
+  perSession: { en: 'per 4 h session', ta: '4 மணி அமர்வுக்கு' },
   perShoot: { en: 'per shoot', ta: 'ஒரு படப்பிடிப்புக்கு' },
   each: { en: 'each', ta: 'ஒன்றுக்கு' },
   addons: { en: 'Add-ons for the day', ta: 'விழா நாள் கூடுதல்கள்' },
-  addonsNote: { en: 'Optional. Toggle any on or off.', ta: 'விருப்பத்திற்கு ஏற்ப. இயக்கலாம் அல்லது நிறுத்தலாம்.' },
-  askUs: { en: 'Ask us', ta: 'எங்களைக் கேளுங்கள்' },
-  needsOutdoor: { en: 'Add an outdoor shoot first', ta: 'முதலில் வெளிப்புறப் படப்பிடிப்பைச் சேர்க்கவும்' },
+  addonsNote: { en: 'Optional. Toggle any on or off.', ta: 'விருப்பம் போல் சேர்க்கலாம்.' },
+  askUs: { en: 'Ask us', ta: 'கேளுங்கள்' },
+  needsOutdoor: { en: 'Add an outdoor shoot first', ta: 'வெளிப்புறப் படப்பிடிப்பு தேவை' },
   album: { en: 'Album', ta: 'ஆல்பம்' },
-  albumNote: { en: 'Pick a line, then its size, sheets, colour and box. Moving up from your package album costs only the difference.', ta: 'ஒரு வகையைத் தேர்ந்து, அளவு, தாள், நிறம், பெட்டியைத் தேர்ந்தெடுங்கள். தொகுப்பு ஆல்பத்திலிருந்து பெரியதற்கு மாறினால் வித்தியாசம் மட்டும்.' },
+  albumNote: { en: 'Pick a line, then its size, sheets, colour and box. Moving up from your package album costs only the difference.', ta: 'வகை, அளவு, தாள், நிறம், பெட்டியைத் தேர்ந்தெடுங்கள். மேம்படுத்தினால் வித்தியாசம் மட்டும்.' },
   softOnly: { en: 'Soft copies only', ta: 'சாஃப்ட் காப்பி மட்டும்' },
   softOnlyNote: { en: 'No printed album', ta: 'அச்சிட்ட ஆல்பம் இல்லை' },
   packageAlbum: { en: 'Package album', ta: 'தொகுப்பு ஆல்பம்' },
   heirloom: { en: '10×28 heirloom', ta: '10×28 சிறப்பு ஆல்பம்' },
-  heirloomNote: { en: 'Wooden box, personalised cover', ta: 'மரப் பெட்டி, உங்கள் பெயருடன் அட்டை' },
+  heirloomNote: { en: 'Wooden box, personalised cover', ta: 'மரப் பெட்டி, பெயர் அட்டை' },
   selected: { en: 'Selected', ta: 'தேர்வு' },
   samePrice: { en: 'Same price', ta: 'அதே விலை' },
-  toConfirm: { en: 'Details to confirm', ta: 'விவரம் உறுதி செய்ய' },
+  toConfirm: { en: 'Details to confirm', ta: 'விவரம் பின்னர்' },
   size: { en: 'Size', ta: 'அளவு' },
   orientation: { en: 'Orientation', ta: 'திசை' },
   landscape: { en: 'Landscape', ta: 'கிடைமட்டம்' },
@@ -61,17 +61,17 @@ const copy = {
   sheets: { en: 'sheets', ta: 'தாள்' },
   sheetsTitle: { en: 'Sheets', ta: 'தாள்கள்' },
   colour: { en: 'Colour', ta: 'நிறம்' },
-  coloursPending: { en: 'Colours arrive with the catalogue.', ta: 'நிறங்கள் பட்டியல் வந்ததும் சேர்க்கப்படும்.' },
-  sizesPending: { en: 'Sizes arrive with the catalogue.', ta: 'அளவுகள் பட்டியல் வந்ததும் சேர்க்கப்படும்.' },
+  coloursPending: { en: 'Colours arrive with the catalogue.', ta: 'நிறங்கள் விரைவில்.' },
+  sizesPending: { en: 'Sizes arrive with the catalogue.', ta: 'அளவுகள் விரைவில்.' },
   box: { en: 'Wooden box', ta: 'மரப் பெட்டி' },
   boxIncluded: { en: 'Matching box included', ta: 'பொருந்தும் பெட்டி அடங்கும்' },
   frames: { en: 'Frames & prints', ta: 'பிரேம்கள் & அச்சுகள்' },
   framesNote: { en: 'Any quantity.', ta: 'எத்தனை வேண்டுமானாலும்.' },
   special: { en: 'Special shoots', ta: 'சிறப்புப் படப்பிடிப்புகள்' },
-  specialNote: { en: 'Separate sessions before or after the event.', ta: 'நிகழ்வுக்கு முன்னோ பின்னோ தனி அமர்வுகள்.' },
-  included: { en: 'Included with your booking', ta: 'உங்கள் பதிவில் அடங்கியவை' },
+  specialNote: { en: 'Separate sessions before or after the event.', ta: 'விழாவுக்கு முன்/பின் தனி அமர்வுகள்.' },
+  included: { en: 'Included with your booking', ta: 'பதிவில் அடங்கியவை' },
   free: { en: 'Included', ta: 'அடங்கும்' },
-  pending: { en: 'Price to be confirmed', ta: 'விலை உறுதி செய்யப்பட வேண்டும்' },
+  pending: { en: 'Price to be confirmed', ta: 'விலை பின்னர்' },
   less: { en: 'Fewer', ta: 'குறை' },
   more: { en: 'More', ta: 'கூட்டு' },
   endsTitle: { en: 'End the package?', ta: 'தொகுப்பை முடிக்கவா?' },
@@ -387,7 +387,7 @@ function CandidGroup({ group, title, cart, prices, mult, saving, pkgName, inPkg,
   const t = useT(copy)
   const rule = BUNDLES[group]
   const hint: Bi = 'pctOff' in rule.two
-    ? { en: `Pick any 2 and save ${rule.two.pctOff} %. All 3 for ${formatINR(rule.three)}.`, ta: `ஏதேனும் 2 தேர்ந்தால் ${rule.two.pctOff} % சேமிப்பு. மூன்றும் ${formatINR(rule.three)}.` }
+    ? { en: `Pick any 2 and save ${rule.two.pctOff} %. All 3 for ${formatINR(rule.three)}.`, ta: `ஏதேனும் 2: ${rule.two.pctOff} % தள்ளுபடி. மூன்றும் ${formatINR(rule.three)}.` }
     : { en: `Any 2 for ${formatINR(rule.two.flat)}. All 3 for ${formatINR(rule.three)}.`, ta: `ஏதேனும் 2: ${formatINR(rule.two.flat)}. மூன்றும் ${formatINR(rule.three)}.` }
   return (
     <section>
@@ -438,13 +438,13 @@ function CandidGroup({ group, title, cart, prices, mult, saving, pkgName, inPkg,
               className="relative mt-3 flex items-center justify-between gap-3 overflow-hidden rounded-2xl border border-ruby/25 bg-white/80 px-4 py-3 text-[13.5px] font-medium text-ruby"
             >
               <Sweep trigger={saving} tone="rgba(159,10,48,0.16)" />
-              <span className="flex items-center gap-2">
+              <span className="flex min-w-0 items-center gap-2">
                 <motion.span key={saving} className="inline-flex" initial={{ rotate: -180, scale: 0.5 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 16 }}>
                   <Icon name="sparkle" size={15} />
                 </motion.span>
                 {t.bundleSaving} · {rule.name[lang]}
               </span>
-              <span className="font-semibold tabular-nums">{formatINR(-saving)}</span>
+              <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums">{formatINR(-saving)}</span>
             </motion.p>
           </motion.div>
         )}

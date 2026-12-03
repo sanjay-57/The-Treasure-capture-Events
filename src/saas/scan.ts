@@ -104,22 +104,51 @@ export function toAsset(driveId: string, e: Entry): StoredAsset {
 
 // ─── Diff ────────────────────────────────────────────────────────────────────
 
+export interface Moved {
+  from: StoredAsset
+  /** The record at the new path, carrying `from`'s EXIF and fingerprint. */
+  to: StoredAsset
+}
+
 export interface Diff {
   added: StoredAsset[]
   removed: StoredAsset[]
   changed: StoredAsset[]
   /** Previous records, metadata intact. */
   unchanged: StoredAsset[]
+  /** Same name, size and date at a new path (a renamed or moved folder). */
+  moved: Moved[]
+  /** Previous records the walk could not vouch for (unreadable folder, outside a subfolder scan, or a removal the user declined). Kept as they are. */
+  kept: StoredAsset[]
 }
+
+export interface DiffOpts {
+  /** Only this folder was walked (a subfolder of the drive was picked). "" = the whole drive. */
+  scope?: string
+  /** Folders or files the walk could not read. Their old rows stay. */
+  unreadable?: string[]
+}
+
+/** True when `path` is `dir` or inside it. "" holds everything. */
+export const isUnder = (path: string, dir: string) => !dir || path === dir || path.startsWith(dir + '/')
+
+/** EXIF, header and fingerprint fields: what a move carries over. */
+const META_KEYS = ['takenAt', 'camera', 'serial', 'lens', 'w', 'h', 'durationSec', 'codec', 'fingerprint', 'metaAt'] as const
+
+/** Name + size + modified date: how a file is recognised after its folder was renamed or moved. */
+export const moveKey = (a: Pick<Asset, 'filename' | 'ext' | 'bytes' | 'modifiedAt'>) => `${a.filename}.${a.ext}`.toLowerCase() + '\u0000' + a.bytes + '\u0000' + a.modifiedAt
 
 /**
  * Compares a fresh walk (`next`, pass-1 fields only) with what was stored.
  * Same path + same size + same mtime = unchanged (keeps EXIF and fingerprint);
  * a different size or mtime = changed (metadata dropped, pass 2 redoes it).
+ * A new path whose name, size and date match a vanished one is a move, and
+ * keeps that file's metadata. Rows outside `scope` or under an unreadable
+ * folder are kept, never counted as removed.
  */
-export function diffAssets(prev: StoredAsset[], next: StoredAsset[]): Diff {
+export function diffAssets(prev: StoredAsset[], next: StoredAsset[], opts: DiffOpts = {}): Diff {
   const old = new Map(prev.map(a => [a.path, a]))
-  const out: Diff = { added: [], removed: [], changed: [], unchanged: [] }
+  const out: Diff = { added: [], removed: [], changed: [], unchanged: [], moved: [], kept: [] }
   const seen = new Set<string>()
   for (const n of next) {
     seen.add(n.path)
@@ -128,8 +157,63 @@ export function diffAssets(prev: StoredAsset[], next: StoredAsset[]): Diff {
     else if (o.bytes !== n.bytes || o.modifiedAt !== n.modifiedAt) out.changed.push(n)
     else out.unchanged.push(o)
   }
-  for (const o of prev) if (!seen.has(o.path)) out.removed.push(o)
+  const scope = opts.scope ?? ''
+  const unreadable = opts.unreadable ?? []
+  for (const o of prev) {
+    if (seen.has(o.path)) continue
+    if (!isUnder(o.path, scope) || unreadable.some(u => isUnder(o.path, u))) out.kept.push(o)
+    else out.removed.push(o)
+  }
+  if (out.added.length && out.removed.length) {
+    const pool = new Map<string, StoredAsset[]>()
+    for (const o of out.removed) {
+      const k = moveKey(o)
+      const g = pool.get(k)
+      if (g) g.push(o)
+      else pool.set(k, [o])
+    }
+    const gone = new Set<string>()
+    out.added = out.added.filter(n => {
+      const o = pool.get(moveKey(n))?.shift()
+      if (!o) return true
+      const to: StoredAsset = { ...n }
+      for (const k of META_KEYS) if (o[k] !== undefined) (to as unknown as Record<string, unknown>)[k] = o[k]
+      out.moved.push({ from: o, to })
+      gone.add(o.id)
+      return false
+    })
+    out.removed = out.removed.filter(o => !gone.has(o.id))
+  }
   return out
+}
+
+/** A rescan that would drop more than this share of a drive's files asks first. */
+export const REMOVE_CONFIRM_SHARE = 0.2
+export const needsRemovalConfirm = (removed: number, total: number) => removed > 0 && total > 0 && removed / total > REMOVE_CONFIRM_SHARE
+
+/**
+ * Where a picked folder sits on an already-scanned drive. Picking a folder
+ * inside the drive gives paths relative to that folder; this finds the stored
+ * folder with the picked folder's name whose files match the walked ones, so
+ * the scan only touches that folder. "" = the drive's top folder (or unknown).
+ */
+export function detectScope(rootName: string, prev: Pick<Asset, 'path'>[], sample: Pick<Entry, 'path'>[]): string {
+  if (!rootName || !prev.length || !sample.length) return ''
+  const paths = new Set(prev.map(a => a.path))
+  const direct = sample.filter(e => paths.has(e.path)).length
+  const dirs = new Set<string>()
+  for (const a of prev) for (let d = dirOf(a.path); d && !dirs.has(d); d = dirOf(d)) dirs.add(d)
+  let best = ''
+  let hits = direct
+  for (const d of dirs) {
+    if (d.slice(d.lastIndexOf('/') + 1) !== rootName) continue
+    const h = sample.filter(e => paths.has(`${d}/${e.path}`)).length
+    if (h > hits) {
+      best = d
+      hits = h
+    }
+  }
+  return best && hits >= Math.max(1, sample.length * 0.3) ? best : ''
 }
 
 export interface DriveCounts {
@@ -267,17 +351,45 @@ export function matchesQuery(a: Asset, q: AssetQuery): boolean {
   return true
 }
 
-/** Filters, sorts by path and caps. `total` is the uncapped match count. */
+const byPath = new Intl.Collator(undefined, { numeric: true })
+
+/** Filters, sorts every match by path, then caps. `total` is the uncapped match count. */
 export function searchAssets<T extends Asset>(assets: T[], q: AssetQuery, cap = 500): { rows: T[]; total: number } {
-  const rows: T[] = []
-  let total = 0
+  const rows = assets.filter(a => matchesQuery(a, q))
+  rows.sort((a, b) => byPath.compare(a.path, b.path))
+  return { rows: rows.length > cap ? rows.slice(0, cap) : rows, total: rows.length }
+}
+
+/** One event folder on one drive: what the Events view and the server's /api/assets/folders return. */
+export interface FolderStat {
+  driveId: string
+  folder: string
+  files: number
+  /** Photos, RAWs and videos. */
+  media: number
+  bytes: number
+  /** Earliest / latest media date, ISO; '' when there is no media. */
+  from: string
+  to: string
+}
+
+/** Per drive and event folder totals (same rules as eventsFromAssets, kept per drive). */
+export function folderStats(assets: Asset[]): FolderStat[] {
+  const m = new Map<string, FolderStat>()
   for (const a of assets) {
-    if (!matchesQuery(a, q)) continue
-    total++
-    if (rows.length < cap) rows.push(a)
+    if (!a.folder) continue
+    const k = `${a.driveId}\u0000${a.folder}`
+    let s = m.get(k)
+    if (!s) m.set(k, (s = { driveId: a.driveId, folder: a.folder, files: 0, media: 0, bytes: 0, from: '', to: '' }))
+    s.files++
+    s.bytes += a.bytes
+    if (a.kind === 'other') continue
+    s.media++
+    const d = dateOf(a)
+    if (!s.from || d < s.from) s.from = d
+    if (!s.to || d > s.to) s.to = d
   }
-  rows.sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }))
-  return { rows, total }
+  return [...m.values()]
 }
 
 const csvCell = (v: string | number | undefined) => {
@@ -478,7 +590,7 @@ export const newMarkerId = () => (typeof crypto !== 'undefined' && 'randomUUID' 
 export interface Source {
   reader: 'fsa' | 'input'
   rootName: string
-  /** Marker read from the root (FSA only). */
+  /** Marker read from the root (both readers). */
   marker: Marker | null
   /** Whether we hold write permission (FSA readwrite granted). */
   canWrite: boolean
@@ -515,12 +627,32 @@ export async function pickFsa(mode: 'read' | 'readwrite' = 'readwrite'): Promise
   return { reader: 'fsa', rootName: dir.name, marker, canWrite, dir }
 }
 
-/** Wraps a FileList from `<input webkitdirectory>`. */
-export function sourceFromFiles(list: FileList | File[]): Source | null {
+const relPath = (f: File) => (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name
+
+/** The `.tce-drive.json` in the picked folder's top level, if the list has it. */
+export const markerFileIn = (files: File[]) => files.find(f => {
+  const parts = relPath(f).split('/')
+  return parts.length === 2 && parts[1] === MARKER_FILE
+})
+
+/**
+ * Wraps a FileList from `<input webkitdirectory>` (Firefox, Safari). These
+ * browsers can't write the marker, but they list it, so a drive marked by
+ * Chrome or Edge is still recognised here.
+ */
+export async function sourceFromFiles(list: FileList | File[]): Promise<Source | null> {
   const files = Array.from(list)
   if (!files.length) return null
-  const first = (files[0] as File & { webkitRelativePath?: string }).webkitRelativePath || files[0].name
-  return { reader: 'input', rootName: first.split('/')[0], marker: null, canWrite: false, files }
+  const mf = markerFileIn(files)
+  let marker: Marker | null = null
+  if (mf) {
+    try {
+      marker = parseMarker(await mf.text())
+    } catch {
+      marker = null
+    }
+  }
+  return { reader: 'input', rootName: relPath(files[0]).split('/')[0], marker, canWrite: false, files }
 }
 
 /** Writes (or rewrites) the marker. Returns false when the browser refuses. */
@@ -550,7 +682,7 @@ export interface WalkProgress {
 }
 
 /** Pass 1 walk. `onBatch` receives entries every ~500 files; File getters are kept for pass 2. */
-async function walk(src: Source, signal: AbortSignal, onBatch: (b: Entry[]) => Promise<void>, onProgress: (p: WalkProgress) => void, files: Map<string, () => Promise<File>>) {
+async function walk(src: Source, signal: AbortSignal, onBatch: (b: Entry[]) => Promise<void>, onProgress: (p: WalkProgress) => void, files: Map<string, () => Promise<File>>, unreadable: string[]) {
   let batch: Entry[] = []
   const prog: WalkProgress = { files: 0, bytes: 0, dir: '' }
   const push = async (e: Entry) => {
@@ -590,15 +722,20 @@ async function walk(src: Source, signal: AbortSignal, onBatch: (b: Entry[]) => P
           } else if (!skipFile(h.name)) fileHandles.push(h)
         }
       } catch {
-        continue // unreadable folder (permissions): skip, keep walking
+        unreadable.push(path) // unreadable folder (permissions): its old rows stay, keep walking
+        continue
       }
       // getFile() per file is the slow part; run a few at a time.
       for (let i = 0; i < fileHandles.length; i += 16) {
         if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
         const chunk = fileHandles.slice(i, i + 16)
         const got = await Promise.all(chunk.map(h => h.getFile().then(f => ({ h, f }), () => null)))
-        for (const g of got) {
-          if (!g) continue
+        for (let j = 0; j < got.length; j++) {
+          const g = got[j]
+          if (!g) {
+            unreadable.push(path ? `${path}/${chunk[j].name}` : chunk[j].name)
+            continue
+          }
           const p = path ? `${path}/${g.h.name}` : g.h.name
           const h = g.h
           files.set(p, () => h.getFile())
@@ -651,52 +788,115 @@ export interface Pass1Result {
   scan: Scan
   /** path → File getter, for pass 2 in the same session. */
   files: Map<string, () => Promise<File>>
+  /** The folder of the drive that was walked ("" = all of it). */
+  scope: string
+  /** Folders or files that could not be read; their rows were kept. */
+  unreadable: string[]
+  /** Files kept because more than 20% would have gone and the user said keep them (0 = not asked, or removed). */
+  declined: number
+}
+
+/**
+ * Where scan rows go besides this browser (the studio server in LAN mode).
+ * `put` and `remove` may buffer; `flush` sends what is left.
+ */
+export interface CatalogueSink {
+  put(rows: StoredAsset[]): Promise<void>
+  remove(ids: string[]): Promise<void>
+  flush(): Promise<void>
+}
+
+async function idbDelMany(ids: string[]) {
+  for (let i = 0; i < ids.length; i += 500) await Promise.all(ids.slice(i, i + 500).map(id => idbDel('assets', id)))
 }
 
 /**
  * Walks the drive, diffs against the stored assets, writes new and changed
  * records in batches of 500 as it goes (so a closed tab keeps what was read),
- * then deletes removed ones. Store updates are the caller's (recordScan /
- * updateDrive), so this file stays free of the Zustand store.
+ * then deletes removed ones. A scan of a folder inside the drive only touches
+ * that folder; unreadable folders keep their rows; moved files keep their
+ * metadata; and when more than 20% of the drive would go, `confirmRemove`
+ * decides (no callback = keep them). Store updates are the caller's
+ * (recordScan / updateDrive), so this file stays free of the Zustand store.
  */
-export async function runPass1(src: Source, driveId: string, opts: { signal: AbortSignal; onProgress: (p: WalkProgress) => void; scanId: string }): Promise<Pass1Result> {
+export async function runPass1(
+  src: Source,
+  driveId: string,
+  opts: { signal: AbortSignal; onProgress: (p: WalkProgress) => void; scanId: string; sink?: CatalogueSink; confirmRemove?: (removed: number, total: number) => Promise<boolean> },
+): Promise<Pass1Result> {
   const t0 = Date.now()
   const prev = await idbAll<StoredAsset>('assets', 'driveId', driveId)
   const old = new Map(prev.map(a => [a.path, a]))
-  const files = new Map<string, () => Promise<File>>()
+  const walked = new Map<string, () => Promise<File>>()
+  const unread: string[] = []
   const fresh: StoredAsset[] = []
+  let scope: string | undefined
   const note: ScanNote = { driveId, phase: 'walk', startedAt: new Date().toISOString(), files: 0 }
+  const sink = opts.sink
   writeScanNote(note, driveId)
-  await walk(
-    src,
-    opts.signal,
-    async batch => {
-      const toWrite: StoredAsset[] = []
-      for (const e of batch) {
-        const a = toAsset(driveId, e)
-        fresh.push(a)
-        const o = old.get(a.path)
-        if (!o || o.bytes !== a.bytes || o.modifiedAt !== a.modifiedAt) toWrite.push(a)
-      }
-      if (toWrite.length) await idbPutMany('assets', toWrite)
-      note.files = fresh.length
-      writeScanNote(note, driveId)
-    },
-    opts.onProgress,
-    files,
-  )
-  const diff = diffAssets(prev, fresh)
-  for (let i = 0; i < diff.removed.length; i += 500) {
-    await Promise.all(diff.removed.slice(i, i + 500).map(a => idbDel('assets', a.id)))
+  try {
+    await walk(
+      src,
+      opts.signal,
+      async batch => {
+        // The first batch tells whether a folder inside the drive was picked.
+        if (scope === undefined) scope = detectScope(src.rootName, prev, batch)
+        const toWrite: StoredAsset[] = []
+        for (const e of batch) {
+          const a = toAsset(driveId, scope ? { ...e, path: `${scope}/${e.path}` } : e)
+          fresh.push(a)
+          const o = old.get(a.path)
+          if (!o || o.bytes !== a.bytes || o.modifiedAt !== a.modifiedAt) toWrite.push(a)
+        }
+        if (toWrite.length) {
+          await idbPutMany('assets', toWrite)
+          await sink?.put(toWrite)
+        }
+        note.files = fresh.length
+        writeScanNote(note, driveId)
+      },
+      opts.onProgress,
+      walked,
+      unread,
+    )
+  } catch (e) {
+    await sink?.flush().catch(() => {})
+    throw e
   }
-  const assets = [...diff.unchanged, ...diff.added, ...diff.changed]
+  const sc = scope ?? ''
+  const files = sc ? new Map([...walked].map(([k, v]) => [`${sc}/${k}`, v])) : walked
+  const unreadable = sc ? unread.map(u => (u ? `${sc}/${u}` : sc)) : unread
+  let diff = diffAssets(prev, fresh, { scope: sc, unreadable })
+  if (diff.moved.length) {
+    const rows = diff.moved.map(m => m.to)
+    const gone = diff.moved.map(m => m.from.id)
+    await idbPutMany('assets', rows)
+    await idbDelMany(gone)
+    await sink?.put(rows)
+    await sink?.remove(gone)
+  }
+  let declined = 0
+  if (needsRemovalConfirm(diff.removed.length, prev.length) && !(opts.confirmRemove && (await opts.confirmRemove(diff.removed.length, prev.length)))) {
+    declined = diff.removed.length
+    diff = { ...diff, kept: [...diff.kept, ...diff.removed], removed: [] }
+  }
+  if (diff.removed.length) {
+    const gone = diff.removed.map(a => a.id)
+    await idbDelMany(gone)
+    await sink?.remove(gone)
+  }
+  await sink?.flush()
+  const assets = [...diff.unchanged, ...diff.kept, ...diff.added, ...diff.changed, ...diff.moved.map(m => m.to)]
   writeScanNote({ ...note, phase: 'meta' }, driveId)
   return {
     diff,
     assets,
     counts: countsOf(assets),
     files,
-    scan: { id: opts.scanId, driveId, at: new Date().toISOString(), added: diff.added.length, removed: diff.removed.length, changed: diff.changed.length, durationSec: Math.round((Date.now() - t0) / 1000) },
+    scope: sc,
+    unreadable,
+    declined,
+    scan: { id: opts.scanId, driveId, at: new Date().toISOString(), added: diff.added.length, removed: diff.removed.length, changed: diff.changed.length, moved: diff.moved.length, kept: diff.kept.length, durationSec: Math.round((Date.now() - t0) / 1000) },
   }
 }
 
@@ -724,7 +924,7 @@ export class Pass2 {
   constructor(
     private queue: StoredAsset[],
     private files: Map<string, () => Promise<File>>,
-    private opts: { verify?: boolean; fingerprints?: boolean; concurrency?: number; onProgress: (p: Pass2Progress) => void },
+    private opts: { verify?: boolean; fingerprints?: boolean; concurrency?: number; onProgress: (p: Pass2Progress) => void; sink?: CatalogueSink },
   ) {
     this.progress = { done: 0, total: queue.length, mismatched: 0 }
   }
@@ -759,6 +959,7 @@ export class Pass2 {
       const b = pending
       pending = []
       await idbPutMany('assets', b)
+      await this.opts.sink?.put(b)
     }
     const exifr = await import('exifr').then(m => m.default).catch(() => null)
     const worker = async () => {
@@ -783,6 +984,7 @@ export class Pass2 {
     }
     await Promise.all(Array.from({ length: this.opts.concurrency ?? 4 }, worker))
     await flush()
+    await this.opts.sink?.flush()
     this.opts.onProgress({ ...this.progress })
     return out
   }

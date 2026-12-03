@@ -5,8 +5,8 @@ import type { Bi } from './i18n'
  * Pose library — the studio's shot guide that clients rate before the shoot.
  *
  * Every pose has bilingual "how to pose" steps and an illustration served
- * from public/poses/<id>.svg (vector scenes with faceless figures, drawn
- * for this guide). Common poses go to everyone for the event; ritual poses
+ * from public/poses/<id>.webp (coloured pencil sketches of reference photos,
+ * every face blurred). Common poses go to everyone for the event; ritual poses
  * carry a faith tag that only the admin sees when choosing what to send.
  * Clients never see the tag. Commercial / ad shoots have no pose guide.
  */
@@ -43,6 +43,12 @@ export interface PoseDef {
   steps: { who: Who; text: Bi }[]
   /** Useful items to keep ready. */
   props?: Bi
+  /** Added by the studio in the admin pose library (stored in cms.poses). */
+  custom?: boolean
+  /** Studio pose image: a server URL, or `idb:<key>` in the browser-only demo. */
+  image?: string
+  /** Taken out of the library; guides already sent still show it. */
+  hidden?: boolean
 }
 
 /** Events that get a pose guide (everything except commercial / ad shoots). */
@@ -97,9 +103,10 @@ export const POSES: PoseDef[] = [
     steps: [st('him', 'Adjust your collar or angavastram, eyes down, a half smile.', 'காலரையோ அங்கவஸ்திரத்தையோ சரிசெய்யுங்கள், கண்கள் கீழே, சிறு புன்னகை.')],
   },
   {
-    id: 'wed-girls', events: ['wedding', 'reception', 'engagement', 'babyshower'],
-    title: bi('Her girls', 'தோழிகளுடன்'),
-    steps: [st('her', 'Stand in the middle, hands together at the waist.', 'நடுவில் நின்று, கைகளை இடுப்பில் சேர்த்து வையுங்கள்.'), st('group', 'Lean in, one hand on her shoulder, and laugh at the same joke.', 'அவள் பக்கம் சாய்ந்து, ஒரு கையை அவள் தோளில் வைத்து, ஒன்றாகச் சிரியுங்கள்.')],
+    id: 'wed-bride-entry', events: ['wedding', 'reception'],
+    title: bi('The bride’s entry', 'மணமகளின் வருகை'),
+    steps: [st('her', 'Walk in slowly under the flower canopy, eyes down, then look up and smile at the stage.', 'பூப்பந்தலின் கீழ் மெதுவாக நடந்து வாருங்கள்; கண்கள் கீழே, பிறகு மேடையைப் பார்த்துப் புன்னகையுங்கள்.')],
+    props: bi('Flower canopy (phoolon ki chadar)', 'பூப்பந்தல் துணி'),
   },
   {
     id: 'wed-foreheads', events: ['wedding', 'engagement', 'prewedding'],
@@ -297,11 +304,6 @@ export const POSES: PoseDef[] = [
     title: bi('The dip', 'சாய்த்துப் பிடித்தல்'),
     steps: [st('him', 'Support her back with one arm and lean her gently backwards.', 'ஒரு கையால் அவள் முதுகைத் தாங்கி மெதுவாகப் பின்னால் சாய்த்துப் பிடியுங்கள்.'), st('her', 'Arch your back, one arm around his neck.', 'முதுகை வளைத்து, ஒரு கையை அவன் கழுத்தைச் சுற்றி வையுங்கள்.')],
   },
-  {
-    id: 'rec-friends', events: ['reception', 'birthday'],
-    title: bi('Friends’ cheer', 'நண்பர்களின் ஆரவாரம்'),
-    steps: [st('group', 'Gather behind the couple and throw your arms up together.', 'தம்பதிக்குப் பின்னால் கூடி ஒன்றாகக் கைகளை உயர்த்துங்கள்.'), st('both', 'Lean into each other and laugh.', 'ஒருவர் மீது ஒருவர் சாய்ந்து சிரியுங்கள்.')],
-  },
 
   // ── Puberty ceremony ─────────────────────────────────────────────────────
   {
@@ -315,6 +317,12 @@ export const POSES: PoseDef[] = [
     title: bi('Mirror moment', 'கண்ணாடி முன்'),
     steps: [st('you', 'Hold the mirror at chest height and adjust your jhumka with the other hand.', 'கண்ணாடியை மார்பளவில் பிடித்து, மறு கையால் ஜிமிக்கியைச் சரிசெய்யுங்கள்.')],
     props: bi('Hand mirror', 'கைக்கண்ணாடி'),
+  },
+  {
+    id: 'pub-halfsaree', events: ['puberty'],
+    title: bi('In her first half-saree', 'முதல் தாவணியில்'),
+    steps: [st('you', 'Stand side-on, hold the davani edge out with one hand and turn your face to the light.', 'பக்கவாட்டில் நின்று, ஒரு கையால் தாவணி முனையை விரித்துப் பிடித்து, முகத்தை வெளிச்சம் நோக்கித் திருப்புங்கள்.')],
+    props: bi('Jasmine string and jhumkas', 'மல்லிகைச் சரம், ஜிமிக்கி'),
   },
   {
     id: 'pub-parents', events: ['puberty', 'birthday'],
@@ -398,6 +406,11 @@ export const POSES: PoseDef[] = [
     props: bi('Name slate or board', 'பெயர்ப் பலகை'),
   },
   {
+    id: 'nam-tiny', events: ['naming', 'babyshoot'],
+    title: bi('Tiny hand, big hand', 'சின்னக் கை, பெரிய கை'),
+    steps: [st('baby', 'A parent rests one finger in the baby’s palm and lets the tiny hand close around it. We shoot close.', 'பெற்றோர் குழந்தையின் உள்ளங்கையில் ஒரு விரலை வைக்க, சின்னக் கை அதைப் பற்றட்டும். அருகிலிருந்து படம் எடுப்போம்.')],
+  },
+  {
     id: 'nam-grandparents', events: ['naming', 'babyshoot'],
     title: bi('Grandparents’ blessing', 'தாத்தா பாட்டி ஆசி'),
     steps: [st('elders', 'Grandmother cradles the baby; grandfather touches the baby’s forehead.', 'பாட்டி குழந்தையைத் தாங்க, தாத்தா நெற்றியைத் தொடட்டும்.')],
@@ -453,9 +466,10 @@ export const POSES: PoseDef[] = [
     steps: [st('child', 'Lie back among the balloons, arms out, and look straight up at the camera.', 'பலூன்களுக்கு நடுவே படுத்து, கைகளை விரித்து, மேலே கேமராவைப் பாருங்கள்.')],
   },
   {
-    id: 'bday-gang', events: ['birthday'],
-    title: bi('The birthday gang', 'பிறந்தநாள் கூட்டம்'),
-    steps: [st('group', 'Friends around the birthday star, everyone’s hands up.', 'பிறந்தநாள் நாயகரைச் சுற்றி நின்று அனைவரும் கைகளை உயர்த்துங்கள்.'), st('child', 'Stand in the middle and shout “Yay!”', 'நடுவில் நின்று “ஹே!” என்று கத்துங்கள்.')],
+    id: 'bday-star', events: ['birthday'],
+    title: bi('The birthday star', 'பிறந்தநாள் நாயகர்'),
+    steps: [st('child', 'Hug the big number balloon, crown on, and give us your biggest grin.', 'பெரிய எண் பலூனைக் கட்டிப்பிடித்து, கிரீடம் அணிந்து, பெரிய புன்னகை தாருங்கள்.')],
+    props: bi('Number balloon and crown', 'எண் பலூன், கிரீடம்'),
   },
 
   // ── Baby shower ──────────────────────────────────────────────────────────
@@ -463,6 +477,11 @@ export const POSES: PoseDef[] = [
     id: 'bs-heart', events: ['babyshower', 'outdoor'],
     title: bi('Heart over the bump', 'வயிற்றில் இதயம்'),
     steps: [st('both', 'Stand side by side and make a heart with your hands over the bump.', 'அருகருகே நின்று கைகளால் வயிற்றின் மேல் இதய வடிவம் செய்யுங்கள்.')],
+  },
+  {
+    id: 'bs-queen', events: ['babyshower'],
+    title: bi('Queen of the day', 'இன்றைய ராணி'),
+    steps: [st('you', 'Sit tall on the decorated chair, both hands resting on the bump, flowers in your hair, chin slightly down.', 'அலங்கார நாற்காலியில் நிமிர்ந்து அமர்ந்து, இரு கைகளையும் வயிற்றின் மேல் வைத்து, தலையில் பூவுடன், முகவாயைச் சற்றுக் கீழே இறக்குங்கள்.')],
   },
   {
     id: 'bs-bangles', events: ['babyshower'],
@@ -662,9 +681,15 @@ export const POSES: PoseDef[] = [
     steps: [st('team', 'Front row seated, back row standing in the gaps, everyone angled in.', 'முன்வரிசை அமர்ந்து, பின்வரிசை இடைவெளிகளில் நின்று, அனைவரும் உள்நோக்கித் திரும்பி.')],
   },
   {
-    id: 'corp-award', events: ['corporate'],
-    title: bi('Hands in', 'கைகள் ஒன்றாக'),
-    steps: [st('team', 'Stack your hands in the centre, shot from above, everyone leaning in.', 'நடுவில் கைகளை ஒன்றன் மேல் ஒன்றாக வைத்து, அனைவரும் உள்நோக்கிச் சாய்ந்து, மேலிருந்து படம்.')],
+    id: 'corp-lamp', events: ['corporate'],
+    title: bi('Lighting the lamp', 'குத்துவிளக்கு ஏற்றுதல்'),
+    steps: [st('you', 'Chief guest: hold the taper to the wick and pause there; turn your face half to the camera.', 'சிறப்பு விருந்தினர்: திரியில் தீபத்தை வைத்து ஒரு நொடி நிறுத்துங்கள்; முகத்தைப் பாதி கேமரா நோக்கித் திருப்புங்கள்.')],
+    props: bi('Kuthuvilakku, oil and a taper', 'குத்துவிளக்கு, எண்ணெய், தீபக்குச்சி'),
+  },
+  {
+    id: 'corp-handover', events: ['corporate'],
+    title: bi('The award handover', 'விருது வழங்குதல்'),
+    steps: [st('you', 'Both hold the award between you, shake hands with the free hands, and look at the camera together.', 'இருவரும் விருதை நடுவில் பிடித்து, மறுகையால் கைகுலுக்கி, ஒன்றாகக் கேமராவைப் பாருங்கள்.')],
   },
   {
     id: 'corp-crossed', events: ['corporate', 'model'],
@@ -680,16 +705,48 @@ export const POSES: PoseDef[] = [
 
 // ─── Lookups ─────────────────────────────────────────────────────────────────
 
-const BY_ID = new Map(POSES.map(p => [p.id, p]))
+/*
+ * The studio's own poses live in cms.poses. The store hands them over with
+ * setCustomPoses (like the site image overrides), so these plain lookups
+ * work the same in the browser and on the server.
+ */
+let CUSTOM: PoseDef[] = []
+let BY_ID = new Map(POSES.map(p => [p.id, p]))
+
+export function setCustomPoses(list: PoseDef[] | undefined) {
+  CUSTOM = (list ?? []).map(p => ({ ...p, custom: true }))
+  BY_ID = new Map([...POSES, ...CUSTOM].map(p => [p.id, p]))
+}
+
 export const poseById = (id: string) => BY_ID.get(id)
 
-/** Poses the studio would send for an event: common ones plus the chosen ritual sets. */
-export function posesFor(event: EventKey, faiths: Faith[]): PoseDef[] {
-  return POSES.filter(p => p.events.includes(event) && (!p.faith || faiths.includes(p.faith)))
+/** The studio's library: built-in poses plus its own, minus the ones it took out. */
+export const studioPoses = (): PoseDef[] => [...POSES, ...CUSTOM.filter(p => !p.hidden)]
+
+const GROUP_WHO = new Set<Who>(['family', 'group', 'team', 'elders', 'parents'])
+
+/**
+ * A pose about a crowd rather than the people the event is for. Ritual poses
+ * (faith-tagged) are the event's highlights even when elders take part, and
+ * so are poses where the main person also has a step.
+ */
+export const isGroupPose = (p: PoseDef) =>
+  !p.faith && p.steps.every(s => GROUP_WHO.has(s.who))
+
+/**
+ * Poses the studio would send for an event: common ones plus the chosen ritual
+ * sets. The main guests and the event's highlight moments come first; family
+ * and group shots go last. `own` adds the studio's own poses: only the
+ * studio's screens pass it, never the photographer platform (src/saas).
+ */
+export function posesFor(event: EventKey, faiths: Faith[], own = false): PoseDef[] {
+  const list = (own ? studioPoses() : POSES).filter(p => p.events.includes(event) && (!p.faith || faiths.includes(p.faith)))
+  return [...list.filter(p => !isGroupPose(p)), ...list.filter(isGroupPose)]
 }
 
 /** Ritual sets that have at least one pose for this event. */
-export const faithsFor = (event: EventKey): Faith[] => FAITHS.map(f => f.key).filter(k => POSES.some(p => p.faith === k && p.events.includes(event)))
+export const faithsFor = (event: EventKey, own = false): Faith[] =>
+  FAITHS.map(f => f.key).filter(k => (own ? studioPoses() : POSES).some(p => p.faith === k && p.events.includes(event)))
 
-/** Image URL for a pose card. */
-export const poseSrc = (pose: PoseDef) => `/poses/${pose.id}.svg`
+/** Image URL for a pose card (may be `idb:` for a studio pose in the demo). */
+export const poseSrc = (pose: PoseDef) => pose.image ?? `/poses/${pose.id}.webp`

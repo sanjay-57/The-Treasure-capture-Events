@@ -3,6 +3,10 @@ import type { Grants } from '../auth/grants'
 import type { Slice } from '../engine/slice'
 import { STORES, bumpStage } from '../engine/stores'
 import { phone10 } from '../util'
+import { ALBUM, EVENTS, STATUS_ORDER, type OrderStatus } from '../../../src/lib/data'
+import { LEAD_DAYS } from '../../../src/lib/muhurtham'
+import { poseById } from '../../../src/lib/poses'
+import { MAX_POSE_REFS } from '../../../src/lib/store'
 import type { Scope } from './scope'
 
 type Args = any[]
@@ -63,7 +67,44 @@ const picker: Policy = {
 }
 const adminStudio: Policy = { allow: nobody, load: (s, c) => s.studio(c.args[0]) }
 
+// ── Customer order rules (the dashboard's own stage gates, enforced here) ──
+
+type O = Record<string, any>
+const stageAt = (o: O | undefined, s: OrderStatus) => !!o && STATUS_ORDER.indexOf(o.status) >= STATUS_ORDER.indexOf(s)
+const stageAtMost = (o: O | undefined, s: OrderStatus) => !!o && STATUS_ORDER.indexOf(o.status) <= STATUS_ORDER.indexOf(s)
+/** Selection is open from SELECT_PHOTOS until submitted or the order moves on. */
+const selectionOpen = (o: O | undefined) => !!o && o.status === 'SELECT_PHOTOS' && !o.selectionSubmittedAt
+const albumEditable = (o: O | undefined) => !!o && (stageAt(o, 'ALBUM_CUSTOMIZATION') || !!o.selectionSubmittedAt) && stageAtMost(o, 'ALBUM_CUSTOMIZATION')
+const shortText = (v: unknown, max: number) => typeof v === 'string' && v.length <= max
+const oneOf = (v: unknown, list: readonly { key: string }[]) => typeof v === 'string' && list.some(x => x.key === v)
+
+function albumSpecOk(a: any): boolean {
+  if (!a || typeof a !== 'object') return false
+  return oneOf(a.cover, ALBUM.covers) && oneOf(a.color, ALBUM.colors) && oneOf(a.paper, ALBUM.papers) && oneOf(a.size, ALBUM.sizes) && oneOf(a.font, ALBUM.fonts)
+    && (ALBUM.sheetOptions as readonly number[]).includes(a.sheets)
+    && shortText(a.title, 80) && shortText(a.subtitle, 80)
+    && (a.layout === undefined || oneOf(a.layout, ALBUM.layouts))
+}
+
+/** The customer's own order, read for the rule; admin skips `allow` altogether. */
+const order = (c: Ctx) => c.scope.order(c.args[0])
+const customerRule = (rule: (o: O | undefined, c: Ctx) => boolean): Policy => ({
+  allow: c => c.scope.ownsOrder(c.args[0]) && rule(order(c), c),
+  load: (s, c) => s.order(c.args[0]),
+})
+
 // ── The table ───────────────────────────────────────────────────────────────
+
+/** A reference photo as the browser sends it: only our own uploaded JPEGs, by the client. */
+const MEDIA_JPG = /^\/media\/files\/[A-Za-z0-9-]{1,64}\.jpg$/
+function poseRefOk(r: any, o: O | undefined): boolean {
+  return !!o && !!r && typeof r === 'object'
+    && typeof r.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(r.id)
+    && typeof r.src === 'string' && MEDIA_JPG.test(r.src) && typeof r.thumb === 'string' && MEDIA_JPG.test(r.thumb)
+    && shortText(r.name, 200) && Number.isFinite(r.w) && Number.isFinite(r.h) && r.w > 0 && r.h > 0
+    && r.by === 'client' && shortText(r.at, 40)
+    && (o.poseRefs?.length ?? 0) < MAX_POSE_REFS
+}
 
 const TTC: Record<string, Policy> = {
   captureLead: { allow: () => true, load: () => {} },
@@ -72,7 +113,9 @@ const TTC: Record<string, Policy> = {
     allow: c => isDraft(c.args[0]),
     load: s => s.allOrders(),
     run: c => {
-      STORES.ttc.setState({ draft: c.args[0] })
+      // One phone format for every order, so the customer's login finds it.
+      const n = phone10(c.args[0].contact)
+      STORES.ttc.setState({ draft: { ...c.args[0], contact: `+91 ${n.slice(0, 5)} ${n.slice(5)}` } })
       return STORES.ttc.getState().submitEnquiry()
     },
     // The device that sent the enquiry may follow it without logging in; other orders on the phone need the code.
@@ -81,12 +124,23 @@ const TTC: Record<string, Policy> = {
     },
   },
   saveShowroomQuote: { allow: nobody, load: s => s.allOrders() },
-  toggleSelection: customerOrder,
-  submitSelection: customerOrder,
-  saveAlbum: customerOrder,
-  submitReview: customerOrder,
-  ratePose: customerOrder,
-  submitPoses: customerOrder,
+  toggleSelection: customerRule((o, c) => selectionOpen(o) && shortText(c.args[1], 80) && (o!.selection?.length ?? 0) < 2000),
+  submitSelection: customerRule(o => selectionOpen(o)),
+  saveAlbum: customerRule((o, c) => albumEditable(o) && albumSpecOk(c.args[1])),
+  submitReview: customerRule((o, c) => stageAt(o, 'EVENT_PICTURES') && Number.isInteger(c.args[1]) && c.args[1] >= 1 && c.args[1] <= 5 && shortText(c.args[2], 2000)),
+  ratePose: customerRule((o, c) => !!o?.poses && !o.poses.submittedAt && (o.poses.ids ?? []).includes(c.args[1]) && (c.args[2] === undefined || c.args[2] === null || ['yes', 'no', 'maybe'].includes(c.args[2]))),
+  submitPoses: {
+    ...customerRule(o => !!o?.poses && !o.poses.submittedAt),
+    // The crew's shot list is built here from the plan, never from text the browser sends.
+    run: c => {
+      const plan = order(c)?.poses
+      const titles = (plan?.ids ?? []).filter((id: string) => plan.picks?.[id] === 'yes').map((id: string) => poseById(id)?.title.en).filter(Boolean)
+      return STORES.ttc.getState().submitPoses(c.args[0], titles)
+    },
+  },
+  // Admin may add or remove any; the client adds their own and removes only what they added.
+  addPoseRef: customerRule((o, c) => poseRefOk(c.args[1], o)),
+  removePoseRef: customerRule((o, c) => typeof c.args[1] === 'string' && (o?.poseRefs ?? []).some((r: O) => r.id === c.args[1] && r.by === 'client')),
 }
 
 const STUDIO: Record<string, Policy> = {
@@ -156,8 +210,11 @@ const STUDIO: Record<string, Policy> = {
 
 const OS: Record<string, Policy> = {
   updateSettings: { allow: c => c.scope.ownsStudio(c.args[0]), load: (s, c) => s.studioBase(c.args[0]) },
-  createProject: { allow: c => c.scope.ownsStudio(c.args[0]), load: (s, c) => s.studio(c.args[0]) },
-  updateProject: { allow: c => c.scope.ownsProject(c.args[0]) && patchIsSafe(c.args[1], ADMIN_PROJECT_KEYS), load: (s, c) => s.project(c.args[0]) },
+  createProject: { allow: c => c.scope.ownsStudio(c.args[0]) && galleryIsOwn(c, c.args[1]?.galleryEventId), load: (s, c) => s.studio(c.args[0]) },
+  updateProject: {
+    allow: c => c.scope.ownsProject(c.args[0]) && patchIsSafe(c.args[1], ADMIN_PROJECT_KEYS) && galleryIsOwn(c, c.args[1]?.galleryEventId),
+    load: (s, c) => s.project(c.args[0]),
+  },
   deleteProject: { ...studioProject, load: (s, c) => s.project(c.args[0], true) },
   ensureGallery: { ...studioProject, load: (s, c) => s.project(c.args[0]).studio(c.scope.project(c.args[0])?.studioId) },
   setStage: {
@@ -184,13 +241,46 @@ const TABLE: Record<StoreName, Record<string, Policy>> = { ttc: TTC, studio: STU
  */
 export function policyFor(store: StoreName, action: string): Policy | undefined {
   if (DEVICE_ONLY[store].includes(action)) return undefined
-  return TABLE[store][action] ?? { allow: nobody, load: s => s.everything(store) }
+  const p = TABLE[store][action]
+  if (!p) return { allow: nobody, load: s => s.everything(store) }
+  if (store === 'ttc' || UNPAID_OK.has(action)) return p
+  // A photographer whose plan is pending, paused or cancelled sees the pay wall; the server agrees.
+  return { ...p, allow: c => p.allow(c) && (!c.scope.g.studioId || c.scope.studioActive(c.scope.g.studioId)) }
+}
+
+/** Studio actions that still work before payment or after a lapse: signing up, profile, choosing a plan. */
+const UNPAID_OK = new Set(['signupStudio', 'updateStudio', 'changePlan', 'updateSettings'])
+
+/** A gallery may only be linked to a project of the same studio. */
+function galleryIsOwn(c: Ctx, eventId: unknown): boolean {
+  if (eventId === undefined || eventId === null || eventId === '') return true
+  return c.scope.ownsEvent(eventId)
 }
 
 export const LISTED = TABLE
 
+const DAY = 86_400_000
+/** Furthest venue the travel estimate allows (Kanyakumari to Chennai is about 700 km). */
+const MAX_KM = 1000
+
 function isDraft(d: any): boolean {
-  return !!d && typeof d === 'object' && typeof d.name === 'string' && typeof d.contact === 'string' && phone10(d.contact).length === 10 && !!d.cart
+  if (!d || typeof d !== 'object' || !d.cart || typeof d.cart !== 'object') return false
+  if (!shortText(d.name, 80) || !d.name.trim() || (d.partner !== undefined && !shortText(d.partner, 80))) return false
+  if (typeof d.contact !== 'string' || phone10(d.contact).length !== 10) return false
+  if (d.email !== undefined && !shortText(d.email, 120)) return false
+  if (d.notes !== undefined && !shortText(d.notes, 4000)) return false
+  if (!shortText(d.venueName ?? '', 200) || !shortText(d.venueAddress ?? '', 400)) return false
+  // Only events the booking flow offers (baby shoot and other contact-only events are enquiries by phone).
+  const ev = EVENTS.find(e => e.key === d.eventType)
+  if (!ev || ev.bookable === false) return false
+  if (typeof d.distanceKm !== 'number' || !Number.isFinite(d.distanceKm) || d.distanceKm < 0 || d.distanceKm > MAX_KM) return false
+  // Same lead time as the date picker; one day of slack for time zones.
+  if (d.date) {
+    const t = Date.parse(d.date)
+    if (Number.isNaN(t) || t < Date.now() + (LEAD_DAYS - 1) * DAY - DAY) return false
+  }
+  if (d.voiceNote !== undefined && (typeof d.voiceNote?.url !== 'string' || d.voiceNote.url.length > 3_000_000)) return false
+  return true
 }
 
 /** Proofs may only point at this server's media for that event, or at an https URL (seed images). */

@@ -6,13 +6,14 @@ import { Icon } from '../../components/Icon'
 import { BackLink, Button, EmptyState, Segmented } from '../../components/ui'
 import { EASE } from '../../components/motion'
 import { CartBuilder } from '../../components/CartBuilder'
-import { InvoiceDoc, PRINT_CSS, PaymentRow } from '../../components/InvoiceDoc'
+import { InvoiceDoc, PRINT_CSS } from '../../components/InvoiceDoc'
 import { eventByKey } from '../../lib/data'
 import { cartLabel } from '../../lib/catalogue'
 import { formatDate, formatDateTime, formatINR, useLang, useT } from '../../lib/i18n'
 import { toast, useTitle } from '../../lib/ui'
-import { balanceDue, invoiceState, paidTotal, requote, usePrices, useStore, type InvoiceState, type Milestone, type Order, type Payment } from '../../lib/store'
-import { AC, ConfirmModal, CopyButton, MODE_LABEL, PageHeader, Panel, SearchInput, StatusPill, TextInput, initials, relTime } from './kit'
+import { balanceDue, creditDue, invoiceState, livePayments, paidTotal, requote, usePrices, useStore, type InvoiceState, type Milestone, type Order } from '../../lib/store'
+import { AC, CopyButton, PageHeader, Panel, SearchInput, StatusPill, TextInput, initials, relTime } from './kit'
+import { CreditNote, GstControl, PaymentLedger, RecordMoney, RemoveAdjustment } from './MoneyTools'
 import { inviteUnlockCode, phoneDigits } from '../../lib/inviteUnlock'
 
 const copy = {
@@ -33,6 +34,7 @@ const copy = {
   colEvent: { en: 'Event', ta: 'நிகழ்வு' },
   colTotal: { en: 'Total', ta: 'மொத்தம்' },
   colDue: { en: 'Due', ta: 'நிலுவை' },
+  credit: { en: 'Credit', ta: 'வரவு' },
   colState: { en: 'State', ta: 'நிலை' },
   empty: { en: 'No invoices match', ta: 'பொருந்தும் ரசீதுகள் இல்லை' },
   // detail
@@ -40,7 +42,7 @@ const copy = {
   notFound: { en: 'Invoice not found', ta: 'ரசீது கிடைக்கவில்லை' },
   order: { en: 'Order', ta: 'ஆர்டர்' },
   items: { en: 'Items & sessions', ta: 'பொருட்கள் & அமர்வுகள்' },
-  itemsSub: { en: 'Change what the quote covers. Saving re-prices at today’s catalogue rates and keeps a revision.', ta: 'மதிப்பீடு உள்ளடக்கத்தை மாற்றுங்கள். சேமித்தால் இன்றைய விலையில் மறு கணக்கீடு, திருத்தம் பதிவாகும்.' },
+  itemsSub: { en: 'Change what the quote covers. Only “Save & re-quote” re-prices, at today’s catalogue rates, and keeps a revision. Discounts and GST keep the prices the quote was made with.', ta: 'மதிப்பீடு உள்ளடக்கத்தை மாற்றுங்கள். சேமித்தால் இன்றைய விலையில் மறு கணக்கீடு, திருத்தம் பதிவாகும்.' },
   newTotal: { en: 'New total', ta: 'புதிய மொத்தம்' },
   currentTotal: { en: 'Current', ta: 'தற்போது' },
   saveQuote: { en: 'Save & re-quote', ta: 'சேமித்து மறு மதிப்பீடு' },
@@ -58,7 +60,6 @@ const copy = {
   apply: { en: 'Apply', ta: 'பயன்படுத்து' },
   needReason: { en: 'Add a reason and an amount', ta: 'காரணமும் தொகையும் தேவை' },
   gst: { en: 'GST on this invoice', ta: 'இந்த ரசீதில் GST' },
-  noGst: { en: 'Not charged', ta: 'வசூலிக்கப்படவில்லை' },
   schedule: { en: 'Payment schedule & note', ta: 'கட்டண அட்டவணை & குறிப்பு' },
   scheduleSub: { en: 'Percent of the total due at each stage. Must add up to 100.', ta: 'ஒவ்வொரு நிலையிலும் செலுத்த வேண்டிய சதவீதம். மொத்தம் 100 ஆக இருக்க வேண்டும்.' },
   advance: { en: 'Advance', ta: 'முன்பணம்' },
@@ -70,17 +71,8 @@ const copy = {
   saveMeta: { en: 'Save schedule & note', ta: 'அட்டவணை & குறிப்பைச் சேமி' },
   metaSaved: { en: 'Invoice updated', ta: 'ரசீது புதுப்பிக்கப்பட்டது' },
   payments: { en: 'Payments', ta: 'கட்டணங்கள்' },
-  paymentsSub: { en: 'Offline payments recorded against this invoice', ta: 'இந்த ரசீதில் பதிவான நேரடி கட்டணங்கள்' },
-  record: { en: 'Record payment', ta: 'கட்டணம் பதிவு செய்' },
-  mode: { en: 'Mode', ta: 'முறை' },
-  payNote: { en: 'Note (optional)', ta: 'குறிப்பு (விருப்பம்)' },
-  fullBal: { en: 'Full balance', ta: 'முழு நிலுவை' },
-  recorded: { en: 'Payment recorded · receipt sent on WhatsApp', ta: 'கட்டணம் பதிவானது · WhatsApp ரசீது அனுப்பப்பட்டது' },
-  removePay: { en: 'Remove this payment?', ta: 'இந்தக் கட்டணத்தை நீக்கவா?' },
-  removePayBody: { en: 'It will also be reversed on the invoice.', ta: 'ரசீதிலும் இது திரும்பப் பெறப்படும்.' },
-  remove: { en: 'Remove', ta: 'நீக்கு' },
-  removed: { en: 'Payment removed', ta: 'கட்டணம் நீக்கப்பட்டது' },
-  invalidAmt: { en: 'Enter an amount above zero', ta: 'பூஜ்ஜியத்திற்கு மேல் தொகை உள்ளிடவும்' },
+  paymentsSub: { en: 'Payments and refunds against this invoice. A mistake is voided, never deleted.', ta: 'இந்த ரசீதின் கட்டணங்களும் திருப்பிச் செலுத்துதல்களும். தவறு நீக்கப்படாது, ரத்து மட்டுமே.' },
+  record: { en: 'Record a payment or refund', ta: 'கட்டணம் அல்லது திருப்பிச் செலுத்துதலைப் பதிவு செய்' },
   preview: { en: 'Invoice', ta: 'ரசீது' },
   previewSub: { en: 'Exactly what the client sees and prints', ta: 'வாடிக்கையாளர் பார்ப்பதும் அச்சிடுவதும் இதுவே' },
   send: { en: 'Send on WhatsApp', ta: 'WhatsApp-ல் அனுப்பு' },
@@ -134,7 +126,7 @@ export default function Billing() {
 
   const outstanding = orders.reduce((s, o) => s + balanceDue(o), 0)
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()
-  const collected = orders.reduce((s, o) => s + o.payments.filter(p => p.at >= monthStart).reduce((x, p) => x + p.amount, 0), 0)
+  const collected = orders.reduce((s, o) => s + livePayments(o).filter(p => p.at >= monthStart).reduce((x, p) => x + (p.kind === 'refund' ? -p.amount : p.amount), 0), 0)
   const drafts = orders.filter(o => invoiceState(o) === 'draft').length
   const counts = Object.fromEntries(STATES.map(s => [s, s === 'all' ? orders.length : orders.filter(o => invoiceState(o) === s).length])) as Record<InvoiceState | 'all', number>
 
@@ -155,7 +147,7 @@ export default function Billing() {
               key={s}
               type="button"
               onClick={() => setState(s)}
-              className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] md:h-9 font-medium transition cursor-pointer ${state === s ? 'bg-ink text-white' : 'bg-white text-ink/60 border border-ink/10 hover:border-ink/30'}`}
+              className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] md:pointer-fine:h-9 font-medium transition cursor-pointer ${state === s ? 'bg-ink text-white' : 'bg-white text-ink/60 border border-ink/10 hover:border-ink/30'}`}
             >
               {t[s]}
               <span className={`tabular-nums ${state === s ? 'text-white/60' : 'text-ink/35'}`}>{counts[s]}</span>
@@ -176,6 +168,7 @@ export default function Billing() {
             {rows.map(o => {
               const ev = eventByKey(o.eventType)
               const due = balanceDue(o)
+              const credit = creditDue(o)
               return (
                 <motion.li key={o.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25, ease: EASE }} className="border-b hairline last:border-b-0">
                   <Link to={`/admin/billing/${o.id}`} className="group grid gap-x-4 gap-y-2 px-4 py-3.5 transition hover:bg-fg/[0.02] md:px-5 lg:grid-cols-[1.1fr_1.4fr_1.2fr_0.8fr_0.8fr_0.9fr_20px] lg:items-center">
@@ -196,7 +189,7 @@ export default function Billing() {
                       <p className="truncate text-[12px] text-ink/45">{o.date ? formatDate(o.date, lang, { day: 'numeric', month: 'short', year: 'numeric' }) : AC.tbc[lang]} · {cartLabel(o.cart)[lang]}</p>
                     </div>
                     <p className="pl-12 text-[14px] tabular-nums text-ink/70 lg:pl-0 lg:text-right">{formatINR(o.quote.total)}</p>
-                    <p className={`pl-12 text-[14px] font-semibold tabular-nums lg:pl-0 lg:text-right ${due > 0 ? 'text-ink' : 'text-ink/40'}`}>{due > 0 ? formatINR(due) : AC.paid[lang]}</p>
+                    <p className={`pl-12 text-[14px] font-semibold tabular-nums lg:pl-0 lg:text-right ${credit > 0 ? 'text-ruby' : due > 0 ? 'text-ink' : 'text-ink/40'}`}>{credit > 0 ? `${t.credit} ${formatINR(credit)}` : due > 0 ? formatINR(due) : AC.paid[lang]}</p>
                     <span className="hidden lg:block"><StatePill o={o} /></span>
                     <Icon name="chevronRight" size={16} className="hidden text-ink/25 transition group-hover:translate-x-0.5 group-hover:text-ruby lg:block" />
                   </Link>
@@ -317,7 +310,7 @@ function Detail({ o }: { o: Order }) {
           <SchedulePanel o={o} />
           <PaymentsPanel o={o} />
         </div>
-        <div className="space-y-5 xl:sticky xl:top-24 xl:self-start">
+        <div className="space-y-5 xl:self-start xl:[@media(min-height:56rem)]:sticky xl:[@media(min-height:56rem)]:top-24">
           <Panel title={t.preview} subtitle={`${t.previewSub} · ${o.invoice.sentAt ? `${t.lastSent} ${formatDateTime(o.invoice.sentAt, lang)}` : t.neverSent}`} icon="receipt" bodyClass="p-0">
             <div className="overflow-hidden rounded-b-[26px]">
               <InvoiceDoc order={o} />
@@ -388,8 +381,6 @@ function ItemsPanel({ o }: { o: Order }) {
 function AdjustmentsPanel({ o }: { o: Order }) {
   const t = useT(copy)
   const addAdjustment = useStore(s => s.addAdjustment)
-  const removeAdjustment = useStore(s => s.removeAdjustment)
-  const setInvoiceMeta = useStore(s => s.setInvoiceMeta)
   const [kind, setKind] = useState<'discount' | 'extra'>('discount')
   const [label, setLabel] = useState('')
   const [amount, setAmount] = useState('')
@@ -421,9 +412,7 @@ function AdjustmentsPanel({ o }: { o: Order }) {
               <span className="min-w-0 truncate text-ink/80">{a.label}</span>
               <span className="flex shrink-0 items-center gap-1">
                 <span className={`font-semibold tabular-nums ${a.amount < 0 ? 'text-ruby' : 'text-ink'}`}>{a.amount < 0 ? '−' : '+'}{formatINR(Math.abs(a.amount))}</span>
-                <button type="button" onClick={() => removeAdjustment(o.id, a.id)} aria-label={t.remove} className="flex h-8 w-8 items-center justify-center rounded-full text-ink/35 transition hover:bg-fg/[0.06] hover:text-ruby cursor-pointer">
-                  <Icon name="x" size={14} />
-                </button>
+                <RemoveAdjustment o={o} a={a} />
               </span>
             </li>
           ))}
@@ -440,17 +429,7 @@ function AdjustmentsPanel({ o }: { o: Order }) {
       </div>
       <div className="mt-4 flex items-center justify-between gap-3 text-[13.5px]">
         <span className="text-ink/60">{t.gst}</span>
-        <select
-          value={o.invoice.gstPct}
-          onChange={e => setInvoiceMeta(o.id, { gstPct: Number(e.target.value) })}
-          aria-label={t.gst}
-          className="h-9 rounded-full border border-ink/10 bg-white px-3 text-[13px] text-ink/80 outline-none focus:border-ruby cursor-pointer"
-        >
-          <option value={0}>{t.noGst}</option>
-          <option value={5}>5%</option>
-          <option value={12}>12%</option>
-          <option value={18}>18%</option>
-        </select>
+        <GstControl o={o} />
       </div>
     </Panel>
   )
@@ -496,65 +475,14 @@ function SchedulePanel({ o }: { o: Order }) {
 
 function PaymentsPanel({ o }: { o: Order }) {
   const t = useT(copy)
-  const lang = useLang()
-  const logPayment = useStore(s => s.logPayment)
-  const removePayment = useStore(s => s.removePayment)
-  const due = balanceDue(o)
-  const paid = paidTotal(o)
-  const [amount, setAmount] = useState('')
-  const [mode, setMode] = useState<Payment['mode']>('upi')
-  const [note, setNote] = useState('')
-  const [err, setErr] = useState('')
-  const [removing, setRemoving] = useState<Payment | null>(null)
-  const submit = () => {
-    const n = Math.round(Number(amount))
-    if (!n || n <= 0) return setErr(t.invalidAmt)
-    logPayment(o.id, { amount: n, mode, note: note.trim() || undefined })
-    setAmount('')
-    setNote('')
-    setErr('')
-    toast(t.recorded)
-  }
   return (
-    <Panel title={t.payments} subtitle={`${t.paymentsSub} · ${formatINR(paid)} / ${formatINR(o.quote.total)}`} icon="receipt">
-      {o.payments.length > 0 && (
-        <ul className="mb-4 space-y-2">
-          {o.payments.map(p => (
-            <PaymentRow
-              key={p.id}
-              p={p}
-              action={
-                <button type="button" onClick={() => setRemoving(p)} aria-label={t.remove} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink/35 transition hover:bg-fg/[0.06] hover:text-ruby cursor-pointer">
-                  <Icon name="trash" size={14} />
-                </button>
-              }
-            />
-          ))}
-        </ul>
-      )}
-      <div className="space-y-3 rounded-2xl bg-fg/[0.025] p-3.5">
-        <p className="text-[13px] font-semibold text-ink">{t.record}</p>
-        <TextInput label={t.amount} value={amount} onChange={v => { setAmount(v.replace(/[^\d]/g, '')); setErr('') }} inputMode="numeric" prefix="₹" placeholder="0" />
-        {due > 0 && (
-          <button type="button" onClick={() => setAmount(String(due))} className="rounded-full border border-ink/10 bg-white px-3 py-1.5 text-[12px] font-medium text-ink/60 transition hover:border-ruby/40 hover:text-ruby cursor-pointer">
-            {t.fullBal} · {formatINR(due)}
-          </button>
-        )}
-        <Segmented<Payment['mode']> value={mode} onChange={setMode} size="sm" options={(['upi', 'bank', 'cash'] as const).map(m => ({ value: m, label: MODE_LABEL[m][lang] }))} />
-        <TextInput label={t.payNote} value={note} onChange={setNote} />
-        {err && <p className="text-[12px] text-ruby">{err}</p>}
-        <div className="flex justify-end">
-          <Button variant="ink" size="sm" onClick={submit}>{t.record}</Button>
-        </div>
+    <Panel title={t.payments} subtitle={`${t.paymentsSub} · ${formatINR(paidTotal(o))} / ${formatINR(o.quote.total)}`} icon="receipt">
+      <CreditNote o={o} className="mb-3" />
+      {o.payments.length > 0 && <div className="mb-4"><PaymentLedger o={o} /></div>}
+      <div className="rounded-2xl bg-fg/[0.025] p-3.5">
+        <p className="mb-3 text-[13px] font-semibold text-ink">{t.record}</p>
+        <RecordMoney o={o} />
       </div>
-      <ConfirmModal
-        open={!!removing}
-        onClose={() => setRemoving(null)}
-        title={t.removePay}
-        body={removing ? `${formatINR(removing.amount)} · ${t.removePayBody}` : ''}
-        confirmLabel={t.remove}
-        onConfirm={() => { if (removing) { removePayment(o.id, removing.id); toast(t.removed) } }}
-      />
     </Panel>
   )
 }
