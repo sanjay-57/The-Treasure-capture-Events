@@ -5,7 +5,7 @@ import { Button, Eyebrow, ListenButton } from '../../components/ui'
 import type { IconName } from '../../components/Icon'
 import { RevealText, Reveal } from '../../components/motion'
 import { useLang, useT, formatINR, type Bi } from '../../lib/i18n'
-import { usePrices, useStore, type BookingDraft } from '../../lib/store'
+import { isBookable, usePrices, useStore, type BookingDraft } from '../../lib/store'
 import { computeQuote, type Quote } from '../../lib/pricing'
 import type { PriceMap } from '../../lib/catalogue'
 import { LEAD_DAYS } from '../../lib/muhurtham'
@@ -34,7 +34,8 @@ export function stepIndexOf(pathname: string): number {
 /** Index of the earliest step whose required inputs are missing (5 = all complete). */
 export function firstIncomplete(d: BookingDraft): number {
   if (!d.district) return 0
-  if (!d.eventType) return 1
+  // A contact-only event (baby shoot) is not bookable: back to the event step.
+  if (!d.eventType || !isBookable(d.eventType)) return 1
   if (!d.venueAddress.trim() || !d.date || d.date < earliestEventISO()) return 2
   return 5
 }

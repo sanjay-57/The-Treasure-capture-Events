@@ -5,9 +5,9 @@ import { MODE_LABEL, PageHeader, Panel, Progress, TextInput, waHref } from '../.
 import { formatDate, formatINR, useLang, useT } from '../../lib/i18n'
 import { toast, useTitle } from '../../lib/ui'
 import { PRODUCT } from '../brand'
-import { useCurrentStudio, useStudioStore } from '../store'
+import { brandLogo, useCurrentStudio, useStudioStore } from '../store'
 import { planTotal } from '../types'
-import { daysLeft, formatBytes, planOf, storageBytes } from '../usage'
+import { daysLeft, formatBytes, planOf, storageBytes, storageCapBytes } from '../usage'
 import { BrandingForm, PayToTTC, Stat, TTC_SUPPORT_WA, brandingOf, type BrandingDraft } from './shared'
 import { termsOf } from '../scope'
 
@@ -58,12 +58,14 @@ export default function Account() {
 
   const plan = planOf(plans, studio.sub.plan)
   const bytes = storageBytes(studio.id, events, proofs)
+  const cap = storageCapBytes(plans, studio.sub.plan)
   const left = daysLeft(studio)
   const mine = useMemo(() => termsOf(terms, studio.id).sort((a, b) => b.paidAt.localeCompare(a.paidAt)), [terms, studio.id])
 
   const save = () => {
     if (!draft.name.trim()) return toast(t.needName, 'ruby')
-    updateStudio(studio.id, { ...draft, name: draft.name.trim(), ownerName: extra.ownerName.trim(), city: extra.city.trim(), email: extra.email.trim() || undefined })
+    const name = draft.name.trim()
+    updateStudio(studio.id, { ...draft, name, logoUrl: brandLogo(studio, { ...draft, name }), ownerName: extra.ownerName.trim(), city: extra.city.trim(), email: extra.email.trim() || undefined })
     toast(t.saved)
   }
 
@@ -80,7 +82,7 @@ export default function Account() {
               <Stat label={t.daysLeft} value={String(left)} hint={t.daysHint} />
               <Progress value={Math.min(1, left / (plan.months * 30.4))} className="mt-2" />
             </div>
-            <Stat label={t.storage} value={formatBytes(bytes)} hint={t.storageHint} />
+            <Stat label={t.storage} value={cap ? `${formatBytes(bytes)} / ${formatBytes(cap)}` : formatBytes(bytes)} hint={t.storageHint} />
           </div>
           <p className="t-label mb-1 mt-6 text-ink/45">{t.next}</p>
           <p className="mb-3 text-[12.5px] text-ink/50">{t.pick}</p>

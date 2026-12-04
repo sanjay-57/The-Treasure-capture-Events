@@ -209,7 +209,43 @@ Behaviour changes to know:
 - **P12:** a server counter for order numbers per financial year, plus the GST fields on invoices.
 - **P13:** give package saving its own line in the WhatsApp quote.
 
-### Phase 3: Our orders on the real photo pipeline. About 2–3 sessions.
+### Phase 3: Our orders on the real photo pipeline. ✅ Done 4 Dec 2026 (not committed)
+Built:
+- **S4, C1:** each order can have a gallery (`order.galleryEventId`) under a house studio `st_ttc` (`src/saas/house.ts`). The house studio has no phone and no cap, and is hidden from the photographers' admin lists.
+  - OrderDetail has a gallery panel reusing the studio Upload, Share, Selection and Progress tabs.
+  - `/dashboard/photos`, `/album`, `/album/view` and `/e/album` (family link, PIN) use the real photos. Stock frames show only while an order has no gallery.
+  - A submit in the gallery moves the order to album customisation; reopening moves it back without a message.
+- **A2:** chosen photos with names and notes, plus a Lightroom export.
+- **A3:** the picker choice is saved on the order.
+- **C4:** Reopen.
+- **Family share:** link, PIN and QR.
+- **Photo quota:** editable per order (`photoQuota`). The default is unchanged (album sheets, or 24), with an admin hint "to confirm with client".
+- **C2:** a "Your bookings" switcher.
+- **C3:** already hidden in LAN mode (Phase 1).
+- **C5:** pendrive Not ready / Ready / Handed over. Admin sets it; the customer sees it on Overview and Track.
+- **C6:** toasts wait for the server (`src/api/saved.ts`).
+- **A1:**
+  - edit details, cancel, mark lost and reopen (each with a reason and history);
+  - a stage moved back can go without a message;
+  - cancelled and lost orders leave active lists and totals; a "Cancelled & lost" filter shows them.
+- **Storage manager for our drives:** admin opens `/studio/drives` as the house studio.
+
+Open:
+- the photo quota per package (C7);
+- should Reopen message the customer;
+- the house studio's name, accent and watermark;
+- a cancellation fee or refund rule;
+- whether money on cancelled orders stays in "Collected" (it does now);
+- WhatsApp on a pendrive status change (none now);
+- the cover picker still uses stock frames;
+- the gallery must be opened from the Share tab, not automatically at "Select photos".
+
+Tests:
+- `server/test/{ttcGallery,orders}.test.ts`
+- `src/lib/{orderGallery,orderAdmin,familyAlbum}.test.ts`
+- `src/api/{orderPick,saved}.test.ts`
+
+#### Phase 3 plan (kept for reference)
 This is backend-plan item **S4, "TTC as tenant one"**. It removes C1 and closes most of the parity table.
 - Give each order a gallery, reusing the studio's proofs, media upload, watermark and picks.
 - Add an Upload tab in admin OrderDetail (the studio UploadTab, reused).
@@ -225,6 +261,14 @@ This is backend-plan item **S4, "TTC as tenant one"**. It removes C1 and closes 
 
 ### Phase 4: Storage manager. ✅ Done 3 Dec 2026 (not committed)
 Built: D1 (with D7/D8 search on the server in LAN mode), D2, D3, D4, D6, D9, D10, D11. Not built: D5 (Verify file list), the Duplicates tab still loads rows into the browser, seed "Drive A" still shows 1.5 TB with 0 files, and our own admin's storage manager (needs Phase 3). Tests: 25 new in `src/saas/{scan,drives/copies,drives/catalogue,drives/data}.test.ts` and `server/test/drives.test.ts` (4).
+
+**Leftovers, done 4 Dec 2026 (not committed):**
+- **D5 Verify list.** The done step lists files under five headings: changed inside, could not be read, gone, size or date changed, and new. It offers a CSV and an "I changed them: accept" button. The old fingerprint is kept (the new reading waits in `fpNow`) until it is accepted. The drive page shows any files still waiting.
+- **Duplicates on the server** in LAN mode: `GET /api/drives/:driveId/duplicates`, paged, own studio only. Local mode uses `duplicateGroups`. Files without a fingerprint group by name and size.
+- **Seed Drive A** is "added, not scanned yet": 0 used, and its tag reads "Never scanned".
+- **D11:** "1 files"-style plurals fixed. The other bullets were already done.
+- **Tests:** 3 Verify tests plus the duplicates test in `src/saas/scan.test.ts`, and a cross-studio duplicates test in `server/test/drives.test.ts`.
+- **Still open:** our own admin's storage manager, which comes with Phase 3.
 Changed: `server/src/routes/drives.ts`, `src/App.tsx`, `src/saas/{scan,types,usage}.ts`, `src/saas/drives/*`; new `src/saas/drives/{catalogue,copies}.ts`, `EventsView.tsx`.
 Behaviour changes to know:
 - LAN mode: scans upload the catalogue to the server 2,000 rows at a time; a browser with no rows (new laptop, cleared data) reads them back. A failed upload doesn't stop the scan; it retries later. `storage.persist()` is requested.
@@ -248,17 +292,80 @@ Behaviour changes to know:
 - **D9 to D11:** decimal TB, a last-seen date with automatic "not seen in 30 days", files inside the folder tree, CSV export, and fixed wording.
 - Offer the same storage manager in our own admin for our drives (TTC as tenant one, after Phase 3).
 
-### Phase 5: Booking and lead fixes. About 1 session.
+### Phase 5: Booking and lead fixes. ✅ Done 4 Dec 2026 (not committed)
+Built:
+- **E1:** Contact sends the event, district, date and message. Admin Leads shows them, includes them in the CSV and prefills "Start booking". The server's `captureLead` rule now checks every field.
+- **E2:** in LAN mode the lead is also kept on the device, so the popup stays closed and the prefill works.
+- **E3:** a baby shoot can't enter a draft or an order. Contact still takes the enquiry but hides "instant quote".
+- **E5:** already fixed in f408f17.
+- **E6:** the date chips follow the 15-day lead time. Weekend chips move to the first allowed weekend and show its date.
+- **E7:** `?tier=` carries Silver/Gold from Services and Landing into the booking.
+- **E8:** a failed submit says "Your enquiry was not sent".
+
+Open: **E4** (owner's decision) and **E9** (commercial plans deferred).
+
+Tests: `src/lib/{phone,dates,store}.test.ts`, `src/api/remote.test.ts`, `server/test/leads.test.ts`.
+
+#### Phase 5 plan (kept for reference)
 - E1 to E10: listed above, each a small change.
 - E4 needs a decision (see below).
 
-### Phase 6: Photographer onboarding and customer-link UX. About 1 session.
+### Phase 6: Photographer onboarding and customer-link UX. ✅ Done 4 Dec 2026 (not committed)
+Built:
+- **P8 storage cap:** an optional cap per plan in GB, empty (unlimited) until admin sets it on Plans. It is enforced in the upload queue (the file is kept for Retry) and on the server (413 `storage_full`). Account shows "used / cap". The trial stays parked.
+- **L1:** hearts, notes and pose answers queue offline (`src/api/outbox.ts`) and are resent in order. The gallery shows "Offline · not saved yet" until the server confirms, and submit waits for the queue.
+- **L2:** PIN errors say why: locked (and for how long), offline, paused, or wrong.
+  - One IP is locked after 10 wrong PINs in 15 minutes, and only that IP.
+  - Each PIN allows 30 wrong tries an hour and 50 a day across all phones.
+  - The PIN route allows 60 requests a minute.
+- **L3–L10:**
+  - L3: the empty PIN field is hidden.
+  - L4: Save & Close keeps the quota and deadline.
+  - L5: a white-label "not found" page.
+  - L6: Reopen fixed.
+  - L7: already fixed.
+  - L8: one PIN opens all three links.
+  - L9: poses update live.
+  - L10: "Choosing as {name}".
+- **L11:**
+  - The "preparing" card.
+  - "Post Production" everywhere.
+  - No default quota in the WhatsApp text (`quotaFromDefault`).
+  - The logo is optional at signup (initials instead).
+  - A branded paused page.
+
+Open:
+- 4-digit vs 6-digit PIN (business decision).
+- Real cap numbers per plan (admin sets them).
+- The gallery itself still shows the default quota.
+
+Tests:
+- `server/test/limits.test.ts`
+- `src/api/outbox.test.ts`
+- `src/saas/client/pin.test.ts`
+- `src/saas/usage.test.ts`
+
+#### Phase 6 plan (kept for reference)
 - Trial state and storage limits enforced on upload (P8).
 - Offline heart queue with a visible "offline / not saved" indicator (L1).
 - Real 429 and network messages (L2).
 - The remaining L3 to L11 items.
 
-### Phase 7: Polish.
+### Phase 7: Polish. ✅ Done 4 Dec 2026 (not committed)
+Built:
+- **E10:**
+  - Confirmed.tsx is reached after the e-invite overlay.
+  - WhatsApp links are prefilled (`src/lib/phone.ts`).
+  - The district count comes from the data.
+  - The popup takes Indian mobiles only.
+  - The Contact date uses the local day.
+- **A4:**
+  - Plurals fixed (Plans, Studios, Team, Poses).
+  - "−₹x" on the Overview counters.
+  - 44 px tap areas on the order-card pills and the crew buttons.
+- **L11 and D11:** see Phases 6 and 4.
+
+#### Phase 7 plan (kept for reference)
 - E10, A4, L11 and D11 copy and tap targets.
 
 ---

@@ -6,6 +6,7 @@ import { EASE } from '../../components/motion'
 import { KolamCorner } from '../../components/tamil'
 import { useLang, useT, type Bi, type Lang } from '../../lib/i18n'
 import { useStore } from '../../lib/store'
+import { setVoiceLang, useVoiceLang } from '../../lib/voiceLang'
 import { DISTRICTS } from '../../lib/data'
 import type { Quote } from '../../lib/pricing'
 import { geminiText, hasGemini, parseJsonLoose, type ChatTurn } from '../../lib/gemini'
@@ -20,6 +21,10 @@ import { useVoicePage, type ActionArgs, type VoiceAction, type VoicePage, type V
  * rules when offline) and runs the actions the current page registered through
  * useRegisterVoicePage. Mounted once in BookLayout so it follows the visitor
  * through every step.
+ *
+ * The guide has its own language (speaking, listening, replies), separate from the
+ * site's (src/lib/voiceLang.ts): it follows the site until the visitor picks one in a
+ * voice panel or by voice, and that choice never changes the website's language.
  */
 
 const OWNER = 'voice-guide'
@@ -100,7 +105,7 @@ function flatten(r: VoiceReply, lang: Lang): { text: string; clip?: string } {
 // ─── Understanding ───────────────────────────────────────────────────────────
 
 function buildSystem(lang: Lang, step: number, page: VoicePage | null, quote: Quote | null, actions: VoiceAction[]): string {
-  const ui = lang === 'ta' ? 'Tamil' : 'English'
+  const voice = lang === 'ta' ? 'Tamil' : 'English'
   const where = step >= 0 ? `Step ${step + 1} of 5 — ${STEP_LABELS[step].en}.` : 'The confirmation screen (the enquiry has been sent).'
   const tools = actions.map(a => ({ name: a.name, description: a.description, ...(a.params ? { args: a.params } : {}) }))
   return [
@@ -108,7 +113,7 @@ function buildSystem(lang: Lang, step: number, page: VoicePage | null, quote: Qu
     'The visitor is booking a shoot on the website, step by step: District → Event → Venue & date → Package → Your details.',
     'You receive what they said (from speech-to-text, so expect small errors) and respond with JSON only.',
     '',
-    `Site language right now: ${ui}. Current screen: ${where}`,
+    `Voice language right now (what you speak in and what the visitor hears): ${voice}. The website itself may be shown in a different language; that does not matter here. Current screen: ${where}`,
     page ? `On screen: ${page.context()}` : '',
     quote ? `Current estimate: ₹${Math.round(quote.total)} before GST (do not quote this yourself; use read_quote).` : '',
     '',
@@ -119,9 +124,10 @@ function buildSystem(lang: Lang, step: number, page: VoicePage | null, quote: Qu
     '{"reply": "<what to say aloud>", "actions": [{"name": "<action name>", "args": {}}]}',
     '',
     'Rules:',
-    `- Reply in the language the visitor spoke. If they mixed Tamil and English, reply in ${ui}. Tamil replies must be in Tamil script, polite spoken Tamil (நீங்கள் form), never transliterated.`,
+    `- Reply in the language the visitor spoke. If they mixed Tamil and English, reply in ${voice}. Tamil replies must be in Tamil script, polite spoken Tamil (நீங்கள் form), never transliterated.`,
     '- One short sentence. The visitor hears it; they do not read it.',
     '- The app speaks its own confirmation after every action (it reads back names, numbers, totals and summaries). When you trigger an action, keep "reply" to a brief acknowledgement or an empty string. Never state prices, totals or booking details yourself; trigger read_quote or read_summary instead.',
+    '- switch_language changes only your voice language, never the website. Use it when they ask you to speak or listen in Tamil or English.',
     '- For switch_language, explain_step and help, leave "reply" empty.',
     '- Mobile numbers: convert spoken digits in Tamil or English words (ஒன்பது = 9, "double two" = 22) into one plain 10-digit string.',
     '- Names: English letters, capitalised (Priya Karthik). Emails: lowercase, "at" → @, "dot" → ".".',
@@ -194,7 +200,10 @@ export function VoiceGuide() {
   const t = useT(copy)
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const setLang = useStore(s => s.setLang)
+  // The guide's own language: the visitor's pick, else whatever the site is in.
+  const vlang = useVoiceLang()
+  const vlangRef = useRef(vlang)
+  vlangRef.current = vlang
   const updateDraft = useStore(s => s.updateDraft)
   const quote = useQuote()
   const page = useVoicePage(s => s.page)
@@ -227,8 +236,14 @@ export function VoiceGuide() {
   const logRef = useRef<HTMLDivElement>(null)
 
   // Latest values for the action closures, which are created once.
-  const ctx = useRef({ step, clipId, quote, navigate, setLang, updateDraft })
-  ctx.current = { step, clipId, quote, navigate, setLang, updateDraft }
+  const ctx = useRef({ step, clipId, quote, navigate, updateDraft })
+  ctx.current = { step, clipId, quote, navigate, updateDraft }
+
+  /** Changes the guide's voice only; the website's language stays as it is. */
+  const chooseVoiceLang = useCallback((l: Lang) => {
+    vlangRef.current = l
+    setVoiceLang(l)
+  }, [])
 
   useEffect(() => {
     try {
@@ -239,7 +254,7 @@ export function VoiceGuide() {
   }, [enabled])
 
   const narrate = useCallback((id: ClipId) => {
-    const l = useStore.getState().lang
+    const l = vlangRef.current
     return say(GUIDE_CLIPS[id][l], l, { clip: id, owner: OWNER })
   }, [])
 
@@ -300,11 +315,11 @@ export function VoiceGuide() {
       },
       {
         name: 'switch_language',
-        description: 'Switch the site and your voice between Tamil (ta) and English (en).',
+        description: 'Switch your voice (what you say and what you listen for) between Tamil (ta) and English (en). The website language does not change.',
         params: { lang: 'ta | en' },
         run: a => {
           const l = a.lang === 'ta' ? 'ta' : 'en'
-          ctx.current.setLang(l)
+          chooseVoiceLang(l)
           followUp.current = ctx.current.clipId
           return { text: GUIDE_CLIPS[l === 'ta' ? 'lang-ta' : 'lang-en'], clip: l === 'ta' ? 'lang-ta' : 'lang-en' }
         },
@@ -320,7 +335,7 @@ export function VoiceGuide() {
       {
         name: 'read_quote',
         description: 'Read out the current estimated price and its breakdown.',
-        run: () => quoteSpeech(ctx.current.quote, useStore.getState().lang),
+        run: () => quoteSpeech(ctx.current.quote, vlangRef.current),
       },
       { name: 'help', description: 'Tell the visitor what they can say.', run: () => ({ text: GUIDE_CLIPS.help, clip: 'help' }) },
       {
@@ -333,7 +348,7 @@ export function VoiceGuide() {
       },
     ]
     return list
-  }, [])
+  }, [chooseVoiceLang])
 
   const handle = useCallback(
     async (raw: string) => {
@@ -346,7 +361,7 @@ export function VoiceGuide() {
 
       const current = useVoicePage.getState().page
       const all = [...generic, ...(current?.actions ?? [])]
-      const startLang = useStore.getState().lang
+      const startLang = vlangRef.current
       let interp: Interpretation | null = null
       if (hasGemini()) {
         try {
@@ -363,7 +378,7 @@ export function VoiceGuide() {
         const def = all.find(x => x.name === a.name)
         if (!def) continue
         try {
-          const r = flatten(await def.run(a.args ?? {}), useStore.getState().lang)
+          const r = flatten(await def.run(a.args ?? {}), vlangRef.current)
           if (r.text) spoken.push(r.text)
           if (r.clip && interp.actions.length === 1 && !interp.reply) clip = r.clip
         } catch (e) {
@@ -371,7 +386,7 @@ export function VoiceGuide() {
         }
       }
 
-      const finalLang = useStore.getState().lang
+      const finalLang = vlangRef.current
       const reply = [interp.reply, ...spoken].filter(Boolean).join(' ') || GUIDE_CLIPS['didnt-catch'][finalLang]
       setThinking(false)
       setMessages(m => [...m.slice(-7), { id: nextId.current++, from: 'bot', text: reply }])
@@ -388,7 +403,7 @@ export function VoiceGuide() {
     [generic, enabled, narrate],
   )
 
-  const listener = useListener(lang, text => void handle(text))
+  const listener = useListener(vlang, text => void handle(text))
 
   useEffect(() => {
     const el = logRef.current
@@ -433,8 +448,9 @@ export function VoiceGuide() {
   }
 
   const switchLang = (l: Lang) => {
-    if (l === lang) return
-    setLang(l)
+    if (l === vlang) return
+    stopSpeaking()
+    chooseVoiceLang(l)
     if (enabled && clipId) {
       spokenFor.current = clipId
       window.setTimeout(() => void narrate(clipId), 900)
@@ -476,9 +492,9 @@ export function VoiceGuide() {
           ? t.preparing
           : talking
             ? t.speaking
-            : `${voiceEngine() === 'gemini' ? t.gemini : t.device} · ${t.hears} ${lang === 'ta' ? 'தமிழ்' : 'English'}`
+            : `${voiceEngine() === 'gemini' ? t.gemini : t.device} · ${t.hears} ${vlang === 'ta' ? 'தமிழ்' : 'English'}`
   const stepTitle = confirmed ? t.done : step >= 0 ? `${t.step} ${step + 1} ${t.of} 5 · ${STEP_LABELS[step][lang]}` : t.title
-  const caption = mine && player.caption ? player.caption : clipId ? GUIDE_CLIPS[clipId][lang] : ''
+  const caption = mine && player.caption ? player.caption : clipId ? GUIDE_CLIPS[clipId][vlang] : ''
 
   return (
     <div className={`pointer-events-none fixed ${dockHint ? 'bottom-[calc(8.25rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(5.75rem+env(safe-area-inset-bottom))]'} right-3 z-50 flex flex-col items-end gap-3 md:bottom-[5.5rem] md:right-5 lg:bottom-6 lg:right-6`}>
@@ -509,8 +525,8 @@ export function VoiceGuide() {
                     key={l}
                     type="button"
                     onClick={() => switchLang(l)}
-                    aria-pressed={lang === l}
-                    className={`h-8 rounded-full px-2.5 text-[12px] font-semibold transition cursor-pointer ${lang === l ? 'bg-ink text-white' : 'text-ink/55 hover:text-ink'}`}
+                    aria-pressed={vlang === l}
+                    className={`h-8 rounded-full px-2.5 text-[12px] font-semibold transition cursor-pointer ${vlang === l ? 'bg-ink text-white' : 'text-ink/55 hover:text-ink'}`}
                   >
                     {l === 'en' ? 'EN' : 'தமிழ்'}
                   </button>
@@ -597,11 +613,11 @@ export function VoiceGuide() {
                   type="button"
                   onClick={() => {
                     unlockAudio()
-                    void handle(s[lang])
+                    void handle(s[vlang])
                   }}
                   className="h-9 shrink-0 rounded-full border border-ink/10 bg-white/70 px-3.5 text-[12.5px] font-medium text-ink/70 transition hover:border-ruby/40 hover:text-ruby cursor-pointer first:ml-1 last:mr-1"
                 >
-                  “{s[lang]}”
+                  “{s[vlang]}”
                 </button>
               ))}
             </div>

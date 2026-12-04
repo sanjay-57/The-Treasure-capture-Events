@@ -731,7 +731,10 @@ const GROUP_WHO = new Set<Who>(['family', 'group', 'team', 'elders', 'parents'])
  * so are poses where the main person also has a step.
  */
 export const isGroupPose = (p: PoseDef) =>
-  !p.faith && p.steps.every(s => GROUP_WHO.has(s.who))
+  !p.faith && p.steps.length > 0 && p.steps.every(s => GROUP_WHO.has(s.who))
+
+/** A studio pose saved with no events is offered for every event. */
+export const poseFitsEvent = (p: PoseDef, event: EventKey) => !p.events.length || p.events.includes(event)
 
 /**
  * Poses the studio would send for an event: common ones plus the chosen ritual
@@ -740,13 +743,13 @@ export const isGroupPose = (p: PoseDef) =>
  * studio's screens pass it, never the photographer platform (src/saas).
  */
 export function posesFor(event: EventKey, faiths: Faith[], own = false): PoseDef[] {
-  const list = (own ? studioPoses() : POSES).filter(p => p.events.includes(event) && (!p.faith || faiths.includes(p.faith)))
+  const list = (own ? studioPoses() : POSES).filter(p => poseFitsEvent(p, event) && (!p.faith || faiths.includes(p.faith)))
   return [...list.filter(p => !isGroupPose(p)), ...list.filter(isGroupPose)]
 }
 
 /** Ritual sets that have at least one pose for this event. */
 export const faithsFor = (event: EventKey, own = false): Faith[] =>
-  FAITHS.map(f => f.key).filter(k => (own ? studioPoses() : POSES).some(p => p.faith === k && p.events.includes(event)))
+  FAITHS.map(f => f.key).filter(k => (own ? studioPoses() : POSES).some(p => p.faith === k && poseFitsEvent(p, event)))
 
 /** Image URL for a pose card (may be `idb:` for a studio pose in the demo). */
 export const poseSrc = (pose: PoseDef) => pose.image ?? `/poses/${pose.id}.webp`

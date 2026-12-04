@@ -5,7 +5,7 @@ import { Reveal, RevealText, Stagger, StaggerItem } from '../components/motion'
 import { InviteBuilder } from '../components/InviteBuilder'
 import { ThemeThumb } from './invite/Invite'
 import { formatINR, useLang, useT, type Bi, siteCopy } from '../lib/i18n'
-import { BIRTHDAY_THEMES, FREE_THEMES, PREMIUM_INVITE_ITEM, PREMIUM_THEMES, THEME_META, birthdaySample, invitePath, isPremium, type Invite, type InviteTheme } from '../lib/invite'
+import { BIRTHDAY_THEMES, FREE_THEMES, PREMIUM_INVITE_ITEM, PREMIUM_THEMES, THEME_META, birthdaySample, decodeInvite, inviteToDraft, invitePath, isPremium, type Invite, type InviteDraft, type InviteTheme } from '../lib/invite'
 import { inviteUnlocked, saveInviteUnlock } from '../lib/inviteUnlock'
 import { usePrices, useStore } from '../lib/store'
 import { toast, useDarkHero, useSeo, useTitle } from '../lib/ui'
@@ -130,10 +130,18 @@ export default function Invitations() {
   const [mounted, setMounted] = useState(false)
   // A design picked from the birthday cards (or `?occasion=birthday`) goes straight into the builder.
   const [pick, setPick] = useState<{ theme: InviteTheme; at: number } | undefined>()
+  // `?from=<invite>` (the enquiry screen, or "Edit" on an invite) opens the builder on a copy of that invite.
+  const [from, setFrom] = useState<{ draft: InviteDraft; key: string } | null>(null)
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const payload = params.get('from')
+    const linked = payload ? decodeInvite(payload) : null
+    if (linked) setFrom({ draft: inviteToDraft(linked), key: `link-${hashOf(payload!)}` })
     setMounted(true)
     setPremium(inviteUnlocked())
-    if (new URLSearchParams(window.location.search).get('occasion') === 'birthday') setPick({ theme: 'balloons', at: Date.now() })
+    if (!linked && params.get('occasion') === 'birthday') setPick({ theme: 'balloons', at: Date.now() })
+    // The builder mounts on this render; scroll to it once it has laid out.
+    if (linked || window.location.hash === '#make') window.setTimeout(() => document.getElementById('make')?.scrollIntoView({ block: 'start' }), 60)
   }, [])
   const chooseDesign = (theme: InviteTheme) => {
     setPick({ theme, at: Date.now() })
@@ -249,7 +257,7 @@ export default function Invitations() {
                   <div className="relative overflow-hidden rounded-[22px] ring-1 ring-ink/10 transition duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.55)]">
                     <ThemeThumb theme={k} initials="K" className="aspect-[9/14] w-full transition duration-700 group-hover:scale-[1.03]" />
                     <span className="t-label absolute left-3 top-3 whitespace-nowrap rounded-full bg-black/55 px-3 py-1 text-white backdrop-blur-md">{BIRTHDAY_FOR[k][lang]}</span>
-                    <span className="t-label absolute right-3 top-3 flex items-center gap-1 whitespace-nowrap rounded-full bg-white/90 px-2.5 py-1 text-[#1c1a18]">
+                    <span className="t-label absolute right-3 top-3 flex items-center gap-1 whitespace-nowrap theme-light rounded-full bg-white/90 px-2.5 py-1 text-[#1c1a18]">
                       {isPremium(k) && <Icon name="gem" size={11} />}{isPremium(k) ? t.premiumTag : t.freeTag}
                     </span>
                   </div>
@@ -325,7 +333,11 @@ export default function Invitations() {
         <Container wide>
           <SectionHeading eyebrow={t.buildEyebrow} title={t.buildTitle} lead={t.buildLead} size="t-2" />
           <div className="mt-12">
-            {mounted ? <InviteBuilder initial={{}} premium={premium} storageKey="public" unlock={{ label: t.askPaid, href: ask }} pick={pick} /> : <div className="min-h-[70svh]" />}
+            {mounted ? (
+              from
+                ? <InviteBuilder key={from.key} initial={from.draft} premium={premium} storageKey={from.key} unlock={{ label: t.askPaid, href: ask }} pick={pick} keep={from.draft.theme} />
+                : <InviteBuilder initial={{}} premium={premium} storageKey="public" unlock={{ label: t.askPaid, href: ask }} pick={pick} />
+            ) : <div className="min-h-[70svh]" />}
           </div>
         </Container>
       </section>
@@ -343,4 +355,11 @@ export default function Invitations() {
       </section>
     </>
   )
+}
+
+/** Short, stable id for an invite link, so edits to it are kept on this device under their own key. */
+function hashOf(s: string): string {
+  let h = 0x811c9dc5
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0
+  return h.toString(36)
 }

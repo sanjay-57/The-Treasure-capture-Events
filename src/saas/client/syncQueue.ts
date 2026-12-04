@@ -22,7 +22,8 @@ export interface PickChange {
   at: string
 }
 
-export type SyncState = 'idle' | 'saving' | 'saved' | 'error'
+/** 'offline': taps wait on this phone for the connection (LAN server mode); never shown as saved. */
+export type SyncState = 'idle' | 'saving' | 'saved' | 'error' | 'offline'
 
 const t = (iso: string | undefined) => (iso ? Date.parse(iso) || 0 : 0)
 

@@ -50,6 +50,7 @@ export function Gallery({ event, proofs, picks, picked, readOnly, onToggle, onNo
   const [limit, setLimit] = useState(PAGE)
   const [selectMode, setSelectMode] = useState(false)
   const [open, setOpen] = useState<number | null>(null)
+  const [frozen, setFrozen] = useState<Proof[] | null>(null)
   const [jump, setJump] = useState<string | null>(null)
   const sentinel = useRef<HTMLDivElement>(null)
 
@@ -198,7 +199,12 @@ export function Gallery({ event, proofs, picks, picked, readOnly, onToggle, onNo
                           selectMode={selectMode}
                           labels={t}
                           onToggle={() => onToggle(p.id)}
-                          onOpen={() => setOpen(indexOf.get(p.id) ?? 0)}
+                          onOpen={() => {
+                            // The lightbox keeps the list it opened with: in the "Selected" view an unpick
+                            // would otherwise drop the photo and slide the next one under the same index.
+                            setFrozen(flat)
+                            setOpen(indexOf.get(p.id) ?? 0)
+                          }}
                           onLongPress={() => {
                             setSelectMode(true)
                             onToggle(p.id)
@@ -220,7 +226,7 @@ export function Gallery({ event, proofs, picks, picked, readOnly, onToggle, onNo
         </div>
       )}
 
-      <Lightbox proofs={flat} index={open} onIndex={setOpen} picks={picks} picked={picked} readOnly={readOnly} onToggle={onToggle} onNote={onNote} />
+      <Lightbox proofs={frozen ?? flat} index={open} onIndex={i => { setOpen(i); if (i === null) setFrozen(null) }} picks={picks} picked={picked} readOnly={readOnly} onToggle={onToggle} onNote={onNote} />
     </div>
   )
 }

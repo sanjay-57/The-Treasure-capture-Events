@@ -6,6 +6,7 @@ import { useT } from '../../../lib/i18n'
 import { toast } from '../../../lib/ui'
 import { exportGroups, hasSpace, selectionCsv, selectionTxt } from '../../lightroom'
 import { useStudioStore } from '../../store'
+import { useOsStore } from '../../os/store'
 import type { StudioEvent } from '../../types'
 import { ProofThumb } from '../ProofThumb'
 import { downloadText, fileSafe } from '../shared'
@@ -53,6 +54,8 @@ export function SelectionTab({ event: ev }: { event: StudioEvent }) {
   const closeEvent = useStudioStore(s => s.closeEvent)
   const archiveEvent = useStudioStore(s => s.archiveEvent)
   const logActivity = useStudioStore(s => s.logActivity)
+  const project = useOsStore(s => s.projects.find(p => p.galleryEventId === ev.id && p.studioId === ev.studioId))
+  const setStage = useOsStore(s => s.setStage)
   const [days, setDays] = useState<(typeof REOPEN_DAYS)[number]>('7')
   const [confirmArchive, setConfirmArchive] = useState(false)
 
@@ -99,7 +102,7 @@ export function SelectionTab({ event: ev }: { event: StudioEvent }) {
         </Panel>
       )}
 
-      {selected.length > 0 && <SelectionLocator studioId={ev.studioId} filenames={selected.map(p => p.filename)} folderName={`${base}-chosen`} />}
+      {selected.length > 0 && <SelectionLocator studioId={ev.studioId} filenames={selected.map(p => ({ filename: p.filename, serial: p.serial }))} folderName={`${base}-chosen`} />}
 
       {/* Gallery actions */}
       <Panel title={t.actions} icon="settings">
@@ -107,8 +110,24 @@ export function SelectionTab({ event: ev }: { event: StudioEvent }) {
           <p className="text-[13.5px] text-ink/60">{t.archivedNote}</p>
         ) : (
           <div className="flex flex-wrap items-end gap-3">
-            <FormSelect className="w-40" label={t.reopen} value={days} onChange={setDays} options={REOPEN_DAYS.map(d => ({ value: d, label: `${d} ${t.days}` }))} />
-            <Button variant="outline" iconLeft="refresh" onClick={() => { reopenEvent(ev.id, Number(days)); toast(t.reopened) }}>{t.reopenBtn}</Button>
+            {/* Reopen is for a gallery the customer can no longer change; it never shortens the deadline. */}
+            {(ev.status === 'submitted' || ev.status === 'closed') && (
+              <>
+                <FormSelect className="w-40" label={t.reopen} value={days} onChange={setDays} options={REOPEN_DAYS.map(d => ({ value: d, label: `${d} ${t.days}` }))} />
+                <Button
+                  variant="outline"
+                  iconLeft="refresh"
+                  onClick={() => {
+                    reopenEvent(ev.id, Number(days))
+                    // The customer is choosing again, so the project's work stage steps back from "received".
+                    if (project?.stage === 'selection_received') setStage(project.id, 'selection_sent')
+                    toast(t.reopened)
+                  }}
+                >
+                  {t.reopenBtn}
+                </Button>
+              </>
+            )}
             {ev.status !== 'closed' && <Button variant="outline" iconLeft="lock" onClick={() => { closeEvent(ev.id); toast(t.closed) }}>{t.close}</Button>}
             <Button variant="ghost" iconLeft="inbox" onClick={() => setConfirmArchive(true)}>{t.archive}</Button>
           </div>

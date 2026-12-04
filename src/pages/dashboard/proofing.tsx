@@ -8,6 +8,7 @@ import { useT } from '../../lib/i18n'
 import { IMG, type ImgKey } from '../../lib/images'
 import { useStore, type Order } from '../../lib/store'
 import { toast } from '../../lib/ui'
+import { saved } from '../../api/saved'
 import { photoQuota } from './shared'
 
 /** Shared pieces of the two proofing designs (editorial chapters and the light table). */
@@ -51,7 +52,7 @@ export function Watermark({ size = 'sm' }: { size?: 'xs' | 'sm' | 'md' }) {
       aria-hidden="true"
       className={`pointer-events-none absolute select-none whitespace-nowrap font-sans font-medium uppercase tracking-[0.14em] text-white/70 [text-shadow:0_1px_2px_rgba(0,0,0,0.55)] ${cls}`}
     >
-      © The Treasure Capture
+      © The Treasure Capture Events
     </span>
   )
 }
@@ -77,8 +78,8 @@ export function SubmitSelectionModal({ order, selected, open, onClose }: { order
   const quota = photoQuota(order)
   const status = useQuotaStatus(count, quota)
 
-  const submit = () => {
-    submitSelection(order.id)
+  const submit = async () => {
+    if (!(await saved(submitSelection(order.id)))) return
     onClose()
     toast(t.submittedToast, 'ruby')
     navigate('/dashboard/album')

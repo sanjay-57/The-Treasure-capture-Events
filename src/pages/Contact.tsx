@@ -8,10 +8,13 @@ import { Kolam, KolamCorner, TamilOnly } from '../components/tamil'
 import { MapGate } from '../components/MapEmbed'
 import { COMMON, useLang, useT, siteCopy } from '../lib/i18n'
 import { DISTRICTS, EVENTS, type DistrictKey, type EventKey } from '../lib/data'
-import { useStore } from '../lib/store'
+import { isBookable, useStore } from '../lib/store'
 import { CATALOGUE_BY_ID, type CatalogueId } from '../lib/catalogue'
 import { SUB_BRANDS, type GalleryCat } from '../lib/gallery'
 import { toast, useTitle, useSeo } from '../lib/ui'
+import { saved } from '../api/saved'
+import { WA_HELLO, indianMobile, prettyMobile, waLink } from '../lib/phone'
+import { localISO } from '../lib/dates'
 import { FaqList, useTopPad, type FaqItem } from './content/shared'
 
 const TITLE = { en: 'Contact', ta: 'தொடர்புக்கு' }
@@ -105,14 +108,6 @@ const FAQ: FaqItem[] = [
   },
 ]
 
-/** Normalises Indian mobile input to 10 digits, or returns null if invalid. */
-function normalisePhone(raw: string): string | null {
-  let d = raw.replace(/\D/g, '')
-  if (d.length === 12 && d.startsWith('91')) d = d.slice(2)
-  if (d.length === 11 && d.startsWith('0')) d = d.slice(1)
-  return /^[6-9]\d{9}$/.test(d) ? d : null
-}
-
 export default function Contact() {
   useTitle(TITLE)
   useSeo({ en: 'Call or WhatsApp our Madurai studio on West Masi Street to book wedding and function photography.', ta: 'திருமணம், விழாப் புகைப்படப் பதிவுக்கு மதுரை மேல மாசி வீதி ஸ்டுடியோவை அழையுங்கள் அல்லது WhatsApp செய்யுங்கள்.' })
@@ -120,11 +115,10 @@ export default function Contact() {
   const lang = useLang()
   const pad = useTopPad()
   const studio = useStore(s => s.cms.studio)
-  const wa = studio.whatsapp.replace(/\D/g, '')
 
   const actions: { icon: IconName; label: string; value: string; sub: string; href: string; external?: boolean }[] = [
     { icon: 'phone', label: t.call, value: studio.phone, sub: t.callSub, href: `tel:${studio.phone.replace(/\s/g, '')}` },
-    { icon: 'whatsapp', label: t.wa, value: studio.whatsapp, sub: t.waSub, href: `https://wa.me/${wa}`, external: true },
+    { icon: 'whatsapp', label: t.wa, value: studio.whatsapp, sub: t.waSub, href: waLink(studio.whatsapp, WA_HELLO[lang]), external: true },
     { icon: 'mail', label: t.email, value: studio.email, sub: t.emailSub, href: `mailto:${studio.email}` },
   ]
 
@@ -292,14 +286,15 @@ function ContactForm() {
   const [district, setDistrict] = useState<DistrictKey | 'other' | ''>('')
   const [message, setMessage] = useState(preset?.message ?? '')
   const [errors, setErrors] = useState<{ name?: string; phone?: string }>({})
-  const [sent, setSent] = useState<{ name: string; phone: string } | null>(null)
+  // `quote`: false for a contact-only event (baby shoot), which has no online quote.
+  const [sent, setSent] = useState<{ name: string; phone: string; quote: boolean } | null>(null)
 
-  const today = new Date().toISOString().slice(0, 10)
+  const today = localISO()
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     const n = name.trim()
-    const p = normalisePhone(phone)
+    const p = indianMobile(phone)
     const errs: typeof errors = {}
     if (n.length < 2) errs.name = t.errName
     if (!p) errs.phone = t.errPhone
@@ -311,9 +306,15 @@ function ContactForm() {
       bad?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
-    const pretty = `+91 ${p.slice(0, 5)} ${p.slice(5)}`
-    captureLead(n, pretty, 'contact')
-    // Prefill the booking flow so the quote picks up where this form left off.
+    const pretty = prettyMobile(p)
+    const ok = await saved(captureLead(n, pretty, 'contact', {
+      event: event || undefined,
+      district: district || undefined,
+      date: date || undefined,
+      message: message.trim() || undefined,
+    }))
+    if (!ok) return
+    // Prefill the booking flow so the quote picks up where this form left off (the store drops a contact-only event).
     updateDraft({
       ...(event ? { eventType: event } : {}),
       ...(district && district !== 'other' ? { district } : {}),
@@ -321,7 +322,7 @@ function ContactForm() {
       ...(message.trim() ? { notes: message.trim() } : {}),
     })
     toast(t.toast, 'ruby')
-    setSent({ name: n.split(' ')[0], phone: pretty })
+    setSent({ name: n.split(' ')[0], phone: pretty, quote: !event || isBookable(event) })
   }
 
   const reset = () => {
@@ -358,7 +359,7 @@ function ContactForm() {
             <h2 className="t-2 mt-8 text-ink">{t.thanks.replace('{name}', sent.name)}</h2>
             <p className="t-lead mt-4 max-w-md text-ink/60">{t.thanksLead.replace('{phone}', sent.phone)}</p>
             <div className="mt-8 flex w-full flex-col gap-3 sm:mt-9 sm:w-auto sm:flex-row sm:flex-wrap">
-              <Button to="/book" icon="arrowRight">{t.thanksQuote}</Button>
+              {sent.quote && <Button to="/book" icon="arrowRight">{t.thanksQuote}</Button>}
               <Button variant="outline" onClick={reset}>{t.another}</Button>
             </div>
           </motion.div>

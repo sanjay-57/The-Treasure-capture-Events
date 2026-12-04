@@ -17,12 +17,21 @@ const copy = {
   again: { en: 'Record again', ta: 'மீண்டும் பதிவு' },
   remove: { en: 'Delete', ta: 'நீக்கு' },
   saved: { en: 'Saved with your booking. We will listen before we call.', ta: 'சேமிக்கப்பட்டது. அழைக்கும் முன் கேட்போம்.' },
-  limit: { en: 'Up to 2 minutes, in Tamil or English.', ta: '2 நிமிடம் வரை, தமிழிலோ ஆங்கிலத்திலோ.' },
+  limit: { en: 'Up to 10 minutes, in Tamil or English.', ta: '10 நிமிடம் வரை, தமிழிலோ ஆங்கிலத்திலோ.' },
+  full: { en: 'That is as long as we can keep in one message, so we saved it here. Type anything more on the next step.', ta: 'ஒரு செய்தியில் இவ்வளவுதான் சேமிக்க முடியும்; சேமித்துவிட்டோம். மீதியை அடுத்த படியில் எழுதுங்கள்.' },
   denied: { en: 'We could not use the microphone. Allow it in your browser’s site settings, or type a note on the next step.', ta: 'மைக் கிடைக்கவில்லை. அனுமதி தாருங்கள், அல்லது அடுத்த படியில் எழுதுங்கள்.' },
   unsupported: { en: 'This browser cannot record audio. Type a note on the next step instead.', ta: 'இங்கே குரல் பதிவு இயலாது. அடுத்த படியில் எழுதுங்கள்.' },
 }
 
-const MAX_SECONDS = 120
+const MAX_SECONDS = 600
+/** Speech stays clear at 16 kbps Opus: 10 minutes is about 1.2 MB. */
+const BITRATE = 16000
+/**
+ * The note travels inside the booking as a base64 data URL, and the server refuses
+ * one over 3,000,000 characters (server/src/policy/actions.ts). Browsers that ignore
+ * the bitrate (Safari's AAC) can make bigger files, so recording stops before that.
+ */
+const MAX_BYTES = 2_100_000
 
 const pickMime = () => ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'].find(m => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) ?? ''
 
@@ -33,7 +42,7 @@ export function VoiceNote() {
   const note = useStore(s => s.draft.voiceNote)
   const updateDraft = useStore(s => s.updateDraft)
   const [state, setState] = useState<'idle' | 'recording'>('idle')
-  const [error, setError] = useState<'denied' | 'unsupported' | null>(null)
+  const [error, setError] = useState<'denied' | 'unsupported' | 'full' | null>(null)
   const [elapsed, setElapsed] = useState(0)
   const [levels, setLevels] = useState<number[]>(() => Array(24).fill(0.1))
   const rec = useRef<MediaRecorder | null>(null)
@@ -62,9 +71,18 @@ export function VoiceNote() {
       const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
       stream.current = s
       const mime = pickMime()
-      const r = new MediaRecorder(s, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 32000 })
+      const r = new MediaRecorder(s, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: BITRATE })
       const chunks: Blob[] = []
-      r.ondataavailable = e => e.data.size && chunks.push(e.data)
+      let bytes = 0
+      r.ondataavailable = e => {
+        if (!e.data.size) return
+        chunks.push(e.data)
+        bytes += e.data.size
+        if (bytes >= MAX_BYTES && r.state === 'recording') {
+          setError('full')
+          r.stop()
+        }
+      }
       r.onstop = () => {
         const seconds = Math.max(1, Math.round((performance.now() - started.current) / 1000))
         const blob = new Blob(chunks, { type: r.mimeType || mime || 'audio/webm' })
@@ -91,7 +109,8 @@ export function VoiceNote() {
       }
       rec.current = r
       started.current = performance.now()
-      r.start()
+      // One-second slices so the size check above sees the file grow.
+      r.start(1000)
       setState('recording')
       setElapsed(0)
       raf.current = requestAnimationFrame(tick)

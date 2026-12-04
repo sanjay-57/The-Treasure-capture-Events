@@ -11,11 +11,12 @@ import { AnimatedOutlet } from '../../components/layout/Shell'
 import { eventByKey } from '../../lib/data'
 import { COMMON, useLang, useT, type Bi } from '../../lib/i18n'
 import { toast } from '../../lib/ui'
-import { normalizePhone, useStore } from '../../lib/store'
+import { isOpenOrder, normalizePhone, useStore } from '../../lib/store'
 import { useStudioStore } from '../../saas/store'
 import { deriveStatus } from '../../saas/usage'
 import { AC, Avatar, ConfirmModal, StatusPill, useIsPhone } from './kit'
 import { LoginCodes } from '../../components/LoginCodes'
+import { Wordmark } from '../../components/Wordmark'
 
 const copy = {
   viewSite: { en: 'View site', ta: 'இணையதளம்' },
@@ -92,7 +93,7 @@ function useCounts() {
   return useMemo(() => {
     const pending = studios.filter(x => deriveStatus(x) === 'pending').length
     return {
-      orders: orders.filter(o => o.status === 'ENQUIRY').length,
+      orders: orders.filter(o => o.status === 'ENQUIRY' && isOpenOrder(o)).length,
       team: workers.filter(w => w.available).length,
       messages: outbox.length,
       leads: leads.length,
@@ -114,8 +115,8 @@ function SidebarContent({ onNavigate, layoutKey }: { onNavigate?: () => void; la
       <Link to="/admin" onClick={onNavigate} className="group flex items-center gap-3 px-6 pb-7 pt-7">
         <LogoMark size={32} className="transition-transform duration-500 group-hover:rotate-[8deg]" />
         <span className="min-w-0 leading-tight">
-          <span className={`block truncate text-white ${lang === 'ta' ? 'font-accent text-[15px] font-semibold' : 'font-display text-[20px] font-semibold tracking-tight'}`}>{COMMON.brandShort[lang]}</span>
-          <span className="block text-[11px] font-medium text-white/40">{AC.console[lang]}</span>
+          <Wordmark light size={18} />
+          <span className="mt-1.5 block text-[11px] font-medium text-white/40">{AC.console[lang]}</span>
         </span>
       </Link>
 

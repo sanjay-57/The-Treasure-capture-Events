@@ -14,7 +14,7 @@ export function StatusTag({ drive }: { drive: Drive }) {
 export function StaleTag({ drive }: { drive: Drive }) {
   const t = useT(DRV)
   if (!isStale(drive)) return null
-  return <span className="inline-flex h-6 items-center rounded-full bg-ruby-soft px-2.5 text-[11.5px] font-semibold text-ruby-deep">{t.stale}</span>
+  return <span className="inline-flex h-6 items-center rounded-full bg-ruby-soft px-2.5 text-[11.5px] font-semibold text-ruby-deep">{drive.lastScanAt ? t.stale : t.neverScanned}</span>
 }
 
 /** In use but not plugged in for 30 days. Not shown when the 6-month stale tag already says more. */

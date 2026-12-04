@@ -5,6 +5,9 @@ const n = (x: number) => x.toLocaleString('en-IN')
 const fl = (x: number) => (x === 1 ? '1 file' : `${n(x)} files`)
 const are = (x: number) => (x === 1 ? 'is' : 'are')
 const have = (x: number) => (x === 1 ? 'has' : 'have')
+const them = (x: number) => (x === 1 ? 'it' : 'them')
+/** "1 photo", "2 photos"; RAW stays "RAW". */
+const count = (one: string, many: string) => (x: number) => (x === 1 ? `1 ${one}` : `${n(x)} ${many}`)
 
 export const DRV = {
   eyebrow: { en: 'Storage', ta: 'சேமிப்பு' },
@@ -24,6 +27,7 @@ export const DRV = {
   lastScan: { en: 'Last scan', ta: 'கடைசி ஸ்கேன்' },
   never: { en: 'never', ta: 'இல்லை' },
   stale: { en: 'Not scanned for 6 months', ta: '6 மாதங்களாக ஸ்கேன் செய்யவில்லை' },
+  neverScanned: { en: 'Never scanned', ta: 'ஸ்கேன் செய்யவில்லை' },
   status_ok: { en: 'In use', ta: 'பயன்பாட்டில்' },
   status_missing: { en: 'Missing', ta: 'காணவில்லை' },
   status_retired: { en: 'Retired', ta: 'ஓய்வு' },
@@ -60,7 +64,7 @@ export const DRV = {
   added: { en: 'added', ta: 'சேர்க்கப்பட்டன' },
   removed: { en: 'removed', ta: 'நீக்கப்பட்டன' },
   changed: { en: 'changed', ta: 'மாறின' },
-  pendingMeta: { en: (x: number) => `${n(x)} photos and videos still need camera details. Rescan to continue where it stopped.`, ta: (x: number) => `${n(x)} படங்கள், வீடியோக்களுக்கு இன்னும் கேமரா விவரங்கள் தேவை. நின்ற இடத்திலிருந்து தொடர மீண்டும் ஸ்கேன் செய்யவும்.` },
+  pendingMeta: { en: (x: number) => `${x === 1 ? '1 photo or video still needs' : `${n(x)} photos and videos still need`} camera details. Rescan to continue where it stopped.`, ta: (x: number) => `${n(x)} படங்கள், வீடியோக்களுக்கு இன்னும் கேமரா விவரங்கள் தேவை. நின்ற இடத்திலிருந்து தொடர மீண்டும் ஸ்கேன் செய்யவும்.` },
   interrupted: { en: 'The last scan did not finish. What was read is kept; rescan to complete it.', ta: 'கடைசி ஸ்கேன் முடியவில்லை. படித்தவை வைக்கப்பட்டுள்ளன; முடிக்க மீண்டும் ஸ்கேன் செய்யவும்.' },
   // Edit form
   editTitle: { en: 'Drive details', ta: 'டிரைவ் விவரங்கள்' },
@@ -104,8 +108,7 @@ export const DRV = {
   pause: { en: 'Pause', ta: 'இடைநிறுத்து' },
   resume: { en: 'Resume', ta: 'தொடர்' },
   doneTitle: { en: 'Scan complete', ta: 'ஸ்கேன் முடிந்தது' },
-  mismatched: { en: (x: number) => `${fl(x)} changed content without changing size or date. Check them against a backup.`, ta: (x: number) => `${n(x)} கோப்புகள் அளவு, தேதி மாறாமல் உள்ளடக்கம் மாறியுள்ளன. காப்புப் பிரதியுடன் சரிபார்க்கவும்.` },
-  allGood: { en: 'Every checked file matches its last fingerprint.', ta: 'சரிபார்த்த எல்லாக் கோப்புகளும் முந்தைய கைரேகையுடன் பொருந்துகின்றன.' },
+  allGood: { en: 'Every file is where the last scan saw it and matches its fingerprint.', ta: 'எல்லாக் கோப்புகளும் கடைசி ஸ்கேனில் இருந்த இடத்திலேயே உள்ளன, கைரேகையுடன் பொருந்துகின்றன.' },
   viewDrive: { en: 'View drive', ta: 'டிரைவைப் பார்' },
   close: { en: 'Close', ta: 'மூடு' },
   scanFailed: { en: 'The scan stopped with an error. What was read so far is kept.', ta: 'பிழையால் ஸ்கேன் நின்றது. இதுவரை படித்தவை வைக்கப்பட்டுள்ளன.' },
@@ -123,7 +126,7 @@ export const DRV = {
   kind_photo: { en: 'Photos', ta: 'படங்கள்' },
   kind_video: { en: 'Videos', ta: 'வீடியோக்கள்' },
   kind_other: { en: 'Other', ta: 'மற்றவை' },
-  results: { en: (shown: number, total: number) => (shown < total ? `Showing ${n(shown)} of ${n(total)} matches` : `${n(total)} matches`), ta: (shown: number, total: number) => (shown < total ? `${n(total)} பொருத்தங்களில் ${n(shown)} காட்டப்படுகின்றன` : `${n(total)} பொருத்தங்கள்`) },
+  results: { en: (shown: number, total: number) => (shown < total ? `Showing ${n(shown)} of ${n(total)} matches` : total === 1 ? '1 match' : `${n(total)} matches`), ta: (shown: number, total: number) => (shown < total ? `${n(total)} பொருத்தங்களில் ${n(shown)} காட்டப்படுகின்றன` : `${n(total)} பொருத்தங்கள்`) },
   exportCsv: { en: 'Export CSV', ta: 'CSV ஏற்றுமதி' },
   noResults: { en: 'Nothing matches. Try fewer filters.', ta: 'எதுவும் பொருந்தவில்லை. குறைவான வடிகட்டிகளை முயற்சிக்கவும்.' },
   noDrivesSearch: { en: 'Add and scan a drive first.', ta: 'முதலில் ஒரு டிரைவைச் சேர்த்து ஸ்கேன் செய்யவும்.' },
@@ -155,7 +158,7 @@ export const DRV = {
   cpRunning: { en: (done: number, total: number) => `Copying ${n(done)} of ${n(total)}…`, ta: (done: number, total: number) => `${n(total)} இல் ${n(done)} நகலெடுக்கிறது…` },
   cpStop: { en: 'Stop', ta: 'நிறுத்து' },
   cpDone: { en: (x: number) => `Copied ${fl(x)}.`, ta: (x: number) => `${n(x)} கோப்புகள் நகலெடுக்கப்பட்டன.` },
-  cpSkipped: { en: (x: number) => `${n(x)} were already there.`, ta: (x: number) => `${n(x)} ஏற்கனவே இருந்தன.` },
+  cpSkipped: { en: (x: number) => (x === 1 ? '1 was already there.' : `${n(x)} were already there.`), ta: (x: number) => `${n(x)} ஏற்கனவே இருந்தன.` },
   cpStopped: { en: 'Stopped. Copy again to carry on from where it left off.', ta: 'நிறுத்தப்பட்டது. மீண்டும் நகலெடுத்தால் நின்ற இடத்திலிருந்து தொடரும்.' },
   cpFull: { en: 'The destination is full. Free some space or pick another folder, then copy again.', ta: 'சேருமிடம் நிரம்பியுள்ளது. இடம் காலி செய்யுங்கள் அல்லது வேறு கோப்புறையைத் தேர்ந்து, மீண்டும் நகலெடுங்கள்.' },
   cpMissing: { en: (x: number) => `${n(x)} not on the drive any more (moved or deleted since the last scan):`, ta: (x: number) => `${n(x)} இப்போது டிரைவில் இல்லை (கடைசி ஸ்கேனுக்குப் பிறகு நகர்த்தப்பட்டது அல்லது நீக்கப்பட்டது):` },
@@ -165,6 +168,22 @@ export const DRV = {
 
   // ─── Phase 4 (Dec 2026): last seen, offsite, safe scans, Events view ───
   nFiles: { en: (x: number) => fl(x), ta: (x: number) => `${n(x)} கோப்புகள்` },
+  nPhotos: { en: count('photo', 'photos'), ta: (x: number) => `${n(x)} புகைப்படங்கள்` },
+  nVideos: { en: count('video', 'videos'), ta: (x: number) => `${n(x)} வீடியோக்கள்` },
+  nRaws: { en: (x: number) => `${n(x)} RAW`, ta: (x: number) => `${n(x)} RAW` },
+  // Verify list (D5)
+  vk_content: { en: 'Changed inside (same size and date)', ta: 'உள்ளே மாறியவை (அதே அளவு, தேதி)' },
+  vk_unreadable: { en: 'Could not be read', ta: 'படிக்க முடியவில்லை' },
+  vk_missing: { en: 'Not on the drive any more', ta: 'டிரைவில் இப்போது இல்லை' },
+  vk_changed: { en: 'Size or date changed', ta: 'அளவு அல்லது தேதி மாறியவை' },
+  vk_new: { en: 'New since the last scan', ta: 'கடைசி ஸ்கேனுக்குப் பின் புதியவை' },
+  verifyList: { en: (x: number) => `${fl(x)} to look at`, ta: (x: number) => `பார்க்க வேண்டிய ${n(x)} கோப்புகள்` },
+  verifyCsv: { en: 'Download the list (CSV)', ta: 'பட்டியலைப் பதிவிறக்கு (CSV)' },
+  acceptFp: { en: (x: number) => (x === 1 ? 'I changed it: accept the new version' : `I changed them: accept ${n(x)} new versions`), ta: (x: number) => `நானே மாற்றினேன்: ${n(x)} புதிய பதிப்புகளை ஏற்கவும்` },
+  acceptHint: { en: 'Until you accept, the next verify still checks these files against how they were first read, so damage keeps showing.', ta: 'நீங்கள் ஏற்கும் வரை, அடுத்த சரிபார்ப்பும் இந்தக் கோப்புகளை முதலில் படித்த நிலையுடன் ஒப்பிடும்; சேதம் தொடர்ந்து தெரியும்.' },
+  accepted: { en: (x: number) => `${fl(x)} accepted`, ta: (x: number) => `${n(x)} கோப்புகள் ஏற்கப்பட்டன` },
+  fpPending: { en: (x: number) => `${fl(x)} read differently at the last verify than when first scanned. Check ${them(x)} against a backup.`, ta: (x: number) => `கடைசி சரிபார்ப்பில் ${n(x)} கோப்புகள் முதல் ஸ்கேனில் இருந்ததிலிருந்து வேறுபட்டன. காப்புப் பிரதியுடன் சரிபார்க்கவும்.` },
+  dupeByName: { en: 'same name and size, no fingerprint yet', ta: 'அதே பெயர், அளவு; கைரேகை இன்னும் இல்லை' },
   lastSeen: { en: 'Last seen', ta: 'கடைசியாகப் பார்த்தது' },
   notSeen: { en: 'Not seen in 30 days', ta: '30 நாட்களாகக் காணவில்லை' },
   offsiteTag: { en: 'Offsite', ta: 'வெளியிடத்தில்' },

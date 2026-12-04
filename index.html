@@ -8,11 +8,15 @@
     <meta name="color-scheme" content="light" />
     <!-- Sets dark mode before first paint so the page never flashes white. Keep in step with src/lib/theme.ts. -->
     <script>(function(){try{var p=localStorage.getItem("ttc-theme"),d=p==="dark"||(p!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches),own=/\/(i|s|p|poses)\/[^\/]+|\/gallery\/[^\/]+/.test(location.pathname);if(d&&!own){document.documentElement.setAttribute("data-theme","dark");document.querySelector('meta[name="color-scheme"]').setAttribute("content","dark")}}catch(e){}})()</script>
+    <!-- Opening intro: once per visit, on the public site only. Covers the page until src/components/layout/BrandIntro.tsx takes over
+         (it drops data-intro); the 6s fade is a fallback so the site can never stay hidden. Keep the colour in step with INTRO_BG there. -->
+    <script>(function(){try{if(sessionStorage.getItem("ttc-intro"))return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(/\/(admin|studio|login|book|dashboard|i|s|p|e|poses)(\/|$)|\/gallery\/[^\/]+/.test(location.pathname))return;document.documentElement.setAttribute("data-intro","")}catch(e){}})()</script>
+    <style>html[data-intro] body::after{content:"";position:fixed;inset:0;z-index:2147483000;background:#3d0213;animation:ttc-intro-off .5s 6s forwards}@keyframes ttc-intro-off{to{opacity:0;visibility:hidden}}</style>
     <meta name="format-detection" content="telephone=no" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Treasure Capture" />
+    <meta name="apple-mobile-web-app-title" content="The Treasure Capture Events" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Cpath d=%27M10 5h20l7 10-17 21L3 15l7-10Z%27 fill=%27%23c0163c%27/%3E%3Ccircle cx=%2720%27 cy=%2715.5%27 r=%274.2%27 fill=%27none%27 stroke=%27white%27 stroke-width=%271.6%27/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

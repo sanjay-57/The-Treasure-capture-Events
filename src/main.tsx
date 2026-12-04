@@ -5,6 +5,7 @@ import App from './App'
 import { useStore } from './lib/store'
 import { isAdminPath } from './lib/i18n'
 import { BACKEND } from './api/mode'
+import { bindOrderGalleryBridge } from './lib/orderGalleryBridge'
 import './index.css'
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || undefined
@@ -39,4 +40,8 @@ function mount() {
 
 // LAN mode (VITE_BACKEND=lan): load this device's data from the studio server first.
 if (BACKEND === 'lan') void import('./api').then(m => m.startBackend(path)).finally(mount)
-else mount()
+else {
+  // Mock mode: an order follows its gallery's submit and reopen (the server does this in LAN mode).
+  bindOrderGalleryBridge()
+  mount()
+}

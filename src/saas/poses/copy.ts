@@ -23,6 +23,7 @@ export const posesCopy = {
   submit: { en: 'Send my choices', ta: 'என் தேர்வுகளை அனுப்பு' },
   submitHint: { en: 'Answer every pose to send.', ta: 'அனுப்ப எல்லா போஸ்களுக்கும் பதிலளியுங்கள்.' },
   sentToast: { en: 'Sent. Thank you!', ta: 'அனுப்பப்பட்டது. நன்றி!' },
+  notSaved: { en: 'Offline · your answers are not saved yet. They are sent when you are back online; keep this page open.', ta: 'இணைப்பு இல்லை · உங்கள் பதில்கள் இன்னும் சேமிக்கப்படவில்லை. இணைப்பு வந்ததும் அனுப்பப்படும்; இந்தப் பக்கத்தை மூட வேண்டாம்.' },
   thanksTitle: { en: 'Thank you! Your choices have gone to {studio}', ta: 'நன்றி! உங்கள் தேர்வுகள் {studio}-க்கு அனுப்பப்பட்டன' },
   thanksBody: { en: 'They’ll plan the shoot around the poses you said yes to.', ta: 'நீங்கள் "ஆம்" சொன்ன போஸ்களை வைத்து படப்பிடிப்பைத் திட்டமிடுவார்கள்.' },
   yourYes: { en: 'Poses you chose', ta: 'நீங்கள் தேர்ந்த போஸ்கள்' },

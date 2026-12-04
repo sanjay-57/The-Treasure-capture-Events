@@ -437,7 +437,7 @@ function FilterBar({
                 key={c.key}
                 type="button"
                 onClick={() => onCat(c.key)}
-                className={`relative h-10 shrink-0 snap-start whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors cursor-pointer ${active ? 'text-ink' : 'text-white/70 hover:text-white'}`}
+                className={`relative h-10 shrink-0 snap-start whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors cursor-pointer ${active ? 'theme-light text-ink' : 'text-white/70 hover:text-white'}`}
               >
                 {active && <motion.span layoutId="gal-cat" className="absolute inset-0 -z-10 rounded-full bg-white" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
                 <span className="relative">{c.name[lang]}</span>

@@ -7,6 +7,8 @@ import { Kolam } from '../tamil'
 import { useLang, useT, siteCopy } from '../../lib/i18n'
 import { useStore } from '../../lib/store'
 import { requestLang, useUi } from '../../lib/ui'
+import { DISTRICTS } from '../../lib/data'
+import { indianMobile, prettyMobile } from '../../lib/phone'
 
 const copy = siteCopy({ scope: 'leadPopup', page: 'Every page', section: 'Enquiry pop-up', route: '/' }, {
   eyebrow: { en: 'Welcome', ta: 'நல்வரவு' },
@@ -18,6 +20,7 @@ const copy = siteCopy({ scope: 'leadPopup', page: 'Every page', section: 'Enquir
   phone: { en: 'Mobile number', ta: 'மொபைல் எண்' },
   phonePh: { en: 'Mobile number', ta: 'கைபேசி எண்' },
   phoneErr: { en: 'Enter a valid 10-digit mobile number', ta: 'சரியான 10 இலக்க எண்ணை உள்ளிடவும்' },
+  nameErr: { en: 'Please tell us your name', ta: 'உங்கள் பெயரைக் குறிப்பிடுங்கள்' },
   submit: { en: 'Send me the guide', ta: 'அனுப்புங்கள்' },
   later: { en: 'Maybe later', ta: 'பிறகு' },
   privacy: { en: 'We only use this to contact you about your event.', ta: 'உங்கள் விழா பற்றி மட்டுமே அழைப்போம்.' },
@@ -31,6 +34,7 @@ export function LeadPopup() {
   const captureLead = useStore(s => s.captureLead)
   const dismiss = useStore(s => s.dismissLeadPrompt)
   const curtain = useUi(s => s.curtain)
+  const intro = useUi(s => s.intro)
   const lang = useLang()
   const t = useT(copy)
   const { pathname } = useLocation()
@@ -38,6 +42,7 @@ export function LeadPopup() {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [error, setError] = useState('')
+  const [nameError, setNameError] = useState('')
   const [sent, setSent] = useState(false)
 
   // Never over a page where the visitor is already giving us their details or using a tool.
@@ -64,15 +69,18 @@ export function LeadPopup() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    const digits = phone.replace(/\D/g, '')
-    if (digits.length < 10) return setError(t.phoneErr)
+    const n = name.trim()
+    const mobile = indianMobile(phone)
+    setNameError(n.length < 2 ? t.nameErr : '')
+    setError(mobile ? '' : t.phoneErr)
+    if (n.length < 2 || !mobile) return
     setSent(true)
-    captureLead(name.trim(), phone.trim())
+    captureLead(n, prettyMobile(mobile))
     setTimeout(() => setOpen(false), 2400)
   }
 
   return (
-    <Modal open={open && !curtain} onClose={close} label={t.title} className="!max-w-3xl">
+    <Modal open={open && !curtain && !intro} onClose={close} label={t.title} className="!max-w-3xl">
       <div className="grid md:grid-cols-[0.9fr_1.1fr]">
         <div className="relative hidden min-h-[460px] md:block">
           <LangImg pair={{ en: 'm_bride_bokeh', ta: 't_jasmine_garland' }} w={700} className="absolute inset-0" sizes="400px" />
@@ -80,7 +88,7 @@ export function LeadPopup() {
           <div className="absolute inset-x-5 bottom-5">
             <div className="glass-ruby-dark rounded-2xl p-4">
               <p className="font-display text-xl italic-accent text-white">{lang === 'ta' ? '“ஒவ்வொரு சடங்கும் பொக்கிஷம்.”' : '“Every ritual, a treasure.”'}</p>
-              <p className="mt-1 text-xs text-white/60">1,400+ {lang === 'ta' ? 'நிகழ்வுகள் · 8 மாவட்டங்கள்' : 'events · 8 districts'}</p>
+              <p className="mt-1 text-xs text-white/60">1,400+ {lang === 'ta' ? `நிகழ்வுகள் · ${DISTRICTS.length} மாவட்டங்கள்` : `events · ${DISTRICTS.length} districts`}</p>
             </div>
           </div>
         </div>
@@ -112,8 +120,8 @@ export function LeadPopup() {
                     ))}
                   </div>
                 </div>
-                <Field label={t.name} value={name} onChange={setName} placeholder={t.namePh} required icon="users" />
-                <Field label={t.phone} value={phone} onChange={v => { setPhone(v); setError('') }} type="tel" inputMode="tel" placeholder={t.phonePh} required icon="phone" error={error} />
+                <Field label={t.name} value={name} onChange={v => { setName(v); setNameError('') }} placeholder={t.namePh} required icon="users" error={nameError} maxLength={60} autoComplete="name" />
+                <Field label={t.phone} value={phone} onChange={v => { setPhone(v); setError('') }} type="tel" inputMode="tel" placeholder={t.phonePh} required icon="phone" error={error} maxLength={16} autoComplete="tel" />
                 <Button type="submit" full size="lg" icon="arrowRight">{t.submit}</Button>
                 <div className="flex flex-col-reverse items-center gap-2 text-center sm:flex-row sm:justify-between sm:gap-4 sm:text-left">
                   <p className="text-[11.5px] leading-snug text-ink/40">{t.privacy}</p>

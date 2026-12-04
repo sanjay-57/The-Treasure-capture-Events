@@ -89,6 +89,39 @@ describe('S4: unpaid or lapsed studios', () => {
     expect((await t.device('192.168.1.43').post('/api/auth/gate', { code: 'divya2rk', pin: '4821' })).status).toBe(403)
     expect((await cust.get('/api/sync')).body.snapshot.proofs ?? []).toHaveLength(0)
   })
+  it('a regenerated PIN shuts out devices let in with the old one, by either code', async () => {
+    const byProject = t.device('192.168.1.44')
+    const byGallery = t.device('192.168.1.45')
+    expect((await byProject.post('/api/auth/gate', { code: 'divya2rk', pin: '4821' })).status).toBe(200)
+    expect((await byGallery.post('/api/auth/gate', { code: 'demo4821', pin: '4821' })).status).toBe(200)
+    expect((await byProject.act('studio', 'togglePick', 'ev_sharma', 'x', 'Divya')).status).not.toBe(403)
+    const a = await t.admin()
+    expect((await a.act('os', 'regeneratePin', 'pj_divya')).status).toBe(200)
+    const pin = t.ctx.docs.get('projects', 'pj_divya')!.pin as string
+    for (const d of [byProject, byGallery]) {
+      expect((await d.get('/api/me')).body.gates).toEqual({ projects: [], events: [] })
+      expect((await d.act('studio', 'togglePick', 'ev_sharma', 'x', 'Divya')).status).toBe(403)
+      expect((await d.get('/api/sync')).body.snapshot.proofs ?? []).toHaveLength(0)
+    }
+    // The new PIN lets them back in; the fingerprint never reaches the browser.
+    const back = await byProject.post('/api/auth/gate', { code: 'divya2rk', pin })
+    expect(back.status).toBe(200)
+    expect(back.body.me.gates).toEqual({ projects: ['pj_divya'], events: [] })
+  })
+  it("a cancelled project's links close; un-cancelling opens them again", async () => {
+    const cust = t.device('192.168.1.46')
+    expect((await cust.post('/api/auth/gate', { code: 'divya2rk', pin: '4821' })).status).toBe(200)
+    const a = await t.admin()
+    expect((await a.act('os', 'setProjectStatus', 'pj_divya', 'cancelled')).status).toBe(200)
+    expect((await cust.act('studio', 'togglePick', 'ev_sharma', 'x', 'Divya')).status).toBe(403)
+    expect((await cust.get('/api/sync')).body.snapshot.proofs ?? []).toHaveLength(0)
+    const late = t.device('192.168.1.47')
+    expect((await late.post('/api/auth/gate', { code: 'divya2rk', pin: '4821' })).body.error).toBe('paused')
+    expect((await late.post('/api/auth/gate', { code: 'demo4821', pin: '4821' })).body.error).toBe('paused')
+    expect((await late.get('/api/gate/divya2rk')).body.changes.some((c: { coll: string }) => c.coll === 'proofs')).toBe(false)
+    expect((await a.act('os', 'setProjectStatus', 'pj_divya', 'post_production')).status).toBe(200)
+    expect((await cust.get('/api/sync')).body.snapshot.proofs?.length).toBeGreaterThan(0)
+  })
 })
 
 describe('S5: customer actions follow the order stage', () => {

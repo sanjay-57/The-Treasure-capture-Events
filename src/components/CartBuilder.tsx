@@ -307,10 +307,9 @@ function useCartFlights(cart: Cart, labelOf: (id: CatalogueId) => string, amount
       else if (b < a) removed.push(id)
     })
     if (import.meta.env.DEV && (added.length || removed.length)) console.info('[cart-flight] cart changed', { added, removed })
-    const icon = (id: CatalogueId) => CATALOGUE.find(c => c.id === id)?.icon
-    if (added.length > 2) pourIntoCart(added, 6, pkgLabel ?? `${added.length} ×`)
-    else added.forEach((id, i) => flyToCart({ id, icon: icon(id), delay: i * 0.12, label: labelOf(id), amount: amountOf(id) }))
-    if (added.length <= 2) removed.slice(0, 2).forEach((id, i) => flyToCart({ id, direction: 'out', icon: icon(id), label: added.length ? undefined : i === 0 ? labelOf(id) : undefined }))
+    if (added.length > 2) pourIntoCart(added, pkgLabel ?? `${added.length} ×`)
+    else added.forEach(id => flyToCart({ id, label: labelOf(id), amount: amountOf(id) }))
+    if (added.length <= 2) removed.slice(0, 2).forEach((id, i) => flyToCart({ id, direction: 'out', label: added.length ? undefined : i === 0 ? labelOf(id) : undefined }))
   }, [cart.items])
 }
 

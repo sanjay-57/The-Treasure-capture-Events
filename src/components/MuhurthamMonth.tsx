@@ -6,6 +6,7 @@ import { Reveal } from './motion'
 import { useLang, useT, siteCopy } from '../lib/i18n'
 import { LEAD_DAYS, muhurthamDetail, muhurthamsInMonth, type Muhurtham } from '../lib/muhurtham'
 import { useStore } from '../lib/store'
+import { waAskDate, waLink } from '../lib/phone'
 
 /*
  * Home page: this month's muhurtham days, read from the table in
@@ -55,7 +56,8 @@ export function MuhurthamMonth() {
   const { year, month, days } = muhurthamMonth(today, earliest)
   if (!days.length) return null
   const loc = lang === 'ta' ? 'ta-IN' : 'en-IN'
-  const wa = `https://wa.me/${whatsapp.replace(/\D/g, '')}`
+  // Too soon to book online: ask about that day on WhatsApp.
+  const wa = (date: string) => waLink(whatsapp, waAskDate(new Date(`${date}T00:00:00Z`).toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), lang))
   const monthName = new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString(loc, { month: 'long', timeZone: 'UTC' })
 
   return (
@@ -91,7 +93,7 @@ export function MuhurthamMonth() {
               return (
                 <li key={d.date} className={gone ? 'opacity-50' : ''}>
                   {gone ? <div className="h-full rounded-2xl border border-ink/10 bg-white px-4 py-4">{face}</div>
-                    : soon ? <a href={wa} target="_blank" rel="noreferrer" className={cls}>{face}</a>
+                    : soon ? <a href={wa(d.date)} target="_blank" rel="noreferrer" className={cls}>{face}</a>
                     : <Link to={`/book?date=${d.date}`} className={cls}>{face}</Link>}
                 </li>
               )

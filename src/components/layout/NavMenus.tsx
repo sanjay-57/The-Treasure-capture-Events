@@ -9,6 +9,7 @@ import { useMyOrder, useStore, type Order } from '../../lib/store'
 import { STATUS_META, STATUS_ORDER, eventByKey, statusName } from '../../lib/data'
 import { LEAD_DAYS, MUHURTHAM_YEARS, muhurthamDetail, muhurthamsInMonth, TAMIL_MONTHS } from '../../lib/muhurtham'
 import { muhurthamMonth, todayIST } from '../MuhurthamMonth'
+import { waAskDate, waLink } from '../../lib/phone'
 
 /*
  * The pieces that hang off the nav bar:
@@ -179,7 +180,7 @@ export function NavCalendar({ tone = 'auto', onPick }: { tone?: 'auto' | 'dark';
   const lang = useLang()
   const t = useT(calCopy)
   const reduce = useReducedMotion()
-  const wa = `https://wa.me/${useStore(s => s.cms.studio.whatsapp).replace(/\D/g, '')}`
+  const whatsapp = useStore(s => s.cms.studio.whatsapp)
   const [today, setToday] = useState('')
   const [cur, setCur] = useState(0) // months since year 0, 0-based month
   const [dir, setDir] = useState(0)
@@ -270,7 +271,7 @@ export function NavCalendar({ tone = 'auto', onPick }: { tone?: 'auto' | 'dark';
               const hover = { onPointerEnter: () => setFocus(date), onFocus: () => setFocus(date), onBlur: () => setFocus(null) }
               if (gone) return <span key={date} {...hover} className={`${base} ${c.muted} line-through decoration-ruby/60 ${ring}`}>{day}</span>
               const label = `${new Date(`${date}T00:00:00Z`).toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })} · ${muhurthamDetail(mu, lang)}`
-              if (soon) return <a key={date} href={wa} target="_blank" rel="noreferrer" aria-label={`${label} · ${t.soon}`} {...hover} className={`${base} ${c.soon} font-semibold transition hover:scale-110 ${ring}`}>{day}</a>
+              if (soon) return <a key={date} href={waLink(whatsapp, waAskDate(new Date(`${date}T00:00:00Z`).toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), lang))} target="_blank" rel="noreferrer" aria-label={`${label} · ${t.soon}`} {...hover} className={`${base} ${c.soon} font-semibold transition hover:scale-110 ${ring}`}>{day}</a>
               return (
                 <Link key={date} to={`/book?date=${date}`} onClick={onPick} aria-label={`${label} · ${t.book}`} {...hover} className={`${base} ${c.mu} font-semibold transition duration-200 hover:scale-110 active:scale-95 ${ring}`}>
                   {day}

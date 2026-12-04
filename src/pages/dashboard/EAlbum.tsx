@@ -8,7 +8,8 @@ import { useLang, useT } from '../../lib/i18n'
 import { useMyOrder } from '../../lib/store'
 import { FAMILY_ALBUM_MAX, familyAlbumUrl } from '../../lib/familyAlbum'
 import { useTitle } from '../../lib/ui'
-import { LockedPanel, PageIntro, TamilCorners, albumDefaults, albumPhotos, albumUnlocked, savedAlbum } from './shared'
+import { LockedPanel, PageIntro, TamilCorners, albumDefaults, albumUnlocked, savedAlbum } from './shared'
+import { useOrderAlbumPhotos } from './orderGallery'
 
 const copy = {
   eyebrow: { en: 'E-album', ta: 'இ-ஆல்பம்' },
@@ -32,6 +33,11 @@ const copy = {
     en: 'Send this link to parents and relatives. They can watch the e-album on any phone, no login needed. It updates when you send a new link after changing the album.',
     ta: 'உறவினர்களுக்கு அனுப்புங்கள்; உள்நுழையாமலே எந்த ஃபோனிலும் பார்க்கலாம். ஆல்பத்தை மாற்றினால் புதிய இணைப்பை அனுப்புங்கள்.',
   },
+  shareNotePin: {
+    en: 'Send this link and the PIN to parents and relatives. They can watch the e-album on any phone with the PIN. It updates when you send a new link after changing the album.',
+    ta: 'இணைப்பையும் PIN-ஐயும் உறவினர்களுக்கு அனுப்புங்கள்; PIN-உடன் எந்த ஃபோனிலும் பார்க்கலாம். ஆல்பத்தை மாற்றினால் புதிய இணைப்பை அனுப்புங்கள்.',
+  },
+  privacyPin: { en: 'Only people with the link and the PIN can watch. Share both only with family.', ta: 'இணைப்பும் PIN-உம் உள்ளவர்கள் மட்டுமே பார்க்க முடியும்; குடும்பத்துடன் மட்டும் பகிருங்கள்.' },
   privacy: {
     en: 'Anyone with the link can watch, and it cannot be switched off yet. Share it only with family.',
     ta: 'இணைப்பு உள்ள எவரும் பார்க்கலாம்; குடும்பத்துடன் மட்டும் பகிருங்கள்.',
@@ -58,8 +64,13 @@ export default function EAlbum() {
   const unlocked = !!order && albumUnlocked(order)
 
   const spec = useMemo(() => (order ? savedAlbum(order.album) ?? albumDefaults(order) : null), [order])
-  const photos = useMemo(() => (order ? albumPhotos(order, lang, 6, FAMILY_ALBUM_MAX) : []), [order, lang])
-  const link = useMemo(() => (spec && typeof window !== 'undefined' ? familyAlbumUrl(window.location.origin, { spec, photos }) : ''), [spec, photos])
+  // S4: the order's gallery photos when it has one; the family link then carries proof ids and opens with the gallery PIN.
+  const { photos, gallery, proofIds } = useOrderAlbumPhotos(order, lang, 6, FAMILY_ALBUM_MAX)
+  const link = useMemo(
+    () => (spec && typeof window !== 'undefined' ? familyAlbumUrl(window.location.origin, gallery && proofIds ? { spec, photos: proofIds, gallery: gallery.event.code } : { spec, photos }) : ''),
+    [spec, photos, gallery, proofIds],
+  )
+  const pin = gallery?.event.pin && /^\d+$/.test(gallery.event.pin) ? gallery.event.pin : undefined
 
   // Arriving on this page is the ask to watch; the poster stays behind for a replay.
   useEffect(() => {
@@ -77,7 +88,7 @@ export default function EAlbum() {
     )
   }
 
-  const message = `${t.message}${spec.title ? ` · ${spec.title}` : ''}\n${link}`
+  const message = `${t.message}${spec.title ? ` · ${spec.title}` : ''}\n${link}${pin ? `\nPIN: ${pin}` : ''}`
   const copyLink = () => {
     navigator.clipboard?.writeText(link).then(() => {
       setCopied(true)
@@ -125,7 +136,12 @@ export default function EAlbum() {
           <Card className="relative h-full p-6 md:p-7">
             <TamilCorners />
             <p className="t-label text-ink/50">{t.share}</p>
-            <p className="mt-3 text-[14.5px] leading-relaxed text-ink/65">{t.shareNote}</p>
+            <p className="mt-3 text-[14.5px] leading-relaxed text-ink/65">{gallery ? t.shareNotePin : t.shareNote}</p>
+            {pin && (
+              <p className="mt-2 text-[13.5px] text-ink/60">
+                PIN <span className="font-mono font-semibold tracking-[0.2em] text-ink">{pin}</span>
+              </p>
+            )}
             <div className="mt-5 flex flex-wrap gap-2">
               <Button href={`https://wa.me/?text=${encodeURIComponent(message)}`} iconLeft="whatsapp" size="sm">
                 {t.whatsapp}
@@ -141,7 +157,7 @@ export default function EAlbum() {
             </div>
             <div className="mt-4 flex items-start gap-2 text-[13px] leading-relaxed text-ink/50">
               <Icon name="lock" size={14} className="mt-[3px] shrink-0" />
-              <span>{t.privacy}</span>
+              <span>{gallery ? t.privacyPin : t.privacy}</span>
             </div>
           </Card>
         </Reveal>

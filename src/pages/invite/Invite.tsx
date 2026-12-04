@@ -7,7 +7,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react"
-import { useLocation, useParams } from "react-router"
+import { Link, useLocation, useParams } from "react-router"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { Icon, type IconName } from "../../components/Icon"
 import { Qr } from "../../components/Qr"
@@ -19,6 +19,7 @@ import {
   dateParts,
   decodeInvite,
   directionsUrl,
+  editInvitePath,
   inviteDay,
   inviteTitle,
   isBirthdayTheme,
@@ -99,6 +100,7 @@ const copy = {
   tap: { en: "Tap the cookie", ta: "பிஸ்கட்டைத் தொடுங்கள்" },
   another: { en: "Another cookie", ta: "இன்னொரு பிஸ்கட்" },
   share: { en: "Share", ta: "பகிர்" },
+  edit: { en: "Edit this invitation", ta: "இந்த அழைப்பிதழைத் திருத்த" },
   close: { en: "Close", ta: "மூடு" },
   caricature: { en: "Caricature of the couple", ta: "மணமக்களின் கேரிகேச்சர்" },
   broken: {
@@ -208,6 +210,18 @@ export default function InvitePage() {
             ink: sheetInk(s),
             line: sheetLine(s),
           }}
+          extra={
+            // The builder on /invitations, opened on a copy of this invite with every detail filled in.
+            payload ? (
+              <Link
+                to={editInvitePath(invite)}
+                className="flex min-h-11 max-w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border px-5 text-[13px] font-medium transition hover:opacity-80"
+                style={{ borderColor: sheetLine(s), color: sheetInk(s) }}
+              >
+                <Icon name="edit" size={15} /> {t.edit}
+              </Link>
+            ) : undefined
+          }
         />
       }
     />
@@ -279,7 +293,10 @@ function ClassicInvite({
   onReady?: () => void
 }) {
   const t = labels(lang)
-  const s = themeStyle(invite.theme)
+  // With the flowers turned off, falling petals become a soft twinkle.
+  const noFlowers = invite.flowers === false
+  const base = themeStyle(invite.theme)
+  const s = useMemo(() => (noFlowers && base.fx === "petals" ? { ...base, fx: "twinkle" as const } : base), [base, noFlowers])
   const reduce = useReducedMotion() || still
   const premium = isPremium(invite.theme)
   const own = premium ? art || invite.caricature : undefined
@@ -688,7 +705,7 @@ function Particles({ s }: { s: ThemeStyle }) {
               width: confetti ? p.size * 0.6 : p.size,
               height: confetti ? p.size * 1.1 : p.size * 0.7,
               background: p.color,
-              borderRadius: confetti ? 2 : "80% 0 80% 0",
+              borderRadius: confetti ? 2 : "72% 28% 72% 28% / 64% 36% 64% 36%",
               opacity: 0.88,
             }}
             initial={{ top: "-4%", rotate: p.rot }}

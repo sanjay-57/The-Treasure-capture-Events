@@ -5,6 +5,7 @@ import { formatDate, useLang, useT } from '../lib/i18n'
 import { POSE_REF_ACCEPT, RefError, forgetPoseRef, isImageFile, makePoseRef, useRefUrl } from '../lib/poseRefs'
 import { MAX_POSE_REFS, useStore, type Order, type PoseRef } from '../lib/store'
 import { toast } from '../lib/ui'
+import { saved } from '../api/saved'
 
 /*
  * "Photos you love": the client adds pictures from their phone or PC gallery
@@ -61,8 +62,7 @@ export function PoseRefs({ order, by, className = '' }: { order: Order; by: Pose
     // One at a time: decoding big phone photos side by side runs a phone out of memory.
     for (const f of batch) {
       try {
-        add(order.id, await makePoseRef(f, by))
-        ok++
+        if (await saved(add(order.id, await makePoseRef(f, by)))) ok++
       } catch (e) {
         const code = e instanceof RefError ? e.code : 'failed'
         toast(fill(t[code], { f: f.name }), 'ruby')

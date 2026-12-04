@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   BLANK_DRAFT, FREE_THEMES, PREMIUM_THEMES, THEME_META, countdown, decodeInvite, directionsUrl, draftMissing, draftToInvite, encodeInvite, invitePath, parseLatLng, premiumUnlocked,
   rsvpUrl, shareText, splitCouple, themeOpen, whatsappShareUrl, type Invite, type InviteDraft,
-  BIRTHDAY_THEMES, birthdayLabel, calendarUrl, defaultThemeFor, inviteTitle, isBirthdayTheme, milestone, ordinal, themesFor,
+  BIRTHDAY_THEMES, editInvitePath, inviteToDraft, birthdayLabel, calendarUrl, defaultThemeFor, inviteTitle, isBirthdayTheme, milestone, ordinal, themesFor,
 } from './invite'
 import { draftClientName } from './store'
 
@@ -121,6 +121,21 @@ describe('invite builder', () => {
     expect([plain.tradition, plain.layout, plain.events]).toEqual([undefined, undefined, undefined])
     const cine = decodeInvite(encodeInvite(draftToInvite({ ...DRAFT, theme: 'lotus', layout: 'cinematic' })))!
     expect(cine.layout).toBe('cinematic')
+  })
+})
+
+describe('flowers switch', () => {
+  it('carries "no flowers" in the link and leaves it out when they show', () => {
+    expect(decodeInvite(encodeInvite(draftToInvite({ ...BLANK_DRAFT, brideEn: 'A', groomEn: 'B', date: '2027-02-14', venue: 'Hall', flowers: false })))!.flowers).toBe(false)
+    const on = draftToInvite({ ...BLANK_DRAFT, brideEn: 'A', groomEn: 'B', date: '2027-02-14', venue: 'Hall' })
+    expect(on.flowers).toBeUndefined()
+    expect(decodeInvite(encodeInvite(on))!.flowers).toBeUndefined()
+  })
+  it('strips blooms, jasmine and falling petals from a story design', async () => {
+    const { storyTheme } = await import('../pages/invite/story/theme')
+    const bare = storyTheme('kovil', undefined, false)
+    expect(bare).toMatchObject({ flowers: false, blooms: [], jasmine: false, finale: 'stars' })
+    expect(storyTheme('kovil').blooms.length).toBeGreaterThan(0)
   })
 })
 
@@ -293,5 +308,35 @@ describe('birthday invites', () => {
   it('files every couple event under both names', () => {
     expect(draftClientName({ name: 'Priya', partner: 'Karthik', eventType: 'engagement' })).toBe('Priya & Karthik')
     expect(draftClientName({ name: 'Priya', partner: 'Karthik', eventType: 'reception' })).toBe('Priya & Karthik')
+  })
+})
+
+describe('inviteToDraft', () => {
+  it('round-trips an invite through the builder form', () => {
+    const i: Invite = {
+      ...SAMPLE,
+      address: 'Anna Nagar, Madurai',
+      lat: 9.92,
+      lng: 78.12,
+      phone: '+91 98765 43210',
+      tradition: 'hindu',
+      layout: 'cinematic',
+      theme: 'athangudi',
+      events: [{ name: 'Reception', date: '2027-02-13', time: '18:00' }],
+    }
+    const back = draftToInvite(inviteToDraft(i))
+    expect(back).toMatchObject({ en: i.en, ta: i.ta, date: i.date, time: i.time, venue: i.venue, address: i.address, lat: i.lat, lng: i.lng, phone: i.phone, theme: 'athangudi', layout: 'cinematic', tradition: 'hindu' })
+    expect(back.events).toEqual([{ name: 'Reception', date: '2027-02-13', time: '18:00', venue: undefined }])
+  })
+
+  it('leaves Tamil names blank when they only copy the English, and keeps "no invocation"', () => {
+    const d = inviteToDraft({ en: ['victor', 'rani'], ta: ['victor', 'rani'], date: '2027-01-20', time: '07:30', venue: 'Hall', theme: 'athangudi' })
+    expect(d).toMatchObject({ brideEn: 'victor', groomEn: 'rani', brideTa: '', groomTa: '', tradition: 'none', layout: 'story' })
+  })
+
+  it('builds an /invitations link that decodes back to the invite', () => {
+    const path = editInvitePath(SAMPLE)
+    expect(path).toMatch(/^\/invitations\?from=[\w-]+#make$/)
+    expect(decodeInvite(new URL(path, 'https://x.test').searchParams.get('from')!)).toEqual(decodeInvite(encodeInvite(SAMPLE)))
   })
 })

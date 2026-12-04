@@ -26,7 +26,7 @@ const copy = {
   demo: { en: 'Demo: use', ta: 'டெமோ:' },
   demoOtp: { en: 'and any 4 digits.', ta: 'மற்றும் ஏதேனும் 4 இலக்கங்கள்.' },
   waOtp: { en: 'Check WhatsApp for your 4-digit code from The Treasure Capture Events.', ta: 'The Treasure Capture Events அனுப்பிய 4 இலக்கக் குறியீட்டை வாட்ஸ்அப்பில் பாருங்கள்.' },
-  lanOtp: { en: 'Your 4-digit code appears on the Treasure Capture admin screen. Ask the team to read it out.', ta: 'உங்கள் 4 இலக்கக் குறியீடு Treasure Capture நிர்வாகத் திரையில் தெரியும். குழுவிடம் கேளுங்கள்.' },
+  lanOtp: { en: 'Your 4-digit code appears on The Treasure Capture Events admin screen. Ask the team to read it out.', ta: 'உங்கள் 4 இலக்கக் குறியீடு The Treasure Capture Events நிர்வாகத் திரையில் தெரியும். குழுவிடம் கேளுங்கள்.' },
   newH: { en: 'New here? Set up your studio', ta: 'புதியவரா? உங்கள் ஸ்டுடியோவை அமையுங்கள்' },
   newSub: { en: 'This number has no studio yet. Tell us about your studio and pick a plan; you can sign in as soon as our team confirms your payment.', ta: 'இந்த எண்ணுக்கு இன்னும் ஸ்டுடியோ இல்லை. உங்கள் ஸ்டுடியோ விவரமும் திட்டமும் தாருங்கள்; கட்டணத்தை எங்கள் குழு உறுதிசெய்ததும் உள்நுழையலாம்.' },
   studio: { en: 'Studio name', ta: 'ஸ்டுடியோ பெயர்' },
@@ -38,8 +38,7 @@ const copy = {
   logo: { en: 'Studio logo', ta: 'ஸ்டுடியோ லோகோ' },
   upload: { en: 'Upload logo', ta: 'லோகோ பதிவேற்று' },
   logoUrl: { en: 'or paste a logo link', ta: 'அல்லது லோகோ இணைப்பை ஒட்டவும்' },
-  logoHint: { en: 'Your clients see this, never ours. PNG, JPG or SVG; resized to 256 px.', ta: 'வாடிக்கையாளர்கள் இதையே பார்ப்பார்கள். PNG, JPG அல்லது SVG; 256 px-க்குச் சுருக்கப்படும்.' },
-  needLogo: { en: 'Add your studio logo', ta: 'ஸ்டுடியோ லோகோவைச் சேர்க்கவும்' },
+  logoHint: { en: 'Optional. Your clients see this, never ours. Without one they see your initials; you can add it later under Account. PNG, JPG or SVG; resized to 256 px.', ta: 'விருப்பம். வாடிக்கையாளர்கள் இதையே பார்ப்பார்கள். இல்லையெனில் உங்கள் முதலெழுத்துகள் தெரியும்; பின்னர் கணக்கில் சேர்க்கலாம். PNG, JPG அல்லது SVG; 256 px-க்குச் சுருக்கப்படும்.' },
   badLogo: { en: 'That image could not be used. Try a smaller PNG or JPG.', ta: 'அந்தப் படத்தைப் பயன்படுத்த முடியவில்லை. சிறிய PNG/JPG முயற்சிக்கவும்.' },
   plan: { en: 'Plan', ta: 'திட்டம்' },
   perMonth: { en: '/month', ta: '/மாதம்' },
@@ -98,8 +97,7 @@ export default function StudioLogin() {
   }
   const create = async () => {
     if (!form.name.trim() || !form.ownerName.trim() || !form.city.trim()) return toast(t.missing, 'ruby')
-    if (!form.logoUrl.trim()) return toast(t.needLogo, 'ruby')
-    const id = await signupStudio({ name: form.name.trim(), ownerName: form.ownerName.trim(), city: form.city.trim(), email: form.email.trim() || undefined, phone: pretty, logoUrl: form.logoUrl.trim(), plan })
+    const id = await signupStudio({ name: form.name.trim(), ownerName: form.ownerName.trim(), city: form.city.trim(), email: form.email.trim() || undefined, phone: pretty, logoUrl: form.logoUrl.trim() || undefined, plan })
     if (!id) return
     navigate('/studio/welcome', { replace: true })
   }
@@ -155,7 +153,7 @@ export default function StudioLogin() {
                 <TextInput label={t.city} value={form.city} onChange={v => setForm({ ...form, city: v })} required />
                 <TextInput label={t.email} type="email" inputMode="email" value={form.email} onChange={v => setForm({ ...form, email: v })} />
                 <div>
-                  <p className="t-label mb-1.5 flex items-center gap-1 text-ink/50">{t.logo}<span className="text-ruby">*</span></p>
+                  <p className="t-label mb-1.5 flex items-center gap-1 text-ink/50">{t.logo}</p>
                   <div className="flex items-center gap-3">
                     <StudioMark studio={{ name: form.name || '?', accent: '#1f1f22', logoUrl: form.logoUrl.trim() || undefined }} size={44} />
                     <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="h-10 cursor-pointer rounded-full border border-ink/15 px-4 text-[13px] font-medium text-ink hover:border-ink/40 disabled:opacity-40">{t.upload}</button>

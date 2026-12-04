@@ -13,6 +13,7 @@ import { districtName, eventByKey, statusName } from '../../lib/data'
 import { useMyOrder, useStore, type Order } from '../../lib/store'
 import { toast, useTitle } from '../../lib/ui'
 import { DemoSwitcher } from './DemoSwitcher'
+import { OrderSwitcher } from './OrderSwitcher'
 import { isLan } from '../../api/mode'
 import { TabBarShown, visibleSections, firstName, sectionOfPath, sectionOn, sectionState, stageIdx, useNavHidden } from './shared'
 
@@ -35,6 +36,9 @@ const copy = {
   offTitle: { en: 'This page isn’t switched on', ta: 'இந்தப் பக்கம் இயக்கப்படவில்லை' },
   offBody: { en: 'We haven’t turned this on for your booking. Message us if you were expecting it.', ta: 'உங்கள் முன்பதிவுக்கு இது இல்லை. தேவையெனில் எங்களிடம் கேளுங்கள்.' },
   backHome: { en: 'Back to overview', ta: 'முகப்புக்குத் திரும்பு' },
+  cancelledTitle: { en: 'This booking was cancelled', ta: 'இந்தப் பதிவு ரத்து செய்யப்பட்டது' },
+  lostTitle: { en: 'This booking is closed', ta: 'இந்தப் பதிவு மூடப்பட்டது' },
+  closedBody: { en: 'Nothing more is needed from you here. Message us if this is a mistake or you would like to book again.', ta: 'இங்கு நீங்கள் செய்ய வேண்டியது எதுவும் இல்லை. தவறு என்றால் அல்லது மீண்டும் பதிவு செய்ய எங்களுக்குச் செய்தி அனுப்புங்கள்.' },
 }
 
 export default function DashboardLayout() {
@@ -112,6 +116,7 @@ function Dashboard({ order, label, onSignOut }: { order: Order; label: string; o
 
         <div ref={contentTop} aria-hidden="true" />
         <Container className="relative mt-8 md:mt-12">
+          {order.closed && <ClosedNotice kind={order.closed.kind} />}
           {sectionOff ? (
             <EmptyState icon="lock" title={t.offTitle} body={t.offBody} action={<Button to="/dashboard" variant="outline">{t.backHome}</Button>} />
           ) : (
@@ -208,6 +213,7 @@ function Header({ order, onSignOut }: { order: Order; onSignOut: () => void }) {
           </span>
           {stage}
         </Badge>
+        <OrderSwitcher order={order} />
         <Button variant="outline" size="sm" iconLeft="logout" onClick={onSignOut} className="max-md:!h-10">
           {c.logout}
         </Button>
@@ -367,6 +373,20 @@ function BottomTabs({ order, label, shown }: { order: Order; label: string; show
       </div>
     </motion.nav>,
     document.body,
+  )
+}
+
+/** The studio cancelled the booking or closed it as lost; the customer sees which, not the reason. */
+function ClosedNotice({ kind }: { kind: 'cancelled' | 'lost' }) {
+  const t = useT(copy)
+  return (
+    <div role="status" className="mb-5 flex items-start gap-3 rounded-2xl border border-ink/10 bg-white/80 p-4 md:mb-6 md:p-5">
+      <Icon name="info" size={18} className="mt-0.5 shrink-0 text-ruby" />
+      <div className="min-w-0">
+        <p className="text-[14.5px] font-semibold text-ink">{kind === 'cancelled' ? t.cancelledTitle : t.lostTitle}</p>
+        <p className="mt-1 text-[13.5px] leading-relaxed text-ink/60">{t.closedBody}</p>
+      </div>
+    </div>
   )
 }
 

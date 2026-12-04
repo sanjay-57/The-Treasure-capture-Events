@@ -9,7 +9,9 @@ import { formatDate, formatINR, useLang, useT, type Lang } from '../../lib/i18n'
 import { toast, useTitle } from '../../lib/ui'
 import { balanceDue, creditDue, normalizePhone, paidTotal, useStore, type Order } from '../../lib/store'
 import { CrewAssignModal } from './CrewAssign'
-import { AC, AvatarStack, MiniSelect, PageHeader, SearchInput, StageMeter, StatusPill, daysUntil, initials, nextStatus, relTime } from './kit'
+import { StageMoveModal } from './OrderManage'
+import { saved } from '../../api/saved'
+import { AC, AvatarStack, MiniSelect, PageHeader, SearchInput, StageMeter, StatusPill, daysUntil, initials, nextStatus, relTime, stageIndex } from './kit'
 
 const copy = {
   eyebrow: { en: 'Enquiries & bookings', ta: 'விசாரணைகள் & பதிவுகள்' },
@@ -44,6 +46,9 @@ const copy = {
   editCrew: { en: 'Change crew', ta: 'குழுவை மாற்று' },
   scrollLeft: { en: 'Earlier stages', ta: 'முந்தைய நிலைகள்' },
   scrollRight: { en: 'Later stages', ta: 'அடுத்த நிலைகள்' },
+  closed: { en: 'Cancelled & lost', ta: 'ரத்து & இழந்தவை' },
+  cancelledTag: { en: 'Cancelled', ta: 'ரத்து' },
+  lostTag: { en: 'Lost', ta: 'இழந்தது' },
 }
 
 type Sort = 'created' | 'date' | 'balance'
@@ -62,6 +67,9 @@ export default function Orders() {
   const sort = (params.get('sort') ?? 'created') as Sort
   const view = params.get('view') === 'board' ? 'board' : 'list'
   const q = params.get('q') ?? ''
+  // Cancelled and lost orders leave the active list; this chip finds them again.
+  const showClosed = params.get('show') === 'closed'
+  const closedCount = useMemo(() => orders.filter(o => o.closed).length, [orders])
 
   const setParam = (k: string, v: string, def: string) => {
     const next = new URLSearchParams(params)
@@ -74,12 +82,13 @@ export default function Orders() {
     const s = q.trim().toLowerCase()
     const d = s.replace(/\D/g, '')
     return orders.filter(o => {
+      if (!!o.closed !== showClosed) return false
       if (district !== 'all' && o.district !== district) return false
       if (event !== 'all' && o.eventType !== event) return false
       if (s && !(o.id.toLowerCase().includes(s) || o.client.name.toLowerCase().includes(s) || (d.length >= 3 && normalizePhone(o.client.contact).includes(d)))) return false
       return true
     })
-  }, [orders, district, event, q])
+  }, [orders, district, event, q, showClosed])
 
   const filtered = useMemo(() => {
     const list = status === 'all' ? base : base.filter(o => o.status === status)
@@ -91,7 +100,7 @@ export default function Orders() {
   }, [base, status, sort])
 
   const counts = useMemo(() => Object.fromEntries(STATUS_ORDER.map(s => [s, base.filter(o => o.status === s).length])) as Record<OrderStatus, number>, [base])
-  const hasFilters = status !== 'all' || district !== 'all' || event !== 'all' || !!q
+  const hasFilters = status !== 'all' || district !== 'all' || event !== 'all' || !!q || showClosed
 
   return (
     <div>
@@ -133,6 +142,17 @@ export default function Orders() {
             </button>
           )
         })}
+        {(closedCount > 0 || showClosed) && (
+          <button
+            type="button"
+            onClick={() => setParam('show', showClosed ? '' : 'closed', '')}
+            aria-pressed={showClosed}
+            className={`flex h-10 shrink-0 items-center gap-2 rounded-full border border-dashed px-3.5 text-[13px] font-medium transition-colors md:pointer-fine:h-9 cursor-pointer ${showClosed ? 'border-ink bg-ink text-white' : 'border-ink/20 text-ink/55 hover:text-ink'}`}
+          >
+            <span className="whitespace-nowrap">{t.closed}</span>
+            <span className={`rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${showClosed ? 'bg-white/15' : 'bg-fg/[0.06] text-ink/50'}`}>{closedCount}</span>
+          </button>
+        )}
       </div>
 
       {/* Toolbar */}
@@ -156,7 +176,7 @@ export default function Orders() {
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={view} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.4, ease: EASE }}>
-          {view === 'list' ? (
+          {view === 'list' || showClosed ? (
             filtered.length === 0 ? (
               <EmptyState icon="search" title={AC.noResults[lang]} action={<Button variant="outline" size="sm" onClick={() => setParams({}, { replace: true })}>{AC.clearFilters[lang]}</Button>} />
             ) : (
@@ -209,7 +229,7 @@ function OrderTable({ orders, workers }: { orders: Order[]; workers: Worker[] })
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14.5px] font-semibold text-ink">{o.client.name}</p>
-                      <p className="truncate text-[12px] text-ink/45"><span className="font-mono">{o.id}</span> · {relTime(o.createdAt, lang)}</p>
+                      <p className="truncate text-[12px] text-ink/45"><span className="font-mono">{o.id}</span> · {relTime(o.createdAt, lang)}{o.closed && <span className="ml-1.5 rounded-full bg-fg/[0.07] px-2 py-0.5 text-[10.5px] font-semibold text-ink/60">{o.closed.kind === 'cancelled' ? t.cancelledTag : t.lostTag}</span>}</p>
                     </div>
                     <div className="shrink-0 text-right lg:hidden">
                       <p className={`whitespace-nowrap text-[14px] font-semibold tabular-nums ${creditDue(o) > 0 ? 'text-ruby' : due > 0 ? 'text-ink' : 'text-ink/40'}`}>{creditDue(o) > 0 ? `+${formatINR(creditDue(o))}` : due > 0 ? formatINR(due) : AC.paid[lang]}</p>
@@ -293,11 +313,13 @@ function Board({ orders, focus, workers }: { orders: Order[]; focus: OrderStatus
   }
   const page = (dir: 1 | -1) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.8, behavior: 'smooth' })
 
-  const move = (id: string, to: OrderStatus) => {
+  const [back, setBack] = useState<{ o: Order; to: OrderStatus } | null>(null)
+  const move = async (id: string, to: OrderStatus) => {
     const o = orders.find(x => x.id === id)
     if (!o || o.status === to) return
-    setStatus(id, to)
-    toast(`${t.moved} ${statusName(to, o.eventType, lang)} · ${AC.waSent[lang]}`)
+    // A backward drag asks first: it may go without messaging the customer.
+    if (stageIndex(to) < stageIndex(o.status)) return setBack({ o, to })
+    if (await saved(setStatus(id, to))) toast(`${t.moved} ${statusName(to, o.eventType, lang)} · ${AC.waSent[lang]}`)
   }
 
   return (
@@ -362,6 +384,7 @@ function Board({ orders, focus, workers }: { orders: Order[]; focus: OrderStatus
         </div>
       </LayoutGroup>
       <CrewAssignModal order={orders.find(o => o.id === assignId) ?? null} onClose={() => setAssignId(null)} />
+      {back && <StageMoveModal o={back.o} target={back.to} onClose={() => setBack(null)} />}
     </div>
   )
 }
@@ -397,18 +420,18 @@ function BoardCard({ o, workers, dragging, onDragStart, onDragEnd, onAssign, onA
         </Link>
         <div className="mt-2 flex items-center justify-between gap-2 border-t hairline pt-2">
           {crew.length === 0 ? (
-            <button type="button" onClick={onAssign} className="inline-flex h-9 min-w-0 items-center gap-1 rounded-full border border-dashed border-ruby/40 px-2 text-[11px] font-semibold text-ruby transition hover:border-ruby hover:bg-ruby-soft active:scale-95 md:pointer-fine:h-7 cursor-pointer">
+            <button type="button" onClick={onAssign} className="relative inline-flex h-9 min-w-0 items-center gap-1 rounded-full border border-dashed border-ruby/40 px-2 text-[11px] font-semibold text-ruby transition before:absolute before:-inset-1 before:content-[''] hover:border-ruby hover:bg-ruby-soft active:scale-95 md:pointer-fine:h-7 md:pointer-fine:before:hidden cursor-pointer">
               <Icon name="plus" size={12} className="shrink-0" />
               <span className="truncate">{t.assignCrew}</span>
             </button>
           ) : (
-            <button type="button" onClick={onAssign} aria-label={`${t.editCrew} · ${crew.join(', ')}`} title={crew.join(', ')} className="-m-1 inline-flex min-h-9 items-center gap-1 rounded-full p-1 pr-1.5 text-ink/40 transition hover:bg-fg/[0.05] hover:text-ruby active:scale-95 md:pointer-fine:min-h-0 cursor-pointer">
+            <button type="button" onClick={onAssign} aria-label={`${t.editCrew} · ${crew.join(', ')}`} title={crew.join(', ')} className="relative -m-1 inline-flex min-h-9 items-center gap-1 rounded-full p-1 pr-1.5 text-ink/40 transition before:absolute before:-inset-1 before:content-[''] hover:bg-fg/[0.05] hover:text-ruby active:scale-95 md:pointer-fine:min-h-0 md:pointer-fine:before:hidden cursor-pointer">
               <AvatarStack names={crew} size={22} />
               <Icon name="plus" size={12} />
             </button>
           )}
           {next && (
-            <button type="button" onClick={onAdvance} className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-ink px-3 text-[12px] font-semibold text-white md:pointer-fine:h-7 md:px-2.5 md:text-[11px] transition hover:bg-ruby active:scale-95 cursor-pointer" title={statusName(next, o.eventType, lang)}>
+            <button type="button" onClick={onAdvance} className="relative inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-ink px-3 text-[12px] font-semibold text-white before:absolute before:-inset-1 before:content-[''] md:pointer-fine:h-7 md:pointer-fine:before:hidden md:px-2.5 md:text-[11px] transition hover:bg-ruby active:scale-95 cursor-pointer" title={statusName(next, o.eventType, lang)}>
               {t.advance}
               <Icon name="arrowRight" size={12} />
             </button>

@@ -25,7 +25,7 @@ export function lanUrls(port: number): string[] {
 
 export async function banner(port: number, admin?: { name: string; password?: string }): Promise<string> {
   const urls = lanUrls(port)
-  const lines = ['', '  The Treasure Capture · LAN server', `  This laptop:  http://localhost:${port}`]
+  const lines = ['', '  The Treasure Capture Events · LAN server', `  This laptop:  http://localhost:${port}`]
   for (const u of urls) lines.push(`  Wi-Fi:        ${u}`)
   if (!urls.length) lines.push('  Wi-Fi:        not connected (only this laptop can open the site)')
   if (admin?.password) lines.push('', `  First admin login → name: ${admin.name}  password: ${admin.password}`, '  (shown once; new one any time: npm --prefix server run admin -- password)')

@@ -1,5 +1,5 @@
 import type { StoreApi } from 'zustand'
-import { useStore, type Session } from '../lib/store'
+import { ORDER_PICK_KEY, useStore, type Session } from '../lib/store'
 import { useStudioStore } from '../saas/store'
 import { useOsStore, withV3Defaults } from '../saas/os/store'
 import { api } from './client'
@@ -17,6 +17,12 @@ export const currentMe = () => me
 /** Projects saved by an older build may lack theme/stage/features; persist's migrate never runs in LAN mode. */
 const fix = (coll: string, doc: any) => (coll === 'projects' && doc ? withV3Defaults(doc) : doc)
 
+let afterApply: () => void = () => {}
+/** Runs after server data lands in the stores (the outbox puts its unsent taps back on top). */
+export const onServerApplied = (fn: () => void) => {
+  afterApply = fn
+}
+
 /** Replaces every server collection in the stores with the snapshot. */
 export function hydrate(snap: Snapshot) {
   for (const store of Object.keys(STORES) as StoreName[]) {
@@ -29,6 +35,7 @@ export function hydrate(snap: Snapshot) {
     }
     STORES[store].setState(patch)
   }
+  afterApply()
 }
 
 /** Merges changes from an action reply or the live stream. */
@@ -58,6 +65,7 @@ export function applyChanges(changes: Change[]) {
     }
   }
   for (const [store, patch] of Object.entries(patches)) STORES[store as StoreName].setState(patch)
+  afterApply()
 }
 
 /** True when the stores already hold this record (from the snapshot or an earlier change). */
@@ -94,14 +102,24 @@ function preferredRole(): string | null {
   }
 }
 
+function pickedOrder(): string | null {
+  try {
+    return sessionStorage.getItem(ORDER_PICK_KEY)
+  } catch {
+    return null
+  }
+}
+
 /** Turns the server's view of this device into the stores' session fields. */
 export function applyMe(next: Me) {
   me = next
   const ttc = useStore.getState()
   const cur = ttc.session
   const mine = next.customer || next.orderIds.length ? ttc.orders.filter(o => next.orderIds.includes(o.id) || (next.customer && last10(o.client.contact) === next.customer)) : []
-  const o = mine[0]
-  const client: Session = cur?.role === 'client' && mine.some(x => x.id === cur.orderId) ? cur : o ? { role: 'client', orderId: o.id, name: o.client.name, contact: o.client.contact } : null
+  // Several bookings on one phone: the one picked in the switcher this tab, else a live one, else the first.
+  const o = mine.find(x => x.id === pickedOrder()) ?? mine.find(x => !x.closed) ?? mine[0]
+  const orderIds = mine.map(x => x.id)
+  const client: Session = cur?.role === 'client' && mine.some(x => x.id === cur.orderId) ? { ...cur, orderIds } : o ? { role: 'client', orderId: o.id, name: o.client.name, contact: o.client.contact, orderIds } : null
   const admin: Session = next.admin ? { role: 'admin', name: next.admin.name } : null
   const want = preferredRole() ?? cur?.role
   const session = (want === 'client' && client) || (want === 'admin' && admin) || admin || client

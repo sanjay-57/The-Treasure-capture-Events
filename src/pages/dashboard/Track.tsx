@@ -11,6 +11,8 @@ import { useMyOrder, useStore, type Order } from '../../lib/store'
 import { toast, useTitle } from '../../lib/ui'
 import { PageIntro, StageBar, stageIdx } from './shared'
 import { isLan } from '../../api/mode'
+import { pendriveLine } from './Pendrive'
+import { useOrderGallery } from './orderGallery'
 
 const copy = {
   eyebrow: { en: 'Order tracker', ta: 'ஆர்டர் நிலை' },
@@ -332,6 +334,9 @@ function StageExtra({ order, status }: { order: Order; status: OrderStatus }) {
   const t = useT(copy)
   const lang = useLang()
   const workers = useStore(s => s.workers)
+  // With a real gallery the hearts live there until submit fills order.selection.
+  const gallery = useOrderGallery(order)
+  const picked = gallery ? gallery.picks.length : order.selection.length
 
   switch (status) {
     case 'TEAM_MEETING': {
@@ -359,11 +364,11 @@ function StageExtra({ order, status }: { order: Order; status: OrderStatus }) {
         </Extra>
       ) : null
     case 'SELECT_PHOTOS':
-      return order.selection.length ? (
+      return picked ? (
         <Extra>
           <Pill>
             <Icon name="heart" size={13} className="fill-ruby text-ruby" />
-            <span className="font-medium text-ink">{order.selection.length}</span> {t.picked}
+            <span className="font-medium text-ink">{picked}</span> {t.picked}
           </Pill>
         </Extra>
       ) : null
@@ -386,17 +391,28 @@ function StageExtra({ order, status }: { order: Order; status: OrderStatus }) {
         </Extra>
       )
     case 'DELIVERED':
-      return order.delivery ? (
+      return (
         <Extra>
           <Pill>
-            <Icon name="truck" size={13} className="text-ruby" />
-            {t.courier} <span className="font-medium text-ink">{order.delivery.courier}</span>
+            <Icon name="pendrive" size={13} className="text-ruby" />
+            <span className="font-medium text-ink">{pendriveLine(order, lang)}</span>
           </Pill>
-          <Pill>
-            {t.tracking}: <span className="font-mono text-ink">{order.delivery.tracking}</span>
-          </Pill>
+          {order.pendrive?.note && <Pill>{order.pendrive.note}</Pill>}
+          {order.delivery && (
+            <>
+              <Pill>
+                <Icon name="truck" size={13} className="text-ruby" />
+                {t.courier} <span className="font-medium text-ink">{order.delivery.courier}</span>
+              </Pill>
+              {order.delivery.tracking && (
+                <Pill>
+                  {t.tracking}: <span className="font-mono text-ink">{order.delivery.tracking}</span>
+                </Pill>
+              )}
+            </>
+          )}
         </Extra>
-      ) : null
+      )
     default:
       return null
   }

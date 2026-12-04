@@ -53,7 +53,7 @@ const copy = {
   presence: { en: 'Your presence is the greatest gift', ta: 'உங்கள் வருகையே எங்களுக்குப் பெரும் பரிசு' },
   share: { en: 'Share invite', ta: 'பகிர்' },
   fortune: { en: 'A fortune for you', ta: 'வாழ்த்துச் சீட்டு' },
-  crafted: { en: 'Crafted by The Treasure Capture', ta: 'The Treasure Capture வடிவமைப்பு' },
+  crafted: { en: 'Crafted by The Treasure Capture Events', ta: 'The Treasure Capture Events வடிவமைப்பு' },
   weds: { en: 'weds', ta: '&' },
   welcome: { en: 'You are invited', ta: 'அன்புடன் அழைக்கிறோம்' },
   onwards: { en: 'onwards', ta: 'முதல்' },
@@ -871,7 +871,7 @@ function FinaleSky({ th }: { th: StoryTheme }) {
           {Array.from({ length: th.finale === 'confetti' ? 30 : 20 }, (_, i) => (
             <span key={i} className="st-fall absolute top-[-6%]" style={{
               left: `${rnd(i) * 100}%`, width: `${0.5 + rnd(i + 1) * 0.5}em`, height: th.finale === 'confetti' ? '0.35em' : `${0.6 + rnd(i + 1) * 0.5}em`,
-              background: th.fx[i % th.fx.length], borderRadius: th.finale === 'confetti' ? 2 : '80% 0 80% 0',
+              background: th.fx[i % th.fx.length], borderRadius: th.finale === 'confetti' ? 2 : PETAL,
               animationDelay: `${rnd(i + 3) * 8}s`, animationDuration: `${7 + rnd(i + 7) * 6}s`,
             }} />
           ))}
@@ -894,12 +894,15 @@ function JasmineFall({ n }: { n: number }) {
   )
 }
 
+/** A falling petal: an egg-shaped lozenge, every corner rounded (no sharp tips). */
+const PETAL = '72% 28% 72% 28% / 64% 36% 64% 36%'
+
 export function Ambient({ th }: { th: StoryTheme }) {
-  if (th.watercolor) {
+  if (th.watercolor && th.flowers !== false) {
     return (
       <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden" aria-hidden="true">
         {Array.from({ length: 9 }, (_, i) => (
-          <span key={i} className="st-fall absolute top-[-4%]" style={{ left: `${rnd(i + 30) * 100}%`, width: 8 + rnd(i) * 6, height: 10 + rnd(i) * 6, background: th.fx[i % th.fx.length], borderRadius: '70% 10% 70% 10%', opacity: 0.7, animationDelay: `${rnd(i + 5) * 12}s`, animationDuration: `${13 + rnd(i + 9) * 8}s` }} />
+          <span key={i} className="st-fall absolute top-[-4%]" style={{ left: `${rnd(i + 30) * 100}%`, width: 8 + rnd(i) * 6, height: 10 + rnd(i) * 6, background: th.fx[i % th.fx.length], borderRadius: PETAL, opacity: 0.7, animationDelay: `${rnd(i + 5) * 12}s`, animationDuration: `${13 + rnd(i + 9) * 8}s` }} />
         ))}
         <Butterfly path={1} delay={14} size="1.8em" />
       </div>
@@ -917,7 +920,7 @@ export function Ambient({ th }: { th: StoryTheme }) {
           left: `${rnd(i + 30) * 100}%`,
           width: rising ? 4 : 9 + rnd(i) * 6, height: rising ? 4 : 9 + rnd(i) * 6,
           background: rising ? '#ffcf6a' : th.fx[i % th.fx.length],
-          borderRadius: rising ? '50%' : '80% 0 80% 0',
+          borderRadius: rising ? '50%' : PETAL,
           boxShadow: rising ? '0 0 6px #ffb347' : undefined,
           opacity: 0.75,
           animationDelay: `${rnd(i + 5) * 12}s`, animationDuration: `${12 + rnd(i + 9) * 8}s`,

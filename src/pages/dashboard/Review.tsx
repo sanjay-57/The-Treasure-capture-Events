@@ -7,6 +7,7 @@ import { Kolam } from '../../components/tamil'
 import { formatDate, useLang, useT, type Bi } from '../../lib/i18n'
 import { useMyOrder, useStore, type Order } from '../../lib/store'
 import { toast, useTitle } from '../../lib/ui'
+import { saved } from '../../api/saved'
 import { PageIntro, Stars, TamilCorners, firstName } from './shared'
 
 const copy = {
@@ -126,7 +127,7 @@ function ReviewForm({ order, onDone, onCancel }: { order: Order; onDone: (copied
 
   const submit = async () => {
     if (!rating) return
-    submitReview(order.id, rating, text.trim())
+    if (!(await saved(submitReview(order.id, rating, text.trim())))) return
     let copied = false
     if (text.trim()) {
       try {

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { isLan } from '../../api/mode'
 import { checkPin, gateOpen } from '../../api/auth'
+import { settled, useOutbox } from '../../api/outbox'
 import { useParams } from 'react-router'
 import { Icon } from '../../components/Icon'
 import { HowToPose, PoseImage } from '../../components/poses'
@@ -8,6 +9,7 @@ import { useLang, useT } from '../../lib/i18n'
 import type { PoseDef } from '../../lib/poses'
 import { toast } from '../../lib/ui'
 import { GateFrame, NotEnabled } from '../client/Gate'
+import { pinCopy, pinMessage } from '../client/copy'
 import { waLink } from '../client/logic'
 import { AccentButton, LangToggle, Notice } from '../client/ui'
 import { resolvePosesCode } from '../links'
@@ -17,7 +19,7 @@ import { pinKey } from '../portal/helpers'
 import { useStudioStore } from '../store'
 import { StudioMark, StudioTheme, useBrandHead } from '../theme'
 import type { Studio } from '../types'
-import { linksLive } from '../usage'
+import { linkOpen } from '../usage'
 import { fill, posesCopy } from './copy'
 import { planPoses, poseProgress, shotList } from './logic'
 
@@ -61,6 +63,17 @@ export default function PoseChooser() {
     document.documentElement.lang = lang
   }, [lang])
 
+  // Without the LAN server the studio's changes are in this browser's storage: pick them up from
+  // the studio's tab (the live stream does this on the server).
+  useEffect(() => {
+    if (isLan()) return
+    const on = (e: StorageEvent) => {
+      if (e.key === useOsStore.persist.getOptions().name) void useOsStore.persist.rehydrate()
+    }
+    window.addEventListener('storage', on)
+    return () => window.removeEventListener('storage', on)
+  }, [])
+
   useBrandHead(project ? studio : undefined, project && studio ? `${t.title} · ${studio.name}` : t.title)
 
   if (!project || !studio)
@@ -77,7 +90,7 @@ export default function PoseChooser() {
 
   return (
     <StudioTheme studio={studio}>
-      {!linksLive(studio) ? (
+      {!linkOpen(studio, project) ? (
         <GateFrame studio={studio}>
           <Notice icon="pause" title={t.pausedTitle} body={t.pausedBody}>
             <ContactButton href={wa}>{t.contact}</ContactButton>
@@ -85,11 +98,9 @@ export default function PoseChooser() {
         </GateFrame>
       ) : project.features?.poses === false ? (
         <NotEnabled studio={studio} />
-      ) : !plan?.sentAt || !planPoses(plan).length ? (
-        <GateFrame studio={studio}>
-          <Notice icon="camera" title={t.notReadyTitle} body={fill(t.notReadyBody, { studio: studio.name })} />
-        </GateFrame>
       ) : !unlocked ? (
+        // PIN first, even before the poses are sent: an opened link follows the studio live, so
+        // "not ready" turns into the poses the moment they are sent, without a reload.
         <PinGate
           studio={studio}
           project={project}
@@ -98,6 +109,10 @@ export default function PoseChooser() {
             setUnlocked(true)
           }}
         />
+      ) : !plan?.sentAt || !planPoses(plan).length ? (
+        <GateFrame studio={studio}>
+          <Notice icon="camera" title={t.notReadyTitle} body={fill(t.notReadyBody, { studio: studio.name })} />
+        </GateFrame>
       ) : (
         <Chooser studio={studio} project={project} plan={plan} wa={wa} />
       )}
@@ -116,11 +131,13 @@ function ContactButton({ href, children }: { href: string; children: string }) {
 
 function PinGate({ studio, project, onOk }: { studio: Studio; project: Project; onOk: () => void }) {
   const t = useT(posesCopy)
+  const pc = useT(pinCopy)
   const [pin, setPin] = useState('')
-  const [wrong, setWrong] = useState(false)
+  const [problem, setProblem] = useState('')
+  const wrong = !!problem
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    void checkPin(project.code, pin, project.pin).then(ok => (ok ? onOk() : setWrong(true)))
+    void checkPin(project.code, pin, project.pin).then(r => (r.ok ? onOk() : setProblem(r.why === 'wrong' ? t.pinWrong : pinMessage(r, pc))))
   }
   return (
     <GateFrame studio={studio}>
@@ -140,14 +157,14 @@ function PinGate({ studio, project, onOk }: { studio: Studio; project: Project; 
             value={pin}
             onChange={e => {
               setPin(e.target.value.replace(/\D/g, '').slice(0, 4))
-              setWrong(false)
+              setProblem('')
             }}
             aria-invalid={wrong}
             aria-describedby="poses-pin-hint"
             className="mt-1.5 h-14 w-full rounded-2xl border border-ink/15 bg-white text-center font-mono text-[24px] tracking-[0.4em] outline-none focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent-ring)]"
           />
           <span id="poses-pin-hint" className={`mt-1.5 block text-[12px] ${wrong ? 'text-red-600' : 'text-ink/45'}`} role={wrong ? 'alert' : undefined}>
-            {wrong ? t.pinWrong : t.pinHint}
+            {problem || t.pinHint}
           </span>
         </label>
         <AccentButton type="submit" icon="arrowRight" className="mt-6 w-full" disabled={pin.length < 4}>
@@ -167,9 +184,13 @@ function Chooser({ studio, project, plan, wa }: { studio: Studio; project: Proje
   const done = !!plan.submittedAt
 
   const answer = (id: string, a: PoseAnswer) => setPosePick(project.id, id, plan.picks[id] === a ? undefined : a)
-  const submit = () => {
+  const waiting = useOutbox(s => s.offline && s.calls.some(c => c.tag === project.id))
+  const submit = async () => {
     if (!prog.complete) return
-    submitPoses(project.id)
+    // Answers still waiting on this phone go first; on the server the submit can also be refused.
+    if (isLan() && !(await settled(project.id))) return toast(t.notSaved, 'ruby')
+    await submitPoses(project.id)
+    if (!useOsStore.getState().projects.find(p => p.id === project.id)?.poses?.submittedAt) return
     toast(t.sentToast)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -192,6 +213,11 @@ function Chooser({ studio, project, plan, wa }: { studio: Studio; project: Proje
           {project.theme && ` · ${project.theme}`} · {prog.total} {t.poses}
         </p>
         {!done && <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-ink/65">{t.intro}</p>}
+        {!done && waiting && (
+          <p className="mt-3 max-w-2xl rounded-2xl bg-amber-50 px-4 py-3 text-[13px] text-amber-950" role="status">
+            {t.notSaved}
+          </p>
+        )}
 
         {done && (
           <section className="mt-5 flex flex-col gap-4 rounded-[24px] bg-[var(--accent-soft)] p-6 md:flex-row md:items-center md:justify-between md:p-8" role="status">

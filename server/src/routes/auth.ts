@@ -7,10 +7,29 @@ import { saveGrants, type Ctx } from '../context'
 import { brand, maskPin } from '../policy/scope'
 import { HttpError, bad, digits, notFound, now, phone10, sameText } from '../util'
 import { linksLive } from '../../../src/saas/usage'
+import { linkClosed, pinStamp, projectOf as linkedProject } from '../auth/gates'
 
 type D = Record<string, any>
 
 const CODE_MINUTES = 10
+/** Login codes per phone per day: 4 digits must not be guessable by asking for code after code. */
+const CODES_PER_DAY = 10
+/**
+ * Wrong customer PINs. Many guests share one IP on a wedding Wi-Fi, so the per-IP limit is only a
+ * speed bump (10 in 15 min, that IP alone); what stops guessing is the count per PIN across all
+ * devices: 30 an hour, 50 a day. At most 50 guesses a day means a 4-digit PIN takes about 100 days
+ * on average, and under 1 in 14 over a two-week selection window. Devices that already opened the
+ * link keep working while it is locked.
+ */
+const GATE_PER_IP = { max: 10, minutes: 15 }
+const GATE_PER_PIN_HOUR = { max: 30, minutes: 60 }
+const GATE_PER_PIN_DAY = { max: 50, minutes: 24 * 60 }
+
+const lockedMessage = (ms: number) => {
+  const min = Math.ceil(ms / 60_000)
+  const when = min <= 90 ? `${min} minute${min === 1 ? '' : 's'}` : `${Math.ceil(min / 60)} hours`
+  return `Too many wrong PINs. Try again in ${when}, or ask the studio for the PIN.`
+}
 const limit = (max: number) => ({ config: { rateLimit: { max, timeWindow: '1 minute' } } })
 
 const Phone = z.string().min(6).max(30)
@@ -65,6 +84,8 @@ export default async function authRoutes(app: FastifyInstance, ctx: Ctx) {
     const since = new Date(Date.now() - CODE_MINUTES * 60_000).toISOString()
     const fixed = ctx.cfg.fixedCode
     if (!fixed && (q.recent.get(phone, since) as { n: number }).n >= 3) throw new HttpError(429, 'too_many_codes', 'Three codes were sent already. Wait 10 minutes.')
+    const today = new Date(Date.now() - 86_400_000).toISOString()
+    if (!fixed && (q.recent.get(phone, today) as { n: number }).n >= CODES_PER_DAY) throw new HttpError(429, 'too_many_codes', 'Too many codes today. Try again tomorrow or call the studio.')
     q.retire.run(now(), phone, body.purpose)
     const code = fixed ?? digits(4)
     const expiresAt = new Date(Date.now() + CODE_MINUTES * 60_000).toISOString()
@@ -114,12 +135,11 @@ export default async function authRoutes(app: FastifyInstance, ctx: Ctx) {
     return toMe(g)
   })
 
-  /** The project a gallery was made for (same studio only); its PIN guards the gallery too. */
-  const projectOf = (event: D | undefined): D | undefined =>
-    event ? docs.by('projects', 'parent', event.id).map(d => d.doc).find(p => p.studioId === event.studioId) : undefined
+  const projectOf = (event: D | undefined) => linkedProject(docs, event)
 
   /** Customer link + PIN: /gallery/:code, /poses/:code, /p/:code (project) or /s/:code (gallery). */
-  app.post('/api/auth/gate', limit(20), async (req, reply) => {
+  // Successful opens count too, so this is set for a hall full of guests on one Wi-Fi; wrong PINs are limited below.
+  app.post('/api/auth/gate', limit(60), async (req, reply) => {
     const body = z.object({ code: z.string().min(4).max(32), pin: z.string().max(12).optional() }).parse(req.body)
     const code = body.code.toLowerCase()
     const project = docs.by('projects', 'code', code)[0]?.doc
@@ -127,12 +147,23 @@ export default async function authRoutes(app: FastifyInstance, ctx: Ctx) {
     if (!project && !event) throw notFound('no_link')
     const studio = docs.get('studios', (project ?? event).studioId)
     if (!studio || !linksLive(studio as any)) throw new HttpError(403, 'paused', 'The studio has paused this link.')
-    const key = `gate:${code}:${req.ip}`
-    if (attempts.locked(key)) throw new HttpError(429, 'locked', 'Too many wrong PINs. Wait 15 minutes.')
+    // A cancelled project's links close too; the page shows the same "contact the studio" notice.
+    if (linkClosed(docs, project ? 'project' : 'event', (project ?? event).id)) throw new HttpError(403, 'paused', 'The studio has closed this link.')
     // A project's gallery opened by its own code still needs the project PIN.
-    const pin: string | undefined = project ? project.pin : projectOf(event)?.pin || event!.pin
+    const owner = project ?? (projectOf(event)?.pin ? projectOf(event) : event)!
+    const pin: string | undefined = owner.pin
+    // Counted per PIN, not per code: the project code and its gallery's own code share one PIN.
+    const pinKey = `gate:${owner.id}`
+    const key = `${pinKey}:${req.ip}`
+    const wait = Math.max(
+      attempts.lockedFor(key, GATE_PER_IP.max, GATE_PER_IP.minutes),
+      attempts.lockedFor(pinKey, GATE_PER_PIN_HOUR.max, GATE_PER_PIN_HOUR.minutes),
+      attempts.lockedFor(pinKey, GATE_PER_PIN_DAY.max, GATE_PER_PIN_DAY.minutes),
+    )
+    if (wait) throw new HttpError(429, 'locked', lockedMessage(wait), { retryAfter: Math.ceil(wait / 1000) })
     if (pin && !sameText(pin, body.pin ?? '')) {
       attempts.fail(key)
+      attempts.fail(pinKey)
       throw new HttpError(401, 'wrong_pin', 'That PIN is not right.')
     }
     attempts.clear(key)
@@ -140,6 +171,8 @@ export default async function authRoutes(app: FastifyInstance, ctx: Ctx) {
     const list = project ? g.gates.projects : g.gates.events
     const id = (project ?? event).id
     if (!list.includes(id)) list.push(id)
+    // Remembers which PIN let this device in, so a regenerated PIN shuts it out again.
+    g.gates.stamps = { ...g.gates.stamps, [id]: pinStamp(owner) }
     saveGrants(ctx, req, reply, g)
     return { me: toMe(g), kind: project ? 'project' : 'event', id }
   })
@@ -156,7 +189,7 @@ export default async function authRoutes(app: FastifyInstance, ctx: Ctx) {
     if (!project && !event) throw notFound('no_link')
     if (project && event && event.studioId !== project.studioId) throw notFound('no_link')
     const studio = docs.get('studios', (project ?? event).studioId)
-    const live = !!studio && linksLive(studio as any)
+    const live = !!studio && linksLive(studio as any) && !linkClosed(docs, project ? 'project' : 'event', (project ?? event).id)
     const changes: Change[] = []
     if (studio) changes.push({ coll: 'studios', id: studio.id, doc: brand(studio) })
     if (project) changes.push({ coll: 'projects', id: project.id, doc: beforePin(project) })

@@ -12,6 +12,11 @@ const contains = (s: string) => `%${s.replace(/[\\%_]/g, m => '\\' + m)}%`
 
 const PATH = "json_extract(data, '$.path')"
 const DATE = "coalesce(json_extract(data, '$.takenAt'), json_extract(data, '$.modifiedAt'))"
+/** Duplicate group key, as scan.ts dupKey: the fingerprint, or name + size when there is none yet. */
+const DUP_KEY = `CASE WHEN coalesce(fingerprint, '') != '' THEN 'f:' || fingerprint
+  ELSE 'n:' || lower(filename || '.' || coalesce(json_extract(data, '$.ext'), '')) || ':' || json_extract(data, '$.bytes') END`
+/** Files sent per group; the group's count says how many there are. */
+const DUP_ROWS = 20
 
 /**
  * Drive catalogue rows (src/saas/drives/catalogue.ts is the browser side).
@@ -63,6 +68,49 @@ export default async function driveRoutes(app: FastifyInstance, ctx: Ctx) {
       for (const a of body.upsert) q.put.run(a.id, driveId, drive.studioId, a.filename, a.kind, a.fingerprint ?? null, JSON.stringify(a))
     })()
     return { upserted: body.upsert.length, removed: body.remove.length }
+  })
+
+  /**
+   * Duplicate groups that include a file on this drive, across every drive of
+   * the drive's studio, most bytes first, paged. Same grouping as scan.ts
+   * duplicateGroups, so the browser never loads every row. Also: files with
+   * no copy on another drive in use, and media not fingerprinted yet.
+   */
+  app.get('/api/drives/:driveId/duplicates', async req => {
+    const { driveId } = req.params as { driveId: string }
+    const drive = ownDrive(req, driveId)
+    const p = z.object({ limit: z.coerce.number().int().min(1).max(200).default(50), offset: z.coerce.number().int().min(0).default(0) }).parse(req.query)
+    const studioId = drive.studioId as string
+    const keyed = `k AS (SELECT drive_id, data, json_extract(data, '$.path') AS path, json_extract(data, '$.bytes') AS bytes, ${DUP_KEY} AS g FROM assets WHERE studio_id = ? AND kind != 'other')`
+    const groups = `grp AS (SELECT g, count(*) AS n, max(bytes) AS bytes FROM k GROUP BY g HAVING n > 1 AND max(drive_id = ?) = 1)`
+    const total = (db.prepare(`WITH ${keyed}, ${groups} SELECT count(*) AS n FROM grp`).get(studioId, driveId) as { n: number }).n
+    const rows = db
+      .prepare(
+        `WITH ${keyed}, ${groups},
+          page AS (SELECT g, n, bytes FROM grp ORDER BY bytes * n DESC, g LIMIT ? OFFSET ?),
+          ranked AS (SELECT k.g, k.data, row_number() OVER (PARTITION BY k.g ORDER BY k.drive_id != ?, k.path) AS r FROM k JOIN page USING (g))
+        SELECT page.g, page.n, page.bytes, ranked.data FROM page JOIN ranked USING (g) WHERE ranked.r <= ${DUP_ROWS}
+        ORDER BY page.bytes * page.n DESC, page.g, ranked.r`,
+      )
+      .all(studioId, driveId, p.limit, p.offset, driveId) as { g: string; n: number; bytes: number; data: string }[]
+    const out: { key: string; by: 'fingerprint' | 'name'; bytes: number; count: number; rows: unknown[] }[] = []
+    for (const r of rows) {
+      let last = out.at(-1)
+      if (!last || last.key !== r.g) out.push((last = { key: r.g, by: r.g.startsWith('f:') ? 'fingerprint' : 'name', bytes: r.bytes, count: r.n, rows: [] }))
+      last.rows.push(JSON.parse(r.data))
+    }
+    // Retired and missing drives are not backups (copies.ts onlyHere).
+    const usable = ctx.docs.by('drives', 'owner', studioId).filter(d => d.doc.status === 'ok' && d.id !== driveId).map(d => d.id)
+    const onlyHere = (
+      db
+        .prepare(
+          `SELECT count(*) AS n FROM assets a WHERE a.drive_id = ? AND coalesce(a.fingerprint, '') != ''
+            AND NOT EXISTS (SELECT 1 FROM assets b WHERE b.studio_id = ? AND b.fingerprint = a.fingerprint AND b.drive_id IN (SELECT value FROM json_each(?)))`,
+        )
+        .get(driveId, studioId, JSON.stringify(usable)) as { n: number }
+    ).n
+    const unprinted = (db.prepare(`SELECT count(*) AS n FROM assets WHERE drive_id = ? AND kind != 'other' AND coalesce(fingerprint, '') = ''`).get(driveId) as { n: number }).n
+    return { rows: out, total, onlyHere, unprinted }
   })
 
   app.get('/api/drives/:driveId/assets', async req => {

@@ -11,6 +11,7 @@ import { usePrices, useStore } from '../../lib/store'
 import { TIER_META } from '../../lib/catalogue'
 import { tierPrice } from '../../lib/pricing'
 import { landingPath, studioJsonLd } from '../../lib/seo'
+import { WA_HELLO, waLink } from '../../lib/phone'
 
 const copy = siteCopy({ scope: 'footer', page: 'Every page', section: 'Footer', route: '/' }, {
   cta: { en: 'Let’s make something\nworth treasuring.', ta: 'போற்றும் நினைவுகளை\nஉருவாக்குவோம்.' },
@@ -30,7 +31,7 @@ export function Footer({ ctaBar = false }: { ctaBar?: boolean }) {
   const t = useT(copy)
   const c = useT(COMMON)
   const studio = useStore(s => s.cms.studio)
-  const wa = studio.whatsapp.replace(/\D/g, '')
+  const wa = waLink(studio.whatsapp, WA_HELLO[lang])
   const prices = usePrices()
   // Business details for search engines, from the same CMS values shown below.
   const jsonLd = useMemo(() => JSON.stringify(studioJsonLd(
@@ -58,17 +59,17 @@ export function Footer({ ctaBar = false }: { ctaBar?: boolean }) {
           </div>
           <Reveal delay={0.3} className="grid gap-3 sm:flex sm:flex-wrap md:justify-end">
             <Button to="/book" size="lg" icon="arrowRight" className="w-full sm:w-auto">{c.getQuote}</Button>
-            <Button href={`https://wa.me/${wa}`} size="lg" variant="glass-ruby" iconLeft="whatsapp" className="w-full sm:w-auto">{t.whatsapp}</Button>
+            <Button href={wa} size="lg" variant="glass-ruby" iconLeft="whatsapp" className="w-full sm:w-auto">{t.whatsapp}</Button>
           </Reveal>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-4 md:gap-10 md:py-14">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-10 md:py-14">
           <div className="col-span-2 md:col-span-1">
             <Logo light />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/50">{c.tagline}</p>
             <div className="mt-6 flex gap-2">
               {(['instagram', 'youtube', 'whatsapp'] as const).map(n => (
-                <a key={n} href={n === 'whatsapp' ? `https://wa.me/${wa}` : '#'} aria-label={n} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 md:h-10 md:w-10 text-white/60 transition hover:border-white/40 hover:text-white">
+                <a key={n} href={n === 'whatsapp' ? wa : '#'} aria-label={n} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 md:h-10 md:w-10 text-white/60 transition hover:border-white/40 hover:text-white">
                   <Icon name={n} size={17} />
                 </a>
               ))}

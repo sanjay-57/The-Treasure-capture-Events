@@ -8,7 +8,7 @@ import { HowToPose, PoseImage } from '../../components/poses'
 import { PoseRefs } from '../../components/PoseRefs'
 import { eventByKey } from '../../lib/data'
 import { formatDate, useLang, useT } from '../../lib/i18n'
-import { FAITHS, POSE_EVENTS, poseById, studioPoses, type Faith, type PoseDef } from '../../lib/poses'
+import { FAITHS, POSE_EVENTS, poseById, poseFitsEvent, studioPoses, type Faith, type PoseDef } from '../../lib/poses'
 import { useStore, type Order } from '../../lib/store'
 import { useTitle } from '../../lib/ui'
 import { Panel, PageHeader, SearchInput, StatusPill } from './kit'
@@ -36,6 +36,7 @@ const copy = {
   common: { en: 'Common', ta: 'பொதுவானவை' },
   search: { en: 'Search poses', ta: 'போஸ்களைத் தேடு' },
   count: { en: 'poses', ta: 'போஸ்கள்' },
+  countOne: { en: 'pose', ta: 'போஸ்' },
   none: { en: 'Nothing matches these filters', ta: 'இந்த வடிகட்டிகளுக்குப் பொருந்துவது இல்லை' },
   usedIn: { en: 'Used for', ta: 'பயன்படும் நிகழ்வுகள்' },
   clientHidden: { en: 'Clients don’t see this tag', ta: 'இந்தக் குறி வாடிக்கையாளருக்குத் தெரியாது' },
@@ -71,7 +72,7 @@ export default function PoseLibrary() {
   // "Added by you" also lists the ones taken out, so they can be put back.
   const library = faith === 'mine' ? own.map(p => ({ ...p, custom: true })) : studioPoses()
   const list = library.filter(p =>
-    (event === 'all' || p.events.includes(event as PoseDef['events'][number])) &&
+    (event === 'all' || poseFitsEvent(p, event as PoseDef['events'][number])) &&
     (faith === 'all' || faith === 'mine' || (faith === 'common' ? !p.faith : p.faith === faith)) &&
     (!needle || p.title.en.toLowerCase().includes(needle) || p.title.ta.includes(q.trim())),
   )
@@ -120,7 +121,7 @@ export default function PoseLibrary() {
         ))}
       </div>
 
-      <p className="mt-5 text-[12.5px] text-ink/45">{list.length} {t.count}</p>
+      <p className="mt-5 text-[12.5px] text-ink/45">{list.length} {list.length === 1 ? t.countOne : t.count}</p>
       {list.length === 0 ? (
         <div className="mt-3">
           {faith === 'mine' && !own.length ? (

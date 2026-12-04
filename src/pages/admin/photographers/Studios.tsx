@@ -28,13 +28,16 @@ const copy = {
   plan: { en: 'Plan', ta: 'திட்டம்' },
   clients: { en: 'Term', ta: 'காலம்' },
   galleries: { en: 'galleries this month', ta: 'இம்மாத கேலரிகள்' },
+  gallery: { en: 'gallery this month', ta: 'இம்மாத கேலரி' },
   daysLeft: { en: 'days left', ta: 'நாள் மீதம்' },
+  dayLeft: { en: 'day left', ta: 'நாள் மீதம்' },
   storage: { en: 'Storage', ta: 'சேமிப்பு' },
   last: { en: 'Last activity', ta: 'கடைசிச் செயல்பாடு' },
   due: { en: 'Due', ta: 'நிலுவை' },
   approvals: { en: 'Review approvals', ta: 'ஒப்புதல்களைப் பார்' },
   plans: { en: 'Plans', ta: 'திட்டங்கள்' },
   count: { en: 'studios', ta: 'ஸ்டுடியோக்கள்' },
+  countOne: { en: 'studio', ta: 'ஸ்டுடியோ' },
   none: { en: 'No studios yet', ta: 'இன்னும் ஸ்டுடியோ இல்லை' },
   noneBody: { en: 'Photographers who sign up wait in Approvals until their payment is marked Paid.', ta: 'பதிவு செய்பவர்கள் முதலில் ஒப்புதல்களில் தோன்றுவர்.' },
 }
@@ -91,7 +94,7 @@ export default function Studios() {
         <EmptyState icon="search" title={AC.noResults[lang]} action={<Button variant="outline" size="sm" onClick={() => setParams({}, { replace: true })}>{AC.clearFilters[lang]}</Button>} />
       ) : (
         <Panel bodyClass="p-0">
-          <p className="border-b hairline px-5 py-3 text-[12.5px] text-ink/45 md:px-6">{rows.length} {t.count}</p>
+          <p className="border-b hairline px-5 py-3 text-[12.5px] text-ink/45 md:px-6">{rows.length} {rows.length === 1 ? t.countOne : t.count}</p>
           {/* Desktop table */}
           <div className="hidden overflow-x-auto lg:block">
             <table className="w-full text-left text-[13.5px]">
@@ -131,10 +134,10 @@ function Usage({ r }: { r: StudioRow }) {
   return (
     <div className="w-full min-w-[110px] max-w-[160px]">
       <p className="mb-1.5 text-[12.5px] tabular-nums text-ink/70">
-        <span className={`font-semibold ${r.status === 'active' && r.daysLeft <= 14 ? 'text-ruby' : 'text-ink'}`}>{r.daysLeft}</span> {t.daysLeft}
+        <span className={`font-semibold ${r.status === 'active' && r.daysLeft <= 14 ? 'text-ruby' : 'text-ink'}`}>{r.daysLeft}</span> {r.daysLeft === 1 ? t.dayLeft : t.daysLeft}
       </p>
       <Progress value={Math.min(1, r.daysLeft / (months * 30.4))} />
-      <p className="mt-1 text-[11.5px] tabular-nums text-ink/45">{r.clients} {t.galleries}</p>
+      <p className="mt-1 text-[11.5px] tabular-nums text-ink/45">{r.clients} {r.clients === 1 ? t.gallery : t.galleries}</p>
     </div>
   )
 }

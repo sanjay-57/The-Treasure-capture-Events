@@ -4,6 +4,7 @@ import { ReactLenis } from 'lenis/react'
 import { MotionConfig } from 'motion/react'
 import { LangSync, RequireAdmin, RequireClient, SiteLayout, Toaster } from './components/layout/Shell'
 import { LanguageCurtain } from './components/layout/LanguageCurtain'
+import { BrandIntro } from './components/layout/BrandIntro'
 
 import Home from './pages/Home'
 import Gallery from './pages/Gallery'
@@ -191,6 +192,7 @@ export default function App() {
           </Route>
         </Routes>
         <LanguageCurtain />
+        <BrandIntro />
         <Toaster />
       </MotionConfig>
     </ReactLenis>

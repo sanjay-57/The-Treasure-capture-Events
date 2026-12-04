@@ -10,6 +10,7 @@ import { formatDate, useLang, useT } from '../../lib/i18n'
 import { poseById, posesFor, type PoseDef } from '../../lib/poses'
 import { paidTotal, useMyOrder, useStore, type Order, type PosePlan } from '../../lib/store'
 import { toast, useTitle } from '../../lib/ui'
+import { saved } from '../../api/saved'
 import { FloatingBar, PageIntro, TamilCorners } from './shared'
 
 /*
@@ -81,6 +82,7 @@ function Rater({ order, plan }: { order: Order; plan: PosePlan }) {
   const lang = useLang()
   const rate = useStore(s => s.ratePose)
   const submit = useStore(s => s.submitPoses)
+  const sending = useRef(false)
   const own = useStore(s => s.cms.poses)
   const poses = useMemo(() => resolve(plan), [plan, own])
   const firstOpen = poses.findIndex(p => !plan.picks[p.id])
@@ -137,8 +139,13 @@ function Rater({ order, plan }: { order: Order; plan: PosePlan }) {
   if (!pose) return null
   const pick = plan.picks[pose.id]
 
-  const send = () => {
-    submit(order.id, poses.filter(p => plan.picks[p.id] === 'yes').map(p => p.title.en))
+  const send = async () => {
+    // A second tap while the server answers would be refused as already sent.
+    if (sending.current) return
+    sending.current = true
+    const ok = await saved(submit(order.id, poses.filter(p => plan.picks[p.id] === 'yes').map(p => p.title.en)))
+    sending.current = false
+    if (!ok) return
     setConfirm(false)
     toast(t.sentToast)
   }

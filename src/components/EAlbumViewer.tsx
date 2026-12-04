@@ -7,7 +7,7 @@ import { useScrollLock } from './ui'
 import { GRAIN, Surface, isLight } from './AlbumSurface'
 import { Kolam } from './tamil'
 import { ALBUM, type AlbumSpec } from '../lib/data'
-import { photoUrl, type ImgKey } from '../lib/images'
+import { photoSrc, type PhotoRef } from '../lib/images'
 import { useLang, useT } from '../lib/i18n'
 
 /*
@@ -42,7 +42,7 @@ const copy = {
   theEnd: { en: 'Made with love', ta: 'அன்புடன் உருவாக்கியது' },
   fin: { en: 'Every spread here is a sample. The real design arrives from our album makers.', ta: 'இவை மாதிரிப் பக்கங்கள்; உண்மையானது விரைவில்.' },
   photographs: { en: 'photographs', ta: 'புகைப்படங்கள்' },
-  studio: { en: 'The Treasure Captures', ta: 'தி ட்ரெஷர் கேப்சர்ஸ்' },
+  studio: { en: 'The Treasure Capture Events', ta: 'தி ட்ரெஷர் கேப்சர் ஈவென்ட்ஸ்' },
   album: { en: 'Wedding album', ta: 'திருமண ஆல்பம்' },
   colophon: { en: 'Captured by', ta: 'படமாக்கியது' },
   keys: { en: '← → or drag a page to turn · space to pause · esc to close', ta: '← → புரட்ட · space நிறுத்த · esc மூட' },
@@ -90,7 +90,7 @@ type Cell = readonly [number, number, number, number]
 interface PhotoSpread {
   layout: string
   cells: readonly Cell[]
-  photos: ImgKey[]
+  photos: PhotoRef[]
 }
 
 /**
@@ -98,7 +98,7 @@ interface PhotoSpread {
  * sequence varies so consecutive spreads never look alike. Layouts with more
  * cells than photos left are skipped so the last spread is never half empty.
  */
-function dealSpreads(photos: ImgKey[], first: string): PhotoSpread[] {
+function dealSpreads(photos: PhotoRef[], first: string): PhotoSpread[] {
   const seq = ['story', 'classic', 'collage', 'panorama', 'classic', 'story', 'collage', 'panorama', 'classic']
   const order = [first, ...seq.filter(k => k !== first)]
   const out: PhotoSpread[] = []
@@ -134,7 +134,7 @@ export interface EAlbumViewerProps {
   open: boolean
   onClose: () => void
   spec: AlbumSpec
-  photos: ImgKey[]
+  photos: PhotoRef[]
 }
 
 export function EAlbumViewer({ open, onClose, spec, photos }: EAlbumViewerProps) {
@@ -168,7 +168,7 @@ export function EAlbumViewer({ open, onClose, spec, photos }: EAlbumViewerProps)
   )
 }
 
-function Scene({ spec, photos, onClose }: { spec: AlbumSpec; photos: ImgKey[]; onClose: () => void }) {
+function Scene({ spec, photos, onClose }: { spec: AlbumSpec; photos: PhotoRef[]; onClose: () => void }) {
   const t = useT(copy)
   const lang = useLang()
   const spreads = useMemo(() => dealSpreads(photos, spec.layout ?? 'classic'), [photos, spec.layout])
@@ -200,7 +200,7 @@ function Scene({ spec, photos, onClose }: { spec: AlbumSpec; photos: ImgKey[]; o
       const img = new Image()
       img.onload = done
       img.onerror = done
-      img.src = photoUrl(k, 1400)
+      img.src = photoSrc(k, 1400)
     }
     const guard = window.setTimeout(() => setReady(true), 2500)
     return () => window.clearTimeout(guard)
@@ -579,7 +579,7 @@ function Scene({ spec, photos, onClose }: { spec: AlbumSpec; photos: ImgKey[]; o
 }
 
 /** The tapped photo, uncropped and as large as the screen allows. Swipe or arrows to move, tap outside or Esc to go back. */
-function FullPhoto({ k, at, count, filter, onStep, onClose, labels }: { k: ImgKey; at: number; count: number; filter?: string; onStep: (d: number) => void; onClose: () => void; labels: { close: string; prev: string; next: string } }) {
+function FullPhoto({ k, at, count, filter, onStep, onClose, labels }: { k: PhotoRef; at: number; count: number; filter?: string; onStep: (d: number) => void; onClose: () => void; labels: { close: string; prev: string; next: string } }) {
   return (
     <motion.div
       className="absolute inset-0 z-30 flex items-center justify-center bg-black/92 backdrop-blur-sm"
@@ -592,7 +592,7 @@ function FullPhoto({ k, at, count, filter, onStep, onClose, labels }: { k: ImgKe
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.img
           key={k}
-          src={photoUrl(k, 2000)}
+          src={photoSrc(k, 2000)}
           alt=""
           draggable={false}
           className="max-h-[calc(100svh-9rem)] max-w-[calc(100vw-2rem)] touch-none object-contain shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] sm:max-w-[calc(100vw-9rem)]"
@@ -885,7 +885,7 @@ function Page({ index, side, spec, spreads, W, H, N, view, onCell }: PageProps) 
 
 const Blank = () => <div className="absolute inset-0 bg-white" />
 
-function CoverFace({ spec, photo, W, back = false }: { spec: AlbumSpec; photo?: ImgKey; W: number; back?: boolean }) {
+function CoverFace({ spec, photo, W, back = false }: { spec: AlbumSpec; photo?: PhotoRef; W: number; back?: boolean }) {
   const color = colorOf(spec.color)
   const font = fontOf(spec.font)
   const light = isLight(color.hex)
@@ -916,7 +916,7 @@ function CoverFace({ spec, photo, W, back = false }: { spec: AlbumSpec; photo?: 
         {back && (
           <div className="absolute inset-x-0 bottom-[8%] flex justify-center">
             <span className="t-label" style={{ color: ink, opacity: 0.45, fontSize: Math.max(8, W * 0.022) }}>
-              The Treasure Captures
+              The Treasure Capture Events
             </span>
           </div>
         )}
@@ -1026,7 +1026,7 @@ function PhotoHalf({ spread, n, side, spec, W, H, view, onCell }: { spread: Phot
               className={`absolute overflow-hidden bg-fg/5 ${view ? 'cursor-pointer' : 'cursor-default'}`}
               style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%`, boxShadow: focused === i ? '0 0 0 2px rgba(159,10,48,0.6)' : '0 1px 2px rgba(0,0,0,0.08)', transition: 'box-shadow 0.4s' }}
             >
-              <img src={photoUrl(k, big ? 1400 : 900)} alt="" draggable={false} className="h-full w-full object-cover" style={{ filter }} loading="eager" decoding="async" />
+              <img src={photoSrc(k, big ? 1400 : 900)} alt="" draggable={false} className="h-full w-full object-cover" style={{ filter }} loading="eager" decoding="async" />
               {spec.paper !== 'matte' && <span className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(125deg, transparent 40%, rgba(255,255,255,0.14) 52%, transparent 64%)' }} />}
             </button>
           )
@@ -1042,7 +1042,7 @@ function PhotoHalf({ spread, n, side, spec, W, H, view, onCell }: { spread: Phot
 }
 
 /** Launcher card: the closed album resting on the table, shown on the e-album page before the viewer opens. */
-export function EAlbumPoster({ spec, photo, children, className = '' }: { spec: AlbumSpec; photo?: ImgKey; children?: ReactNode; className?: string }) {
+export function EAlbumPoster({ spec, photo, children, className = '' }: { spec: AlbumSpec; photo?: PhotoRef; children?: ReactNode; className?: string }) {
   const color = colorOf(spec.color)
   const font = fontOf(spec.font)
   const ink = spec.cover === 'acrylic' ? '#fff' : color.ink

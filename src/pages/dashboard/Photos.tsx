@@ -11,6 +11,7 @@ import { IMG, photoUrl, type ImgKey } from '../../lib/images'
 import { useMyOrder, useStore, type Order } from '../../lib/store'
 import { toast, useTitle } from '../../lib/ui'
 import { LightTable } from './PhotosLightTable'
+import { GalleryPhotos, useOrderGallery } from './orderGallery'
 import { AnimatedCount, SubmitSelectionModal, Watermark, pad2, ratioOf, useProofingVersion, useQuotaStatus } from './proofing'
 import { FloatingBar, LockedPanel, photoQuota, PageIntro, TamilCorners, gcsPath, isProof, photosUnlocked, proofCategory, proofFile, resolveCover, selectionClosed, useProofs } from './shared'
 
@@ -21,7 +22,7 @@ const copy = {
     en: 'Tap the heart on every photo you love. These are low-resolution, watermarked proofs — your album and final files are full quality.',
     ta: 'பிடித்த படங்களில் இதயத்தைத் தொடுங்கள். இவை மாதிரிகள் மட்டும்; ஆல்பம் முழுத் தரத்தில் வரும்.',
   },
-  studio: { en: 'The Treasure Capture', ta: 'தி ட்ரெஷர் கேப்சர்' },
+  studio: { en: 'The Treasure Capture Events', ta: 'தி ட்ரெஷர் கேப்சர் ஈவென்ட்ஸ்' },
   edition: { en: 'Proofing edition', ta: 'தேர்வுப் பதிப்பு' },
   chapter: { en: 'Chapter', ta: 'அத்தியாயம்' },
   frames: { en: 'Frames', ta: 'படங்கள்' },
@@ -153,7 +154,7 @@ export function CoverMasthead({ order, compact = false }: { order: Order; compac
           </div>
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/55 via-transparent to-ink/35" />
           <div className={`absolute inset-x-0 top-0 flex items-start justify-between gap-4 text-white ${compact ? 'p-3' : 'p-4 md:p-6'}`}>
-            <p className={`font-display font-medium leading-none ${compact ? 'text-[15px]' : 'text-[18px] md:text-[26px]'}`}>{t.studio}</p>
+            <p className={`font-display font-medium min-w-0 leading-tight ${compact ? 'text-[15px]' : 'text-[18px] md:text-[26px]'}`}>{t.studio}</p>
             <p className={`t-label text-right text-white/75 ${compact ? '!text-[9px]' : ''}`}>
               {t.edition}
               <span className="mt-1 block font-mono normal-case tracking-normal text-white/55">{order.id}</span>
@@ -195,6 +196,7 @@ export default function Photos() {
   const t = useT(copy)
   const order = useMyOrder()
   const version = useProofingVersion(s => s.version)
+  const gallery = useOrderGallery(order)
   if (!order) return null
 
   if (!photosUnlocked(order)) {
@@ -205,8 +207,12 @@ export default function Photos() {
       </div>
     )
   }
+  // S4: an order with a gallery chooses on its real proofs; stock frames only without one.
+  if (gallery) return <GalleryPhotos order={order} gallery={gallery} />
   if (selectionClosed(order)) return <Submitted order={order} />
-  return version === 2 ? <LightTable order={order} /> : <Proofing order={order} />
+  // A3: the picker saved on the order wins over this browser's demo switch.
+  const picker = order.picker ? (order.picker === 'swipe' ? 2 : 1) : version
+  return picker === 2 ? <LightTable order={order} /> : <Proofing order={order} />
 }
 
 function Proofing({ order }: { order: Order }) {

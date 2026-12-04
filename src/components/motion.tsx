@@ -160,8 +160,10 @@ export function Counter({ to, suffix = '', prefix = '', className = '', duration
   }, [inView, to, duration])
   return (
     <span ref={ref} className={className}>
+      {/* The sign goes before a ₹ prefix: −₹500, never ₹-500. */}
+      {Math.round(val) < 0 ? '−' : ''}
       {prefix}
-      {Math.round(val).toLocaleString('en-IN')}
+      {Math.abs(Math.round(val)).toLocaleString('en-IN')}
       {suffix}
     </span>
   )

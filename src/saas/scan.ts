@@ -84,7 +84,11 @@ export interface Entry {
  * for this version of the file; it is local to the scanner and not part of
  * the shared Asset type.
  */
-export type StoredAsset = Asset & { metaAt?: string }
+export type StoredAsset = Asset & {
+  metaAt?: string
+  /** Verify read a different fingerprint than `fingerprint`; see takeFingerprint. */
+  fpNow?: string
+}
 
 export function toAsset(driveId: string, e: Entry): StoredAsset {
   const name = e.path.slice(e.path.lastIndexOf('/') + 1)
@@ -133,7 +137,7 @@ export interface DiffOpts {
 export const isUnder = (path: string, dir: string) => !dir || path === dir || path.startsWith(dir + '/')
 
 /** EXIF, header and fingerprint fields: what a move carries over. */
-const META_KEYS = ['takenAt', 'camera', 'serial', 'lens', 'w', 'h', 'durationSec', 'codec', 'fingerprint', 'metaAt'] as const
+const META_KEYS = ['takenAt', 'camera', 'serial', 'lens', 'w', 'h', 'durationSec', 'codec', 'fingerprint', 'fpNow', 'metaAt'] as const
 
 /** Name + size + modified date: how a file is recognised after its folder was renamed or moved. */
 export const moveKey = (a: Pick<Asset, 'filename' | 'ext' | 'bytes' | 'modifiedAt'>) => `${a.filename}.${a.ext}`.toLowerCase() + '\u0000' + a.bytes + '\u0000' + a.modifiedAt
@@ -274,16 +278,54 @@ export function eventsFromAssets(assets: Asset[]): DetectedEvent[] {
   return [...m.values()].filter(e => e.photos + e.raws + e.videos > 0).sort((a, b) => (a.to < b.to ? 1 : a.to > b.to ? -1 : a.folder.localeCompare(b.folder)))
 }
 
-/** Groups of 2+ assets sharing a fingerprint (same file on this or another drive), biggest first. */
-export function duplicatesByFingerprint(assets: Asset[]): Asset[][] {
-  const m = new Map<string, Asset[]>()
+/**
+ * Which duplicate group a file falls in: its fingerprint, or (not
+ * fingerprinted yet) its name and size. Photos and videos only. The server
+ * builds the same key in SQL (server/src/routes/drives.ts DUP_KEY).
+ */
+export function dupKey(a: Pick<Asset, 'kind' | 'fingerprint' | 'filename' | 'ext' | 'bytes'>): string | undefined {
+  if (a.kind === 'other') return undefined
+  return a.fingerprint ? `f:${a.fingerprint}` : `n:${`${a.filename}.${a.ext}`.toLowerCase()}:${a.bytes}`
+}
+
+export interface DupGroup {
+  key: string
+  /** fingerprint = same content; name = same name and size, not fingerprinted yet. */
+  by: 'fingerprint' | 'name'
+  bytes: number
+  /** Files in the group; `rows` may hold fewer (the server sends 20 at most). */
+  count: number
+  /** The given drive's files first, then by path. */
+  rows: StoredAsset[]
+}
+
+/** One page of a drive's duplicates, as /api/drives/:id/duplicates returns it. */
+export interface DupPage {
+  rows: DupGroup[]
+  total: number
+  /** Files on this drive with no copy on another drive in use. */
+  onlyHere: number
+  /** Photos and videos on this drive with no fingerprint yet. */
+  unprinted: number
+}
+
+/** Groups of 2+ files with the same dupKey that include a file on `driveId`, most bytes first. */
+export function duplicateGroups(assets: StoredAsset[], driveId: string): DupGroup[] {
+  const m = new Map<string, StoredAsset[]>()
   for (const a of assets) {
-    if (!a.fingerprint) continue
-    const g = m.get(a.fingerprint)
+    const k = dupKey(a)
+    if (!k) continue
+    const g = m.get(k)
     if (g) g.push(a)
-    else m.set(a.fingerprint, [a])
+    else m.set(k, [a])
   }
-  return [...m.values()].filter(g => g.length > 1).sort((a, b) => b[0].bytes * b.length - a[0].bytes * a.length)
+  const out: DupGroup[] = []
+  for (const [key, g] of m) {
+    if (g.length < 2 || !g.some(a => a.driveId === driveId)) continue
+    g.sort((a, b) => Number(b.driveId === driveId) - Number(a.driveId === driveId) || byPath.compare(a.path, b.path))
+    out.push({ key, by: key.startsWith('f:') ? 'fingerprint' : 'name', bytes: Math.max(...g.map(a => a.bytes)), count: g.length, rows: g })
+  }
+  return out.sort((a, b) => b.bytes * b.count - a.bytes * a.count || (a.key < b.key ? -1 : 1))
 }
 
 export interface TreeNode {
@@ -434,12 +476,25 @@ export interface SelectionMatch {
  * folder holding the most matches so the summary reads "all 28 are in X".
  * `retired` drives are only used when nothing else has the file.
  */
-export function matchSelection(filenames: string[], assets: Asset[], retired: Set<string> = new Set()): SelectionMatch {
+export type WantedFile = string | { filename: string; serial?: string }
+
+export function matchSelection(filenames: WantedFile[], assets: Asset[], retired: Set<string> = new Set()): SelectionMatch {
+  const items = filenames
+    .map(f => (typeof f === 'string' ? { filename: f.trim(), serial: undefined } : { filename: f.filename.trim(), serial: f.serial || undefined }))
+    .filter(f => f.filename)
+  // Two camera bodies can both write DSC_4818: a name chosen from more than one body needs each body's own file, matched by serial.
+  const bodies = new Map<string, Set<string>>()
+  for (const f of items) bodies.set(nameKey(f.filename), (bodies.get(nameKey(f.filename)) ?? new Set()).add(f.serial ?? ''))
+  const split = (n: string) => (bodies.get(n)?.size ?? 0) > 1
+  const keyOf = (name: string, serial?: string) => (split(nameKey(name)) ? `${nameKey(name)}\u0000${serial ?? ''}` : nameKey(name))
   const wanted = new Map<string, string>()
-  for (const f of filenames) if (f.trim() && !wanted.has(nameKey(f))) wanted.set(nameKey(f), f.trim())
+  for (const f of items) {
+    const k = keyOf(f.filename, f.serial)
+    if (!wanted.has(k)) wanted.set(k, split(nameKey(f.filename)) && f.serial ? `${f.filename} (serial ${f.serial})` : f.filename)
+  }
   const cands = new Map<string, Asset[]>()
   for (const a of assets) {
-    const k = nameKey(a.filename)
+    const k = keyOf(a.filename, a.serial)
     if (!wanted.has(k)) continue
     const g = cands.get(k)
     if (g) g.push(a)
@@ -794,6 +849,8 @@ export interface Pass1Result {
   unreadable: string[]
   /** Files kept because more than 20% would have gone and the user said keep them (0 = not asked, or removed). */
   declined: number
+  /** Files the walk should have seen but did not: removed, or kept because the user said so. */
+  notFound: StoredAsset[]
 }
 
 /**
@@ -876,6 +933,7 @@ export async function runPass1(
     await sink?.remove(gone)
   }
   let declined = 0
+  const notFound = diff.removed
   if (needsRemovalConfirm(diff.removed.length, prev.length) && !(opts.confirmRemove && (await opts.confirmRemove(diff.removed.length, prev.length)))) {
     declined = diff.removed.length
     diff = { ...diff, kept: [...diff.kept, ...diff.removed], removed: [] }
@@ -896,6 +954,7 @@ export async function runPass1(
     scope: sc,
     unreadable,
     declined,
+    notFound,
     scan: { id: opts.scanId, driveId, at: new Date().toISOString(), added: diff.added.length, removed: diff.removed.length, changed: diff.changed.length, moved: diff.moved.length, kept: diff.kept.length, durationSec: Math.round((Date.now() - t0) / 1000) },
   }
 }
@@ -920,6 +979,8 @@ export class Pass2 {
   private wake: (() => void) | null = null
   readonly progress: Pass2Progress
   readonly mismatchedPaths: string[] = []
+  /** Files listed by pass 1 that could not be opened or read now. */
+  readonly unreadablePaths: string[] = []
 
   constructor(
     private queue: StoredAsset[],
@@ -990,12 +1051,14 @@ export class Pass2 {
   }
 
   private async one(a: StoredAsset, exifr: { parse: (f: Blob, o: object) => Promise<unknown> } | null): Promise<StoredAsset | null> {
+    // No getter: a row the walk did not reach (kept from an unreadable folder or a declined removal).
     const get = this.files.get(a.path)
     if (!get) return null
     let file: File
     try {
       file = await get()
     } catch {
+      this.unreadablePaths.push(a.path)
       return null
     }
     const next: StoredAsset = { ...a, metaAt: new Date().toISOString() }
@@ -1022,17 +1085,79 @@ export class Pass2 {
     if (this.opts.fingerprints !== false || this.opts.verify) {
       try {
         const fp = await fingerprintOf(file.size, await file.slice(0, FP_BYTES).arrayBuffer())
-        if (this.opts.verify && a.fingerprint && a.fingerprint !== fp) {
+        if (takeFingerprint(a, next, fp, !!this.opts.verify)) {
           this.progress.mismatched++
           this.mismatchedPaths.push(a.path)
         }
-        next.fingerprint = fp
       } catch {
-        /* read error */
+        this.unreadablePaths.push(a.path)
       }
     }
     return next
   }
+}
+
+// ─── Verify (D5) ─────────────────────────────────────────────────────────────
+
+/**
+ * Sets `next`'s fingerprint from a fresh read. Returns true when verify finds
+ * the start of the file changed while its size and date did not.
+ *
+ * Verify never overwrites the earlier fingerprint by itself: the new one goes
+ * in `fpNow` and `fingerprint` stays, so the next verify still compares with
+ * the file as it was first read (silent corruption keeps showing up), and
+ * duplicates still pair the file with its backups. acceptFingerprint adopts
+ * the new value once the photographer says the change was theirs.
+ */
+export function takeFingerprint(prev: StoredAsset, next: StoredAsset, fp: string, verify: boolean): boolean {
+  if (verify && prev.fingerprint && prev.fingerprint !== fp) {
+    next.fingerprint = prev.fingerprint
+    next.fpNow = fp
+    return true
+  }
+  next.fingerprint = fp
+  delete next.fpNow
+  return false
+}
+
+/** The photographer accepts the file as it reads now. */
+export function acceptFingerprint(a: StoredAsset): StoredAsset {
+  const { fpNow, ...rest } = a
+  return fpNow ? { ...rest, fingerprint: fpNow } : rest
+}
+
+/**
+ * content: same size and date, different start of file (possible damage).
+ * changed: size or date changed. missing: not on the drive any more.
+ * new: not seen before. unreadable: listed, but could not be read.
+ */
+export type VerifyKind = 'content' | 'changed' | 'missing' | 'new' | 'unreadable'
+
+export interface VerifyItem {
+  kind: VerifyKind
+  path: string
+  bytes: number
+}
+
+export const VERIFY_KINDS: VerifyKind[] = ['content', 'unreadable', 'missing', 'changed', 'new']
+
+/** Every file a verify found different, worst first, then by path. */
+export function verifyReport(p1: Pick<Pass1Result, 'diff' | 'notFound'>, pass2: { mismatchedPaths: string[]; unreadablePaths: string[] } | null, assets: Pick<Asset, 'path' | 'bytes'>[] = []): VerifyItem[] {
+  const size = new Map(assets.map(a => [a.path, a.bytes]))
+  const out: VerifyItem[] = []
+  const add = (kind: VerifyKind, path: string, bytes = size.get(path) ?? 0) => out.push({ kind, path, bytes })
+  for (const p of pass2?.mismatchedPaths ?? []) add('content', p)
+  for (const p of pass2?.unreadablePaths ?? []) add('unreadable', p)
+  for (const a of p1.notFound) add('missing', a.path, a.bytes)
+  for (const a of p1.diff.changed) add('changed', a.path, a.bytes)
+  for (const a of p1.diff.added) add('new', a.path, a.bytes)
+  const rank = (k: VerifyKind) => VERIFY_KINDS.indexOf(k)
+  return out.sort((a, b) => rank(a.kind) - rank(b.kind) || byPath.compare(a.path, b.path))
+}
+
+export function verifyCsv(items: VerifyItem[], drive?: Pick<Drive, 'label'>): string {
+  const head = ['drive', 'status', 'path', 'bytes']
+  return [head.join(','), ...items.map(i => [drive?.label, i.kind, i.path, i.bytes].map(csvCell).join(','))].join('\n')
 }
 
 /** Removes every asset of a drive (used when the drive is deleted). */

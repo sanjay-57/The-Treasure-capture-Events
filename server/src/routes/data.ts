@@ -6,6 +6,7 @@ import { Scope } from '../policy/scope'
 import { policyFor } from '../policy/actions'
 import { HttpError, bad, forbid } from '../util'
 import { STORES } from '../engine/stores'
+import { decodeUnset } from '../../../src/api/unset'
 
 const Act = z.object({
   store: z.enum(['ttc', 'studio', 'os']),
@@ -17,11 +18,14 @@ const Act = z.object({
 const MONEY = new Set(['ttc.logPayment', 'ttc.refundPayment', 'ttc.voidPayment', 'ttc.addAdjustment', 'ttc.removeAdjustment', 'studio.markPaid', 'studio.revokePaid'])
 
 /** TTC actions that stamp the admin's name on what they record. */
-const SIGNED = new Set(['logPayment', 'refundPayment', 'voidPayment'])
+const SIGNED = new Set(['logPayment', 'refundPayment', 'voidPayment', 'editOrderDetails', 'closeOrder', 'reopenOrder', 'setStatus'])
+
+/** Order admin actions whose reason goes into the audit row too. */
+const REASONED = new Set(['ttc.editOrderDetails', 'ttc.closeOrder', 'ttc.reopenOrder', 'ttc.setStatus', 'ttc.setPendrive'])
 
 function auditTarget(store: string, action: string, args: unknown[], docs: Ctx['docs']): string | undefined {
   const target = typeof args[0] === 'string' ? args[0] : undefined
-  if (!target || !MONEY.has(`${store}.${action}`)) return target
+  if (!target || !(MONEY.has(`${store}.${action}`) || REASONED.has(`${store}.${action}`))) return target
   if (action === 'voidPayment') {
     const p = (docs.get('orders', target)?.payments ?? []).find((x: { id: string }) => x.id === args[1])
     return `${target} ${p ? `${p.kind === 'refund' ? 'refund ' : ''}₹${p.amount} ${p.mode}` : String(args[1])} · ${String(args[2] ?? '').slice(0, 200)}`
@@ -43,14 +47,17 @@ export default async function dataRoutes(app: FastifyInstance, ctx: Ctx) {
   })
 
   app.post('/api/act', { config: { rateLimit: { max: 900, timeWindow: '1 minute' } } }, async (req, reply) => {
-    const { store, action, args } = Act.parse(req.body)
+    const parsed = Act.parse(req.body)
+    const { store, action } = parsed
+    // Cleared fields arrive as a marker (JSON has no undefined); see src/api/unset.ts.
+    const args = decodeUnset(parsed.args) as unknown[]
     const policy = policyFor(store, action)
     if (!policy) throw bad('device_only')
     const fn = engine.action(store, action)
     if (!fn) throw new HttpError(404, 'unknown_action', `${store}.${action} does not exist`)
 
     const grants = structuredClone(req.auth.grants)
-    const scope = new Scope(grants, docs)
+    const scope = new Scope(grants, docs, true)
     const c = { args, scope, grants }
     if (!scope.admin && !policy.allow(c)) throw forbid()
 

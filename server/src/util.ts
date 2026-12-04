@@ -15,7 +15,8 @@ export function sameText(a: string, b: string): boolean {
 }
 
 export class HttpError extends Error {
-  constructor(public status: number, public code: string, message?: string) {
+  /** `extra` goes into the JSON reply next to error and message (e.g. retryAfter). */
+  constructor(public status: number, public code: string, message?: string, public extra?: Record<string, unknown>) {
     super(message ?? code)
   }
 }

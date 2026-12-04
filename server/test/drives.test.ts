@@ -104,6 +104,58 @@ describe('drive catalogue', () => {
     expect((await t.device('192.168.1.61').get('/api/assets/search?q=secret')).status).toBe(403)
   })
 
+  it('groups duplicates on the server, paged, and keeps them inside the studio', async () => {
+    const a = await studioWithDrive('+91 92222 66666', 'Dupes One')
+    const second = async (label: string) => {
+      const r = await a.p.act('studio', 'addDrive', { studioId: a.studioId, label, markerId: `m-${label}`, kept: '', notes: '', usedBytes: 0, fileCount: 0, photoCount: 0, videoCount: 0, rawCount: 0, status: 'ok' })
+      return r.body.changes.find((c: any) => c.coll === 'drives').doc.id as string
+    }
+    const backup = await second('Backup')
+    const old = await second('Old')
+    expect((await a.p.act('studio', 'updateDrive', old, { status: 'retired' })).status).toBe(200)
+    await a.p.post(`/api/drives/${a.driveId}/assets`, {
+      upsert: [
+        row(a.driveId, 'W/DSC_1.NEF', { fingerprint: 'f-big', bytes: 900 }),
+        row(a.driveId, 'W/DSC_2.NEF', { fingerprint: 'f-small', bytes: 150 }),
+        row(a.driveId, 'W/DSC_3.NEF', { fingerprint: 'f-only' }),
+        row(a.driveId, 'W/IMG_9.jpg', { bytes: 300 }),
+        row(a.driveId, 'W/notes.xmp', { bytes: 5 }),
+      ],
+    })
+    await a.p.post(`/api/drives/${backup}/assets`, {
+      upsert: [row(backup, 'Copy/DSC_1.NEF', { fingerprint: 'f-big', bytes: 900 }), row(backup, 'Copy/X.NEF', { fingerprint: 'f-small', bytes: 150 }), row(backup, 'Copy/img_9.JPG', { bytes: 300 }), row(backup, 'Copy/notes.xmp', { bytes: 5 })],
+    })
+    // Only on a retired drive: not a backup, and its own pairs don't involve this drive.
+    await a.p.post(`/api/drives/${old}/assets`, { upsert: [row(old, 'DSC_3.NEF', { fingerprint: 'f-only' }), row(old, 'a.jpg', { fingerprint: 'f-elsewhere' }), row(old, 'b.jpg', { fingerprint: 'f-elsewhere' })] })
+
+    const d = async (driveId: string, qs = '', who = a.p) => (await who.get(`/api/drives/${driveId}/duplicates${qs}`)).body
+    const all = await d(a.driveId)
+    expect(all.total).toBe(4)
+    // Most bytes first; sidecars (kind other) are never grouped; name + size groups ignore case.
+    expect(all.rows.map((g: any) => [g.key, g.by, g.count])).toEqual([
+      ['f:f-big', 'fingerprint', 2],
+      ['n:img_9.jpg:300', 'name', 2],
+      ['f:f-small', 'fingerprint', 2],
+      ['f:f-only', 'fingerprint', 2],
+    ])
+    expect(all.rows[0].rows.map((r: any) => r.driveId)).toEqual([a.driveId, backup])
+    // f-only has a copy on the retired drive only; IMG_9 has no fingerprint.
+    expect(all).toMatchObject({ onlyHere: 1, unprinted: 1 })
+    const page = await d(a.driveId, '?limit=2&offset=2')
+    expect(page.total).toBe(4)
+    expect(page.rows.map((g: any) => g.key)).toEqual(['f:f-small', 'f:f-only'])
+    expect((await d(old)).rows.map((g: any) => g.key)).toEqual(['f:f-elsewhere', 'f:f-only'])
+
+    // Another studio with the same fingerprints sees only its own rows, and can't ask for A's drive.
+    const b = await studioWithDrive('+91 92222 77777', 'Dupes Two')
+    await b.p.post(`/api/drives/${b.driveId}/assets`, { upsert: [row(b.driveId, 'Mine/DSC_1.NEF', { fingerprint: 'f-big', bytes: 900 })] })
+    expect(await d(b.driveId, '', b.p)).toEqual({ rows: [], total: 0, onlyHere: 1, unprinted: 0 })
+    expect((await b.p.get(`/api/drives/${a.driveId}/duplicates`)).status).toBe(403)
+    expect((await d(a.driveId)).rows[0].rows).toHaveLength(2)
+    expect((await t.device('192.168.1.62').get(`/api/drives/${a.driveId}/duplicates`)).status).toBe(403)
+    expect((await (await t.admin()).get(`/api/drives/${a.driveId}/duplicates`)).body.total).toBe(4)
+  })
+
   it('deleting a drive deletes its rows', async () => {
     const { p, driveId } = await studioWithDrive('+91 92222 55555', 'Gone')
     await p.post(`/api/drives/${driveId}/assets`, { upsert: [row(driveId, 'a/1.jpg')] })

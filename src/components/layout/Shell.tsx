@@ -11,6 +11,7 @@ import { toast, useUi } from '../../lib/ui'
 import { useStore } from '../../lib/store'
 import { COMMON, COPY_REGISTRY, LOCATE_PARAM, isAdminPath, useLang, useT } from '../../lib/i18n'
 import { langFromSearch, withLangParam } from '../../lib/seo'
+import { WA_HELLO, waLink } from '../../lib/phone'
 
 /**
  * Outlet with page transitions. The outgoing page fades up and blurs out,
@@ -134,7 +135,8 @@ const ctaCopy = {
 function MobileCtaBar() {
   const t = useT(ctaCopy)
   const c = useT(COMMON)
-  const wa = useStore(s => s.cms.studio.whatsapp).replace(/\D/g, '')
+  const lang = useLang()
+  const wa = waLink(useStore(s => s.cms.studio.whatsapp), WA_HELLO[lang])
   const { scrollY } = useScroll()
   const [show, setShow] = useState(false)
   useMotionValueEvent(scrollY, 'change', y => setShow(y > window.innerHeight * 0.6))
@@ -149,7 +151,7 @@ function MobileCtaBar() {
           className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:hidden print:hidden"
         >
           <div className="glass-ruby-dark mx-auto flex max-w-md items-center gap-2 rounded-xl p-1.5 shadow-2xl">
-            <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 text-[14px] font-medium text-white/90 transition-colors duration-200 hover:bg-white/10 active:translate-y-px min-[400px]:px-4">
+            <a href={wa} target="_blank" rel="noopener" className="flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 text-[14px] font-medium text-white/90 transition-colors duration-200 hover:bg-white/10 active:translate-y-px min-[400px]:px-4">
               <Icon name="whatsapp" size={18} className="shrink-0" />
               <span className="max-[399px]:sr-only">{t.whatsapp}</span>
             </a>

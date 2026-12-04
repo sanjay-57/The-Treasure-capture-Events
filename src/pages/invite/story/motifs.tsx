@@ -1,9 +1,10 @@
-import { useId, type CSSProperties } from 'react'
+import { useContext, useId, type CSSProperties } from 'react'
 import { motion } from 'motion/react'
 import type { Lang } from '../../../lib/i18n'
 import type { Tradition } from '../../../lib/invite'
 import { rnd } from '../themes'
 import type { Bloom, StoryTheme } from './theme'
+import { NoFlowers, softLeaf } from './bloom'
 
 /*
  * Drawn ornament for the story invite: paper-craft flowers (layered petals,
@@ -14,19 +15,30 @@ import type { Bloom, StoryTheme } from './theme'
 
 const r1 = (n: number) => Math.round(n * 10) / 10
 
-/** A petal pointing up from the origin, `l` long and `w` wide; `tip` 0 round … 1 pointed. */
+/**
+ * A petal pointing up from the origin, `l` long and `w` wide; `tip` 0 broad … 1 slender.
+ * Even a slender petal ends in a round cap, never a point: the sides rise to a
+ * shoulder at 84% of the length and a cubic arcs over the top through (0, −l),
+ * leaving the shoulder along the same tangent the side arrived on.
+ */
 const petalPath = (l: number, w: number, tip: number) => {
   const c = l * (0.62 - tip * 0.22)
-  return `M0 0C${r1(-w)} ${r1(-c * 0.45)} ${r1(-w * (1 - tip * 0.6))} ${r1(-c - l * 0.18)} 0 ${r1(-l)}C${r1(w * (1 - tip * 0.6))} ${r1(-c - l * 0.18)} ${r1(w)} ${r1(-c * 0.45)} 0 0Z`
+  const cap = w * (0.5 - tip * 0.25)   // half-width of the rounded tip
+  const sy = -l * 0.84                 // the shoulder
+  const d = l * 0.24                   // how far the side's last handle sits below it
+  const k = (l + sy) / (0.75 * d)      // handle length that puts the cap's crown at −l
+  return `M0 0C${r1(-w)} ${r1(-c * 0.45)} ${r1(-cap * 2)} ${r1(sy + d)} ${r1(-cap)} ${r1(sy)}`
+    + `C${r1(-cap + cap * k)} ${r1(sy - d * k)} ${r1(cap - cap * k)} ${r1(sy - d * k)} ${r1(cap)} ${r1(sy)}`
+    + `C${r1(cap * 2)} ${r1(sy + d)} ${r1(w)} ${r1(-c * 0.45)} 0 0Z`
 }
 
 interface Ring { n: number; l: number; w: number; tip: number; off: number; fill: 0 | 1 }
 
 const RINGS: Record<Bloom, Ring[]> = {
   lotus: [
-    { n: 8, l: 1, w: 0.34, tip: 1, off: 0, fill: 0 },
-    { n: 8, l: 0.78, w: 0.3, tip: 1, off: 22.5, fill: 1 },
-    { n: 6, l: 0.5, w: 0.24, tip: 0.9, off: 0, fill: 1 },
+    { n: 8, l: 1, w: 0.36, tip: 0.8, off: 0, fill: 0 },
+    { n: 8, l: 0.78, w: 0.32, tip: 0.8, off: 22.5, fill: 1 },
+    { n: 6, l: 0.5, w: 0.26, tip: 0.7, off: 0, fill: 1 },
   ],
   rose: [
     { n: 5, l: 1, w: 0.62, tip: 0, off: 0, fill: 0 },
@@ -47,12 +59,12 @@ const RINGS: Record<Bloom, Ring[]> = {
     { n: 9, l: 0.42, w: 0.2, tip: 0, off: 18, fill: 1 },
   ],
   jasmine: [
-    { n: 5, l: 1, w: 0.3, tip: 0.55, off: 0, fill: 0 },
-    { n: 5, l: 0.7, w: 0.26, tip: 0.5, off: 36, fill: 1 },
+    { n: 5, l: 1, w: 0.32, tip: 0.35, off: 0, fill: 0 },
+    { n: 5, l: 0.7, w: 0.28, tip: 0.3, off: 36, fill: 1 },
   ],
   bougainvillea: [
-    { n: 3, l: 1, w: 0.72, tip: 0.3, off: 0, fill: 0 },
-    { n: 3, l: 0.66, w: 0.5, tip: 0.3, off: 60, fill: 1 },
+    { n: 3, l: 1, w: 0.72, tip: 0.15, off: 0, fill: 0 },
+    { n: 3, l: 0.66, w: 0.5, tip: 0.15, off: 60, fill: 1 },
   ],
 }
 
@@ -95,6 +107,8 @@ const mix = (hex: string) => {
 /** One flower of radius `r` at (x, y). Needs <BloomDefs id={id}> in the same svg. */
 export function BloomShape({ id, kind, x, y, r, rot = 0 }: { id: string; kind: Bloom; x: number; y: number; r: number; rot?: number }) {
   const rings = RINGS[kind]
+  const off = useContext(NoFlowers)
+  if (off) return null
   return (
     <g transform={`translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)})`} filter={`url(#${id}s)`}>
       {rings.map((g, gi) => (
@@ -116,7 +130,7 @@ export function BloomShape({ id, kind, x, y, r, rot = 0 }: { id: string; kind: B
 export function LeafShape({ id, x, y, l, rot }: { id: string; x: number; y: number; l: number; rot: number }) {
   return (
     <g transform={`translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)})`} filter={`url(#${id}s)`}>
-      <path d={`M0 0C${r1(l * 0.3)} ${r1(-l * 0.22)} ${r1(l * 0.75)} ${r1(-l * 0.2)} ${l} 0C${r1(l * 0.75)} ${r1(l * 0.2)} ${r1(l * 0.3)} ${r1(l * 0.22)} 0 0Z`} fill={`url(#${id}l)`} />
+      <path d={softLeaf(l, 0.21)} fill={`url(#${id}l)`} strokeLinejoin="round" />
       <path d={`M0 0L${r1(l * 0.92)} 0`} stroke="rgba(255,255,255,0.35)" strokeWidth={0.6} />
     </g>
   )

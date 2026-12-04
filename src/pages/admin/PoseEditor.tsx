@@ -12,8 +12,8 @@ import { toast } from '../../lib/ui'
 /*
  * Add or edit one of the studio's own poses. Saved in cms.poses; it then sits
  * in the library next to the built-in poses and can be picked in an order's
- * pose guide like any other. Tamil is optional: blank fields fall back to the
- * English text.
+ * pose guide like any other. Only the photo and English title are required.
+ * Tamil fields fall back to the English text; no events means every event.
  */
 
 const copy = {
@@ -43,8 +43,7 @@ const copy = {
   saved: { en: 'Pose saved. Pick it in any order’s pose guide.', ta: 'போஸ் சேமிக்கப்பட்டது. எந்த ஆர்டரின் போஸ் வழிகாட்டியிலும் தேர்வு செய்யலாம்.' },
   needPhoto: { en: 'Add a photo', ta: 'படம் சேர்க்கவும்' },
   needTitle: { en: 'Add a title', ta: 'தலைப்பு சேர்க்கவும்' },
-  needEvent: { en: 'Pick at least one event', ta: 'குறைந்தது ஒரு நிகழ்வைத் தேருங்கள்' },
-  needStep: { en: 'Write at least one step', ta: 'குறைந்தது ஒரு வழிமுறை எழுதுங்கள்' },
+  eventsHint: { en: 'Optional: none picked means it shows for every event', ta: 'விருப்பம்: எதுவும் தேராவிட்டால் எல்லா நிகழ்வுகளுக்கும் தெரியும்' },
   badPhoto: { en: 'That photo couldn’t be opened. Try a JPG.', ta: 'அந்தப் படம் திறக்கவில்லை. JPG முயலுங்கள்.' },
 }
 
@@ -81,8 +80,6 @@ function Form({ pose, onClose }: { pose?: PoseDef; onClose: (saved?: PoseDef) =>
   const errors = {
     photo: !image ? t.needPhoto : '',
     title: !titleEn.trim() ? t.needTitle : '',
-    events: !events.length ? t.needEvent : '',
-    steps: !filled.length ? t.needStep : '',
   }
   const ok = !Object.values(errors).some(Boolean)
 
@@ -158,7 +155,7 @@ function Form({ pose, onClose }: { pose?: PoseDef; onClose: (saved?: PoseDef) =>
       </div>
 
       <div className="mt-6">
-        <p className="t-label mb-2 flex items-center gap-1 text-ink/55">{t.events}<span className="text-ruby">*</span></p>
+        <p className="t-label mb-2 text-ink/55">{t.events}</p>
         <div className="flex flex-wrap gap-2">
           {POSE_EVENTS.map(e => (
             <Chip key={e} active={events.includes(e)} onClick={() => setEvents(list => (list.includes(e) ? list.filter(x => x !== e) : [...list, e]))}>
@@ -166,7 +163,7 @@ function Form({ pose, onClose }: { pose?: PoseDef; onClose: (saved?: PoseDef) =>
             </Chip>
           ))}
         </div>
-        {tried && errors.events && <p className="mt-1.5 text-xs text-ruby">{errors.events}</p>}
+        <p className="mt-1.5 text-xs text-ink/45">{t.eventsHint}</p>
       </div>
 
       <div className="mt-5 max-w-sm">
@@ -179,7 +176,7 @@ function Form({ pose, onClose }: { pose?: PoseDef; onClose: (saved?: PoseDef) =>
       </div>
 
       <div className="mt-6">
-        <p className="t-label mb-3 flex items-center gap-1 text-ink/55">{t.steps}<span className="text-ruby">*</span></p>
+        <p className="t-label mb-3 text-ink/55">{t.steps}</p>
         <ol className="grid gap-3">
           {steps.map((s, i) => (
             <li key={i} className="rounded-2xl border hairline p-3 md:p-4">
@@ -200,7 +197,6 @@ function Form({ pose, onClose }: { pose?: PoseDef; onClose: (saved?: PoseDef) =>
             </li>
           ))}
         </ol>
-        {tried && errors.steps && <p className="mt-1.5 text-xs text-ruby">{errors.steps}</p>}
         {steps.length < 4 && (
           <Button variant="ghost" size="sm" iconLeft="plus" onClick={() => setSteps(list => [...list, blankStep()])} className="mt-2">{t.addStep}</Button>
         )}

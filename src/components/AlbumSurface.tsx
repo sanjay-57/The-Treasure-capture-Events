@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { motion } from 'motion/react'
-import { photoUrl, type ImgKey } from '../lib/images'
+import { photoSrc, type PhotoRef } from '../lib/images'
 
 /*
  * Album cover materials drawn in CSS. Shared by the client album studio and
@@ -25,13 +25,13 @@ function zari(band: string, motif: string) {
 }
 
 /** The cover's material, drawn in CSS. Used for the big preview and the small swatches. */
-export function Surface({ cover, hex, photo, children, mini = false }: { cover: string; hex: string; photo?: ImgKey; children?: ReactNode; mini?: boolean }) {
+export function Surface({ cover, hex, photo, children, mini = false }: { cover: string; hex: string; photo?: PhotoRef; children?: ReactNode; mini?: boolean }) {
   const light = isLight(hex)
   const layer = 'pointer-events-none absolute inset-0'
   if (cover === 'acrylic') {
     return (
       <div className="absolute inset-0 overflow-hidden" style={{ background: hex }}>
-        {photo && <img src={photoUrl(photo, mini ? 120 : 900)} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />}
+        {photo && <img src={photoSrc(photo, mini ? 120 : 900)} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />}
         {!mini && <div className={`${layer} bg-gradient-to-t from-black/55 via-black/5 to-transparent`} />}
         <div className={layer} style={{ background: 'linear-gradient(115deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.12) 24%, transparent 38%, transparent 72%, rgba(255,255,255,0.14) 100%)' }} />
         <div className={`${layer} rounded-[inherit]`} style={{ boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.55), inset 0 0 18px rgba(255,255,255,0.18)' }} />

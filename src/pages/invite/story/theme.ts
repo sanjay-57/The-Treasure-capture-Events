@@ -102,6 +102,8 @@ export interface StoryTheme {
    * the age and the hosts; the rest of the page (date, programme, venue, RSVP, wishes) is shared.
    */
   birthday?: BirthdayKind
+  /** False when the couple turned the flowers off: no blooms, no jasmine, no falling petals. */
+  flowers?: boolean
 }
 
 export type BirthdayKind = 'thottil' | 'balloons' | 'neon' | 'manivizha'
@@ -478,11 +480,16 @@ export const COLOURWAY: Record<Colourway, { name: { en: string; ta: string }; pa
 
 const cache = new Map<string, StoryTheme>()
 
-/** The design as drawn, or wearing one of the colourways. */
-export function storyTheme(id: InviteTheme, colourway?: Colourway): StoryTheme {
-  const key = colourway ? `${id}/${colourway}` : id
+/** The design as drawn, or wearing one of the colourways; `flowers: false` strips its blooms. */
+export function storyTheme(id: InviteTheme, colourway?: Colourway, flowers = true): StoryTheme {
+  const key = `${id}/${colourway ?? ''}/${flowers ? 1 : 0}`
   let t = cache.get(key)
-  if (!t) cache.set(key, (t = { ...(DRAWN[id] ?? fromClassic(id)), ...(colourway && !keepsOwnColours(id) ? COLOURWAY[colourway].palette : null), id, art: ASSETS[id] ?? {} }))
+  if (!t) {
+    t = { ...(DRAWN[id] ?? fromClassic(id)), ...(colourway && !keepsOwnColours(id) ? COLOURWAY[colourway].palette : null), id, art: ASSETS[id] ?? {} }
+    // Without flowers the falling petals turn into a soft sparkle.
+    if (!flowers) t = { ...t, flowers: false, blooms: [], jasmine: false, finale: t.finale === 'petals' ? 'stars' : t.finale }
+    cache.set(key, t)
+  }
   return t
 }
 

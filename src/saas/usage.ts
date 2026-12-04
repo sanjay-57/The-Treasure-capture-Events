@@ -17,6 +17,19 @@ export function storageBytes(studioId: string, events: StudioEvent[], proofs: Pr
 
 export const planOf = (plans: Plan[], key: PlanKey) => plans.find(p => p.key === key) ?? plans[0]
 
+/** The plan's preview storage cap in bytes (GB as 10^9, like formatBytes), or undefined for unlimited. */
+export function storageCapBytes(plans: Plan[], key: PlanKey): number | undefined {
+  const gb = planOf(plans, key)?.storageGb
+  return typeof gb === 'number' && gb > 0 ? gb * 1e9 : undefined
+}
+
+/** True when `adding` more bytes would go over the cap. */
+export const overStorage = (used: number, adding: number, cap: number | undefined) => cap !== undefined && used + adding > cap
+
+/** Shown in the upload queue and sent by the server when an upload is refused. */
+export const storageFullMessage = (used: number, cap: number) =>
+  `Storage full: ${formatBytes(used)} of ${formatBytes(cap)} used on your plan. Archive finished galleries to free space, then retry.`
+
 const ms = (iso?: string) => (iso ? new Date(iso).getTime() : NaN)
 
 /** Paid and the term has not run out. */
@@ -54,6 +67,19 @@ export function addMonths(iso: string, months: number): string {
   return out.toISOString()
 }
 
+/**
+ * End of a running term paid `months` further, counted from the term's first day so month-end
+ * clamps don't add up: started 31 Jan, ends 28 Feb, one more month ends 31 Mar (not 28 Mar).
+ */
+export function extendTerm(startedAt: string, endsAt: string, months: number): string {
+  const s = new Date(startedAt)
+  const e = new Date(endsAt)
+  const covered = (e.getUTCFullYear() - s.getUTCFullYear()) * 12 + e.getUTCMonth() - s.getUTCMonth()
+  const to = addMonths(startedAt, covered + months)
+  // Never shorter than plain chaining (e.g. a start date that was edited by hand).
+  return to > addMonths(endsAt, months) ? to : addMonths(endsAt, months)
+}
+
 /** The term a payment starting at `startedAt` buys on the studio's chosen plan. */
 export function termFor(studio: Studio, plans: Plan[], startedAt: string): { from: string; to: string; amount: number } {
   const plan = planOf(plans, studio.sub.plan)
@@ -63,7 +89,8 @@ export function termFor(studio: Studio, plans: Plan[], startedAt: string): { fro
 /** When links started their grace countdown: the revoke time, or the end of the term. */
 function stoppedAt(studio: Studio, now: Date): number {
   if (studio.cancelledAt) return NaN
-  if (studio.sub.payment === 'revoked') return studio.sub.endsAt ? ms(studio.sub.changedAt) : NaN
+  // Revoking a term that had already run out must not restart the grace: count from whichever came first.
+  if (studio.sub.payment === 'revoked') return studio.sub.endsAt ? Math.min(ms(studio.sub.changedAt), ms(studio.sub.endsAt)) : NaN
   if (studio.sub.payment === 'paid' && !paidAndRunning(studio, now)) return ms(studio.sub.endsAt)
   return NaN
 }
@@ -74,6 +101,9 @@ export function linksLive(studio: Studio, now = new Date()): boolean {
   const t = stoppedAt(studio, now)
   return !Number.isNaN(t) && now.getTime() - t < GRACE_DAYS * DAY
 }
+
+/** A customer link opens: the studio's links are live and the project was not cancelled. */
+export const linkOpen = (studio: Studio, project?: { status?: string }, now = new Date()) => linksLive(studio, now) && project?.status !== 'cancelled'
 
 export function graceLeftDays(studio: Studio, now = new Date()): number {
   const t = stoppedAt(studio, now)

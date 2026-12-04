@@ -6,10 +6,13 @@ import { useT } from '../../lib/i18n'
 import { toast } from '../../lib/ui'
 import { uid, useStudioStore } from '../store'
 import { formatBytes } from '../usage'
-import { clearScanNote, needsMeta, newMarkerId, Pass2, pickFsa, runPass1, sourceFromFiles, supportsFsa, writeMarker, type Pass1Result, type Pass2Progress, type Source, type WalkProgress } from '../scan'
+import {
+  clearScanNote, needsMeta, newMarkerId, Pass2, pickFsa, runPass1, sourceFromFiles, supportsFsa, VERIFY_KINDS, verifyCsv, verifyReport, writeMarker,
+  type Pass1Result, type Pass2Progress, type Source, type StoredAsset, type VerifyItem, type WalkProgress,
+} from '../scan'
 import type { Drive } from '../types'
 import { DRV } from './copy'
-import { invalidateAssets, nf, parseCapacity } from './data'
+import { acceptFingerprints, downloadText, invalidateAssets, nf, parseCapacity } from './data'
 import { catalogueOnServer, readStamp, requestPersist, serverSink, writeStamp } from './catalogue'
 
 type Step = 'pick' | 'identify' | 'walk' | 'confirm' | 'meta' | 'done' | 'error'
@@ -35,6 +38,8 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
   const [target, setTarget] = useState<Drive | null>(null)
   const [fps, setFps] = useState(true)
   const [p2, setP2] = useState<Pass2Progress | null>(null)
+  // Verify: what pass 2 found, kept for the list on the done step.
+  const [checked, setChecked] = useState<{ mismatchedPaths: string[]; unreadablePaths: string[]; changed: StoredAsset[] } | null>(null)
   const [paused, setPaused] = useState(false)
   const [cancelled, setCancelled] = useState(false)
   const abort = useRef<AbortController | null>(null)
@@ -51,6 +56,7 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
     setSrc(null)
     setP1(null)
     setP2(null)
+    setChecked(null)
     setTarget(null)
     setPaused(false)
     setCancelled(false)
@@ -184,8 +190,9 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
     const job = new Pass2(queue, p1.files, { verify, fingerprints: fps, onProgress: setP2, sink: sink.current ?? undefined })
     pass2.current = job
     setP2({ ...job.progress })
-    await job.run()
+    const out = await job.run()
     pass2.current = null
+    if (verify) setChecked({ mismatchedPaths: job.mismatchedPaths, unreadablePaths: job.unreadablePaths, changed: out.filter(a => a.fpNow) })
     finish(target.id, p1, job.progress.mismatched)
   }
 
@@ -348,7 +355,7 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
           <div className="mt-3 space-y-4">
             <p className="text-[14px] font-semibold text-ink">{t.doneTitle}</p>
             {p1 && <Summary p1={p1} behind={!!sink.current?.failed} />}
-            {verify && p2 && <p className={`text-[14px] ${p2.mismatched ? 'font-medium text-ruby' : 'text-ink/60'}`}>{p2.mismatched ? t.mismatched(p2.mismatched) : t.allGood}</p>}
+            {verify && p1 && target && <VerifyList items={verifyReport(p1, checked, p1.assets)} drive={target} changed={checked?.changed ?? []} />}
             <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
               <Button variant="ghost" onClick={close}>{t.close}</Button>
               {target && !driveId && <Button variant="ink" to={`/studio/drives/${target.id}`} onClick={onClose}>{t.viewDrive}</Button>}
@@ -366,6 +373,58 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
         )}
       </div>
     </Modal>
+  )
+}
+
+/** Verify (D5): every file that differs from the last scan, by kind, with a CSV and "accept the new versions". */
+function VerifyList({ items, drive, changed }: { items: VerifyItem[]; drive: Drive; changed: StoredAsset[] }) {
+  const t = useT(DRV)
+  const [limit, setLimit] = useState(50)
+  const [accepted, setAccepted] = useState(false)
+  if (!items.length) return <p className="text-[14px] text-ink/60">{t.allGood}</p>
+  const accept = async () => {
+    const n = await acceptFingerprints(drive.id, changed).catch(() => 0)
+    setAccepted(true)
+    if (n) toast(t.accepted(n))
+  }
+  const csv = () => {
+    const slug = drive.label.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'drive'
+    downloadText(`${slug}-verify-${new Date().toISOString().slice(0, 10)}.csv`, verifyCsv(items, drive))
+  }
+  return (
+    <div className="space-y-3">
+      <p className="text-[14px] font-medium text-ruby">{t.verifyList(items.length)}</p>
+      <div className="max-h-64 overflow-y-auto rounded-2xl border hairline" data-lenis-prevent>
+        {VERIFY_KINDS.map(k => {
+          const list = items.filter(i => i.kind === k)
+          if (!list.length) return null
+          return (
+            <div key={k} className="border-b hairline px-4 py-2.5 last:border-b-0">
+              <p className="text-[12.5px] font-semibold text-ink">
+                {t[`vk_${k}`]} · {nf(list.length)}
+              </p>
+              <ul className="mt-1 space-y-0.5">
+                {list.slice(0, limit).map(i => (
+                  <li key={i.path} className="break-all text-[12.5px] text-ink/60">
+                    /{i.path} <span className="text-ink/35">· {formatBytes(i.bytes)}</span>
+                  </li>
+                ))}
+              </ul>
+              {list.length > limit && (
+                <button type="button" onClick={() => setLimit(l => l + 200)} className="mt-1 cursor-pointer text-[12.5px] font-medium text-ruby">
+                  {t.showMore(list.length - limit)}
+                </button>
+              )}
+            </div>
+          )
+        })}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" iconLeft="download" onClick={csv}>{t.verifyCsv}</Button>
+        {changed.length > 0 && !accepted && <Button variant="ghost" size="sm" onClick={accept}>{t.acceptFp(changed.length)}</Button>}
+      </div>
+      {changed.length > 0 && !accepted && <p className="text-[12px] leading-relaxed text-ink/50">{t.acceptHint}</p>}
+    </div>
   )
 }
 

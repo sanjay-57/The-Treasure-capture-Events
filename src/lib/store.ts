@@ -14,6 +14,10 @@ import { computeQuote, retotal, type Adjustment, type Quote } from './pricing'
 import type { GalleryCat } from './gallery'
 import { setCustomPoses, type Faith, type PoseDef } from './poses'
 import type { FeatureFlags } from '../saas/types'
+import type { PickerVersion } from '../saas/types'
+import { useStudioStore } from '../saas/store'
+import { HOUSE_STUDIO_ID, houseStudio } from '../saas/house'
+import { cleanQuota, orderPhotoQuota } from './orderGallery'
 
 /*
  * Front-end mock of the backend. Everything persists to localStorage so the
@@ -218,6 +222,41 @@ export interface Order {
   cover?: GalleryCover
   /** Where the quote was made: the public booking flow (default) or the studio showroom. */
   source?: 'web' | 'showroom'
+  /** Final delivery is on a pendrive (owner's decision, Dec 2026): ready at the studio, then handed over. */
+  pendrive?: PendriveStatus
+  /** Cancelled or lost: out of the active lists and totals. The stage stays where it was, so reopening is lossless. */
+  closed?: { kind: 'cancelled' | 'lost'; at: string; reason: string; by?: string }
+  /** Admin changes kept with their reasons (details edited, cancelled, lost, reopened, moved back). Admin-only on the server. */
+  log?: OrderLogEntry[]
+
+  // Photo pipeline (S4, "TTC as tenant one"): see src/lib/orderGallery.ts.
+  /** The order's gallery: a studio event under the house studio (src/saas/house.ts). Unset = stock proofs. */
+  galleryEventId?: string
+  /** Photo picker for this order (A3). Unset = the browser's demo switch, else the grid. */
+  picker?: PickerVersion
+  /** Photos to choose, set by admin. Unset = one per album sheet (C7, still to confirm with the client). */
+  photoQuota?: number
+}
+
+export interface PendriveStatus {
+  state: 'ready' | 'handed'
+  readyAt: string
+  /** YYYY-MM-DD, when it was handed over. */
+  handedAt?: string
+  /** Shown to the customer, e.g. "Collect from the Madurai studio". */
+  note?: string
+}
+
+export interface OrderLogEntry {
+  at: string
+  kind: 'edited' | 'cancelled' | 'lost' | 'reopened' | 'moved_back'
+  note: string
+  by?: string
+}
+
+/** Client and event fields admin may correct. Event type, hours and distance change the price, so they go through a re-quote. */
+export type OrderDetailsPatch = Partial<Pick<Order, 'district' | 'date' | 'time' | 'dateCertainty' | 'venueType' | 'venueName' | 'venueAddress' | 'crowd' | 'notes'>> & {
+  client?: Partial<Order['client']>
 }
 
 export interface OutboxMessage {
@@ -232,7 +271,7 @@ export interface OutboxMessage {
   orderId?: string
 }
 
-export interface Lead {
+export interface Lead extends LeadDetails {
   id: string
   name: string
   contact: string
@@ -240,6 +279,16 @@ export interface Lead {
   source: string
   /** Language the visitor wants to be contacted in. */
   lang?: Lang
+}
+
+/** What the Contact form adds to a name and number. */
+export interface LeadDetails {
+  event?: EventKey
+  /** A district key, or 'other'. */
+  district?: DistrictKey | 'other'
+  /** YYYY-MM-DD */
+  date?: string
+  message?: string
 }
 
 export interface CmsState {
@@ -277,7 +326,7 @@ export interface CmsState {
 }
 
 export type Session =
-  | { role: 'client'; orderId: string; name: string; contact: string }
+  | { role: 'client'; orderId: string; name: string; contact: string; /** LAN mode: every order this login may open (the switcher's list). */ orderIds?: string[] }
   | { role: 'admin'; name: string }
   | null
 
@@ -300,7 +349,7 @@ interface State {
 
 interface Actions {
   setLang: (lang: Lang) => void
-  captureLead: (name: string, contact: string, source?: string) => void
+  captureLead: (name: string, contact: string, source?: string, details?: LeadDetails) => void
   dismissLeadPrompt: () => void
 
   /** Patches the draft; changing the event re-expands a fixed tier for that event. */
@@ -322,8 +371,8 @@ interface Actions {
   loginAdmin: (name: string) => void
   logout: () => void
 
-  /** PATCH /orders/:id/status → triggers the client WhatsApp template. */
-  setStatus: (orderId: string, status: OrderStatus) => void
+  /** PATCH /orders/:id/status → triggers the client WhatsApp template, unless `quiet` (moving back without messaging). */
+  setStatus: (orderId: string, status: OrderStatus, opts?: { quiet?: boolean; reason?: string }) => void
   /** POST /orders/:id/payments → records the payment against the invoice. */
   logPayment: (orderId: string, payment: Pick<Payment, 'amount' | 'mode' | 'note'>) => void
   /** Money paid back to the customer, with the reason. Kept as its own entry with a receipt number. */
@@ -334,6 +383,29 @@ interface Actions {
   assignWorker: (orderId: string, workerId: string) => void
   unassignWorker: (orderId: string, workerId: string) => void
   setDelivery: (orderId: string, courier: string, tracking: string) => void
+
+  // Order admin (A1, C5). Admin-only on the server: none of these are in server/src/policy/actions.ts.
+  /** Corrects client and event details; the change and the reason go into the order's log. Never re-prices. */
+  editOrderDetails: (orderId: string, patch: OrderDetailsPatch, reason: string) => void
+  /** Cancelled or lost, with the reason. No message to the customer and no money moved. */
+  closeOrder: (orderId: string, kind: 'cancelled' | 'lost', reason: string) => void
+  reopenOrder: (orderId: string, reason: string) => void
+  /** Pendrive delivery status; null clears it. */
+  setPendrive: (orderId: string, p: { state: PendriveStatus['state']; handedAt?: string; note?: string } | null) => void
+  /** Customer with several bookings on one phone: which one the dashboard shows. Device only. */
+  switchOrder: (orderId: string) => void
+
+  // Photo pipeline (S4). Admin-only on the server, except what the studio actions run for the customer.
+  /** Makes the order's gallery under the house studio (once) and returns its event id. */
+  ensureOrderGallery: (orderId: string) => string | undefined
+  /** A3: grid or swipe light table for this order; null = back to the default. */
+  setOrderPicker: (orderId: string, picker: PickerVersion | null) => void
+  /** Photos to choose; null = back to the default (album sheets). Keeps the gallery's quota in step. */
+  setPhotoQuota: (orderId: string, quota: number | null) => void
+  /** C4: the customer may change the selection again; the gallery reopens for `extraDays` too. */
+  reopenSelection: (orderId: string, extraDays?: number) => void
+  /** The gallery was submitted: its picks become the order's selection, then the usual submit. */
+  submitGallerySelection: (orderId: string) => void
 
   // Billing — PATCH /orders/:id/quote …
   /** Re-prices the order from a new cart at today's catalogue prices; keeps a revision entry. The only billing action that re-prices. */
@@ -393,6 +465,11 @@ const now = () => new Date().toISOString()
 const daysAgo = (d: number) => new Date(Date.now() - d * 864e5).toISOString()
 const daysAhead = (d: number) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10)
 
+/** Not cancelled or lost: counts in the active lists and totals. */
+export const isOpenOrder = (o: Pick<Order, 'closed'>) => !o.closed
+/** sessionStorage key for the booking a customer last switched to (LAN mode keeps no session in localStorage). */
+export const ORDER_PICK_KEY = 'ttc-order'
+
 /** Payments and refunds that count (not voided). */
 export const livePayments = (o: Pick<Order, 'payments'>) => o.payments.filter(p => !p.voided)
 /** Received minus refunded. */
@@ -407,6 +484,23 @@ export const gstOn = (c: CmsState['catalogue']) => c.gstOn ?? c.gstPct > 0
 /** GST percentage a new quote carries. */
 export const gstForNewQuote = (c: CmsState['catalogue']) => (gstOn(c) ? c.gstPct || 18 : 0)
 export const normalizePhone = (s: string) => s.replace(/\D/g, '').slice(-10)
+
+/** Events the booking flow takes; the rest (baby shoot) are by phone. */
+export const isBookable = (key: EventKey) => eventByKey(key)?.bookable !== false
+
+/** A lead record; details are kept only when given. */
+export function makeLead(name: string, contact: string, source: string, details: LeadDetails | undefined, lang: Lang): Lead {
+  const extra = Object.fromEntries(Object.entries(details ?? {}).filter(([, v]) => typeof v === 'string' && v.trim())) as LeadDetails
+  return { id: uid(), name, contact, at: now(), source, lang, ...extra }
+}
+
+/**
+ * This device remembers who it is (no popup again, name and number prefilled in booking).
+ * Shared with the LAN layer, where the lead itself is saved on the server.
+ */
+export function leadOnDevice(s: { draft: BookingDraft }, lead: Lead): { lead: Lead; leadPromptDone: true; draft: BookingDraft } {
+  return { lead, leadPromptDone: true, draft: { ...s.draft, name: s.draft.name || lead.name, contact: s.draft.contact || lead.contact } }
+}
 
 /** Payment milestones with rupee amounts and how much of each is already covered. */
 export function milestones(o: Order): { key: MilestoneKey; pct: number; amount: number; paid: number; done: boolean }[] {
@@ -601,7 +695,7 @@ export function statusMessage(order: Order, status: OrderStatus): string {
 
 /** A new ENQUIRY order with its quote snapshot and draft invoice; null when the draft is missing required fields. */
 function buildOrder(d: BookingDraft, seq: number, priceMap: PriceMap, gstPct: number, source: Order['source']): Order | null {
-  if (!d.district || !d.eventType || !d.name || !d.contact) return null
+  if (!d.district || !d.eventType || !isBookable(d.eventType) || !d.name || !d.contact) return null
   const fy = financialYear()
   const id = `TTC-${fy}-${String(seq).padStart(4, '0')}`
   const invoice: InvoiceMeta = { issuedAt: now(), gstPct, schedule: DEFAULT_SCHEDULE, note: '' }
@@ -697,14 +791,16 @@ export const useStore = create<State & Actions>()(
           set(s => ({ lang, langSwitchId: s.langSwitchId + 1 }))
         },
 
-        captureLead: (name, contact, source = 'popup') => {
-          const lead = { id: uid(), name, contact, at: now(), source, lang: get().lang }
-          set(s => ({ lead, leadPromptDone: true, leads: [lead, ...s.leads], draft: { ...s.draft, name: s.draft.name || name, contact: s.draft.contact || contact } }))
+        captureLead: (name, contact, source = 'popup', details) => {
+          const lead = makeLead(name, contact, source, details, get().lang)
+          set(s => ({ ...leadOnDevice(s, lead), leads: [lead, ...s.leads] }))
         },
         dismissLeadPrompt: () => set({ leadPromptDone: true }),
 
         updateDraft: patch =>
           set(s => {
+            // Contact-only events (baby shoot) are enquiries by phone, never a booking draft.
+            if (patch.eventType && !isBookable(patch.eventType)) { const { eventType: _drop, ...rest } = patch; patch = rest }
             const draft = { ...s.draft, ...patch }
             const eventChanged = patch.eventType !== undefined && patch.eventType !== s.draft.eventType
             const ev = draft.eventType ? eventByKey(draft.eventType) : undefined
@@ -750,7 +846,9 @@ export const useStore = create<State & Actions>()(
 
         loginClient: contact => {
           const n = normalizePhone(contact)
-          const order = get().orders.find(o => normalizePhone(o.client.contact) === n)
+          const mine = get().orders.filter(o => normalizePhone(o.client.contact) === n)
+          // Several bookings on one phone: open a live one first; the dashboard switcher reaches the rest.
+          const order = mine.find(o => !o.closed) ?? mine[0]
           if (!order) return false
           set({ session: { role: 'client', orderId: order.id, name: order.client.name, contact: order.client.contact } })
           return true
@@ -758,10 +856,16 @@ export const useStore = create<State & Actions>()(
         loginAdmin: name => set({ session: { role: 'admin', name } }),
         logout: () => set({ session: null }),
 
-        setStatus: (orderId, status) => {
+        setStatus: (orderId, status, opts) => {
           const order = get().orders.find(o => o.id === orderId)
           if (!order || order.status === status) return
           patchOrder(orderId, o => ({ ...o, status, history: [...o.history, { status, at: now() }] }))
+          const back = STATUS_ORDER.indexOf(status) < STATUS_ORDER.indexOf(order.status)
+          if (back) {
+            const note = `${STATUS_META[order.status].name.en} → ${STATUS_META[status].name.en}${opts?.quiet ? ' (customer not messaged)' : ''}${opts?.reason?.trim() ? `: ${opts.reason.trim()}` : ''}`
+            patchOrder(orderId, o => ({ ...o, log: [...(o.log ?? []), { at: now(), kind: 'moved_back', note, by: adminName() }] }))
+          }
+          if (opts?.quiet) return
           pushMessage({ audience: 'client', to: order.client.contact, toName: order.client.name, template: `status_${status.toLowerCase()}`, body: statusMessage(order, status), orderId })
         },
 
@@ -814,6 +918,54 @@ export const useStore = create<State & Actions>()(
         unassignWorker: (orderId, workerId) => patchOrder(orderId, o => ({ ...o, workerIds: o.workerIds.filter(w => w !== workerId) })),
 
         setDelivery: (orderId, courier, tracking) => patchOrder(orderId, o => ({ ...o, delivery: { courier, tracking, dispatchedAt: now() } })),
+
+        editOrderDetails: (orderId, patch, reason) => {
+          const why = reason.trim()
+          const o = get().orders.find(x => x.id === orderId)
+          if (!o || !why || !patch || typeof patch !== 'object') return
+          const clean = (v: unknown) => (typeof v === 'string' ? v.trim() : v)
+          const n = patch.client?.contact !== undefined ? normalizePhone(patch.client.contact) : ''
+          const client = { ...o.client }
+          if (patch.client?.name !== undefined && String(clean(patch.client.name))) client.name = String(clean(patch.client.name))
+          // One phone format for every order, so the customer's login still finds it.
+          if (n.length === 10) client.contact = `+91 ${n.slice(0, 5)} ${n.slice(5)}`
+          if (patch.client?.email !== undefined) client.email = String(clean(patch.client.email)) || undefined
+          const keys = ['district', 'date', 'time', 'dateCertainty', 'venueType', 'venueName', 'venueAddress', 'crowd', 'notes'] as const
+          const next: Order = { ...o, client }
+          for (const k of keys) if (patch[k] !== undefined) (next as unknown as Record<string, unknown>)[k] = clean(patch[k])
+          const changed: string[] = []
+          for (const k of ['name', 'contact', 'email'] as const) if ((o.client[k] ?? '') !== (client[k] ?? '')) changed.push(`${k === 'contact' ? 'phone' : k}: ${o.client[k] || '—'} → ${client[k] || '—'}`)
+          for (const k of keys) if ((o[k] ?? '') !== (next[k] ?? '')) changed.push(`${k}: ${String(o[k] ?? '') || '—'} → ${String(next[k] ?? '') || '—'}`)
+          if (!changed.length) return
+          patchOrder(orderId, () => ({ ...next, log: [...(o.log ?? []), { at: now(), kind: 'edited', note: `${changed.join('; ')}. Reason: ${why}`, by: adminName() }] }))
+        },
+        closeOrder: (orderId, kind, reason) => {
+          const why = reason.trim()
+          if (!why || (kind !== 'cancelled' && kind !== 'lost')) return
+          patchOrder(orderId, o => (o.closed ? o : { ...o, closed: { kind, at: now(), reason: why, by: adminName() }, log: [...(o.log ?? []), { at: now(), kind, note: why, by: adminName() }] }))
+        },
+        reopenOrder: (orderId, reason) => {
+          const why = reason.trim()
+          if (!why) return
+          patchOrder(orderId, o => (o.closed ? { ...o, closed: undefined, log: [...(o.log ?? []), { at: now(), kind: 'reopened', note: `Was ${o.closed.kind}. ${why}`, by: adminName() }] } : o))
+        },
+        setPendrive: (orderId, p) =>
+          patchOrder(orderId, o => {
+            if (!p) return { ...o, pendrive: undefined }
+            if (p.state !== 'ready' && p.state !== 'handed') return o
+            const handedAt = p.state === 'handed' ? (p.handedAt && /^\d{4}-\d{2}-\d{2}$/.test(p.handedAt) ? p.handedAt : now().slice(0, 10)) : undefined
+            return { ...o, pendrive: { state: p.state, readyAt: o.pendrive?.readyAt ?? now(), handedAt, note: p.note?.trim().slice(0, 300) || undefined } }
+          }),
+        switchOrder: orderId => {
+          const s = get().session
+          const o = get().orders.find(x => x.id === orderId)
+          if (s?.role !== 'client' || !o) return
+          if (s.orderIds ? !s.orderIds.includes(orderId) : normalizePhone(o.client.contact) !== normalizePhone(s.contact)) return
+          set({ session: { ...s, orderId, name: o.client.name } })
+          try {
+            sessionStorage.setItem(ORDER_PICK_KEY, orderId)
+          } catch {}
+        },
 
         updateOrderCart: (orderId, cart, note) => rebill(orderId, o => ({ ...o, cart }), note ?? 'Items re-quoted by the studio', true),
         addAdjustment: (orderId, label, amount) => {
@@ -893,6 +1045,54 @@ export const useStore = create<State & Actions>()(
         setOrderTheme: (orderId, theme) => patchOrder(orderId, o => ({ ...o, theme: theme || undefined })),
         setOrderReligion: (orderId, religion) => patchOrder(orderId, o => ({ ...o, religion })),
         setOrderFeatures: (orderId, f) => patchOrder(orderId, o => ({ ...o, features: { ...o.features, ...f } })),
+
+        // ─── Photo pipeline (S4): the order's gallery is a studio event under the house studio ───
+        ensureOrderGallery: orderId => {
+          const o = get().orders.find(x => x.id === orderId)
+          if (!o) return undefined
+          const studio = useStudioStore.getState()
+          if (o.galleryEventId && studio.events.some(e => e.id === o.galleryEventId)) return o.galleryEventId
+          if (!studio.studios.some(s => s.id === HOUSE_STUDIO_ID)) useStudioStore.setState(s => ({ studios: [...s.studios, houseStudio(get().cms.studio.whatsapp, now())] }))
+          const pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, '0')
+          const ev = useStudioStore.getState().createEvent(HOUSE_STUDIO_ID, {
+            title: `${o.client.name} · ${eventByKey(o.eventType)?.name.en ?? o.eventType}`,
+            date: o.date,
+            clientNames: o.client.name,
+            clientPhone: o.client.contact,
+            pin,
+            quota: orderPhotoQuota(o),
+            deadline: new Date(Date.now() + 14 * 864e5).toISOString(),
+            lang: 'en',
+          })
+          patchOrder(orderId, x => ({ ...x, galleryEventId: ev.id }))
+          return ev.id
+        },
+        setOrderPicker: (orderId, picker) => patchOrder(orderId, o => ({ ...o, picker: picker ?? undefined })),
+        setPhotoQuota: (orderId, quota) => {
+          const q = quota === null ? undefined : cleanQuota(quota)
+          if (quota !== null && q === undefined) return
+          patchOrder(orderId, o => ({ ...o, photoQuota: q }))
+          const o = get().orders.find(x => x.id === orderId)
+          if (o?.galleryEventId) useStudioStore.getState().updateEvent(o.galleryEventId, { quota: orderPhotoQuota(o) })
+        },
+        reopenSelection: (orderId, extraDays = 7) => {
+          const o = get().orders.find(x => x.id === orderId)
+          // Once the album is in production the selection stays as it is.
+          if (!o || STATUS_ORDER.indexOf(o.status) > STATUS_ORDER.indexOf('ALBUM_CUSTOMIZATION')) return
+          if (o.selectionSubmittedAt) patchOrder(orderId, x => ({ ...x, selectionSubmittedAt: undefined }))
+          if (o.status === 'ALBUM_CUSTOMIZATION') get().setStatus(orderId, 'SELECT_PHOTOS', { quiet: true, reason: 'Photo selection reopened' })
+          const ev = o.galleryEventId ? useStudioStore.getState().events.find(e => e.id === o.galleryEventId) : undefined
+          if (ev && (ev.status === 'submitted' || ev.status === 'closed')) useStudioStore.getState().reopenEvent(ev.id, Math.max(1, Math.min(60, Math.round(extraDays))))
+        },
+        submitGallerySelection: orderId => {
+          const o = get().orders.find(x => x.id === orderId)
+          if (!o?.galleryEventId || o.selectionSubmittedAt) return
+          const st = useStudioStore.getState()
+          const live = new Set(st.proofs.filter(p => p.eventId === o.galleryEventId).map(p => p.id))
+          const ids = (st.picks[o.galleryEventId] ?? []).map(p => p.proofId).filter(id => live.has(id))
+          patchOrder(orderId, x => ({ ...x, selection: ids }))
+          get().submitSelection(orderId)
+        },
 
         upsertWorker: worker =>
           set(s => ({ workers: s.workers.some(w => w.id === worker.id) ? s.workers.map(w => (w.id === worker.id ? worker : w)) : [...s.workers, worker] })),

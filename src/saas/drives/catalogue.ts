@@ -1,7 +1,8 @@
 import { api } from '../../api/client'
 import { isLan } from '../../api/mode'
 import { idbDeleteWhere, idbPutMany } from '../blobs'
-import type { AssetQuery, CatalogueSink, FolderStat, StoredAsset } from '../scan'
+import { useStudioStore } from '../store'
+import type { AssetQuery, CatalogueSink, DupPage, FolderStat, StoredAsset } from '../scan'
 
 /**
  * The drive catalogue on the studio server (LAN mode only; docs/backend-plan.md).
@@ -102,7 +103,13 @@ export async function pullAll(driveId: string): Promise<StoredAsset[]> {
 }
 
 /** Rows the server holds per drive of the signed-in studio. */
-export const serverCounts = () => api<Record<string, number>>('/api/drives/catalogue')
+export const serverCounts = () => api<Record<string, number>>(`/api/drives/catalogue${asStudio('?')}`)
+
+/** TTC admin viewing a studio's panel (or TTC's own drives, S4) names the studio; the server allows that for admin only. */
+function asStudio(lead: '?' | '&'): string {
+  const s = useStudioStore.getState().session
+  return s?.viewAsAdmin ? `${lead}studioId=${encodeURIComponent(s.studioId)}` : ''
+}
 
 /**
  * Brings this browser's copy of one drive in line with the server and returns
@@ -148,7 +155,7 @@ export interface SearchPage {
 export function serverSearch(q: AssetQuery, limit: number, offset = 0): Promise<SearchPage> {
   const p = new URLSearchParams({ q: q.text?.trim() ?? '', folder: q.folder?.trim() ?? '', camera: q.camera?.trim() ?? '', from: q.from ?? '', to: q.to ?? '', limit: String(limit), offset: String(offset) })
   if (q.kind && q.kind !== 'all') p.set('kind', q.kind)
-  return api<SearchPage>(`/api/assets/search?${p}`)
+  return api<SearchPage>(`/api/assets/search?${p}${asStudio('&')}`)
 }
 
 /** Every match, page by page (CSV export). */
@@ -161,7 +168,10 @@ export async function serverSearchAll(q: AssetQuery): Promise<StoredAsset[]> {
   }
 }
 
-export const serverFolders = () => api<FolderStat[]>('/api/assets/folders')
+export const serverFolders = () => api<FolderStat[]>(`/api/assets/folders${asStudio('?')}`)
+
+/** Duplicate groups that include a file on this drive, worked out on the server (scan.ts duplicateGroups in the browser). */
+export const serverDuplicates = (driveId: string, limit: number, offset = 0) => api<DupPage>(`/api/drives/${encodeURIComponent(driveId)}/duplicates?limit=${limit}&offset=${offset}`)
 
 /**
  * Asks the browser not to clear IndexedDB under storage pressure. Chrome

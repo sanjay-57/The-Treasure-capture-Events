@@ -84,6 +84,19 @@ export class Slice {
     }
     return this
   }
+  /** TTC orders whose gallery this event is (S4), with the crew their stage messages go to. */
+  galleryOrders(eventId: string | undefined) {
+    if (!eventId) return this
+    this.add('orders', this.docs.by('orders', 'parent', eventId))
+    return this.workers()
+  }
+  /** A TTC order with its gallery (S4). */
+  orderWithGallery(id: string) {
+    this.order(id)
+    const ev = this.get('orders', id)?.galleryEventId
+    if (ev) this.event(ev).galleryOrders(ev)
+    return this
+  }
   proof(id: string) {
     const p = this.one('proofs', id)
     if (p) this.event(p.eventId)

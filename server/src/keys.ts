@@ -15,7 +15,8 @@ const s = (v: unknown) => (typeof v === 'string' && v ? v : null)
  * code = a share code or phone used for lookups. Scoping in policy/ reads these.
  */
 export const KEYS: Record<Coll, (doc: D, id: string) => Keys> = {
-  orders: d => ({ owner: phone10(d.client?.contact) || null, code: s(d.status) }),
+  // parent = the order's gallery (S4), so a gallery finds its order.
+  orders: d => ({ owner: phone10(d.client?.contact) || null, parent: s(d.galleryEventId), code: s(d.status) }),
   leads: d => ({ owner: phone10(d.contact) || null }),
   workers: () => ({}),
   outbox: d => ({ parent: s(d.orderId), owner: phone10(d.to) || null }),

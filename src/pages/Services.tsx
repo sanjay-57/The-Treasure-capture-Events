@@ -724,7 +724,7 @@ function Packages() {
                   </ul>
 
                   <div className="relative mt-8 md:mt-10">
-                    <Button to="/book" variant={hi ? 'ruby' : 'ink'} full icon="arrowRight">
+                    <Button to={`/book?tier=${tier}`} variant={hi ? 'ruby' : 'ink'} full icon="arrowRight">
                       {t.choose.replace('{x}', name[lang])}
                     </Button>
                   </div>

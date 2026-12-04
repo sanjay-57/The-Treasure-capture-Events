@@ -11,8 +11,8 @@ import { STATUS_LABEL, StatusBadge, daysLeft } from './shared'
 import { eventsOf } from '../scope'
 
 const copy = {
-  eyebrow: { en: 'Your galleries', ta: 'உங்கள் காட்சியகங்கள்' },
-  title: { en: 'Events', ta: 'நிகழ்வுகள்' },
+  // Same name as the studio nav item.
+  title: { en: 'Post Production', ta: 'பின்தயாரிப்பு' },
   new: { en: 'New event', ta: 'புதிய நிகழ்வு' },
   search: { en: 'Search couple, title, phone…', ta: 'தம்பதி, தலைப்பு, தொலைபேசி தேடு…' },
   status: { en: 'Status', ta: 'நிலை' },
@@ -73,7 +73,7 @@ export default function Events() {
 
   return (
     <div>
-      <PageHeader eyebrow={t.eyebrow} title={t.title} actions={<Button to="/studio/events/new" iconLeft="plus">{t.new}</Button>} />
+      <PageHeader title={t.title} actions={<Button to="/studio/events/new" iconLeft="plus">{t.new}</Button>} />
 
       <div className="mb-6 rounded-[20px] border border-ink/[0.08] bg-white px-5 py-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2 text-[13.5px]">

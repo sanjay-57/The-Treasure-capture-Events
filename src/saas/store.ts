@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { IMG, photoUrl, type ImgKey } from '../lib/images'
 import { idbDel } from './blobs'
-import { termFor } from './usage'
+import { extendTerm, planOf, termFor } from './usage'
 import { DEFAULT_FEATURES, type FeatureFlags, type PickerVersion, type Activity, ActivityKind, Chapter, Drive, Pick, Plan, PlanKey, Proof, Scan, Studio, StudioEvent, StudioMessage, StudioSession, StudioTerm } from './types'
 
 /**
@@ -48,6 +48,12 @@ export function initialsLogo(name: string, accent: string): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 
+/** An initials logo follows the studio's name and colour; a logo the studio uploaded is left alone. */
+export function brandLogo(before: { name: string; accent: string; logoUrl?: string }, next: { name: string; accent: string; logoUrl?: string }): string | undefined {
+  const auto = before.logoUrl === initialsLogo(before.name, before.accent)
+  return auto && next.logoUrl === before.logoUrl ? initialsLogo(next.name, next.accent) : next.logoUrl
+}
+
 // ─── Seed ────────────────────────────────────────────────────────────────────
 
 /** Demo photographer login: +91 90000 11111, any 4-digit OTP. */
@@ -61,7 +67,7 @@ const LENS_FROM = '2026-10-01T00:00:00.000Z'
 function seedStudios(): Studio[] {
   return [
     { id: 'st_lens', name: 'Lens & Light Studio', slug: 'lens-and-light', ownerName: 'Arun Prakash', phone: DEMO_STUDIO_PHONE, whatsapp: DEMO_STUDIO_PHONE, email: 'arun@lensandlight.in', city: 'Coimbatore', logoUrl: initialsLogo('Lens Light', '#1f4e79'), accent: '#1f4e79', watermark: '© Lens & Light', lang: 'en', defaultQuota: 250, defaultWindowDays: 14, sub: { plan: 'm12', payment: 'paid', startedAt: LENS_FROM, endsAt: '2027-10-01T00:00:00.000Z', changedAt: LENS_FROM }, ...STUDIO_DEFAULTS(), createdAt: daysAgo(80), onboarded: true, notes: 'Came through a referral from the Madurai expo.' },
-    { id: 'st_kural', name: 'Kural Frames', slug: 'kural-frames', ownerName: 'Meena Sundar', phone: '+91 94430 22222', whatsapp: '+91 94430 22222', city: 'Tirunelveli', logoUrl: initialsLogo('Kural Frames', '#7a3e1d'), accent: '#7a3e1d', watermark: '© Kural Frames', lang: 'ta', defaultQuota: 200, defaultWindowDays: 21, sub: { plan: 'm1', payment: 'revoked', startedAt: daysAgo(40), endsAt: daysAgo(10), changedAt: daysAgo(3) }, ...STUDIO_DEFAULTS(), createdAt: daysAgo(120), onboarded: true, notes: 'Revoked: renewal not paid.' },
+    { id: 'st_kural', name: 'Kural Frames', slug: 'kural-frames', ownerName: 'Meena Sundar', phone: '+91 94430 22222', whatsapp: '+91 94430 22222', city: 'Tirunelveli', logoUrl: initialsLogo('Kural Frames', '#7a3e1d'), accent: '#7a3e1d', watermark: '© Kural Frames', lang: 'ta', defaultQuota: 200, defaultWindowDays: 21, sub: { plan: 'm1', payment: 'revoked', startedAt: daysAgo(33), endsAt: daysAgo(3), changedAt: daysAgo(1) }, ...STUDIO_DEFAULTS(), createdAt: daysAgo(120), onboarded: true, notes: 'Revoked: renewal not paid.' },
     { id: 'st_nila', name: 'Nila Weddings', slug: 'nila-weddings', ownerName: 'Vignesh R', phone: '+91 98940 33333', whatsapp: '+91 98940 33333', city: 'Trichy', logoUrl: initialsLogo('Nila Weddings', '#2f5d50'), accent: '#2f5d50', watermark: '© Nila Weddings', lang: 'en', defaultQuota: 300, defaultWindowDays: 14, sub: { plan: 'm6', payment: 'pending', changedAt: daysAgo(1) }, ...STUDIO_DEFAULTS(), createdAt: daysAgo(1), onboarded: true, notes: '' },
   ]
 }
@@ -125,7 +131,8 @@ function seed() {
     { id: 'a7', eventId: 'ev_anbu', kind: 'submitted', at: daysAgo(9), meta: '28 photos' },
   ]
   const drives: Drive[] = [
-    { id: 'dr_a', studioId: 'st_lens', label: 'Drive A · 2025 weddings', markerId: '6f1c2a4e-demo-a', capacityBytes: 2_000_398_934_016, usedBytes: 1_612_000_000_000, kept: 'Shelf 1, black case', notes: '', lastScanAt: daysAgo(40), fileCount: 0, photoCount: 0, videoCount: 0, rawCount: 0, status: 'ok', createdAt: daysAgo(70) },
+    // Added but not scanned yet: the demo has no file list in IndexedDB, so used space and counts start at 0 until the first scan.
+    { id: 'dr_a', studioId: 'st_lens', label: 'Drive A · 2025 weddings', markerId: '6f1c2a4e-demo-a', capacityBytes: 2_000_398_934_016, usedBytes: 0, kept: 'Shelf 1, black case', notes: '', fileCount: 0, photoCount: 0, videoCount: 0, rawCount: 0, status: 'ok', createdAt: daysAgo(70) },
   ]
   const terms: StudioTerm[] = [
     { id: 'tm1', studioId: 'st_lens', plan: 'm12', amount: 10788, from: LENS_FROM, to: '2027-10-01T00:00:00.000Z', paidAt: LENS_FROM, mode: 'upi', note: '' },
@@ -146,6 +153,8 @@ export interface NewEventInput {
   deadline: string
   lang: 'en' | 'ta'
   chapters?: Chapter[]
+  /** The quota is the studio default, not chosen for this customer (a project's automatic gallery). */
+  quotaFromDefault?: boolean
 }
 
 export interface StudioSignup {
@@ -154,8 +163,8 @@ export interface StudioSignup {
   phone: string
   city: string
   email?: string
-  /** Data URL (resized to 256 px) or a remote URL. */
-  logoUrl: string
+  /** Data URL (resized to 256 px) or a remote URL. Empty: an initials logo, like the seeded studios. */
+  logoUrl?: string
   plan: PlanKey
 }
 
@@ -203,7 +212,8 @@ interface State {
   logActivity: (eventId: string, kind: ActivityKind, meta?: string) => void
 
   // Client gallery: GET /s/:code · PUT /s/:code/selection · POST /s/:code/submit
-  togglePick: (eventId: string, proofId: string, by?: string) => void
+  /** `on` sets the wanted state; without it the pick flips. */
+  togglePick: (eventId: string, proofId: string, by?: string, on?: boolean) => void
   setPicks: (eventId: string, picks: Pick[]) => void
   setPickNote: (eventId: string, proofId: string, note: string) => void
   submitSelection: (eventId: string) => void
@@ -227,7 +237,7 @@ interface State {
   cancelStudio: (id: string) => void
   logStudioMessage: (m: Omit<StudioMessage, 'id' | 'at'>) => void
   /** Admin edits a term's name or price; affects future terms only (past terms keep their amount). */
-  updatePlan: (key: PlanKey, patch: { name?: string; pricePerMonth?: number }) => void
+  updatePlan: (key: PlanKey, patch: { name?: string; pricePerMonth?: number; storageGb?: number }) => void
 
   resetStudioDemo: () => void
 }
@@ -260,7 +270,7 @@ export const useStudioStore = create<State>()(
           const id = uid('st')
           const studio: Studio = {
             id, name: input.name, slug: input.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), ownerName: input.ownerName,
-            phone: input.phone, whatsapp: input.phone, email: input.email, city: input.city, logoUrl: input.logoUrl, accent: '#1f1f22', watermark: `© ${input.name}`,
+            phone: input.phone, whatsapp: input.phone, email: input.email, city: input.city, logoUrl: input.logoUrl?.trim() || initialsLogo(input.name, '#1f1f22'), accent: '#1f1f22', watermark: `© ${input.name}`,
             lang: 'en', defaultQuota: 250, defaultWindowDays: 14, sub: { plan: input.plan, payment: 'pending', changedAt: now() }, ...STUDIO_DEFAULTS(), createdAt: now(), onboarded: false, notes: '',
           }
           set(s => ({ studios: [...s.studios, studio], session: { studioId: id, phone: input.phone } }))
@@ -278,6 +288,7 @@ export const useStudioStore = create<State>()(
           const e: StudioEvent = {
             id: uid('ev'), studioId, code: shareCode(), pin: input.pin || undefined, title: input.title, date: input.date,
             clientNames: input.clientNames, clientPhone: input.clientPhone, lang: input.lang, quota: input.quota, deadline: input.deadline,
+            ...(input.quotaFromDefault ? { quotaFromDefault: true } : {}),
             status: 'draft', chapters: input.chapters ?? DEFAULT_CHAPTERS.slice(0, 1).map(c => ({ ...c, key: 'all', name: 'All photos' })), createdAt: now(),
           }
           set(s => ({ events: [e, ...s.events] }))
@@ -294,7 +305,11 @@ export const useStudioStore = create<State>()(
           })
         },
         addProofs: (eventId, proofs) => {
-          set(s => ({ proofs: [...s.proofs, ...proofs] }))
+          // An upload still running when its gallery was deleted or archived must not leave stray photos behind.
+          const ev = get().events.find(e => e.id === eventId)
+          if (!ev || ev.status === 'archived') return
+          const have = new Set(get().proofs.map(p => p.id))
+          set(s => ({ proofs: [...s.proofs, ...proofs.filter(p => p.eventId === eventId && !have.has(p.id))] }))
           patchEvent(eventId, e => (e.status === 'draft' ? { ...e, status: 'uploading' } : e))
         },
         removeProofs: ids => {
@@ -308,11 +323,18 @@ export const useStudioStore = create<State>()(
         updateProof: (id, patch) => set(s => ({ proofs: s.proofs.map(p => (p.id === id ? { ...p, ...patch } : p)) })),
         openEvent: id => {
           const st = get().studios.find(x => x.id === get().events.find(e => e.id === id)?.studioId)
-          patchEvent(id, e => ({ ...e, status: 'open', openedAt: e.openedAt ?? now(), deadline: e.deadline || daysAhead(st?.defaultWindowDays ?? 14) }))
+          // The choosing window counts from the first opening. A project's gallery is made when the project is,
+          // often months before the shoot, so a deadline already past by then starts afresh.
+          const fresh = (e: StudioEvent) => !e.deadline || (!e.openedAt && new Date(e.deadline).getTime() < Date.now())
+          patchEvent(id, e => ({ ...e, status: 'open', openedAt: e.openedAt ?? now(), deadline: fresh(e) ? daysAhead(st?.defaultWindowDays ?? 14) : e.deadline }))
           log(id, 'shared')
         },
         reopenEvent: (id, extraDays) => {
-          patchEvent(id, e => ({ ...e, status: 'open', submittedAt: undefined, closedAt: undefined, reopenedAt: now(), deadline: daysAhead(extraDays) }))
+          // Reopening never shortens a deadline that is still further away.
+          patchEvent(id, e => {
+            const ext = daysAhead(extraDays)
+            return { ...e, status: 'open', submittedAt: undefined, closedAt: undefined, reopenedAt: now(), deadline: e.deadline && e.deadline > ext ? e.deadline : ext }
+          })
           log(id, 'reopened', `${extraDays} days`)
         },
         closeEvent: id => {
@@ -329,16 +351,19 @@ export const useStudioStore = create<State>()(
         },
         logActivity: log,
 
-        togglePick: (eventId, proofId, by) =>
+        togglePick: (eventId, proofId, by, on) =>
           set(s => {
             const cur = s.picks[eventId] ?? []
             const has = cur.some(p => p.proofId === proofId)
+            // With `on` the call says the wanted state, so a tap repeated while the server is slow cannot flip it back.
+            if (on !== undefined && on === has) return {}
             return { picks: { ...s.picks, [eventId]: has ? cur.filter(p => p.proofId !== proofId) : [...cur, { proofId, by, at: now() }] } }
           }),
         setPicks: (eventId, picks) => set(s => ({ picks: { ...s.picks, [eventId]: picks } })),
         setPickNote: (eventId, proofId, note) =>
           set(s => ({ picks: { ...s.picks, [eventId]: (s.picks[eventId] ?? []).map(p => (p.proofId === proofId ? { ...p, note: note || undefined, at: now() } : p)) } })),
         submitSelection: eventId => {
+          if (get().events.find(e => e.id === eventId)?.status === 'submitted') return
           patchEvent(eventId, e => ({ ...e, status: 'submitted', submittedAt: now() }))
           log(eventId, 'submitted', `${(get().picks[eventId] ?? []).length} photos`)
         },
@@ -358,7 +383,9 @@ export const useStudioStore = create<State>()(
           const t = now()
           // Paying early extends the running term instead of overlapping it.
           const running = x.sub.payment === 'paid' && !!x.sub.endsAt && x.sub.endsAt > t
-          const term = termFor(x, get().plans, running ? x.sub.endsAt! : t)
+          const fresh = termFor(x, get().plans, running ? x.sub.endsAt! : t)
+          const months = planOf(get().plans, x.sub.plan).months
+          const term = running && x.sub.startedAt ? { ...fresh, to: extendTerm(x.sub.startedAt, x.sub.endsAt!, months) } : fresh
           const rec: StudioTerm = { id: uid('tm'), studioId, plan: x.sub.plan, amount: term.amount, from: term.from, to: term.to, paidAt: t, mode, note: note.trim() }
           set(s => ({
             terms: [...s.terms, rec],

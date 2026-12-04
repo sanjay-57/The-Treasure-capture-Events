@@ -9,6 +9,7 @@ import { PIN_RE, waLink } from '../../portal/helpers'
 import { useCurrentStudio, useStudioStore } from '../../store'
 import { PROJECT_TABS, tabDone, type ProjectTab } from '../progress'
 import { useOsStore } from '../store'
+import { flushForms } from '../unsaved'
 import type { Project } from '../types'
 import { PROJECT_STATUS, PROJECT_STATUSES, TAB_LABEL } from './copy'
 import { portalLink } from './parts'
@@ -145,7 +146,19 @@ function Editor({ p, studioName }: { p: Project; studioName: string }) {
         <span className="hidden text-[12.5px] text-ink/45 sm:block">{t.live}</span>
         <div className="ml-auto flex gap-2">
           {next && <Button variant="outline" size="sm" icon="arrowRight" onClick={() => setTab(next)}>{t.next}: {pick(lang, TAB_LABEL[next])}</Button>}
-          <Button variant="ink" size="sm" iconLeft="check" onClick={() => { toast(t.saved); navigate('/studio/projects') }}>{t.saveClose}</Button>
+          <Button
+            variant="ink"
+            size="sm"
+            iconLeft="check"
+            onClick={() => {
+              // A form still holding typed values (the gallery's quota and deadline) saves first; an invalid one keeps you here.
+              if (!flushForms()) return
+              toast(t.saved)
+              navigate('/studio/projects')
+            }}
+          >
+            {t.saveClose}
+          </Button>
         </div>
       </div>
     </div>

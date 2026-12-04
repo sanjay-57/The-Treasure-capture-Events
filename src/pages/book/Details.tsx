@@ -17,6 +17,7 @@ import {
   type Lang,
 } from "../../lib/i18n"
 import { toast, useTitle } from "../../lib/ui"
+import { isLan } from "../../api/mode"
 import { useStore, type BookingDraft, type Order } from "../../lib/store"
 import { MandatoryEnquiryInvite } from "../invite/cinematic"
 import { CROWDS, VENUES, districtName, eventByKey } from "../../lib/data"
@@ -123,6 +124,10 @@ const copy = siteCopy({ scope: 'bookDetails', page: 'Booking', section: 'Step 5 
     en: "Something is missing — please check the form.",
     ta: "ஏதோ விடுபட்டுள்ளது — படிவத்தைச் சரிபாருங்கள்.",
   },
+  notSent: {
+    en: "Your enquiry was not sent. Your details are still here — please try again.",
+    ta: "விசாரணை அனுப்பப்படவில்லை. உங்கள் விவரங்கள் அப்படியே உள்ளன — மீண்டும் முயலுங்கள்.",
+  },
   back: { en: "Back", ta: "பின் செல்" },
   demo: {
     en: "Front-end demo: billing and WhatsApp calls are simulated.",
@@ -174,7 +179,6 @@ const FIELD_ATTRS: Record<string, Record<string, string>> = {
 }
 
 export default function Details() {
-  const t = useT(copy)
   const navigate = useNavigate()
   // Sending clears the booking draft, which would make the step guard bounce to step 1;
   // the order lives here, outside the guard, so the invitation offer still shows.
@@ -184,10 +188,7 @@ export default function Details() {
     return (
       <MandatoryEnquiryInvite
         order={registeredOrder}
-        onProceed={() => {
-          toast(t.tracked)
-          navigate("/dashboard/track", { replace: true })
-        }}
+        onProceed={() => navigate(`/book/confirmed/${registeredOrder.id}`, { replace: true })}
       />
     )
   }
@@ -424,7 +425,13 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
     window.setTimeout(async () => {
       updateDraft({ name: draft.name.trim(), partner: wedding ? (draft.partner ?? "").trim() : undefined, email: draft.email.trim() })
       onSending(true)
-      const id = await submitEnquiry()
+      let id: string | null | undefined
+      let offline = false
+      try {
+        id = await submitEnquiry()
+      } catch {
+        offline = true
+      }
       if (id) {
         const order = useStore.getState().orders.find((o) => o.id === id)
         if (order) {
@@ -437,7 +444,8 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
       } else {
         setSending(false)
         onSending(false)
-        toast(t.failed)
+        // On the LAN server a refusal or a lost connection is already explained by the API layer; never blame the form for it.
+        toast(offline || isLan() ? t.notSent : t.failed)
       }
     }, 600)
   }

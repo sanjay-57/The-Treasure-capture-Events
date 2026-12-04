@@ -8,7 +8,7 @@ import { KolamCorner } from '../../components/tamil'
 import { DISTRICTS, ROLES, districtName, eventByKey, type DistrictKey, type Worker, type WorkerRole } from '../../lib/data'
 import { formatDate, useLang, useT } from '../../lib/i18n'
 import { toast, useTitle } from '../../lib/ui'
-import { useStore, type Order, type OutboxMessage } from '../../lib/store'
+import { isOpenOrder, useStore, type Order, type OutboxMessage } from '../../lib/store'
 import { AC, Avatar, ConfirmModal, FormSelect, MiniSelect, PageHeader, SearchInput, Stars, StatusPill, Switch, TextInput, WaBubble, WaFrame, daysUntil, inDays, telHref } from './kit'
 
 const copy = {
@@ -27,6 +27,7 @@ const copy = {
   district: { en: 'District', ta: 'மாவட்டம்' },
   any: { en: 'Any', ta: 'அனைவரும்' },
   jobs: { en: 'jobs', ta: 'பணிகள்' },
+  job: { en: 'job', ta: 'பணி' },
   active: { en: 'active', ta: 'நடப்பில்' },
   dispatch: { en: 'Dispatch', ta: 'பணி அனுப்பு' },
   edit: { en: 'Edit', ta: 'திருத்து' },
@@ -81,7 +82,7 @@ export default function Team() {
 
   const activeJobs = useMemo(() => {
     const m: Record<string, number> = {}
-    for (const o of orders) if (o.status !== 'DELIVERED') for (const w of o.workerIds) m[w] = (m[w] ?? 0) + 1
+    for (const o of orders) if (o.status !== 'DELIVERED' && isOpenOrder(o)) for (const w of o.workerIds) m[w] = (m[w] ?? 0) + 1
     return m
   }, [orders])
 
@@ -197,7 +198,7 @@ function WorkerCard({ w, active, onToggle, onEdit, onRemove, onDispatch }: { w: 
         <dd className="flex items-center gap-1.5 text-ink/65"><Icon name="mapPin" size={14} className="text-ink/35" />{districtName(w.district, lang)}</dd>
         <dd className="flex items-center justify-end gap-1.5 text-ink/65"><Stars value={w.rating} size={12} /><span className="font-semibold tabular-nums text-ink">{w.rating.toFixed(1)}</span></dd>
         <dd className="flex items-center gap-1.5 text-ink/65"><Icon name="phone" size={14} className="text-ink/35" /><a href={telHref(w.phone)} className="truncate transition hover:text-ruby">{w.phone}</a></dd>
-        <dd className="text-right text-ink/55"><span className="font-semibold tabular-nums text-ink">{w.jobs}</span> {t.jobs}{active > 0 && <span className="text-ruby"> · {active} {t.active}</span>}</dd>
+        <dd className="text-right text-ink/55"><span className="font-semibold tabular-nums text-ink">{w.jobs}</span> {w.jobs === 1 ? t.job : t.jobs}{active > 0 && <span className="text-ruby"> · {active} {t.active}</span>}</dd>
       </dl>
 
       <div className="mt-auto flex items-center gap-1.5 border-t hairline pt-4">
@@ -302,7 +303,7 @@ function DispatchBody({ worker, onClose, lang }: { worker: Worker; onClose: () =
   const open = useMemo(
     () =>
       orders
-        .filter(o => o.status !== 'DELIVERED' && o.status !== 'BILLED' && (daysUntil(o.date) ?? 0) >= 0)
+        .filter(o => o.status !== 'DELIVERED' && o.status !== 'BILLED' && isOpenOrder(o) && (daysUntil(o.date) ?? 0) >= 0)
         .sort((a, b) => Number(b.district === worker.district) - Number(a.district === worker.district) || (a.date || '9999').localeCompare(b.date || '9999')),
     [orders, worker.district],
   )

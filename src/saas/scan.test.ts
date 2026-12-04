@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-import { assetsCsv, cameraName, detectScope, diffAssets, duplicatesByFingerprint, eventsFromAssets, exifDate, exifToFields, fingerprintOf, folderOf, folderStats, folderTree, kindOf, markerFileIn, matchSelection, needsRemovalConfirm, parseMarker, pathSkipped, searchAssets, sourceFromFiles, splitName, toAsset, type StoredAsset } from './scan'
+import { acceptFingerprint, assetsCsv, cameraName, detectScope, diffAssets, duplicateGroups, eventsFromAssets, exifDate, exifToFields, fingerprintOf, folderOf, folderStats, folderTree, kindOf, markerFileIn, matchSelection, needsRemovalConfirm, parseMarker, pathSkipped, searchAssets, sourceFromFiles, splitName, takeFingerprint, toAsset, verifyCsv, verifyReport, type StoredAsset } from './scan'
 
 const at = (d: string) => new Date(d).getTime()
 const A = (path: string, extra: Partial<StoredAsset> = {}, driveId = 'd1'): StoredAsset => ({ ...toAsset(driveId, { path, bytes: 100, modified: at('2026-02-01T10:00:00Z') }), ...extra })
@@ -79,10 +79,29 @@ describe('derived views', () => {
     expect(w.children.map(c => c.name)).toEqual(['RAW', 'Video'])
     expect(w.children[0]).toMatchObject({ files: 3, bytes: 61, path: '2026/Sharma wedding/RAW' })
   })
-  it('groups duplicates by fingerprint across drives', () => {
-    const g = duplicatesByFingerprint([A('a.jpg', { fingerprint: 'f1' }), A('b.jpg', { fingerprint: 'f1' }, 'd2'), A('c.jpg', { fingerprint: 'f2' }), A('d.jpg')])
-    expect(g).toHaveLength(1)
-    expect(g[0].map(a => a.driveId)).toEqual(['d1', 'd2'])
+  it('groups duplicates by fingerprint, or name and size, around one drive (D7)', () => {
+    const g = duplicateGroups(
+      [
+        A('a.jpg', { fingerprint: 'f1' }, 'd2'),
+        A('b.jpg', { fingerprint: 'f1' }),
+        A('c.jpg', { fingerprint: 'f2' }),
+        A('x/IMG_1.JPG', { bytes: 300 }),
+        A('y/img_1.jpg', { bytes: 300 }, 'd2'),
+        A('z/IMG_1.JPG', { bytes: 301 }, 'd2'),
+        A('n.txt'),
+        A('m/n.txt', {}, 'd2'),
+        A('p.jpg', { fingerprint: 'f9' }, 'd2'),
+        A('q.jpg', { fingerprint: 'f9' }, 'd3'),
+      ],
+      'd1',
+    )
+    // Sidecars and other files never group; groups without a d1 file are left out; most bytes first.
+    expect(g.map(x => [x.key, x.by, x.count])).toEqual([
+      ['n:img_1.jpg:300', 'name', 2],
+      ['f:f1', 'fingerprint', 2],
+    ])
+    // This drive's file first.
+    expect(g[1].rows.map(a => a.driveId)).toEqual(['d1', 'd2'])
   })
   it('searches by text, kind, folder, camera and date; caps rows', () => {
     const rows = [...assets, A('2025/Old/IMG_1.JPG', { camera: 'Canon EOS R5', takenAt: '2025-05-05T00:00:00.000Z' })]
@@ -245,5 +264,50 @@ describe('search and folder totals (D7, D8)', () => {
     const s = folderStats([A('2026/X/1.NEF', { takenAt: '2026-01-02T00:00:00.000Z' }), A('2026/X/1.xmp', { bytes: 1 }), A('2026/X/2.jpg', {}, 'd2'), A('root.jpg')])
     expect(s).toHaveLength(2)
     expect(s.find(x => x.driveId === 'd1')).toMatchObject({ folder: '2026/X', files: 2, media: 1, bytes: 101, from: '2026-01-02T00:00:00.000Z', to: '2026-01-02T00:00:00.000Z' })
+  })
+})
+
+describe('verify (D5)', () => {
+  it('keeps the earlier fingerprint until the change is accepted', () => {
+    const prev = A('a.NEF', { fingerprint: 'old', metaAt: 'x' })
+    const next: StoredAsset = { ...prev }
+    expect(takeFingerprint(prev, next, 'new', true)).toBe(true)
+    expect(next).toMatchObject({ fingerprint: 'old', fpNow: 'new' })
+    // Verified again, still different: still compared with the first reading.
+    const again: StoredAsset = { ...next }
+    expect(takeFingerprint(next, again, 'newer', true)).toBe(true)
+    expect(again).toMatchObject({ fingerprint: 'old', fpNow: 'newer' })
+    // Reads like the original again: the flag goes.
+    const back: StoredAsset = { ...again }
+    expect(takeFingerprint(again, back, 'old', true)).toBe(false)
+    expect(back.fpNow).toBeUndefined()
+    // Accepting adopts the new reading.
+    expect(acceptFingerprint(again)).toMatchObject({ fingerprint: 'newer' })
+    expect('fpNow' in acceptFingerprint(again)).toBe(false)
+    // A normal scan, or a file never fingerprinted: just take it.
+    const plain: StoredAsset = { ...prev }
+    expect(takeFingerprint(prev, plain, 'new', false)).toBe(false)
+    expect(plain.fingerprint).toBe('new')
+    const fresh = A('b.NEF')
+    expect(takeFingerprint(fresh, fresh, 'f', true)).toBe(false)
+  })
+  it('a moved file keeps a pending verify result', () => {
+    const d = diffAssets([A('old/a.NEF', { fingerprint: 'old', fpNow: 'new', metaAt: 'x' })], [A('new/a.NEF')])
+    expect(d.moved[0].to).toMatchObject({ fingerprint: 'old', fpNow: 'new' })
+  })
+  it('lists which files changed, went missing, are new or could not be read', () => {
+    const prev = [A('a.NEF'), A('b.NEF'), A('c.NEF'), A('d.NEF')]
+    const next = [A('a.NEF'), A('b.NEF', { bytes: 999 }), A('d.NEF'), A('e.NEF')]
+    const diff = diffAssets(prev, next)
+    const items = verifyReport({ diff, notFound: diff.removed }, { mismatchedPaths: ['d.NEF'], unreadablePaths: ['a.NEF'] }, next)
+    expect(items.map(i => [i.kind, i.path, i.bytes])).toEqual([
+      ['content', 'd.NEF', 100],
+      ['unreadable', 'a.NEF', 100],
+      ['missing', 'c.NEF', 100],
+      ['changed', 'b.NEF', 999],
+      ['new', 'e.NEF', 100],
+    ])
+    expect(verifyCsv(items, { label: 'Drive A' }).split('\n')[1]).toBe('Drive A,content,d.NEF,100')
+    expect(verifyReport({ diff: diffAssets(prev, prev), notFound: [] }, null)).toEqual([])
   })
 })

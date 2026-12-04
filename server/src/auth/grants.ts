@@ -10,7 +10,8 @@ export interface Grants {
   orderIds: string[]
   studioId?: string
   verified?: string
-  gates: { projects: string[]; events: string[] }
+  /** `stamps`: link id → fingerprint of the PIN this device typed (see auth/gates.ts). Server only. */
+  gates: { projects: string[]; events: string[]; stamps?: Record<string, string> }
 }
 
 export const emptyGrants = (): Grants => ({ orderIds: [], gates: { projects: [], events: [] } })
@@ -23,7 +24,7 @@ export const toMe = (g: Grants): Me => ({
   orderIds: g.orderIds,
   studioId: g.studioId,
   verified: g.verified,
-  gates: g.gates,
+  gates: { projects: g.gates.projects, events: g.gates.events },
 })
 
 export type Realm = 'admin' | 'customer' | 'studio' | 'gate'

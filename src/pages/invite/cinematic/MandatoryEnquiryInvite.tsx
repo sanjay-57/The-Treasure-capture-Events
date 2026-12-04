@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react"
 import { createPortal } from "react-dom"
+import { Link } from "react-router"
 import { motion, AnimatePresence, useReducedMotion } from "motion/react"
 import { Icon } from "../../../components/Icon"
 import { Qr } from "../../../components/Qr"
 import { useLang, useT } from "../../../lib/i18n"
-import { defaultThemeFor, inviteDay, splitCouple, invitePath, timeLabel, type Invite } from "../../../lib/invite"
+import { defaultThemeFor, editInvitePath, inviteDay, splitCouple, invitePath, timeLabel, type Invite } from "../../../lib/invite"
 import { whatsappShareUrl } from "../../../lib/invite"
 import type { Order } from "../../../lib/store"
 import { DISTRICTS, districtName, eventByKey } from "../../../lib/data"
@@ -44,11 +45,9 @@ const copy = {
   ref: { en: "Booking Reference", ta: "பதிவு எண்" },
   viewFull: { en: "Experience Full 3D Invite", ta: "முழு 3D அழைப்பிதழைப் பார்க்க" },
   viewInvite: { en: "Open your invite", ta: "அழைப்பிதழைத் திறக்க" },
+  edit: { en: "Edit & personalise your invite", ta: "அழைப்பிதழைத் திருத்தி அமைக்க" },
   shareWa: { en: "Share on WhatsApp", ta: "WhatsApp-ல் பகிர" },
-  continueTracking: {
-    en: "Continue to Order Tracking",
-    ta: "ஆர்டர் நிலைக்குச் செல்க",
-  },
+  continueTracking: { en: "Continue", ta: "தொடர்க" },
   weds: { en: "weds", ta: "திருமணம்" },
   dateTbc: { en: "Date to be confirmed", ta: "தேதி பின்னர் உறுதிசெய்யப்படும்" },
   timeTbc: { en: "Time to be confirmed", ta: "நேரம் பின்னர் உறுதிசெய்யப்படும்" },
@@ -95,8 +94,8 @@ export function MandatoryEnquiryInvite({
 
   // An invite only where a design fits the event (couple events and birthdays), and only once there is a date to print.
   const hasDesign = couple || birthday
-  const invite: Invite | null =
-    hasDesign && order.date
+  const editable: Invite | null =
+    hasDesign
       ? {
           en: [name, second],
           ta: [name, second],
@@ -113,6 +112,8 @@ export function MandatoryEnquiryInvite({
               { theme: "athangudi" as const, layout: "cinematic" as const }),
         }
       : null
+  // The finished invite needs a date; the builder can open without one and ask for it.
+  const invite = editable && order.date ? editable : null
 
   const fullInviteUrl = invite
     ? `${typeof window !== "undefined" ? window.location.origin : ""}${invitePath(invite)}`
@@ -299,7 +300,7 @@ export function MandatoryEnquiryInvite({
           <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between px-2">
             <div className="text-left text-[11px]">
               <p className="font-semibold text-amber-200">
-                The Treasure Capture
+                The Treasure Capture Events
               </p>
               <p className="text-white/50">{t.serving}</p>
             </div>
@@ -332,6 +333,15 @@ export function MandatoryEnquiryInvite({
             <span>{birthday ? t.viewInvite : t.viewFull}</span>
           </a>
 
+          {/* Edit: the invitations builder, opened on this invite with every detail filled in */}
+          <Link
+            to={editInvitePath(invite)}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-amber-400/45 bg-amber-500/10 text-[13px] font-semibold text-amber-200 backdrop-blur-md transition hover:bg-amber-500/20 active:scale-[0.98]"
+          >
+            <Icon name="edit" size={15} />
+            <span>{t.edit}</span>
+          </Link>
+
           {/* WhatsApp Share Action */}
           <a
             href={whatsappShareUrl(invite, lang, fullInviteUrl)}
@@ -343,6 +353,17 @@ export function MandatoryEnquiryInvite({
             <span>{t.shareWa}</span>
           </a>
           </>
+          )}
+
+          {/* No date yet: the builder still opens with the names and venue, and asks for the day */}
+          {!invite && editable && (
+          <Link
+            to={editInvitePath(editable)}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-amber-400/45 bg-amber-500/10 text-[13px] font-semibold text-amber-200 backdrop-blur-md transition hover:bg-amber-500/20 active:scale-[0.98]"
+          >
+            <Icon name="edit" size={15} />
+            <span>{t.edit}</span>
+          </Link>
           )}
 
           {/* Proceed to Dashboard / Tracking */}

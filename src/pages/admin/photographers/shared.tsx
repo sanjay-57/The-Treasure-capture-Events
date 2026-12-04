@@ -5,6 +5,7 @@ import { formatDate, useLang, useT, type Bi } from '../../../lib/i18n'
 import { toast } from '../../../lib/ui'
 import { PRODUCT } from '../../../saas/brand'
 import { useStudioStore } from '../../../saas/store'
+import { notHouse } from '../../../saas/house'
 import { planTotal, type Plan, type Studio, type StudioMessage, type StudioStatus, type StudioTerm } from '../../../saas/types'
 import { termFor, planOf } from '../../../saas/usage'
 import { ConfirmModal, MODE_LABEL, Switch, TextInput, waHref } from '../kit'
@@ -64,7 +65,8 @@ export function useWingData(): WingData {
   const activity = useStudioStore(s => s.activity)
   const terms = useStudioStore(s => s.terms)
   const plans = useStudioStore(s => s.plans)
-  return useMemo(() => ({ studios, events, proofs, activity, terms, plans }), [studios, events, proofs, activity, terms, plans])
+  // TTC's own house studio (S4) is not a photographer: no row, count or revenue.
+  return useMemo(() => ({ studios: notHouse(studios), events, proofs, activity, terms, plans }), [studios, events, proofs, activity, terms, plans])
 }
 
 /** Opens WhatsApp with the text prefilled and records it in the studio's message log. */

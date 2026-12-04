@@ -15,6 +15,8 @@ export interface Plan {
   name: string
   months: 1 | 6 | 12
   pricePerMonth: number
+  /** Preview storage cap in GB, set by TTC admin. Unset = unlimited. */
+  storageGb?: number
 }
 
 export const planTotal = (p: Plan) => p.pricePerMonth * p.months
@@ -98,6 +100,8 @@ export interface StudioEvent {
   clientPhone: string
   lang: 'en' | 'ta'
   quota: number
+  /** The quota is the studio default, filled in when a project made the gallery; nobody chose it for this customer yet. */
+  quotaFromDefault?: boolean
   /** ISO date the client must submit by. */
   deadline: string
   status: EventStatus

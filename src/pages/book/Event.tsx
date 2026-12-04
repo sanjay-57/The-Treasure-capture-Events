@@ -71,10 +71,11 @@ function EventStep() {
   const durationRef = useRef<HTMLDivElement>(null)
   const ev = eventByKey(draft.eventType)
 
-  // Weddings are most of the bookings, so a fresh draft starts on Wedding.
+  // Weddings are most of the bookings, so a fresh draft starts on Wedding. A contact-only event
+  // left in an older saved draft (baby shoot) can't be booked, so it starts on Wedding too.
   useEffect(() => {
-    if (!draft.eventType) updateDraft({ eventType: 'wedding' })
-  }, [draft.eventType, updateDraft])
+    if (!draft.eventType || ev?.bookable === false) updateDraft({ eventType: 'wedding' })
+  }, [draft.eventType, ev, updateDraft])
 
   const pick = (key: EventKey) => {
     const first = !draft.eventType

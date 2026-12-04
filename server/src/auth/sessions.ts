@@ -1,5 +1,7 @@
 import type { DB } from '../db'
 import { now, sha256, token } from '../util'
+import type { Docs } from '../docs'
+import { liveGates } from './gates'
 import { emptyGrants, isEmpty, type Grants } from './grants'
 
 export const COOKIE = 'ttc_sid'
@@ -12,7 +14,8 @@ export interface Auth {
 
 export class Sessions {
   private q: Record<string, any>
-  constructor(db: DB) {
+  /** With `docs`, customer-link grants are checked against the current PIN and project status on every read. */
+  constructor(db: DB, private docs?: Docs) {
     this.q = {
       get: db.prepare('SELECT grants, expires_at FROM sessions WHERE token_hash = ?'),
       ins: db.prepare('INSERT INTO sessions (token_hash, grants, created_at, expires_at, user_agent, ip) VALUES (?, ?, ?, ?, ?, ?)'),
@@ -36,9 +39,11 @@ export class Sessions {
   readHash(h: string): Auth {
     const row = this.q.get.get(h) as { grants: string; expires_at: string } | undefined
     if (!row || row.expires_at < now()) return { grants: emptyGrants() }
-    const grants: Grants = { ...emptyGrants(), ...JSON.parse(row.grants) }
+    let grants: Grants = { ...emptyGrants(), ...JSON.parse(row.grants) }
     // A disabled or removed admin loses admin rights on their next request, on every device.
     if (grants.admin && !this.q.adminOk.get(grants.admin.id)) delete grants.admin
+    // A regenerated PIN or a cancelled project shuts the link on devices let in before.
+    if (this.docs) grants = liveGates(this.docs, grants)
     return { tokenHash: h, grants }
   }
 
@@ -69,6 +74,7 @@ export class Attempts {
   constructor(db: DB) {
     this.q = {
       count: db.prepare('SELECT COUNT(*) n FROM attempts WHERE key = ? AND at > ?'),
+      nth: db.prepare('SELECT at FROM attempts WHERE key = ? AND at > ? ORDER BY at DESC LIMIT 1 OFFSET ?'),
       add: db.prepare('INSERT INTO attempts (key, at) VALUES (?, ?)'),
       clear: db.prepare('DELETE FROM attempts WHERE key = ?'),
       sweep: db.prepare('DELETE FROM attempts WHERE at < ?'),
@@ -78,6 +84,12 @@ export class Attempts {
   locked(key: string, max = 5, minutes = 15): boolean {
     const since = new Date(Date.now() - minutes * 60_000).toISOString()
     return (this.q.count.get(key, since) as { n: number }).n >= max
+  }
+  /** Milliseconds until `key` is below `max` fails in the window again; 0 when it is not locked. */
+  lockedFor(key: string, max = 5, minutes = 15): number {
+    const since = new Date(Date.now() - minutes * 60_000).toISOString()
+    const row = this.q.nth.get(key, since, max - 1) as { at: string } | undefined
+    return row ? Math.max(1, Date.parse(row.at) + minutes * 60_000 - Date.now()) : 0
   }
   fail(key: string) {
     this.q.add.run(key, now())

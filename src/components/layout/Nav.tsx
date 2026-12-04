@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { useLenis } from 'lenis/react'
 import { Icon, LogoMark } from '../Icon'
+import { Wordmark } from '../Wordmark'
 import { Button, useScrollLock } from '../ui'
 import { EASE } from '../motion'
 import { Thoranam } from '../tamil'
@@ -25,13 +26,7 @@ export function Logo({ light = false, compact = false }: { light?: boolean; comp
   const lang = useLang()
   return (
     <Link to="/" className="group flex items-center gap-2.5" aria-label={COMMON.brand[lang]}>
-      {!compact && (
-        <span className={`leading-none ${light ? 'text-white' : 'text-ink'}`}>
-          <span className="block whitespace-nowrap text-[19px] font-semibold tracking-tight" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
-            {COMMON.brandShort.en}
-          </span>
-        </span>
-      )}
+      {!compact && <Wordmark light={light} size={20} />}
     </Link>
   )
 }
@@ -179,8 +174,8 @@ export function Nav() {
               <span className={`flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-500 group-hover:rotate-[18deg] ${onDark ? 'bg-white/12' : 'bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06),0_6px_16px_-8px_rgba(159,10,48,0.45)]'}`}>
                 <LogoMark size={24} />
               </span>
-              <span className={`hidden whitespace-nowrap text-[19px] font-semibold leading-none tracking-tight min-[400px]:block ${ta ? 'xl:hidden min-[1440px]:block' : ''} ${onDark ? 'text-white' : 'text-ink'}`} style={{ fontFamily: "'Cormorant Garamond', serif" }}>
-                {COMMON.brandShort.en}
+              <span className={`hidden min-[360px]:block ${ta ? 'xl:hidden min-[1440px]:block' : ''}`}>
+                <Wordmark light={onDark} size={18} />
               </span>
             </Link>
 

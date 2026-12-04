@@ -10,7 +10,7 @@ import { ensureFonts, textureUrl } from '../themes'
 import { Cluster, Invocation, RoseWindow, Rule, StarRosette } from './motifs'
 import { Opener } from './openers'
 import { Ambient, Couple, Events, Finale, Hero, People, Rsvp, SaveTheDate, ScrollRoot, Venue, Welcome, Wishes } from './sections'
-import { BLUE, BLUSH, Flower, PEACH, Posy } from './bloom'
+import { BLUE, BLUSH, Flower, NoFlowers, PEACH, Posy } from './bloom'
 import { Scene } from './scenes'
 import { RagaMusic } from './music'
 import { BirthdayCard, BirthdayHero, BirthdayNote, BirthdayOpener, BirthdayThumb, birthdayVenueArt } from './birthday'
@@ -48,8 +48,17 @@ export interface StoryProps {
   onReady?: () => void
 }
 
-export function StoryInvite({ invite, lang, sample = false, size, still = false, art, share, onReady }: StoryProps) {
-  const th = storyTheme(invite.theme, invite.colourway)
+/** The couple can turn the flowers off; every bloom, posy and lotus below reads it from context. */
+export function StoryInvite(props: StoryProps) {
+  return (
+    <NoFlowers.Provider value={props.invite.flowers === false}>
+      <StoryPage {...props} />
+    </NoFlowers.Provider>
+  )
+}
+
+function StoryPage({ invite, lang, sample = false, size, still = false, art, share, onReady }: StoryProps) {
+  const th = storyTheme(invite.theme, invite.colourway, invite.flowers !== false)
   const reduce = !!useReducedMotion()
   const card = still || invite.layout === 'card'
   const [opened, setOpened] = useState(card || reduce)

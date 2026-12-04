@@ -1,7 +1,9 @@
 import { create } from 'zustand'
 import { useStudioStore, uid } from '../store'
 import { hasSpace } from '../lightroom'
+import { isHouse } from '../house'
 import type { Proof } from '../types'
+import { overStorage, storageBytes, storageCapBytes, storageFullMessage } from '../usage'
 import {
   EMPTY_QUEUE, UploadError, chapterFromPath, classify, ensureChapters, fileSig, isDuplicate, loadDone, nextToStart, nextWakeAt, prepareFile, queueReducer,
   queueTotals, rootOf, saveDone, saveOpenCount, sendPreview, splitName, type QueueAction, type QueueItem, type QueueState,
@@ -33,6 +35,8 @@ const claimed = new Map<string, { filename: string; serial?: string; itemId: str
 const pendingProofs = new Map<string, Proof[]>()
 const flushTimers = new Map<string, number>()
 const uploadedSinceLog = new Map<string, number>()
+/** Bytes of previews being sent right now, per queue item: counted against the plan's storage cap. */
+const sending = new Map<string, number>()
 
 const getQ = (eventId: string) => useUploadQueues.getState().queues[eventId] ?? EMPTY_QUEUE
 
@@ -147,6 +151,16 @@ function claim(eventId: string, itemId: string, filename: string, serial?: strin
 
 const release = (eventId: string, itemId: string) => claimed.set(eventId, (claimed.get(eventId) ?? []).filter(c => c.itemId !== itemId))
 
+/** Preview bytes the studio holds, including photos uploaded but not yet in the store and those on the way. */
+function studioBytes(studioId: string): number {
+  const st = useStudioStore.getState()
+  const mine = new Set(st.events.filter(e => e.studioId === studioId).map(e => e.id))
+  let n = storageBytes(studioId, st.events, st.proofs)
+  for (const [eventId, ps] of pendingProofs) if (mine.has(eventId)) n += ps.reduce((m, p) => m + p.bytes, 0)
+  for (const b of sending.values()) n += b
+  return n
+}
+
 async function run(eventId: string, itemId: string) {
   const file = files.get(itemId)!
   const item = getQ(eventId).items.find(i => i.id === itemId)!
@@ -156,6 +170,10 @@ async function run(eventId: string, itemId: string) {
   let finished = true
   try {
     if (!ev || !studio) throw new UploadError('This event no longer exists.')
+    // A storage cap on the plan (set by TTC admin) refuses here, before any work or upload.
+    // TTC's own galleries (the house studio) have no plan cap.
+    const cap = isHouse(studio) ? undefined : storageCapBytes(st.plans, studio.sub.plan)
+    if (overStorage(studioBytes(studio.id), 1, cap)) throw new UploadError(storageFullMessage(studioBytes(studio.id), cap!))
     const res = await prepareFile(file, {
       watermark: studio.watermark,
       onProgress: p => dispatch(eventId, { type: 'progress', id: itemId, value: p }),
@@ -166,6 +184,10 @@ async function run(eventId: string, itemId: string) {
       return
     }
     const { preview, thumb, w, h, meta } = res.data
+    const size = preview.size + thumb.size
+    const capNow = isHouse(studio) ? undefined : storageCapBytes(useStudioStore.getState().plans, studio.sub.plan)
+    if (overStorage(studioBytes(studio.id), size, capNow)) throw new UploadError(storageFullMessage(studioBytes(studio.id), capNow!))
+    sending.set(itemId, size)
     const proofId = uid('pf')
     const keys = await sendPreview(eventId, proofId, preview, thumb)
     const { stem, ext } = splitName(file.name)
@@ -190,6 +212,7 @@ async function run(eventId: string, itemId: string) {
       sort: 0,
     }
     pendingProofs.set(eventId, [...(pendingProofs.get(eventId) ?? []), proof])
+    sending.delete(itemId)
     scheduleFlush(eventId)
     const done = loadDone(eventId)
     done[fileSig(item.path, item.size)] = proofId
@@ -199,10 +222,12 @@ async function run(eventId: string, itemId: string) {
   } catch (e) {
     const err = e instanceof UploadError ? e : new UploadError(e instanceof Error ? e.message : 'Something went wrong', true)
     dispatch(eventId, { type: 'fail', id: itemId, error: err.message, transient: err.transient, now: Date.now() })
-    finished = getQ(eventId).items.find(i => i.id === itemId)?.status === 'failed'
+    // A file that failed for good keeps its File so Retry works (e.g. after freeing space); clearFinished drops it.
+    finished = false
   } finally {
     // Keep the claim while the proof waits in pendingProofs (it is checked there too).
     release(eventId, itemId)
+    sending.delete(itemId)
     if (finished) files.delete(itemId)
     pump(eventId)
   }

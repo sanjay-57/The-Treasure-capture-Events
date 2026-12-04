@@ -12,6 +12,7 @@ import { LANDING_EVENTS, breadcrumbJsonLd, faqJsonLd, jsonLdString, landingPath,
 import { formatINR, useLang, useT, type Lang, siteCopy } from '../lib/i18n'
 import { usePrices, useStore } from '../lib/store'
 import { useDarkHero, useSeo, useTitle } from '../lib/ui'
+import { waAskEvent, waLink } from '../lib/phone'
 import NotFound from './NotFound'
 
 const copy = siteCopy({ scope: 'landing', page: 'District pages', section: 'District & event pages', route: '/photography/madurai/wedding' }, {
@@ -75,9 +76,10 @@ export function DistrictRedirect() {
 function LandingView({ page }: { page: LandingCopy }) {
   const lang = useLang()
   const t = useT(copy)
-  const wa = useStore(s => s.cms.studio.whatsapp).replace(/\D/g, '')
+  const whatsapp = useStore(s => s.cms.studio.whatsapp)
   const d = DISTRICTS.find(x => x.key === page.district)!
   const ev = eventByKey(page.event)!
+  const wa = waLink(whatsapp, waAskEvent(ev.name[lang], d.name[lang], lang))
   const path = landingPath(page.district, page.event)
   const bookHref = `/book?district=${page.district}&event=${page.event}`
 
@@ -121,7 +123,7 @@ function LandingView({ page }: { page: LandingCopy }) {
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.85, duration: 0.9, ease: EASE }} className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Button to={bookHref} size="lg" icon="arrowRight">{t.check}</Button>
-            <Button href={`https://wa.me/${wa}`} size="lg" variant="glass-ruby" iconLeft="whatsapp">{t.whatsapp}</Button>
+            <Button href={wa} size="lg" variant="glass-ruby" iconLeft="whatsapp">{t.whatsapp}</Button>
             {page.from !== undefined && (
               <p className="text-sm text-white/65 sm:ml-3">{t.from} <span className="font-semibold text-white">{formatINR(page.from)}</span> {t.fromSuffix}</p>
             )}
@@ -173,7 +175,7 @@ function LandingView({ page }: { page: LandingCopy }) {
                 <p className="mt-3 font-display text-4xl leading-none text-ink">{formatINR(p.price)}</p>
                 {p.pending && <p className="mt-2 text-[12px] text-ruby">{t.toConfirm}</p>}
                 <p className="mt-4 flex-1 text-[15px] leading-relaxed text-ink/60">{p.pitch[lang]}</p>
-                <Button to={bookHref} variant="outline" icon="arrowRight" className="mt-6 self-start">{t.choose}</Button>
+                <Button to={`${bookHref}&tier=${p.tier}`} variant="outline" icon="arrowRight" className="mt-6 self-start">{t.choose}</Button>
               </Reveal>
             ))}
           </div>

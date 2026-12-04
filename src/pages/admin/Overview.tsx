@@ -8,8 +8,9 @@ import { KolamCorner } from '../../components/tamil'
 import { STATUS_ORDER, districtName, eventByKey, statusName } from '../../lib/data'
 import { formatDate, formatINR, useLang, useT } from '../../lib/i18n'
 import { useTitle } from '../../lib/ui'
-import { balanceDue, paidTotal, useStore, type Order } from '../../lib/store'
+import { balanceDue, isOpenOrder, paidTotal, useStore, type Order } from '../../lib/store'
 import { useStudioStore } from '../../saas/store'
+import { notHouse } from '../../saas/house'
 import { formatBytes } from '../../saas/usage'
 import { wingTotals } from './photographers/helpers'
 import { AC, AvatarStack, PageHeader, Panel, StatusPill, WaBubble, daysUntil, inDays, relTime } from './kit'
@@ -77,7 +78,9 @@ export default function Overview() {
   const t = useT(copy)
   const lang = useLang()
   const session = useStore(s => s.session)
-  const orders = useStore(s => s.orders)
+  const allOrders = useStore(s => s.orders)
+  // Cancelled and lost orders leave the counts and totals; money actually received still counts as collected.
+  const orders = useMemo(() => allOrders.filter(isOpenOrder), [allOrders])
   const outbox = useStore(s => s.outbox)
   const workers = useStore(s => s.workers)
   const leads = useStore(s => s.leads)
@@ -89,7 +92,7 @@ export default function Overview() {
   const stTerms = useStudioStore(s => s.terms)
   const stPlans = useStudioStore(s => s.plans)
   const wing = useMemo(
-    () => wingTotals({ studios: stStudios, events: stEvents, proofs: stProofs, activity: stActivity, terms: stTerms, plans: stPlans }),
+    () => wingTotals({ studios: notHouse(stStudios), events: stEvents, proofs: stProofs, activity: stActivity, terms: stTerms, plans: stPlans }),
     [stStudios, stEvents, stProofs, stActivity, stTerms, stPlans],
   )
 
@@ -110,14 +113,14 @@ export default function Overview() {
       enquiries: orders.filter(o => o.status === 'ENQUIRY').length,
       next30: upcoming.filter(x => x.d <= 30).length,
       upcoming,
-      collected: orders.reduce((s, o) => s + paidTotal(o), 0),
+      collected: allOrders.reduce((s, o) => s + paidTotal(o), 0),
       pending: confirmed.reduce((s, o) => s + balanceDue(o), 0),
       pendingCount: confirmed.filter(o => balanceDue(o) > 0).length,
       booked: confirmed.reduce((s, o) => s + o.quote.total, 0),
       invoices,
       byStatus: STATUS_ORDER.map(s => ({ s, n: orders.filter(o => o.status === s).length })),
     }
-  }, [orders])
+  }, [orders, allOrders])
 
   const first = (session?.name ?? '').split(' ')[0]
 

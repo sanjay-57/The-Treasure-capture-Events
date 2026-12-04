@@ -3,11 +3,12 @@ import type { Grants } from '../auth/grants'
 import type { Slice } from '../engine/slice'
 import { STORES, bumpStage } from '../engine/stores'
 import { phone10 } from '../util'
-import { ALBUM, EVENTS, STATUS_ORDER, type OrderStatus } from '../../../src/lib/data'
+import { ALBUM, DISTRICTS, EVENTS, STATUS_ORDER, type OrderStatus } from '../../../src/lib/data'
 import { LEAD_DAYS } from '../../../src/lib/muhurtham'
 import { poseById } from '../../../src/lib/poses'
 import { MAX_POSE_REFS } from '../../../src/lib/store'
 import type { Scope } from './scope'
+import { HOUSE_STUDIO_ID } from '../../../src/saas/house'
 
 type Args = any[]
 
@@ -30,7 +31,6 @@ export interface Policy {
 }
 
 const nobody = () => false
-const OPEN_EVENT = new Set(['open', 'uploading'])
 
 /** Patch keys only TTC admin may set. */
 const ADMIN_STUDIO_KEYS = ['id', 'sub', 'pickerVersion', 'portalBanner', 'cancelledAt', 'createdAt', 'phone']
@@ -60,9 +60,9 @@ const projectCustomer: Policy = {
   allow: c => c.scope.ownsProject(c.args[0]) || c.scope.gateProject(c.args[0]),
   load: (s, c) => s.project(c.args[0]),
 }
-/** Picking photos: the studio, or the gallery's customer while it is open. */
+/** Picking photos: the studio, or the gallery's customer while it is open (the page shows "not ready" before that). */
 const picker: Policy = {
-  allow: c => c.scope.ownsEvent(c.args[0]) || (c.scope.gateEvent(c.args[0]) && OPEN_EVENT.has(c.scope.event(c.args[0])?.status)),
+  allow: c => c.scope.ownsEvent(c.args[0]) || (c.scope.gateEvent(c.args[0]) && c.scope.event(c.args[0])?.status === 'open'),
   load: (s, c) => s.event(c.args[0]),
 }
 const adminStudio: Policy = { allow: nobody, load: (s, c) => s.studio(c.args[0]) }
@@ -89,7 +89,8 @@ function albumSpecOk(a: any): boolean {
 /** The customer's own order, read for the rule; admin skips `allow` altogether. */
 const order = (c: Ctx) => c.scope.order(c.args[0])
 const customerRule = (rule: (o: O | undefined, c: Ctx) => boolean): Policy => ({
-  allow: c => c.scope.ownsOrder(c.args[0]) && rule(order(c), c),
+  // A cancelled or lost order takes no more customer changes.
+  allow: c => c.scope.ownsOrder(c.args[0]) && !order(c)?.closed && rule(order(c), c),
   load: (s, c) => s.order(c.args[0]),
 })
 
@@ -107,7 +108,7 @@ function poseRefOk(r: any, o: O | undefined): boolean {
 }
 
 const TTC: Record<string, Policy> = {
-  captureLead: { allow: () => true, load: () => {} },
+  captureLead: { allow: c => leadOk(c.args), load: () => {} },
   // The browser sends its draft as the only argument; the store action reads it from state.
   submitEnquiry: {
     allow: c => isDraft(c.args[0]),
@@ -155,8 +156,9 @@ const STUDIO: Record<string, Policy> = {
       }
     },
   },
-  updateStudio: { allow: c => c.scope.ownsStudio(c.args[0]) && patchIsSafe(c.args[1], ADMIN_STUDIO_KEYS), load: (s, c) => s.studioBase(c.args[0]) },
-  changePlan: { allow: c => c.scope.ownsStudio(c.args[0]), load: (s, c) => s.studioBase(c.args[0]) },
+  // A pending or paused studio can still finish its profile and pick the plan it will pay for.
+  updateStudio: { allow: c => c.scope.isStudio(c.args[0]) && patchIsSafe(c.args[1], ADMIN_STUDIO_KEYS), load: (s, c) => s.studioBase(c.args[0]) },
+  changePlan: { allow: c => c.scope.isStudio(c.args[0]), load: (s, c) => s.studioBase(c.args[0]) },
 
   createEvent: { allow: c => c.scope.ownsStudio(c.args[0]), load: (s, c) => s.studio(c.args[0]) },
   updateEvent: { allow: c => c.scope.ownsEvent(c.args[0]) && patchIsSafe(c.args[1], ADMIN_EVENT_KEYS), load: (s, c) => s.event(c.args[0]) },
@@ -168,7 +170,8 @@ const STUDIO: Record<string, Policy> = {
   logActivity: { allow: c => c.scope.seesEvent(c.args[0]), load: (s, c) => s.event(c.args[0]) },
 
   addProofs: {
-    allow: c => c.scope.ownsEvent(c.args[0]) && Array.isArray(c.args[1]) && c.args[1].every((p: any) => proofIsSafe(p, c.args[0])),
+    // Ids come from the browser: one that already belongs to another event would move that photo here.
+    allow: c => c.scope.ownsEvent(c.args[0]) && Array.isArray(c.args[1]) && c.args[1].every((p: any) => proofIsSafe(p, c.args[0]) && (c.scope.proof(p.id)?.eventId ?? c.args[0]) === c.args[0]),
     load: (s, c) => s.event(c.args[0]),
   },
   removeProofs: {
@@ -181,7 +184,7 @@ const STUDIO: Record<string, Policy> = {
   },
 
   togglePick: picker,
-  setPicks: picker,
+  setPicks: studioEvent,
   setPickNote: picker,
   submitSelection: {
     ...picker,
@@ -194,10 +197,11 @@ const STUDIO: Record<string, Policy> = {
     },
   },
 
-  addDrive: { allow: c => c.scope.ownsStudio(c.args[0]?.studioId), load: (s, c) => s.studioBase(c.args[0]?.studioId) },
+  // A browser-chosen id must be new, or it would take over another studio's drive.
+  addDrive: { allow: c => c.scope.ownsStudio(c.args[0]?.studioId) && (c.args[0]?.id === undefined || !c.scope.exists('drives', c.args[0].id)), load: (s, c) => s.studioBase(c.args[0]?.studioId) },
   updateDrive: { allow: c => c.scope.ownsDrive(c.args[0]) && patchIsSafe(c.args[1], ['id', 'studioId']), load: (s, c) => s.drive(c.args[0]) },
   removeDrive: { allow: c => c.scope.ownsDrive(c.args[0]), load: (s, c) => s.drive(c.args[0]) },
-  recordScan: { allow: c => c.scope.ownsDrive(c.args[0]?.driveId), load: (s, c) => s.drive(c.args[0]?.driveId) },
+  recordScan: { allow: c => c.scope.ownsDrive(c.args[0]?.driveId) && !c.scope.exists('scans', c.args[0]?.id), load: (s, c) => s.drive(c.args[0]?.driveId) },
 
   markPaid: adminStudio,
   markPending: adminStudio,
@@ -218,20 +222,70 @@ const OS: Record<string, Policy> = {
   deleteProject: { ...studioProject, load: (s, c) => s.project(c.args[0], true) },
   ensureGallery: { ...studioProject, load: (s, c) => s.project(c.args[0]).studio(c.scope.project(c.args[0])?.studioId) },
   setStage: {
-    // The couple's own submit may move the stage to "selection received"; anything else is the studio's.
+    // The couple's own submit may move the stage forward to "selection received", never back; anything else is the studio's.
     allow: c => c.scope.ownsProject(c.args[0]) || (c.scope.gateProject(c.args[0]) && c.args[1] === 'selection_received'),
     load: (s, c) => s.project(c.args[0]),
+    run: (c, call) => (c.scope.ownsProject(c.args[0]) ? call() : bumpStage(c.args[0], 'selection_received')),
   },
   acceptContract: projectCustomer,
   addRequest: projectCustomer,
-  setPosePick: projectCustomer,
-  submitPoses: projectCustomer,
+  setPosePick: { ...projectCustomer, allow: c => c.scope.ownsProject(c.args[0]) || (c.scope.gateProject(c.args[0]) && posesOpen(c)) },
+  submitPoses: { ...projectCustomer, allow: c => c.scope.ownsProject(c.args[0]) || (c.scope.gateProject(c.args[0]) && posesOpen(c)) },
+  upsertDeliverable: { ...studioProject, allow: c => c.scope.ownsProject(c.args[0]) && galleryIsOwn(c, c.args[1]?.galleryEventId) },
 }
 for (const name of [
   'setProjectStatus', 'regeneratePin', 'upsertEvent', 'removeEvent', 'setQuoteLines', 'setMilestones', 'recordPayment', 'removePayment',
-  'upsertDeliverable', 'removeDeliverable', 'updateContract', 'updateRequest', 'setEventMapsUrl', 'addDocument', 'removeDocument',
+  'removeDeliverable', 'updateContract', 'updateRequest', 'setEventMapsUrl', 'addDocument', 'removeDocument',
   'setFeatures', 'setReligion', 'setTheme', 'setPosePlan', 'togglePoseSend', 'reopenPoses',
 ]) OS[name] = studioProject
+
+// ── S4: TTC's own orders on the photo pipeline ("TTC as tenant one") ────────
+// An order's gallery is a studio event under the house studio (order.galleryEventId).
+
+/** The TTC orders of the gallery in args[0], as the store holds them during the action. */
+const ordersOfGallery = (eventId: string) => (STORES.ttc.getState().orders as O[]).filter(o => o.galleryEventId === eventId)
+const eventStatus = (id: string) => (STORES.studio.getState().events as O[]).find(e => e.id === id)?.status
+/** Also loads the gallery's TTC orders and lets them follow what the gallery did. */
+function ordersFollow(p: Policy, follow: (o: O, eventId: string) => void): Policy {
+  return {
+    ...p,
+    load: (s, c) => {
+      p.load(s, c)
+      s.galleryOrders(c.args[0])
+    },
+    run: (c, call) => {
+      const out = p.run ? p.run(c, call) : call()
+      for (const o of ordersOfGallery(c.args[0])) follow(o, c.args[0])
+      return out
+    },
+  }
+}
+// Submitted by the customer or a family member: the order's selection is submitted too.
+STUDIO.submitSelection = ordersFollow(STUDIO.submitSelection, (o, id) => {
+  if (eventStatus(id) === 'submitted') STORES.ttc.getState().submitGallerySelection(o.id)
+})
+// Admin reopened the gallery: the order's selection opens again (C4).
+STUDIO.reopenEvent = ordersFollow(STUDIO.reopenEvent, (o, id) => {
+  if (eventStatus(id) === 'open' && o.selectionSubmittedAt) STORES.ttc.getState().reopenSelection(o.id)
+})
+// An order with a gallery is chosen on the gallery; the stock-proof hearts are closed for it.
+for (const name of ['toggleSelection', 'submitSelection']) {
+  const p = TTC[name]
+  TTC[name] = { ...p, allow: c => p.allow(c) && !order(c)?.galleryEventId }
+}
+/** Admin only; loads the order, its gallery and the house studio. */
+const orderGallery: Policy = {
+  allow: nobody,
+  load: (s, c) => {
+    s.orderWithGallery(c.args[0])
+    s.studioBase(HOUSE_STUDIO_ID)
+  },
+}
+TTC.ensureOrderGallery = orderGallery
+TTC.setPhotoQuota = orderGallery
+TTC.reopenSelection = orderGallery
+TTC.submitGallerySelection = orderGallery
+TTC.setOrderPicker = { allow: nobody, load: (s, c) => s.order(c.args[0]) }
 
 const TABLE: Record<StoreName, Record<string, Policy>> = { ttc: TTC, studio: STUDIO, os: OS }
 
@@ -262,6 +316,25 @@ export const LISTED = TABLE
 const DAY = 86_400_000
 /** Furthest venue the travel estimate allows (Kanyakumari to Chennai is about 700 km). */
 const MAX_KM = 1000
+/** The customer may still answer the pose list: switched on and not yet sent. */
+function posesOpen(c: Ctx): boolean {
+  const p = c.scope.project(c.args[0])
+  return !!p?.poses && p.features?.poses !== false && !p.poses.submittedAt
+}
+
+/** A lead from the popup or the Contact form: a real mobile, short text, and only the fields the form has. */
+function leadOk([name, contact, source, details]: Args): boolean {
+  if (!shortText(name, 80) || typeof contact !== 'string' || contact.length > 20 || phone10(contact).length !== 10) return false
+  if (source !== undefined && !shortText(source, 20)) return false
+  if (details === undefined) return true
+  if (!details || typeof details !== 'object' || Array.isArray(details)) return false
+  const { event, district, date, message, ...rest } = details
+  return !Object.keys(rest).length
+    && (event === undefined || oneOf(event, EVENTS))
+    && (district === undefined || district === 'other' || oneOf(district, DISTRICTS))
+    && (date === undefined || (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)))
+    && (message === undefined || shortText(message, 800))
+}
 
 function isDraft(d: any): boolean {
   if (!d || typeof d !== 'object' || !d.cart || typeof d.cart !== 'object') return false

@@ -13,6 +13,7 @@ const copy = {
   sub: { en: 'Pick your album photos and choose your poses here.', ta: 'உங்கள் ஆல்பப் படங்களையும் போஸ்களையும் இங்கே தேர்வு செய்யுங்கள்.' },
   selection: { en: 'Photo selection', ta: 'புகைப்படத் தேர்வு' },
   picked: { en: 'picked', ta: 'தேர்ந்தெடுக்கப்பட்டது' },
+  preparing: { en: 'Your studio is getting your photos ready. You can choose here once they open the gallery.', ta: 'உங்கள் ஸ்டுடியோ படங்களைத் தயார் செய்கிறது. காட்சியகம் திறந்ததும் இங்கே தேர்வு செய்யலாம்.' },
   selectBy: { en: 'Choose by', ta: 'கடைசி நாள்' },
   openGallery: { en: 'Open gallery', ta: 'காட்சியகத்தைத் திற' },
   work: { en: 'Where your work is', ta: 'உங்கள் வேலை நிலை' },
@@ -62,17 +63,26 @@ export default function Dashboard() {
       <div className="grid gap-4 sm:grid-cols-2">
         {event && f?.gallery !== false && (
           <PCard title={t.selection} icon="heart">
-            <div className="flex items-start justify-between gap-3">
-              <p className="font-display text-[32px] font-medium leading-none">
-                {picks} <span className="text-ink/40">/ {event.quota}</span>
-              </p>
-              <Chip tone={event.status === 'open' ? 'accent' : event.status === 'submitted' ? 'good' : 'muted'}>{EVENT_STATUS[event.status][lang]}</Chip>
-            </div>
-            <Bar ratio={event.quota ? picks / event.quota : 0} className="mt-4" />
-            <p className="mt-2 text-[13px] text-ink/60">
-              {t.picked}
-              {event.status === 'open' && ` · ${t.selectBy} ${formatDate(event.deadline, lang)}`}
-            </p>
+            {event.status === 'draft' || event.status === 'uploading' ? (
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-[14px] text-ink/60">{t.preparing}</p>
+                <Chip tone="muted">{EVENT_STATUS[event.status][lang]}</Chip>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-start justify-between gap-3">
+                  <p className="font-display text-[32px] font-medium leading-none">
+                    {picks} <span className="text-ink/40">/ {event.quota}</span>
+                  </p>
+                  <Chip tone={event.status === 'open' ? 'accent' : event.status === 'submitted' ? 'good' : 'muted'}>{EVENT_STATUS[event.status][lang]}</Chip>
+                </div>
+                <Bar ratio={event.quota ? picks / event.quota : 0} className="mt-4" />
+                <p className="mt-2 text-[13px] text-ink/60">
+                  {t.picked}
+                  {event.status === 'open' && ` · ${t.selectBy} ${formatDate(event.deadline, lang)}`}
+                </p>
+              </>
+            )}
             {event.status !== 'draft' && event.status !== 'uploading' && event.status !== 'archived' && (
               <Link to={`${base}/selection`} className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-[var(--accent)] px-4 text-[13.5px] font-semibold text-[var(--accent-ink)] hover:brightness-110">
                 {t.openGallery}

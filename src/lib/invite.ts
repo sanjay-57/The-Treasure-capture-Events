@@ -268,6 +268,10 @@ export interface Invite {
   /** Birthday designs: the age being celebrated ("turns 1"). The honoree is `en[0]`, the hosts are `parents`. */
 
   age?: number
+
+  /** False hides the flowers (blooms, petals, jasmine); missing means they show. */
+
+  flowers?: boolean
 }
 
 // Short keys keep the fragment near 300 bytes.
@@ -290,6 +294,7 @@ type Wire = {
   s?: string
   g?: string
   n?: number
+  f?: 0
 }
 
 const TRAD_WIRE = { hindu: "h", muslim: "m", christian: "c" } as const
@@ -350,6 +355,8 @@ export function encodeInvite(i: Invite): string {
 
   if (i.age) w.n = i.age
 
+  if (i.flowers === false) w.f = 0
+
   return toB64Url(JSON.stringify(w))
 }
 
@@ -397,6 +404,7 @@ export function decodeInvite(payload: string): Invite | null {
       story: typeof w.s === "string" ? w.s : undefined,
       colourway: toColourway(w.g),
       age: typeof w.n === "number" && w.n > 0 && w.n < 130 ? Math.round(w.n) : undefined,
+      flowers: w.f === 0 ? false : undefined,
     }
   } catch {
     return null
@@ -1026,6 +1034,10 @@ export interface InviteDraft {
   /** Birthdays: the age being celebrated, as typed ("" = not shown). */
 
   age?: string
+
+  /** Flowers on the design; false turns them off. Missing (old drafts) means on. */
+
+  flowers?: boolean
 }
 
 export const BLANK_DRAFT: InviteDraft = {
@@ -1050,6 +1062,7 @@ export const BLANK_DRAFT: InviteDraft = {
   layout: "story",
   story: "",
   colourway: "",
+  flowers: true,
 }
 
 /** Fields still needed before the link can be made. */
@@ -1120,6 +1133,8 @@ export function draftToInvite(d: InviteDraft): Invite {
 
   if (birthday && age > 0 && age < 130) i.age = age
 
+  if (d.flowers === false) i.flowers = false
+
   // Only hosted images travel in the link; data URLs would blow the fragment up.
 
   if (isPremium(d.theme) && /^https:\/\//.test(d.caricatureUrl.trim()))
@@ -1127,6 +1142,43 @@ export function draftToInvite(d: InviteDraft): Invite {
 
   return i
 }
+
+/** Invite to builder form: the reverse of `draftToInvite`, for editing a link that already exists. */
+
+export function inviteToDraft(i: Invite): InviteDraft {
+  // Tamil names copied from the English ones stay blank, so the builder keeps filling them in.
+  const ta = (k: 0 | 1) => (i.ta[k] && i.ta[k] !== i.en[k] ? i.ta[k] : "")
+
+  return {
+    ...BLANK_DRAFT,
+    brideEn: i.en[0] ?? "",
+    groomEn: i.en[1] ?? "",
+    brideTa: ta(0),
+    groomTa: ta(1),
+    parentsEn: i.parents?.en ?? "",
+    parentsTa: i.parents && i.parents.ta !== i.parents.en ? i.parents.ta : "",
+    date: i.date,
+    time: i.time,
+    venue: i.venue,
+    address: i.address ?? "",
+    pin: i.lat !== undefined && i.lng !== undefined ? `${i.lat}, ${i.lng}` : "",
+    phone: i.phone ?? "",
+    theme: i.theme,
+    caricatureUrl: i.caricature ?? "",
+    events: i.events ?? [],
+    // A link with no tradition shows no invocation; keep it that way.
+    tradition: i.tradition ?? "none",
+    layout: i.layout ?? "story",
+    story: i.story ?? "",
+    colourway: i.colourway ?? "",
+    age: i.age ? String(i.age) : "",
+    flowers: i.flowers !== false,
+  }
+}
+
+/** The /invitations builder, opened on a copy of this invite with every detail filled in. */
+
+export const editInvitePath = (i: Invite) => `/invitations?from=${encodeInvite(i)}#make`
 
 /** The wedding day split for the date lockup (weekday · month | day | year), in India time. */
 

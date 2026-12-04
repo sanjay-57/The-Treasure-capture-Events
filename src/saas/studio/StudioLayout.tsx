@@ -11,6 +11,7 @@ import { StudioMark, StudioTheme } from '../theme'
 import { planTotal } from '../types'
 import { daysLeft, deriveStatus, expiredOn, graceLeftDays, planOf } from '../usage'
 import { anyUploadActive } from './uploadQueue'
+import { isHouse } from '../house'
 import { LangToggle, PayToTTC, TTC_SUPPORT_WA } from './shared'
 
 const copy = {
@@ -117,7 +118,8 @@ export default function StudioLayout() {
   const backToAdmin = () => {
     const id = studio.id
     logoutStudio()
-    navigate(`/admin/photographers/${id}`)
+    // TTC's own house studio (S4) is not in the photographers' list.
+    navigate(isHouse(studio) ? '/admin/orders' : `/admin/photographers/${id}`)
   }
 
   const adminBanner = session.viewAsAdmin && (

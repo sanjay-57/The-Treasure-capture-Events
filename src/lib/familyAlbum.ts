@@ -16,8 +16,17 @@ export const FAMILY_ALBUM_MAX = 60
 
 export interface FamilyAlbum {
   spec: AlbumSpec
-  photos: ImgKey[]
+  /** Stock photo keys, or with `gallery` the proof ids of that gallery. */
+  photos: string[]
+  /**
+   * S4: the share code of the order's gallery. Its photos are private, so the page asks for
+   * the gallery PIN (the same one the family uses to choose) before it can show them.
+   */
+  gallery?: string
 }
+
+const GALLERY_CODE = /^[a-z0-9]{4,32}$/
+const PROOF_ID = /^[A-Za-z0-9_-]{1,64}$/
 
 interface Wire {
   v: 1
@@ -31,6 +40,7 @@ interface Wire {
   s: string
   l?: string
   ph: string[]
+  g?: string
 }
 
 const toB64Url = (s: string) => {
@@ -49,7 +59,7 @@ const pick = (list: readonly { key: string }[], v: unknown, fallback: string) =>
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '')
 
-export function encodeFamilyAlbum({ spec, photos }: FamilyAlbum): string {
+export function encodeFamilyAlbum({ spec, photos, gallery }: FamilyAlbum): string {
   const w: Wire = {
     v: 1,
     c: spec.cover,
@@ -63,6 +73,7 @@ export function encodeFamilyAlbum({ spec, photos }: FamilyAlbum): string {
     ph: photos.slice(0, FAMILY_ALBUM_MAX),
   }
   if (spec.layout) w.l = spec.layout
+  if (gallery) w.g = gallery
   return toB64Url(JSON.stringify(w))
 }
 
@@ -71,7 +82,9 @@ export function decodeFamilyAlbum(payload: string): FamilyAlbum | null {
   try {
     const w = JSON.parse(fromB64Url(payload.replace(/^#/, ''))) as Partial<Wire>
     if (w.v !== 1 || !Array.isArray(w.ph)) return null
-    const photos = w.ph.filter((k): k is ImgKey => typeof k === 'string' && k in IMG).slice(0, FAMILY_ALBUM_MAX)
+    const gallery = typeof w.g === 'string' && GALLERY_CODE.test(w.g) ? w.g : undefined
+    if (w.g !== undefined && !gallery) return null
+    const photos = w.ph.filter((k): k is string => typeof k === 'string' && (gallery ? PROOF_ID.test(k) : k in IMG)).slice(0, FAMILY_ALBUM_MAX)
     if (!photos.length) return null
     const sheets = (ALBUM.sheetOptions as readonly number[]).includes(w.n as number) ? (w.n as number) : DEFAULT_ALBUM.sheets
     const spec: AlbumSpec = {
@@ -85,7 +98,7 @@ export function decodeFamilyAlbum(payload: string): FamilyAlbum | null {
       subtitle: text(w.s, 80),
     }
     if (w.l !== undefined) spec.layout = pick(ALBUM.layouts, w.l, ALBUM.layouts[0].key)
-    return { spec, photos }
+    return gallery ? { spec, photos, gallery } : { spec, photos }
   } catch {
     return null
   }

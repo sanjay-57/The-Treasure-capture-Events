@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addMonths, daysLeft, deriveStatus, expiredOn, formatBytes, graceLeftDays, linksLive, termFor } from './usage'
+import { addMonths, daysLeft, deriveStatus, expiredOn, formatBytes, graceLeftDays, linkOpen, linksLive, overStorage, storageCapBytes, termFor } from './usage'
 import { planTotal, type Plan, type Studio, type Subscription } from './types'
 
 const plans: Plan[] = [
@@ -47,6 +47,22 @@ describe('subscription', () => {
     expect(linksLive(studio())).toBe(false)
     expect(graceLeftDays(studio())).toBe(0)
   })
+  it("a cancelled project's links stay shut even while the studio is paid", () => {
+    const s = paid('2026-10-01T00:00:00Z', '2026-11-01T00:00:00Z')
+    const on = at('2026-10-15T00:00:00Z')
+    expect(linkOpen(s, undefined, on)).toBe(true)
+    expect(linkOpen(s, { status: 'active' }, on)).toBe(true)
+    expect(linkOpen(s, { status: 'cancelled' }, on)).toBe(false)
+    expect(linkOpen(s, { status: 'active' }, at('2026-12-01T00:00:00Z'))).toBe(false)
+  })
+  it('revoking a term that already ran out does not restart the grace', () => {
+    const late = studio({ payment: 'revoked', startedAt: '2026-09-01T00:00:00Z', endsAt: '2026-10-01T00:00:00Z', changedAt: '2026-12-01T00:00:00Z' })
+    expect(linksLive(late, at('2026-12-02T00:00:00Z'))).toBe(false)
+    expect(graceLeftDays(late, at('2026-12-02T00:00:00Z'))).toBe(0)
+    // Revoked two days after the term ended: grace still counts from the end of the term.
+    const soon = studio({ payment: 'revoked', startedAt: '2026-10-01T00:00:00Z', endsAt: '2026-11-01T00:00:00Z', changedAt: '2026-11-03T00:00:00Z' })
+    expect(graceLeftDays(soon, at('2026-11-05T00:00:00Z'))).toBe(3)
+  })
   it('term dates for 1, 6 and 12 months, with month-end rollover', () => {
     const start = '2026-01-31T10:00:00.000Z'
     expect(termFor(studio({ plan: 'm1' }), plans, start)).toEqual({ from: start, to: '2026-02-28T10:00:00.000Z', amount: 1300 })
@@ -62,5 +78,19 @@ describe('subscription', () => {
     expect(formatBytes(2_000_398_934_016)).toBe('2 TB')
     expect(formatBytes(999_900_000)).toBe('1 GB')
     expect(formatBytes(512)).toBe('512 B')
+  })
+})
+
+describe('storage cap', () => {
+  it('no cap unless admin set one', () => {
+    expect(storageCapBytes(plans, 'm1')).toBeUndefined()
+    expect(storageCapBytes([{ ...plans[0], storageGb: 0 }], 'm1')).toBeUndefined()
+    expect(overStorage(5e12, 1, undefined)).toBe(false)
+  })
+  it('refuses what would go over the cap', () => {
+    const cap = storageCapBytes([{ ...plans[0], storageGb: 2 }], 'm1')
+    expect(cap).toBe(2e9)
+    expect(overStorage(2e9 - 10, 10, cap)).toBe(false)
+    expect(overStorage(2e9 - 10, 11, cap)).toBe(true)
   })
 })

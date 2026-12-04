@@ -24,3 +24,27 @@ describe('showroom quote', () => {
     expect(useStore.getState().saveShowroomQuote({ ...EMPTY_DRAFT, name: 'Meena' })).toBeNull()
   })
 })
+
+describe('leads and contact-only events', () => {
+  it('keeps what the Contact form sends with the lead, and remembers the visitor', () => {
+    useStore.setState({ draft: { ...EMPTY_DRAFT }, lead: null, leadPromptDone: false })
+    useStore.getState().captureLead('Kavya', '+91 98765 43210', 'contact', { event: 'birthday', district: 'theni', date: '2027-02-14', message: 'Evening function' })
+    const s = useStore.getState()
+    expect(s.leads[0]).toMatchObject({ name: 'Kavya', contact: '+91 98765 43210', source: 'contact', event: 'birthday', district: 'theni', date: '2027-02-14', message: 'Evening function' })
+    expect(s.lead?.name).toBe('Kavya')
+    expect(s.leadPromptDone).toBe(true)
+    expect(s.draft).toMatchObject({ name: 'Kavya', contact: '+91 98765 43210' })
+  })
+  it('leaves out details that were not given', () => {
+    useStore.getState().captureLead('Ravi', '+91 91234 56789', 'contact', { event: undefined, message: '  ' })
+    const l = useStore.getState().leads[0]
+    expect('event' in l || 'message' in l || 'district' in l || 'date' in l).toBe(false)
+  })
+  it('never puts a baby shoot in the booking draft or books one', () => {
+    useStore.setState({ draft: { ...EMPTY_DRAFT, eventType: 'wedding' } })
+    useStore.getState().updateDraft({ eventType: 'babyshoot', notes: 'Newborn' })
+    expect(useStore.getState().draft).toMatchObject({ eventType: 'wedding', notes: 'Newborn' })
+    useStore.setState({ draft: { ...EMPTY_DRAFT, name: 'A', contact: '9876543210', district: 'madurai', eventType: 'babyshoot' } })
+    expect(useStore.getState().submitEnquiry()).toBeNull()
+  })
+})

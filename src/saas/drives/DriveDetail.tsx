@@ -5,14 +5,14 @@ import { BackLink, Button, EmptyState, Modal } from '../../components/ui'
 import { ConfirmModal, FormSelect, PageHeader, Panel, Switch, Tabs, TextInput, relTime } from '../../pages/admin/kit'
 import { formatDate, useLang, useT } from '../../lib/i18n'
 import { toast, useTitle } from '../../lib/ui'
-import { assetsCsv, dateOf, deleteDriveAssets, dirOf, duplicatesByFingerprint, eventsFromAssets, folderTree, needsMeta, readScanNote, type StoredAsset, type TreeNode } from '../scan'
+import { assetsCsv, dateOf, deleteDriveAssets, dirOf, duplicateGroups, eventsFromAssets, folderTree, needsMeta, readScanNote, verifyCsv, type DupPage, type StoredAsset, type TreeNode } from '../scan'
 import { useCurrentStudio, useStudioStore } from '../store'
 import type { Drive, DriveStatus } from '../types'
 import { formatBytes } from '../usage'
 import { DRV } from './copy'
-import { capacityText, downloadText, invalidateAssets, lastSeenOf, nf, parseCapacity, useDriveAssets } from './data'
+import { acceptFingerprints, capacityText, downloadText, invalidateAssets, lastSeenOf, nf, parseCapacity, useDriveAssets } from './data'
 import { onlyHere } from './copies'
-import { writeStamp } from './catalogue'
+import { catalogueOnServer, serverDuplicates, writeStamp } from './catalogue'
 import { CapacityBar, Counts, NotSeenTag, OffsiteTag, StaleTag, StatusTag } from './parts'
 import { ScanFlow } from './ScanFlow'
 
@@ -51,10 +51,12 @@ export default function DriveDetail() {
 
   const scans = allScans.filter(s => s.driveId === drive.id).sort((a, b) => (a.at < b.at ? 1 : -1))
   const pending = assets ? assets.filter(a => needsMeta(a)).length : 0
+  // Files the last verify read differently (scan.ts takeFingerprint); they stay listed until accepted.
+  const fpChanged = assets ? assets.filter(a => a.fpNow) : []
   const { updateDrive, removeDrive } = useStudioStore.getState()
+  const slug = drive.label.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'drive'
   const exportCsv = () => {
     if (!assets) return
-    const slug = drive.label.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'drive'
     downloadText(`${slug}-${new Date().toISOString().slice(0, 10)}.csv`, assetsCsv(assets, () => drive))
   }
 
@@ -114,6 +116,35 @@ export default function DriveDetail() {
           <Icon name="info" size={16} className="mt-0.5 shrink-0" />
           {note?.phase === 'walk' ? t.interrupted : t.pendingMeta(pending)}
         </p>
+      )}
+      {fpChanged.length > 0 && (
+        <div className="mb-6 rounded-2xl bg-ruby-soft px-4 py-3 text-[13px] leading-relaxed text-ruby-deep">
+          <p className="flex items-start gap-2.5">
+            <Icon name="info" size={16} className="mt-0.5 shrink-0" />
+            {t.fpPending(fpChanged.length)}
+          </p>
+          <ul className="mt-1.5 space-y-0.5 pl-[26px]">
+            {fpChanged.slice(0, 5).map(a => (
+              <li key={a.id} className="break-all text-[12.5px]">
+                /{a.path}
+              </li>
+            ))}
+            {fpChanged.length > 5 && <li className="text-[12.5px]">+{nf(fpChanged.length - 5)}</li>}
+          </ul>
+          <div className="mt-2.5 flex flex-wrap gap-2 pl-[26px]">
+            <Button
+              variant="outline"
+              size="sm"
+              iconLeft="download"
+              onClick={() => downloadText(`${slug}-verify-${new Date().toISOString().slice(0, 10)}.csv`, verifyCsv(fpChanged.map(a => ({ kind: 'content', path: a.path, bytes: a.bytes })), drive))}
+            >
+              {t.verifyCsv}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => acceptFingerprints(drive.id, fpChanged).then(n => n && toast(t.accepted(n)), () => toast(t.searchFailed, 'ruby'))}>
+              {t.acceptFp(fpChanged.length)}
+            </Button>
+          </div>
+        </div>
       )}
       {drive.notes && <p className="mb-6 whitespace-pre-line text-[14px] text-ink/60">{drive.notes}</p>}
 
@@ -317,7 +348,7 @@ function Events({ assets }: { assets: StoredAsset[] }) {
               <p className="text-[12.5px] text-ink/45">{range(e.from, e.to)}</p>
             </div>
             <p className="shrink-0 text-[12.5px] tabular-nums text-ink/55">
-              {[e.raws && `${nf(e.raws)} ${t.raws}`, e.photos && `${nf(e.photos)} ${t.photos}`, e.videos && `${nf(e.videos)} ${t.videos}`].filter(Boolean).join(' · ')} · {formatBytes(e.bytes)}
+              {[e.raws && t.nRaws(e.raws), e.photos && t.nPhotos(e.photos), e.videos && t.nVideos(e.videos)].filter(Boolean).join(' · ')} · {formatBytes(e.bytes)}
             </p>
           </div>
         ))}
@@ -328,45 +359,93 @@ function Events({ assets }: { assets: StoredAsset[] }) {
 
 // ─── Duplicates ──────────────────────────────────────────────────────────────
 
+const DUP_PAGE = 50
+
+type DupView = DupPage & { error?: boolean }
+
+/** LAN mode: the server groups duplicates across the studio's drives and pages them; `cap` grows with "show more". */
+function useServerDupes(driveId: string | null, cap: number, version?: string): DupView | null {
+  const key = driveId ? `${driveId}|${version ?? ''}` : ''
+  const [state, setState] = useState<(DupView & { key: string }) | null>(null)
+  useEffect(() => {
+    if (!driveId) return
+    const have = state && state.key === key && !state.error ? state.rows.length : 0
+    if (have && (have >= cap || have >= state!.total)) return
+    let live = true
+    serverDuplicates(driveId, Math.min(200, cap - have), have).then(
+      p => live && setState(s => ({ ...p, key, rows: s && s.key === key && have ? [...s.rows, ...p.rows] : p.rows })),
+      () => live && setState({ key, rows: [], total: 0, onlyHere: 0, unprinted: 0, error: true }),
+    )
+    return () => {
+      live = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, cap])
+  return driveId && state && state.key === key ? state : null
+}
+
 function Dupes({ drive, assets, studioDriveIds }: { drive: Drive; assets: StoredAsset[]; studioDriveIds: string[] }) {
   const t = useT(DRV)
   const drives = useStudioStore(s => s.drives)
-  const all = useDriveAssets(studioDriveIds)
-  const view = useMemo(() => {
-    if (!all) return null
-    const groups = duplicatesByFingerprint(all).filter(g => g.some(a => a.driveId === drive.id))
+  const lan = catalogueOnServer()
+  const [cap, setCap] = useState(DUP_PAGE)
+  // Mock mode groups every drive's rows in this browser; LAN mode asks the server, so nothing more is loaded here.
+  const all = useDriveAssets(lan ? [] : studioDriveIds)
+  const local = useMemo<DupView | null>(() => {
+    if (lan || !all) return null
+    const groups = duplicateGroups(all, drive.id)
     // Retired and missing drives are not backups.
     const usable = new Set(drives.filter(d => d.status === 'ok').map(d => d.id))
-    return { groups, onlyHere: onlyHere(drive.id, all, usable), unprinted: assets.filter(a => a.kind !== 'other' && !a.fingerprint).length }
-  }, [all, assets, drive.id, drives])
+    return { rows: groups, total: groups.length, onlyHere: onlyHere(drive.id, all, usable), unprinted: assets.filter(a => a.kind !== 'other' && !a.fingerprint).length }
+  }, [lan, all, assets, drive.id, drives])
+  const remote = useServerDupes(lan ? drive.id : null, cap, drive.lastScanAt)
+  const view = lan ? remote : local
   if (!view) return <p className="py-10 text-center text-[14px] text-ink/45">{t.loading}</p>
+  if (view.error) return <EmptyState icon="info" title={t.searchFailed} />
+  const shown = view.rows.slice(0, cap)
   const label = (id: string) => drives.find(d => d.id === id)?.label ?? id
   return (
     <div className="space-y-4">
       <div className="space-y-1 text-[13px] text-ink/55">
         {view.unprinted > 0 && <p>{t.needFp(view.unprinted)}</p>}
         <p>{t.onlyCopy(view.onlyHere)}</p>
-        {view.groups.length > 0 && <p>{t.dupeGroups(view.groups.length)}</p>}
+        {view.total > 0 && <p>{t.dupeGroups(view.total)}</p>}
       </div>
-      {view.groups.length === 0 ? (
+      {view.total === 0 ? (
         <EmptyState icon="copy" title={t.noDupes} />
       ) : (
-        <Panel bodyClass="divide-y hairline">
-          {view.groups.slice(0, 50).map(g => (
-            <div key={g[0].fingerprint} className="px-5 py-3.5">
-              <p className="text-[14px] font-medium text-ink">
-                {g[0].filename}.{g[0].ext} <span className="font-normal text-ink/45">· {formatBytes(g[0].bytes)} × {g.length}</span>
-              </p>
-              <ul className="mt-1 space-y-0.5">
-                {g.slice(0, 6).map(a => (
-                  <li key={a.id} className="truncate text-[12.5px] text-ink/55">
-                    <span className={a.driveId === drive.id ? 'font-medium text-ink' : ''}>{label(a.driveId)}</span> · {dirOf(a.path) || '/'}
-                  </li>
-                ))}
-              </ul>
+        <>
+          <Panel bodyClass="divide-y hairline">
+            {shown.map(g => {
+              const first = g.rows[0]
+              return (
+                <div key={g.key} className="px-5 py-3.5">
+                  <p className="text-[14px] font-medium text-ink">
+                    {first.filename}
+                    {first.ext && `.${first.ext}`}{' '}
+                    <span className="font-normal text-ink/45">
+                      · {formatBytes(g.bytes)} × {g.count}
+                      {g.by === 'name' && ` · ${t.dupeByName}`}
+                    </span>
+                  </p>
+                  <ul className="mt-1 space-y-0.5">
+                    {g.rows.slice(0, 6).map(a => (
+                      <li key={a.id} className="truncate text-[12.5px] text-ink/55">
+                        <span className={a.driveId === drive.id ? 'font-medium text-ink' : ''}>{label(a.driveId)}</span> · {dirOf(a.path) || '/'}
+                      </li>
+                    ))}
+                    {g.count > 6 && <li className="text-[12.5px] text-ink/40">+{nf(g.count - 6)}</li>}
+                  </ul>
+                </div>
+              )
+            })}
+          </Panel>
+          {shown.length < view.total && (
+            <div className="flex justify-center">
+              <Button variant="outline" onClick={() => setCap(c => c + DUP_PAGE)}>{t.showMore(Math.min(DUP_PAGE, view.total - shown.length))}</Button>
             </div>
-          ))}
-        </Panel>
+          )}
+        </>
       )}
     </div>
   )

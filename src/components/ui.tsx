@@ -7,6 +7,7 @@ import { Icon, type IconName } from './Icon'
 import { EASE, RevealText, Reveal } from './motion'
 import { IMG, photoSrcSet, photoUrl, type ImgKey } from '../lib/images'
 import { useLang, type Bi } from '../lib/i18n'
+import { quickDates } from '../lib/dates'
 import { useSpeaker } from '../lib/speech'
 import { useStore } from '../lib/store'
 
@@ -561,13 +562,8 @@ export function DatePicker({ value, onChange, min, lang = 'en', className = '', 
   const canPrev = new Date(view.getFullYear(), view.getMonth(), 0) >= new Date(minDate.getFullYear(), minDate.getMonth(), 1)
   const shift = (n: number) => setView(v => new Date(v.getFullYear(), v.getMonth() + n, 1))
 
-  const quick: { label: string; d: Date }[] = []
-  const addDays = (n: number) => { const d = new Date(today); d.setDate(d.getDate() + n); return d }
-  const nextDow = (dow: number) => { const d = new Date(today); d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7 || 7)); return d }
-  quick.push({ label: lang === 'ta' ? 'இன்று' : 'Today', d: today })
-  quick.push({ label: lang === 'ta' ? 'நாளை' : 'Tomorrow', d: addDays(1) })
-  quick.push({ label: lang === 'ta' ? 'சனி' : 'Saturday', d: nextDow(6) })
-  quick.push({ label: lang === 'ta' ? 'ஞாயிறு' : 'Sunday', d: nextDow(0) })
+  // Chips never offer a day before `min` (the booking lead time).
+  const quick = quickDates(today, minDate, lang)
 
   return (
     <div className={`flex flex-col rounded-[22px] border border-ruby/12 bg-white p-3 shadow-[0_1px_2px_rgba(159,10,48,0.04),0_14px_36px_-20px_rgba(159,10,48,0.25)] sm:p-4 ${className}`}>

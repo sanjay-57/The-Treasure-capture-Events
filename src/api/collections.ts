@@ -49,7 +49,7 @@ export const SINGLE_ID = 'main'
  * The browser keeps running them locally; the server refuses them.
  */
 export const DEVICE_ONLY: Record<StoreName, string[]> = {
-  ttc: ['setLang', 'dismissLeadPrompt', 'updateDraft', 'resetDraft', 'setTier', 'clearCart', 'setCartItem', 'setSessions', 'loginClient', 'loginAdmin', 'logout', 'toggleMood', 'clearMood', 'resetDemo'],
+  ttc: ['setLang', 'dismissLeadPrompt', 'updateDraft', 'resetDraft', 'setTier', 'clearCart', 'setCartItem', 'setSessions', 'loginClient', 'loginAdmin', 'logout', 'switchOrder', 'toggleMood', 'clearMood', 'resetDemo'],
   studio: ['loginStudio', 'logoutStudio', 'viewAsStudio', 'resetStudioDemo'],
   os: ['resetOsDemo'],
 }

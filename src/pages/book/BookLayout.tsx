@@ -4,14 +4,16 @@ import { AnimatePresence, motion } from 'motion/react'
 import { AnimatedOutlet } from '../../components/layout/Shell'
 import { Container, Steps } from '../../components/ui'
 import { EASE } from '../../components/motion'
-import { CartFlightLayer } from '../../components/CartFlight'
 import { useLang } from '../../lib/i18n'
 import { useStore, type BookingDraft } from '../../lib/store'
 import { DISTRICTS, EVENTS } from '../../lib/data'
+import type { FixedTier } from '../../lib/catalogue'
 import { STEP_LABELS, STEP_PATHS, earliestEventISO, normalizePath, stepIndexOf } from './shared'
 import { MobileQuoteBar, QuotePanel } from './Summary'
 import { VoiceGuide } from './VoiceGuide'
 import { EventBackdrop, PictorialTales } from './EventBackdrop'
+
+const FIXED_TIERS: FixedTier[] = ['basic', 'standard', 'premium']
 
 /**
  * Chrome for the five booking steps: progress, the inner animated outlet
@@ -33,7 +35,8 @@ export default function BookLayout() {
     const d = params.get('district')
     const e = params.get('event')
     const day = params.get('date')
-    if (!d && !e && !day) return
+    const tierParam = params.get('tier')
+    if (!d && !e && !day && !tierParam) return
     const patch: Partial<BookingDraft> = {}
     const district = DISTRICTS.find(x => x.key === d)
     // Contact-only events (newborn / toddler) never enter the booking draft.
@@ -43,6 +46,12 @@ export default function BookLayout() {
     // A muhurtham picked on the home page arrives as ?date=; only dates the calendar would accept.
     if (day && /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= earliestEventISO()) { patch.date = day; patch.dateCertainty = 'exact' }
     if (Object.keys(patch).length) updateDraft(patch)
+    // "Choose Silver/Gold" on Services and landing pages: that package on this event, or held until the event is picked.
+    const tier = FIXED_TIERS.find(x => x === tierParam)
+    if (tier) {
+      if (useStore.getState().draft.eventType) useStore.getState().setTier(tier)
+      else useStore.setState(s => ({ draft: { ...s.draft, cart: { ...s.draft.cart, tier } } }))
+    }
     const hasDistrict = !!(district || useStore.getState().draft.district)
     navigate(hasDistrict && step <= 1 ? '/book/event' : path, { replace: true })
   }, [params, updateDraft, navigate, step, path])
@@ -90,7 +99,6 @@ export default function BookLayout() {
         </div>
       )}
       <VoiceGuide />
-      <CartFlightLayer />
     </div>
   )
 }

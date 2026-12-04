@@ -5,7 +5,7 @@ import { Button, Modal } from '../../components/ui'
 import { ROLES, districtName, eventByKey, type Worker } from '../../lib/data'
 import { formatDate, useLang, useT } from '../../lib/i18n'
 import { toast } from '../../lib/ui'
-import { useStore, type Order } from '../../lib/store'
+import { isOpenOrder, useStore, type Order } from '../../lib/store'
 import { AC, Avatar, SearchInput, telHref } from './kit'
 
 const copy = {
@@ -50,7 +50,7 @@ function CrewAssignBody({ o, onClose }: { o: Order; onClose: () => void }) {
   const load = useMemo(() => {
     const m: Record<string, { active: number; clash?: Order }> = {}
     for (const x of orders) {
-      if (x.id === o.id || x.status === 'DELIVERED') continue
+      if (x.id === o.id || x.status === 'DELIVERED' || !isOpenOrder(x)) continue
       for (const id of x.workerIds) {
         const e = (m[id] ??= { active: 0 })
         e.active++
@@ -101,8 +101,8 @@ function CrewAssignBody({ o, onClose }: { o: Order; onClose: () => void }) {
                   <p className="truncate text-[13.5px] font-semibold">{w.name[lang]}</p>
                   <p className="truncate text-[11.5px] text-white/55">{ROLES[w.role][lang]}</p>
                 </div>
-                <a href={telHref(w.phone)} aria-label={`${t.call} ${w.name[lang]}`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white md:pointer-fine:h-8 md:pointer-fine:w-8"><Icon name="phone" size={14} /></a>
-                <button type="button" onClick={() => { unassign(o.id, w.id); toast(`${w.name[lang]} ${t.removed}`) }} aria-label={`${t.remove} · ${w.name[lang]}`} title={t.remove} className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white md:pointer-fine:h-8 md:pointer-fine:w-8">
+                <a href={telHref(w.phone)} aria-label={`${t.call} ${w.name[lang]}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white md:pointer-fine:h-8 md:pointer-fine:w-8"><Icon name="phone" size={14} /></a>
+                <button type="button" onClick={() => { unassign(o.id, w.id); toast(`${w.name[lang]} ${t.removed}`) }} aria-label={`${t.remove} · ${w.name[lang]}`} title={t.remove} className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white md:pointer-fine:h-8 md:pointer-fine:w-8">
                   <Icon name="x" size={14} />
                 </button>
               </motion.li>

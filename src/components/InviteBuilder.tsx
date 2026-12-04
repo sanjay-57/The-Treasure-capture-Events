@@ -48,6 +48,11 @@ const copy = {
   colours: { en: 'Background colours', ta: 'பின்னணி நிறங்கள்' },
   coloursOwn: { en: 'As designed', ta: 'வடிவத்தின் நிறம்' },
   coloursHint: { en: 'Any design can wear these. The opening, flowers and lettering stay the design’s own.', ta: 'எந்த வடிவத்துக்கும் இவை பொருந்தும். திறப்பு, மலர்கள், எழுத்து வடிவம் அப்படியே இருக்கும்.' },
+  flowers: { en: 'Flowers', ta: 'மலர்கள்' },
+  flowersOn: { en: 'Show flowers', ta: 'மலர்கள் காட்டு' },
+  flowersOff: { en: 'No flowers', ta: 'மலர்கள் வேண்டாம்' },
+  flowersHint: { en: 'Turns off the blooms, falling petals and jasmine. Falling petals become a soft sparkle.', ta: 'பூக்கள், உதிரும் இதழ்கள், மல்லிகை அனைத்தும் நீங்கும். இதழ்களுக்குப் பதில் மென்மையான மின்னல்.' },
+  flowersCinematic: { en: 'The 3D scenes keep their flowers; this applies to Story and Single card.', ta: '3D காட்சிகளில் மலர்கள் அப்படியே இருக்கும்; இது கதை, ஒற்றை அட்டைக்கு மட்டும்.' },
   coloursPhoto: { en: 'This design sits on a photo and keeps its own colours.', ta: 'இந்த வடிவம் ஒரு புகைப்படத்தின் மேல் அமைகிறது; தன் நிறத்திலேயே இருக்கும்.' },
   coloursCard: { en: 'This design’s single card keeps its own colours. Choose “Story” to change them.', ta: 'இந்த வடிவத்தின் ஒற்றை அட்டை தன் நிறத்திலேயே இருக்கும். நிறம் மாற்ற “கதை” தேர்வு செய்யுங்கள்.' },
   tradition: { en: 'Invocation at the top', ta: 'மேலே வரும் வாழ்த்து' },
@@ -205,7 +210,7 @@ function useDebounced<T>(value: T, ms: number): T {
   return v
 }
 
-export function InviteBuilder({ initial, premium, storageKey, unlock, pick }: {
+export function InviteBuilder({ initial, premium, storageKey, unlock, pick, keep }: {
   /** Prefill from the order or showroom customer. A saved draft for `storageKey` wins over it. */
   initial: Partial<Omit<InviteDraft, 'theme'>> & { theme?: string }
   /** The premium e-invite add-on is in the order or cart. */
@@ -216,6 +221,8 @@ export function InviteBuilder({ initial, premium, storageKey, unlock, pick }: {
   unlock: { label: string; href?: string; onClick?: () => void }
   /** A design chosen outside the builder (the /invitations page); it replaces the current one each time it changes. */
   pick?: { theme: InviteTheme; at: number }
+  /** A design the customer already holds a link for (the enquiry's 3D invite); editing it never asks for payment. */
+  keep?: InviteTheme
 }) {
   const lang = useLang()
   const t = useT(copy)
@@ -291,7 +298,8 @@ export function InviteBuilder({ initial, premium, storageKey, unlock, pick }: {
 
   const missing = draftMissing(d)
   const invite = useMemo(() => draftToInvite(d), [d])
-  const open = themeOpen(d.theme, premium)
+  const isOpen = (k: InviteTheme) => k === keep || themeOpen(k, premium)
+  const open = isOpen(d.theme)
   const url = `${window.location.origin}${invitePath(invite)}`
   const pin = parseLatLng(d.pin)
   const pinBad = !!d.pin.trim() && !pin
@@ -320,7 +328,7 @@ export function InviteBuilder({ initial, premium, storageKey, unlock, pick }: {
   const themeCard = (k: InviteTheme) => {
     const m = THEME_META[k]
     const active = d.theme === k
-    const lockedTheme = !themeOpen(k, premium)
+    const lockedTheme = !isOpen(k)
     return (
       <button
         key={k}
@@ -426,6 +434,21 @@ export function InviteBuilder({ initial, premium, storageKey, unlock, pick }: {
                 <p className="mt-2 text-[12px] leading-relaxed text-ink/50">{t.coloursHint}</p>
               </>
             )}
+          </div>
+          <div className="mt-5">
+            <p className="t-label mb-2 text-ink/55">{t.flowers}</p>
+            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t.flowers}>
+              {([true, false] as const).map(on => {
+                const picked = (d.flowers !== false) === on
+                return (
+                  <button key={String(on)} type="button" role="radio" aria-checked={picked} onClick={() => set('flowers', on)}
+                    className={`min-h-9 whitespace-nowrap rounded-full border px-3 text-[12.5px] font-medium cursor-pointer transition ${picked ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white text-ink/70 hover:border-ink/35'}`}>
+                    {on ? t.flowersOn : t.flowersOff}
+                  </button>
+                )
+              })}
+            </div>
+            <p className="mt-2 text-[12px] leading-relaxed text-ink/50">{d.layout === 'cinematic' ? t.flowersCinematic : t.flowersHint}</p>
           </div>
         </Section>
 

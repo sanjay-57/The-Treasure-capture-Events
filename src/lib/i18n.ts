@@ -120,7 +120,7 @@ export function formatDateTime(iso: string | undefined, lang: Lang): string {
 export const COMMON = {
   // The studio name is a proper noun and stays in English in both languages.
   brand: { en: 'The Treasure Capture Events', ta: 'The Treasure Capture Events' },
-  brandShort: { en: 'Treasure Capture Events', ta: 'Treasure Capture Events' },
+  brandShort: { en: 'The Treasure Capture Events', ta: 'The Treasure Capture Events' },
   tagline: { en: 'Photography & Album Artistry · Tamil Nadu', ta: 'புகைப்படக் கலை & ஆல்பம் · தமிழ்நாடு' },
   home: { en: 'Home', ta: 'முகப்பு' },
   gallery: { en: 'Gallery', ta: 'காட்சியகம்' },

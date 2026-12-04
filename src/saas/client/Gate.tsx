@@ -5,7 +5,8 @@ import { EASE } from '../../components/motion'
 import { formatDate, useLang, useT } from '../../lib/i18n'
 import { StudioMark } from '../theme'
 import type { Proof, Studio, StudioEvent } from '../types'
-import { fill, gateCopy, submitCopy } from './copy'
+import type { PinCheck } from '../../api/auth'
+import { fill, gateCopy, pinCopy, pinMessage, submitCopy } from './copy'
 import { waLink } from './logic'
 import { AccentButton, LangToggle, Notice, ProofImg } from './ui'
 
@@ -83,7 +84,7 @@ export function Archived({ studio, event }: { studio: Studio; event: StudioEvent
   )
 }
 
-function WaButton({ href, children }: { href: string; children: ReactNode }) {
+export function WaButton({ href, children }: { href: string; children: ReactNode }) {
   return (
     <a
       href={href}
@@ -97,20 +98,28 @@ function WaButton({ href, children }: { href: string; children: ReactNode }) {
   )
 }
 
-export function Gate({ studio, event, cover, count, defaultName, graceDays, onEnter, onLang }: { studio: Studio; event: StudioEvent; cover?: Proof; count: number; defaultName: string; graceDays: number; onEnter: (pin: string | undefined, name: string) => boolean | Promise<boolean>; onLang: (l: string) => void }) {
+export function Gate({ studio, event, cover, count, defaultName, graceDays, onEnter, onLang }: { studio: Studio; event: StudioEvent; cover?: Proof; count: number; defaultName: string; graceDays: number; onEnter: (pin: string | undefined, name: string) => PinCheck | Promise<PinCheck>; onLang: (l: string) => void }) {
   const t = useT(gateCopy)
+  const p = useT(pinCopy)
   const lang = useLang()
   const [pin, setPin] = useState('')
   const [name, setName] = useState(defaultName)
-  const [wrong, setWrong] = useState(false)
+  const [problem, setProblem] = useState('')
+  const [busy, setBusy] = useState(false)
   const canChoose = event.status === 'open'
+  const wrong = !!problem
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    void Promise.resolve(onEnter(event.pin ? pin : undefined, name)).then(ok => {
-      setWrong(!ok)
-      if (!ok) setPin('')
-    })
+    if (busy) return
+    setBusy(true)
+    void Promise.resolve(onEnter(event.pin ? pin : undefined, name))
+      .then(r => {
+        setProblem(pinMessage(r, p))
+        // Only a wrong PIN is cleared; after a network problem the same PIN is tried again.
+        if (!r.ok && r.why === 'wrong') setPin('')
+      })
+      .finally(() => setBusy(false))
   }
 
   return (
@@ -146,7 +155,7 @@ export function Gate({ studio, event, cover, count, defaultName, graceDays, onEn
                 value={pin}
                 onChange={e => {
                   setPin(e.target.value.replace(/\D/g, '').slice(0, 8))
-                  setWrong(false)
+                  setProblem('')
                 }}
                 inputMode="numeric"
                 autoComplete="one-time-code"
@@ -157,7 +166,7 @@ export function Gate({ studio, event, cover, count, defaultName, graceDays, onEn
                 className={`mt-2 block h-14 w-full rounded-2xl border bg-white px-4 text-center font-mono text-[24px] tracking-[0.5em] focus:outline-none focus:ring-4 focus:ring-[var(--accent-ring)] ${wrong ? 'border-red-400' : 'border-ink/15 focus:border-[var(--accent)]'}`}
               />
               <span id="pin-hint" className={`mt-1.5 block text-[12px] ${wrong ? 'text-red-600' : 'text-ink/45'}`} role={wrong ? 'alert' : undefined}>
-                {wrong ? t.pinWrong : t.pinHint}
+                {problem || t.pinHint}
               </span>
             </label>
           )}
@@ -175,7 +184,12 @@ export function Gate({ studio, event, cover, count, defaultName, graceDays, onEn
               <span className="mt-1.5 block text-[12px] text-ink/45">{t.whoHint}</span>
             </label>
           )}
-          <AccentButton type="submit" icon="arrowRight" className="w-full" disabled={!!event.pin && pin.length < event.pin.length}>
+          {!event.pin && problem && (
+            <p className="text-[12.5px] text-red-600" role="alert">
+              {problem}
+            </p>
+          )}
+          <AccentButton type="submit" icon="arrowRight" className="w-full" disabled={busy || (!!event.pin && pin.length < event.pin.length)}>
             {t.enter}
           </AccentButton>
         </form>

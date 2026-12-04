@@ -8,7 +8,10 @@ import { CROWDS, ROLES, STATUS_META, STATUS_ORDER, VENUES, districtName, eventBy
 import { cartExtras, cartLabel, cartTierName } from '../../lib/catalogue'
 import { balanceDue, livePayments, paidTotal, useMyOrder, useStore, type Order } from '../../lib/store'
 import { useTitle } from '../../lib/ui'
+import { waAskOrder, waLink } from '../../lib/phone'
 import { Watermark } from './proofing'
+import { PendriveCard } from './Pendrive'
+import { GalleryPeek, useOrderGallery } from './orderGallery'
 import { Fact, ProgressRing, SECTIONS, StageBar, TamilCorners, formatTime, isProof, photoQuota, photosUnlocked, resolveCover, posesEnabled, sectionState, selectionClosed, visibleSections, stageIdx, stageSince, useProofs, type SectionState } from './shared'
 
 const copy = {
@@ -45,6 +48,7 @@ const copy = {
   photos: { en: 'Your event photos', ta: 'உங்கள் நிகழ்வுப் படங்கள்' },
   photosLead: { en: 'Your proofs are uploaded. Pick your favourites for the album.', ta: 'படங்கள் தயார். ஆல்பத்துக்குப் பிடித்தவற்றைத் தேருங்கள்.' },
   photosLeadDone: { en: 'Your selection is with our album designers.', ta: 'உங்கள் தேர்வு வடிவமைப்பாளர்களிடம் உள்ளது.' },
+  photosLeadDelivered: { en: 'Your album is delivered. Your full photos and videos come on a pendrive.', ta: 'ஆல்பம் ஒப்படைக்கப்பட்டது. முழுப் படங்களும் வீடியோக்களும் பென்டிரைவில் வரும்.' },
   uploaded: { en: 'uploaded', ta: 'பதிவேற்றம்' },
   chosen: { en: 'selected', ta: 'தேர்ந்தவை' },
   more: { en: 'more', ta: 'மேலும்' },
@@ -74,6 +78,7 @@ export default function Overview() {
     <div className="grid gap-5 lg:grid-cols-12 lg:gap-6">
       <StatusHero order={order} />
       <PaymentCard order={order} />
+      {(order.status === 'DELIVERED' || order.pendrive) && <PendriveCard order={order} />}
       {photosUnlocked(order) && <EventPhotos order={order} />}
       <DetailsCard order={order} />
       <TeamCard order={order} />
@@ -218,12 +223,15 @@ function EventPhotos({ order }: { order: Order }) {
   const t = useT(copy)
   const lang = useLang()
   const proofs = useProofs()
+  // S4: an order with a gallery shows its real photos.
+  const gallery = useOrderGallery(order)
   const cover = resolveCover(order, lang)
   const selected = new Set(order.selection.filter(isProof))
   const closed = selectionClosed(order)
   const quota = photoQuota(order)
   const shown = [...new Set([...cover.banner.filter(isProof), ...proofs])].slice(0, 7)
   const rest = proofs.length - 3
+  if (gallery) return <GalleryPeek order={order} gallery={gallery} />
 
   return (
     <Reveal className="lg:col-span-12">
@@ -232,7 +240,7 @@ function EventPhotos({ order }: { order: Order }) {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             <p className="t-label text-ink/50">{t.photos}</p>
-            <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-ink/65">{closed ? t.photosLeadDone : t.photosLead}</p>
+            <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-ink/65">{order.status === 'DELIVERED' ? t.photosLeadDelivered : closed ? t.photosLeadDone : t.photosLead}</p>
             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink/50">
               <span>
                 <span className="font-semibold tabular-nums text-ink">{proofs.length}</span> {t.uploaded}
@@ -398,7 +406,7 @@ function Shortcuts({ order }: { order: Order }) {
   const t = useT(copy)
   const c = useT(COMMON)
   const lang = useLang()
-  const wa = useStore(s => s.cms.studio.whatsapp).replace(/\D/g, '')
+  const wa = waLink(useStore(s => s.cms.studio.whatsapp), waAskOrder(order.id, lang))
   const tiles: { to: string; icon: (typeof SECTIONS)[number]['icon']; label: Bi; desc: Bi; state?: SectionState }[] = [
     ...visibleSections(order, 'tiles').map(s => ({ ...s, state: sectionState(order, s.key) })),
     { to: '/terms', icon: 'info', label: COMMON.terms, desc: copy.termsDesc },
@@ -456,7 +464,7 @@ function Shortcuts({ order }: { order: Order }) {
             {t.help}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button href={`https://wa.me/${wa}`} size="sm" icon="arrowUpRight" className="max-sm:!h-11 max-sm:flex-1">
+            <Button href={wa} size="sm" icon="arrowUpRight" className="max-sm:!h-11 max-sm:flex-1">
               {t.whatsapp}
             </Button>
             <Button to="/terms" variant="ghost" size="sm" className="max-sm:!h-11">

@@ -16,10 +16,13 @@ import { isLan } from '../../api/mode'
 import { uploadFile } from '../../api/upload'
 import { CoverMasthead } from '../dashboard/Photos'
 import { PosesPanel } from './PosesPanel'
+import { OrderGalleryPanel } from './OrderGallery'
+import { useStudioStore } from '../../saas/store'
 import { OrderControls } from './photographers/CustomerControls'
 import { proofFile, resolveCover, useProofs } from '../dashboard/shared'
 import { balanceDue, creditDue, invoiceState, paidTotal, useStore, type Order, type OutboxMessage, statusMessage } from '../../lib/store'
 import { GstControl, PaymentLedger, RecordMoney, RemoveAdjustment } from './MoneyTools'
+import { ClosedBanner, ManagePanel, PendrivePanel, StageMoveModal, showPendrive } from './OrderManage'
 import {
   AC, Avatar, ConfirmModal, CopyButton, MODE_LABEL, Meta, PageHeader, Panel, Progress, StatusPill, Stars, TextInput, WaBubble, WaFrame,
   daysUntil, inDays, nextStatus, relTime, stageIndex, telHref, waHref,
@@ -194,12 +197,6 @@ export default function OrderDetail() {
   const ev = eventByKey(o.eventType)
   const d = daysUntil(o.date)
 
-  const confirmMove = () => {
-    if (!target) return
-    setStatus(o.id, target)
-    toast(`${statusName(target, o.eventType, lang)} · ${AC.waSent[lang]}`)
-  }
-
   return (
     <div>
       <BackLink to="/admin/orders">{t.back}</BackLink>
@@ -227,14 +224,18 @@ export default function OrderDetail() {
         />
       </div>
 
+      <ClosedBanner o={o} />
+
       <Stepper o={o} onPick={s => s !== o.status && setTarget(s)} />
 
       <div className="mt-4 grid gap-4 md:mt-5 md:gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-4 md:space-y-5">
           <DetailsPanel o={o} />
+          <ManagePanel o={o} />
           <OrderControls order={o} />
           <PosesPanel o={o} />
           <CoverPanel key={lang} o={o} />
+          <OrderGalleryPanel o={o} />
           <QuotePanel o={o} />
           <CrewPanel o={o} />
           <ProgressPanel o={o} />
@@ -244,29 +245,11 @@ export default function OrderDetail() {
           <PaymentsPanel o={o} />
           <InvoicePanel o={o} />
           <DeliveryPanel o={o} onDelivered={() => setTarget('DELIVERED')} />
+          {showPendrive(o) && <PendrivePanel key={JSON.stringify(o.pendrive ?? null)} o={o} />}
         </div>
       </div>
 
-      <ConfirmModal
-        open={!!target}
-        onClose={() => setTarget(null)}
-        onConfirm={confirmMove}
-        title={`${t.setStage} “${target ? statusName(target, o.eventType, lang) : ''}”?`}
-        body={
-          <>
-            {target && stageIndex(target) < stageIndex(o.status) && <span className="mb-1 block font-medium text-ruby">{t.backwards}</span>}
-            {t.setStageBody}
-          </>
-        }
-        confirmLabel={t.moveSend}
-        icon="send"
-      >
-        {target && (
-          <WaFrame name={o.client.name} sub={o.client.contact}>
-            <WaBubble body={statusPreview(o, target)} template={`status_${target.toLowerCase()}`} compact />
-          </WaFrame>
-        )}
-      </ConfirmModal>
+      <StageMoveModal o={o} target={target} onClose={() => setTarget(null)} />
     </div>
   )
 }
@@ -902,11 +885,14 @@ function ProgressPanel({ o }: { o: Order }) {
     if (!f) return key
     return typeof f.name === 'string' ? f.name : (f.name as { en: string; ta: string })[lang]
   }
+  // S4: with a gallery, the live count of picks (the order's list is filled on submit).
+  const picks = useStudioStore(s => (o.galleryEventId ? s.picks[o.galleryEventId]?.length : undefined))
+  const chosen = picks ?? o.selection.length
   return (
     <Panel title={t.progress} subtitle={t.progressSub} icon="sparkle">
       <div className="grid gap-3 md:grid-cols-3">
-        <Tile icon="heart" title={t.selection} state={o.selectionSubmittedAt ? t.submitted : o.selection.length ? t.inProgress : t.notYet} on={!!o.selectionSubmittedAt}>
-          <p className="font-display text-[34px] font-medium leading-none text-ink">{o.selection.length}</p>
+        <Tile icon="heart" title={t.selection} state={o.selectionSubmittedAt ? t.submitted : chosen ? t.inProgress : t.notYet} on={!!o.selectionSubmittedAt}>
+          <p className="font-display text-[34px] font-medium leading-none text-ink">{chosen}</p>
           <p className="mt-1 text-[12px] text-ink/45">{t.photos}{o.selectionSubmittedAt ? ` · ${formatDate(o.selectionSubmittedAt, lang, { day: 'numeric', month: 'short' })}` : ''}</p>
         </Tile>
         <Tile icon="book" title={t.album} state={a ? t.submitted : t.notYet} on={!!a}>

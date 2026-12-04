@@ -22,8 +22,10 @@ export function HowToPose({ pose, compact = false, dark = false }: { pose: PoseD
   const lang = useLang()
   const muted = dark ? 'text-white/45' : 'text-ink/45'
   const body = dark ? 'text-white/80' : 'text-ink/75'
+  if (!pose.steps.length && !pose.props) return null
   return (
     <div>
+      {pose.steps.length > 0 && <>
       <p className={`t-label ${muted}`}>{HOW[lang]}</p>
       <dl className={`mt-3 ${compact ? 'space-y-2.5' : 'space-y-3.5'}`}>
         {pose.steps.map((s, i) => (
@@ -33,8 +35,9 @@ export function HowToPose({ pose, compact = false, dark = false }: { pose: PoseD
           </div>
         ))}
       </dl>
+      </>}
       {pose.props && (
-        <div className={`mt-4 flex items-start gap-2.5 rounded-2xl px-3.5 py-3 ${dark ? 'bg-white/[0.06]' : 'bg-fg/[0.035]'}`}>
+        <div className={`${pose.steps.length ? 'mt-4' : ''} flex items-start gap-2.5 rounded-2xl px-3.5 py-3 ${dark ? 'bg-white/[0.06]' : 'bg-fg/[0.035]'}`}>
           <Icon name="sparkle" size={15} className={`mt-0.5 shrink-0 ${dark ? 'text-gold-bright' : 'text-gold'}`} />
           <p className={`text-[13px] leading-relaxed ${body}`}>
             <span className={`font-semibold ${dark ? 'text-white' : 'text-ink'}`}>{ITEMS[lang]}: </span>

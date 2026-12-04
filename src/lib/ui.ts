@@ -14,10 +14,12 @@ interface UiState {
   navHidden: boolean
   /** Target language while the curtain transition is running. */
   curtain: Lang | null
+  /** True while the opening brand intro covers the site (first page of a visit). */
+  intro: boolean
   toasts: { id: number; text: string; tone: 'default' | 'ruby' }[]
 }
 
-export const useUi = create<UiState>(() => ({ navOnDark: false, navHidden: false, curtain: null, toasts: [] }))
+export const useUi = create<UiState>(() => ({ navOnDark: false, navHidden: false, curtain: null, intro: false, toasts: [] }))
 
 /**
  * Pages with a dark full-bleed hero call this so the nav starts in its

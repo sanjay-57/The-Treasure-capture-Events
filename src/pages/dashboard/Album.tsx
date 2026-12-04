@@ -5,14 +5,16 @@ import { Icon } from '../../components/Icon'
 import { Button, Card, ChoiceCard, Field, Segmented } from '../../components/ui'
 import { EASE, Reveal } from '../../components/motion'
 import { formatDateTime, formatINR, useLang, useT, type Bi } from '../../lib/i18n'
-import { photoUrl, type ImgKey } from '../../lib/images'
+import { photoSrc, type PhotoRef } from '../../lib/images'
 import { PackageAlbumNote } from '../../components/PackageAlbumNote'
 import { GRAIN, Surface, isLight } from '../../components/AlbumSurface'
 import { ALBUM, type AlbumSpec } from '../../lib/data'
 import { albumUpgradeCost, cartTierName } from '../../lib/catalogue'
 import { useMyOrder, usePrices, useStore, type Order } from '../../lib/store'
 import { toast, useTitle } from '../../lib/ui'
-import { FloatingBar, includedSheets, LockedPanel, PageIntro, TamilCorners, albumDefaults, albumEditable, albumPhotos, albumUnlocked, savedAlbum } from './shared'
+import { saved } from '../../api/saved'
+import { FloatingBar, includedSheets, LockedPanel, PageIntro, TamilCorners, albumDefaults, albumEditable, albumUnlocked, savedAlbum } from './shared'
+import { useOrderAlbumPhotos } from './orderGallery'
 
 const copy = {
   eyebrow: { en: 'Album studio', ta: 'ஆல்பம் ஸ்டுடியோ' },
@@ -146,10 +148,11 @@ function Studio({ order }: { order: Order }) {
   const pkgName = cartTierName(order.cart)[lang]
 
   // Client's own picks first, padded with proofs so the preview is never empty.
-  const photos = useMemo(() => albumPhotos(order, lang), [order, lang])
+  // S4: the order's gallery photos when it has one.
+  const { photos } = useOrderAlbumPhotos(order, lang)
 
-  const save = () => {
-    saveAlbum(order.id, spec)
+  const save = async () => {
+    if (!(await saved(saveAlbum(order.id, spec)))) return
     toast(t.savedToast, 'ruby')
   }
 
@@ -320,7 +323,7 @@ function Studio({ order }: { order: Order }) {
                       <span className="relative block aspect-[2/1] overflow-hidden rounded-md bg-fg/[0.05]">
                         <span className="absolute inset-y-0 left-1/2 w-px bg-fg/10" />
                         {l.cells.map(([x, y, w, h], n) => (
-                          <span key={n} className="absolute overflow-hidden rounded-[2px] bg-cover bg-center" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%`, backgroundImage: photos[n] ? `url(${photoUrl(photos[n], 240)})` : undefined }} />
+                          <span key={n} className="absolute overflow-hidden rounded-[2px] bg-cover bg-center" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%`, backgroundImage: photos[n] ? `url(${photoSrc(photos[n], 240)})` : undefined }} />
                         ))}
                       </span>
                       <span className="mt-2 block text-[12.5px] font-medium leading-snug text-ink/70">{l.name[lang]}</span>
@@ -424,7 +427,7 @@ function Group({ n, title, note, children }: { n: number; title: string; note?: 
 
 // ─── Preview ─────────────────────────────────────────────────────────────────
 
-function Preview({ spec, photos, view, onView }: { spec: AlbumSpec; photos: ImgKey[]; view: 'cover' | 'inside'; onView: (v: 'cover' | 'inside') => void }) {
+function Preview({ spec, photos, view, onView }: { spec: AlbumSpec; photos: PhotoRef[]; view: 'cover' | 'inside'; onView: (v: 'cover' | 'inside') => void }) {
   const t = useT(copy)
   const lang = useLang()
   const [ref, width] = useWidth<HTMLDivElement>()
@@ -478,7 +481,7 @@ function Preview({ spec, photos, view, onView }: { spec: AlbumSpec; photos: ImgK
   )
 }
 
-function CoverStage({ spec, photo, width }: { spec: AlbumSpec; photo?: ImgKey; width: number }) {
+function CoverStage({ spec, photo, width }: { spec: AlbumSpec; photo?: PhotoRef; width: number }) {
   const stage = useRef<HTMLDivElement>(null)
   const rxRaw = useMotionValue(-12)
   const ryRaw = useMotionValue(26)
@@ -521,7 +524,7 @@ function CoverStage({ spec, photo, width }: { spec: AlbumSpec; photo?: ImgKey; w
   )
 }
 
-function Book({ spec, photo, W, H, T }: { spec: AlbumSpec; photo?: ImgKey; W: number; H: number; T: number }) {
+function Book({ spec, photo, W, H, T }: { spec: AlbumSpec; photo?: PhotoRef; W: number; H: number; T: number }) {
   const color = colorOf(spec.color)
   const font = fontOf(spec.font)
   const light = isLight(color.hex)
@@ -604,7 +607,7 @@ function PaperFinish({ paper, animate = true }: { paper: string; animate?: boole
   return <div className={layer} style={{ background: 'linear-gradient(120deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.1) 22%, transparent 34%, transparent 70%, rgba(255,255,255,0.18) 100%)' }} />
 }
 
-function SpreadStage({ spec, photos, width }: { spec: AlbumSpec; photos: ImgKey[]; width: number }) {
+function SpreadStage({ spec, photos, width }: { spec: AlbumSpec; photos: PhotoRef[]; width: number }) {
   const t = useT(copy)
   const [i, setI] = useState(0)
   const [dir, setDir] = useState(1)
@@ -645,18 +648,18 @@ function SpreadStage({ spec, photos, width }: { spec: AlbumSpec; photos: ImgKey[
             >
               {/* left page — full bleed */}
               <div className="relative h-full w-1/2 overflow-hidden rounded-l-[4px] bg-white">
-                <img src={photoUrl(p(0), 800)} alt="" draggable={false} className="h-full w-full object-cover" style={{ filter: matte ? 'contrast(0.94) saturate(0.92)' : spec.paper === 'metallic' ? 'contrast(1.06) saturate(1.1)' : undefined }} />
+                <img src={photoSrc(p(0), 800)} alt="" draggable={false} className="h-full w-full object-cover" style={{ filter: matte ? 'contrast(0.94) saturate(0.92)' : spec.paper === 'metallic' ? 'contrast(1.06) saturate(1.1)' : undefined }} />
                 <PaperFinish paper={spec.paper} />
               </div>
               {/* right page — two frames and a caption */}
               <div className="relative h-full w-1/2 overflow-hidden rounded-r-[4px] bg-white p-[7%]">
                 <div className="grid h-full grid-rows-[1.35fr_1fr] gap-[5%]">
                   <div className="overflow-hidden">
-                    <img src={photoUrl(p(1), 700)} alt="" draggable={false} className="h-full w-full object-cover" style={{ filter: matte ? 'contrast(0.94) saturate(0.92)' : undefined }} />
+                    <img src={photoSrc(p(1), 700)} alt="" draggable={false} className="h-full w-full object-cover" style={{ filter: matte ? 'contrast(0.94) saturate(0.92)' : undefined }} />
                   </div>
                   <div className="grid grid-cols-2 gap-[5%]">
                     <div className="overflow-hidden">
-                      <img src={photoUrl(p(2), 500)} alt="" draggable={false} className="h-full w-full object-cover" style={{ filter: matte ? 'contrast(0.94) saturate(0.92)' : undefined }} />
+                      <img src={photoSrc(p(2), 500)} alt="" draggable={false} className="h-full w-full object-cover" style={{ filter: matte ? 'contrast(0.94) saturate(0.92)' : undefined }} />
                     </div>
                     <div className="flex flex-col justify-end text-ink">
                       {idx === 0 ? (

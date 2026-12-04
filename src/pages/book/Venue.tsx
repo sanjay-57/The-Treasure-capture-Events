@@ -517,7 +517,7 @@ function VenueStage({ value, onChange }: { value: VenueType; onChange: (v: Venue
                   aria-checked={active}
                   tabIndex={active ? 0 : -1}
                   onClick={() => onChange(v.key)}
-                  className={`relative z-10 flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-3 text-[14px] font-medium transition-colors duration-300 cursor-pointer ${active ? 'text-ink' : 'text-white/75 hover:text-white'}`}
+                  className={`relative z-10 flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-3 text-[14px] font-medium transition-colors duration-300 cursor-pointer ${active ? 'theme-light text-ink' : 'text-white/75 hover:text-white'}`}
                 >
                   {active && (
                     <motion.span

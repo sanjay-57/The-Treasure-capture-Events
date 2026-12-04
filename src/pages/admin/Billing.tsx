@@ -11,7 +11,7 @@ import { eventByKey } from '../../lib/data'
 import { cartLabel } from '../../lib/catalogue'
 import { formatDate, formatDateTime, formatINR, useLang, useT } from '../../lib/i18n'
 import { toast, useTitle } from '../../lib/ui'
-import { balanceDue, creditDue, invoiceState, livePayments, paidTotal, requote, usePrices, useStore, type InvoiceState, type Milestone, type Order } from '../../lib/store'
+import { balanceDue, creditDue, invoiceState, isOpenOrder, livePayments, paidTotal, requote, usePrices, useStore, type InvoiceState, type Milestone, type Order } from '../../lib/store'
 import { AC, CopyButton, PageHeader, Panel, SearchInput, StatusPill, TextInput, initials, relTime } from './kit'
 import { CreditNote, GstControl, PaymentLedger, RecordMoney, RemoveAdjustment } from './MoneyTools'
 import { inviteUnlockCode, phoneDigits } from '../../lib/inviteUnlock'
@@ -112,21 +112,23 @@ export default function Billing() {
   const t = useT(copy)
   const lang = useLang()
   useTitle({ en: 'Billing', ta: 'கட்டணம்' })
-  const orders = useStore(s => s.orders)
+  const allOrders = useStore(s => s.orders)
+  // Cancelled and lost orders leave the list and totals; a search still finds them.
+  const orders = useMemo(() => allOrders.filter(isOpenOrder), [allOrders])
   const [state, setState] = useState<InvoiceState | 'all'>('all')
   const [q, setQ] = useState('')
 
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    return orders
+    return (needle ? allOrders : orders)
       .filter(o => state === 'all' || invoiceState(o) === state)
       .filter(o => !needle || [o.client.name, o.invoiceId, o.id, o.client.contact].some(v => v.toLowerCase().includes(needle)))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-  }, [orders, state, q])
+  }, [orders, allOrders, state, q])
 
   const outstanding = orders.reduce((s, o) => s + balanceDue(o), 0)
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()
-  const collected = orders.reduce((s, o) => s + livePayments(o).filter(p => p.at >= monthStart).reduce((x, p) => x + (p.kind === 'refund' ? -p.amount : p.amount), 0), 0)
+  const collected = allOrders.reduce((s, o) => s + livePayments(o).filter(p => p.at >= monthStart).reduce((x, p) => x + (p.kind === 'refund' ? -p.amount : p.amount), 0), 0)
   const drafts = orders.filter(o => invoiceState(o) === 'draft').length
   const counts = Object.fromEntries(STATES.map(s => [s, s === 'all' ? orders.length : orders.filter(o => invoiceState(o) === s).length])) as Record<InvoiceState | 'all', number>
 

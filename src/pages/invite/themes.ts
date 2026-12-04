@@ -353,7 +353,7 @@ function monsoon(): Legacy {
     rain += `M${r1(x)} ${r1(y)}l-3 13`
   }
   const top = art(GRID, 124, clouds + `<path d="${rain}" stroke="#dbe8ff" stroke-width="1" stroke-linecap="round" opacity="0.4"/>`)
-  const petal = `M0 0C-7 -10 -5 -23 0 -30C5 -23 7 -10 0 0Z`
+  const petal = `M0 0C-7 -10 -7 -20 -3 -27.4C-1.5 -30 1.5 -30 3 -27.4C7 -20 7 -10 0 0Z`
   const lotus = (x: number, y: number, k: number) => {
     let p = ''
     for (const a of [-64, -40, 40, 64]) p += `<path d="${petal}" fill="#e98fb0" transform="rotate(${a})"/>`
@@ -423,7 +423,7 @@ const peacockScales = () => {
 }
 
 const lotusTile = (c: string) => {
-  const petal = 'M0 0C-5 -7 -4 -16 0 -21C4 -16 5 -7 0 0Z'
+  const petal = 'M0 0C-5 -7 -5 -14 -2.1 -19.2C-1 -21 1 -21 2.1 -19.2C5 -14 5 -7 0 0Z'
   const l = (x: number, y: number) => `<g transform="translate(${x} ${y})" fill="none" stroke="${c}" stroke-width="1">${[-50, -25, 0, 25, 50].map(a => `<path d="${petal}" transform="rotate(${a})"/>`).join('')}<path d="M-14 2Q0 7 14 2"/></g>`
   return tile(64, l(16, 26) + l(48, 58) + `<circle cx="48" cy="20" r="1.4" fill="${c}"/><circle cx="16" cy="52" r="1.4" fill="${c}"/>`, 0.32)
 }

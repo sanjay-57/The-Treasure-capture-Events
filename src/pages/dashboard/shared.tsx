@@ -6,7 +6,8 @@ import { Button, Eyebrow, LangImg } from '../../components/ui'
 import { EASE, Reveal } from '../../components/motion'
 import { KolamCorner } from '../../components/tamil'
 import { formatDate, useLang, useT, type Bi, type Lang } from '../../lib/i18n'
-import { IMG, type ImgKey } from '../../lib/images'
+import { IMG, type ImgKey, type PhotoRef } from '../../lib/images'
+import { orderPhotoQuota } from '../../lib/orderGallery'
 import { ALBUM, DEFAULT_ALBUM, PROOF_CATEGORY, PROOF_EXTRAS, PROOF_SETS, STATUS_ORDER, statusName, type AlbumSpec, type GalleryCover, type OrderStatus, type ProofCategory } from '../../lib/data'
 import { albumSheets } from '../../lib/catalogue'
 import type { Order } from '../../lib/store'
@@ -36,8 +37,8 @@ export const firstName = (name: string) => name.split(/\s*&\s*|\s+/)[0] || name
 /** Album sheets bundled into each package; anything above is charged per sheet. */
 /** Album sheets the order's cart includes (0 when soft copies only). */
 export const includedSheets = (o: Order) => albumSheets(o.cart)
-/** How many proofs the album is designed around; soft-copy-only orders still pick a highlight set. */
-export const photoQuota = (o: Order) => albumSheets(o.cart) || 24
+/** Photos to choose: the number admin set on the order, else one per album sheet (24 for soft copies only). */
+export const photoQuota = (o: Order) => orderPhotoQuota(o)
 
 // ─── Album defaults ──────────────────────────────────────────────────────────
 
@@ -53,10 +54,13 @@ export function albumDefaults(order: Order): AlbumSpec {
 export const savedAlbum = (a?: AlbumSpec & { submittedAt?: string }): AlbumSpec | null =>
   a ? { cover: a.cover, color: a.color, paper: a.paper, size: a.size, font: a.font, sheets: a.sheets, title: a.title, subtitle: a.subtitle, layout: a.layout } : null
 
-/** Client's own picks first, padded with proofs so a preview is never empty. */
-export function albumPhotos(order: Order, lang: Lang, min = 6, max = 18): ImgKey[] {
-  const own = order.selection.filter(isProof)
-  const pad = (lang === 'ta' ? PROOF_SETS.traditional : PROOF_SETS.modern).filter(p => !own.includes(p))
+/**
+ * Client's own picks first, padded with proofs so a preview is never empty. `real` is the
+ * order's gallery (S4): its chosen photos, padded with its other photos, never stock frames.
+ */
+export function albumPhotos(order: Order, lang: Lang, min = 6, max = 18, real?: { chosen: string[]; rest: string[] }): PhotoRef[] {
+  const own: PhotoRef[] = real ? real.chosen : order.selection.filter(isProof)
+  const pad: PhotoRef[] = real ? real.rest : (lang === 'ta' ? PROOF_SETS.traditional : PROOF_SETS.modern).filter(p => !own.includes(p))
   return [...own, ...pad].slice(0, Math.max(min, Math.min(own.length, max)))
 }
 
