@@ -15,6 +15,7 @@ import Contact from './pages/Contact'
 import { Privacy, Terms } from './pages/Legal'
 import NotFound from './pages/NotFound'
 import { ThemeSync } from './lib/theme'
+import { LampLoader } from './components/Lamp'
 import Landing, { DistrictRedirect, PhotographyIndex } from './pages/Landing'
 // Booking, dashboard and login aren't prerendered, so they load on demand and
 // keep the first download small for phones landing on the public pages.
@@ -89,7 +90,7 @@ const ClientPortal = lazy(() => import('./saas/portal/Portal'))
 const AdminBillingDetail = lazy(() => import('./pages/admin/Billing').then(m => ({ default: m.BillingDetail })))
 
 /** Blank placeholder while a lazy page loads. */
-const Lazy = ({ children }: { children: ReactNode }) => <Suspense fallback={<div className="min-h-[60svh]" />}>{children}</Suspense>
+const Lazy = ({ children }: { children: ReactNode }) => <Suspense fallback={<LampLoader />}>{children}</Suspense>
 
 const adminFallback = <div className="min-h-screen bg-ink" />
 
@@ -140,8 +141,8 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Route>
 
-          <Route path="e/album" element={<Suspense fallback={<div className="min-h-screen bg-[#0b0b0d]" />}><FamilyAlbum /></Suspense>} />
-          <Route path="i/:theme" element={<Suspense fallback={<div className="min-h-screen bg-[#0b0d14]" />}><InvitePage /></Suspense>} />
+          <Route path="e/album" element={<Suspense fallback={<LampLoader className="min-h-screen bg-[#0b0b0d]" />}><FamilyAlbum /></Suspense>} />
+          <Route path="i/:theme" element={<Suspense fallback={<LampLoader className="min-h-screen bg-[#0b0d14]" />}><InvitePage /></Suspense>} />
           <Route path="cinematic-v2/reference" element={<Suspense fallback={<div className="min-h-screen bg-[#FAF7F2]" />}><CinematicV2Reference /></Suspense>} />
           {/* /gallery/:slug: a customer gallery code opens ClientGallery; otherwise SiteLayout renders the Story child. */}
           <Route path="gallery/:slug" element={<GalleryRoute />}>

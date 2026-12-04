@@ -9,6 +9,7 @@ import { InviteBuilder } from '../components/InviteBuilder'
 import { ThemeThumb } from './invite/Invite'
 import { formatINR, useLang, useT, type Bi } from '../lib/i18n'
 import { FREE_THEMES, PREMIUM_INVITE_ITEM, PREMIUM_THEMES, THEME_META, invitePath, type Invite, type InviteTheme } from '../lib/invite'
+import { CINEMATIC_META, type CinematicTheme } from './invite/cinematic/types'
 import { inviteUnlocked, saveInviteUnlock } from '../lib/inviteUnlock'
 import { usePrices, useStore } from '../lib/store'
 import { toast, useDarkHero, useSeo, useTitle } from '../lib/ui'
@@ -34,6 +35,13 @@ const copy = {
   faithTitle: { en: 'An opening for\nevery wedding', ta: 'ஒவ்வொரு திருமணத்திற்கும்\nஒரு திறப்பு' },
   faithLead: { en: 'Three animated invitations: tap, and the doors open into a page your guests scroll through.', ta: 'மூன்று அசையும் அழைப்பிதழ்கள்: தொட்டதும் கதவுகள் திறந்து, விருந்தினர் உருட்டிப் பார்க்கும் பக்கம் வரும்.' },
   open: { en: 'Open the sample', ta: 'மாதிரியைத் திறக்க' },
+  open3d: { en: 'Open 3D invitation', ta: '3D அழைப்பிதழைத் திறக்க' },
+  cinematicEyebrow: { en: '3D Cinematic Collection', ta: '3D சினிமா அழைப்பிதழ் தொகுப்பு' },
+  cinematicTitle: { en: 'Interactive 3D invitations &\nwedding films', ta: 'முப்பரிமாண அசைவு & திருமணத்\nதிரைப்பட அழைப்பிதழ்கள்' },
+  cinematicLead: {
+    en: 'Real-time 3D WebGL experiences paired with bilingual English & Tamil typography, maps and WhatsApp RSVP.',
+    ta: 'தமிழ் மற்றும் ஆங்கில எழுத்துக்கள், வரைபடம் மற்றும் WhatsApp பதிலுடன் கூடிய நேரடி 3D அனுபவங்கள்.',
+  },
   getEyebrow: { en: 'What your guests get', ta: 'விருந்தினருக்குக் கிடைப்பவை' },
   getTitle: { en: 'One link does the work\nof ten phone calls', ta: 'பத்து அழைப்புகளின் வேலையை\nஒரே இணைப்பு செய்யும்' },
 
@@ -93,6 +101,55 @@ const FAITHS: { theme: InviteTheme; tradition: Invite['tradition']; place: Bi; v
   { theme: 'lamp', tradition: 'hindu', place: { en: 'Temple', ta: 'கோயில்' }, venue: 'Sri Meenakshi Mahal' },
   { theme: 'chapel', tradition: 'christian', place: { en: 'Church', ta: 'தேவாலயம்' }, venue: "St. Mary's Cathedral" },
   { theme: 'jaali', tradition: 'muslim', place: { en: 'Mosque', ta: 'பள்ளிவாசல்' }, venue: 'Kazimar Big Mosque Hall' },
+]
+
+const CINEMATIC_COLLECTIONS: {
+  id: string
+  badge: Bi
+  title: Bi
+  lead: Bi
+  themes: readonly CinematicTheme[]
+}[] = [
+  {
+    id: 'films',
+    badge: { en: 'Autoplay Film', ta: 'தானியங்கி படம்' },
+    title: { en: 'Autoplay Wedding Films', ta: 'தானியங்கி திருமணத் திரைப்படங்கள்' },
+    lead: {
+      en: 'Self-playing cinema sequences rendered live in WebGL — jasmine dawns, peacock gardens, sacred lamps and full-moon nights.',
+      ta: 'மல்லிகை விடியல், மயிற்தோகைத் தோட்டம், குத்துவிளக்கு மற்றும் நிலவொளி கொண்ட தானியங்கி 3D படங்கள்.',
+    },
+    themes: ['malligai', 'mayil', 'vilakku', 'nilavu'],
+  },
+  {
+    id: 'v2',
+    badge: { en: '3-second 3D', ta: '3 விநாடி 3D' },
+    title: { en: 'Signature 3D Moments', ta: 'சிறப்பு 3D தருணங்கள்' },
+    lead: {
+      en: 'One luminous moment each, three seconds long: silk lifting off a card, golden-hour light through an arch, a bud in bloom, brass rings locking into the stars, copper plates fanning open.',
+      ta: 'ஒவ்வொன்றும் மூன்று விநாடி ஒளிமிகு தருணம்: விலகும் பட்டு, வளைவு வழி மாலை ஒளி, மலரும் மொட்டு, நட்சத்திர வளையங்கள், விரியும் செப்பேடுகள்.',
+    },
+    themes: ['aura', 'solenne', 'petalia', 'celeste', 'thamira'],
+  },
+  {
+    id: 'journeys',
+    badge: { en: 'Story Journey 3D', ta: 'கதைப் பயணம் 3D' },
+    title: { en: 'Scroll-Driven Story Journeys', ta: 'கதை வழி நகரும் 3D பயணங்கள்' },
+    lead: {
+      en: 'Extended atmospheric journeys traveling through temple gateways, chapels, courtyards, lenses and stained-glass ateliers.',
+      ta: 'கோயில் வாயில், தேவாலயம், நிக்காஹ் மண்டபம், கேமரா லென்ஸ் வழி விரியும் கதைப் பயணங்கள்.',
+    },
+    themes: ['madurai', 'covenant', 'nikah', 'lens', 'windowmaker', 'aperture'],
+  },
+  {
+    id: 'vignettes',
+    badge: { en: 'Interactive Ritual', ta: 'சடங்கு 3D' },
+    title: { en: 'Vignettes & Interactive Ritual Scenes', ta: 'சிறு சடங்கு & தொடுதல் 3D காட்சிகள்' },
+    lead: {
+      en: 'Short 3D scenes from a Tamil wedding: the three knots, the ring box, the seer plate, the sealed letter, glass bangles, the toran at the door, an instant print, the pallanguzhi board and the rosewater welcome.',
+      ta: 'தமிழ்த் திருமணத்தின் சிறு 3D காட்சிகள்: மூன்று முடிச்சு, மோதிரப் பெட்டி, சீர்த் தட்டு, முத்திரை மடல், கண்ணாடி வளையல், வாசல் தோரணம், உடனடிப் புகைப்படம், பல்லாங்குழி, பன்னீர் வரவேற்பு.',
+    },
+    themes: ['mangalyam', 'mothiram', 'thaambulam', 'madal', 'valayal', 'thoranam', 'padam', 'pallanguzhi', 'panneer'],
+  },
 ]
 
 export default function Invitations() {
@@ -215,6 +272,50 @@ export default function Invitations() {
               </StaggerItem>
             ))}
           </Stagger>
+        </Container>
+      </section>
+
+      <section id="cinematic-collections" className="scroll-mt-24 py-20 md:py-28">
+        <Container wide>
+          <SectionHeading
+            eyebrow={t.cinematicEyebrow}
+            title={t.cinematicTitle}
+            lead={t.cinematicLead}
+            size="t-2"
+          />
+          <div className="mt-14 space-y-16">
+            {CINEMATIC_COLLECTIONS.map(group => (
+              <div key={group.id}>
+                <div className="mb-6 flex flex-col justify-between gap-2 border-b border-ink/10 pb-4 sm:flex-row sm:items-end">
+                  <div>
+                    <h3 className="font-display text-2xl text-ink md:text-3xl">{group.title[lang]}</h3>
+                    <p className="mt-1.5 max-w-2xl text-[14.5px] leading-relaxed text-ink/60">{group.lead[lang]}</p>
+                  </div>
+                  <span className="t-label shrink-0 rounded-full bg-ruby-soft px-3 py-1 text-ruby">
+                    {group.themes.length} {group.badge[lang]}
+                  </span>
+                </div>
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {group.themes.map(themeId => (
+                    <a key={themeId} href={`/i/${themeId}`} className="group block">
+                      <div className="relative overflow-hidden rounded-[22px] ring-1 ring-ink/10 transition duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.55)]">
+                        <ThemeThumb theme={themeId} initials="N & V" className="aspect-[9/13] w-full transition duration-700 group-hover:scale-[1.03]" />
+                        <span className="t-label absolute left-3 top-3 rounded-full bg-black/55 px-3 py-1 text-white backdrop-blur-md">
+                          {group.badge[lang]}
+                        </span>
+                      </div>
+                      <p className="mt-3.5 text-[16px] font-semibold text-ink">{CINEMATIC_META[themeId].name[lang]}</p>
+                      <p className="mt-1 text-[13.5px] leading-relaxed text-ink/60">{CINEMATIC_META[themeId].blurb[lang]}</p>
+                      <span className="mt-2.5 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ruby">
+                        {t.open3d}
+                        <Icon name="arrowRight" size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </Container>
       </section>
 

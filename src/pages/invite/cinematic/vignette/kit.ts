@@ -257,3 +257,59 @@ export interface VignetteWorld {
 }
 
 export type Builder = (gl: THREE.WebGLRenderer, quality: Quality, copy: WorldCopy) => VignetteWorld
+
+/**
+ * A card face: paper, a fine double border and the couple's initials either side of an
+ * ampersand, in the site's serif. Redrawn once the face has loaded.
+ */
+export function monogramCard(initials: [string, string], o: { paper: string; ink: string; gold: string; w?: number; h?: number; frame?: boolean }) {
+  const w = o.w ?? 768
+  const h = o.h ?? 1024
+  const draw = (g: CanvasRenderingContext2D) => {
+    g.fillStyle = o.paper
+    g.fillRect(0, 0, w, h)
+    const shade = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.max(w, h) * 0.7)
+    shade.addColorStop(0, "rgba(255,255,255,0.18)")
+    shade.addColorStop(1, "rgba(0,0,0,0.08)")
+    g.fillStyle = shade
+    g.fillRect(0, 0, w, h)
+    if (o.frame !== false) {
+      g.strokeStyle = o.gold
+      g.lineWidth = 6
+      g.strokeRect(34, 34, w - 68, h - 68)
+      g.lineWidth = 2
+      g.strokeRect(50, 50, w - 100, h - 100)
+    }
+    g.fillStyle = o.ink
+    g.textAlign = "center"
+    g.textBaseline = "middle"
+    const big = Math.round(Math.min(w, h) * 0.26)
+    g.font = `italic 500 ${big}px 'Cormorant Garamond', Georgia, serif`
+    g.fillText(initials[0], w / 2 - big * 0.62, h / 2 - big * 0.05)
+    g.fillText(initials[1], w / 2 + big * 0.62, h / 2 - big * 0.05)
+    g.fillStyle = o.gold
+    g.font = `italic 400 ${Math.round(big * 0.5)}px 'Cormorant Garamond', Georgia, serif`
+    g.fillText("&", w / 2, h / 2 + big * 0.04)
+    g.strokeStyle = o.gold
+    g.lineWidth = 2
+    g.beginPath()
+    g.moveTo(w / 2 - big * 1.1, h / 2 + big * 0.72)
+    g.lineTo(w / 2 + big * 1.1, h / 2 + big * 0.72)
+    g.stroke()
+  }
+  const c = canvas(w, h, g => draw(g))
+  const tex = texture(c)
+  void document.fonts?.load("italic 500 100px 'Cormorant Garamond'").then(() => {
+    draw(c.getContext("2d")!)
+    tex.needsUpdate = true
+  }).catch(() => undefined)
+  return tex
+}
+
+/** Frames a point of interest at this radius, nearer on portrait screens. */
+export function frameOn(camera: THREE.PerspectiveCamera, aspect: number, target: THREE.Vector3, radius: number, from: THREE.Vector3) {
+  const d = fitDistance(aspect < 0.8 ? radius * 0.86 : radius, camera.fov, aspect)
+  camera.position.copy(from).normalize().multiplyScalar(d).add(target)
+  camera.up.set(0, 1, 0)
+  camera.lookAt(target)
+}

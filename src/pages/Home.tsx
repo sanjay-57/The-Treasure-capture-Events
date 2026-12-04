@@ -16,6 +16,7 @@ import { formatINR, useLang, useT, type Bi } from '../lib/i18n'
 import { startingPrice } from '../lib/pricing'
 import { useStore } from '../lib/store'
 import { useDarkHero, useTitle, useSeo } from '../lib/ui'
+import { FilmStrip } from '../components/FilmStrip'
 
 const copy = {
   eyebrow: { en: 'Madurai · Est. 2018 · Eight districts', ta: 'மதுரை · 2018 முதல் · எட்டு மாவட்டங்கள்' },
@@ -102,6 +103,10 @@ const HOME_MOSAIC: Bi<ImgKey[]> = {
   ta: ['t_jewel_set', 't_jasmine_bunch', 't_diya_rows', 't_meenakshi', 't_rangoli_diya', 't_temple_tank', 't_saree_red'],
 }
 
+/** Rolls for the film-strip dividers between sections. */
+const ROLL_A = GALLERY.filter(g => g.img && g.tone !== 'traditional').slice(0, 9).map(g => g.img!)
+const ROLL_B = GALLERY.filter(g => g.img && g.tone !== 'modern').slice(4, 13).map(g => g.img!)
+
 export default function Home() {
   useDarkHero('hero')
   useTitle({ en: 'Wedding & Ceremony Photography in Tamil Nadu', ta: 'தமிழ்நாட்டில் திருமண & விழா புகைப்படக் கலை' })
@@ -114,9 +119,11 @@ export default function Home() {
       <Manifesto />
       <DistrictGateway />
       <Stories />
+      <FilmStrip frames={ROLL_A} />
       <Events />
       <Stats />
       <Process />
+      <FilmStrip frames={ROLL_B} reverse />
       <GalleryMosaic />
       <Tradition />
       <Testimonials />

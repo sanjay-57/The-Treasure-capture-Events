@@ -192,21 +192,21 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
     return () => clearTimeout(timer)
   }, [reduce, size, onReady])
 
-  // Coordinated timeline driver: 7 seconds total choreographed sequence
+  // Coordinated timeline driver: about three seconds in all
   useEffect(() => {
     if (phase === "unwinding") {
-      // Phase A: Ribbon unwinds (1.6s)
-      const t1 = window.setTimeout(() => setPhase("aperture"), 1600)
+      // Phase A: Ribbon unwinds (0.8s)
+      const t1 = window.setTimeout(() => setPhase("aperture"), 800)
       return () => clearTimeout(t1)
     }
     if (phase === "aperture") {
-      // Phase B: Aperture blades assemble and open (2.0s)
-      const t2 = window.setTimeout(() => setPhase("alignment"), 2000)
+      // Phase B: Aperture blades assemble and open (1.0s)
+      const t2 = window.setTimeout(() => setPhase("alignment"), 1000)
       return () => clearTimeout(t2)
     }
     if (phase === "alignment") {
-      // Phase C & D: Spatial frames separate, rotate & align ruby borders (2.4s)
-      const t3 = window.setTimeout(() => setPhase("reading"), 2400)
+      // Phase C & D: Spatial frames separate, rotate & align ruby borders (1.2s)
+      const t3 = window.setTimeout(() => setPhase("reading"), 1200)
       return () => clearTimeout(t3)
     }
   }, [phase])
@@ -429,7 +429,7 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
               key="3d-sculpture-stage"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: { duration: 0.6 } }}
+              exit={{ opacity: 0, transition: { duration: 0.3 } }}
               className="grid min-h-[calc(100vh-140px)] grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8"
             >
               {/* Left Column: Typographic Introduction & Reveal Action */}
@@ -542,11 +542,11 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
                                 scale: 1.15,
                                 rotateZ: 35,
                                 opacity: 0.2,
-                                transition: { duration: 1.5, ease: "easeInOut" },
+                                transition: { duration: 0.75, ease: "easeInOut" },
                               }
                             : { scale: 1, rotateZ: 0, opacity: 1 }
                         }
-                        exit={{ opacity: 0, transition: { duration: 0.5 } }}
+                        exit={{ opacity: 0, transition: { duration: 0.25 } }}
                         className="relative z-10 flex h-[360px] w-[320px] sm:h-[420px] sm:w-[380px] items-center justify-center"
                       >
                         {/* Sculptural Ribbon SVG with Rectangular Cross-Section & Satin Finish */}
@@ -631,7 +631,7 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
                               ? { scale: 0, opacity: 0 }
                               : { scale: 1, opacity: 1 }
                           }
-                          transition={{ duration: 0.8 }}
+                          transition={{ duration: 0.4 }}
                           className="absolute flex h-24 w-24 flex-col items-center justify-center rounded-full border-2 border-[#AA1027] bg-[#FCF8F7] p-2 text-center shadow-xl ring-4 ring-[#AA1027]/10"
                         >
                           <span className="font-serif text-2xl font-semibold tracking-wider text-[#AA1027]">
@@ -658,7 +658,7 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
                             ? {
                                 scale: 1.25,
                                 opacity: 0,
-                                transition: { duration: 0.9 },
+                                transition: { duration: 0.45 },
                               }
                             : { scale: 1, opacity: 1 }
                         }
@@ -693,7 +693,7 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
                                   y: Math.sin((angle * Math.PI) / 180) * 85,
                                 }}
                                 transition={{
-                                  duration: 1.6,
+                                  duration: 0.8,
                                   ease: [0.16, 1, 0.3, 1],
                                 }}
                                 className="absolute h-36 w-44 rounded-l-full border border-white/30"
@@ -730,7 +730,7 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
                           initial={{ x: -140, z: -100, rotateY: 20 }}
                           animate={{ x: 0, z: 0, rotateY: 0 }}
                           transition={{
-                            duration: 1.8,
+                            duration: 0.9,
                             ease: [0.16, 1, 0.3, 1],
                           }}
                           className="h-72 w-52 rounded-sm border-2 border-[#AA1027] bg-white p-2 shadow-2xl"
@@ -749,7 +749,7 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
                           initial={{ x: 0, z: -50, rotateY: 0 }}
                           animate={{ x: 0, z: 0, rotateY: 0 }}
                           transition={{
-                            duration: 1.8,
+                            duration: 0.9,
                             ease: [0.16, 1, 0.3, 1],
                           }}
                           className="flex h-72 w-52 flex-col justify-between rounded-sm border-2 border-[#AA1027] bg-[#FCF8F7] p-4 text-center shadow-2xl"
@@ -778,7 +778,7 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
                           initial={{ x: 140, z: 50, rotateY: -20 }}
                           animate={{ x: 0, z: 0, rotateY: 0 }}
                           transition={{
-                            duration: 1.8,
+                            duration: 0.9,
                             ease: [0.16, 1, 0.3, 1],
                           }}
                           className="flex h-72 w-52 flex-col justify-between rounded-sm border-2 border-[#AA1027] bg-[#FCF8F7] p-4 text-center shadow-2xl"
@@ -807,7 +807,7 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
               key="reading-editorial-surface"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="relative mx-auto max-w-5xl rounded-2xl border-2 border-[#AA1027] bg-white p-6 sm:p-10 shadow-2xl"
             >
               {/* Sculptural Ruby Ribbon Accent in Top-Right Corner */}

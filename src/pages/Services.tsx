@@ -414,6 +414,8 @@ export default function Services() {
       <Packages />
       <Feast />
       <Addons />
+      {/* The doodle trail's calendar stop: Process has no top padding on desktop. */}
+      <div data-doodle="calendar" aria-hidden="true" />
       <Process />
       <AlbumCraft />
       <Districts />

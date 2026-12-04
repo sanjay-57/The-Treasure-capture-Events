@@ -5,6 +5,7 @@ import { useStore } from './store'
 import { useLocation } from 'react-router'
 import { langUrl } from './seo'
 import { collectSsrHead } from './ssrHead'
+import { morphLanguage } from './langMorph'
 
 /** Transient UI state that must never be persisted. */
 interface UiState {
@@ -37,17 +38,17 @@ function prefersReducedMotion() {
 }
 
 /**
- * Switch language behind a full-screen curtain so every string, font and
- * image swaps while hidden, rather than flickering in place.
+ * Switch language in place: the words on screen blur away and the translation settles
+ * in, top to bottom (see langMorph.ts). Reduced motion swaps straight away.
  */
 export function requestLang(target: Lang) {
   const { lang, setLang } = useStore.getState()
-  if (target === lang || useUi.getState().curtain) return
+  if (target === lang) return
   if (prefersReducedMotion()) {
     setLang(target)
     return
   }
-  useUi.setState({ curtain: target })
+  morphLanguage(() => setLang(target))
 }
 
 /** Sets the document title for the page in the current language. */

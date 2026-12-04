@@ -165,6 +165,7 @@ export default function Contact() {
         </div>
 
         {/* Big actions */}
+        <div data-doodle="plane" aria-hidden="true" />
         <Stagger className="mt-10 grid gap-3 md:mt-20 md:grid-cols-3 md:gap-4" gap={0.08}>
           {actions.map(a => (
             <StaggerItem key={a.icon}>
@@ -194,6 +195,7 @@ export default function Contact() {
       </Container>
 
       {/* Form + visit */}
+      <div data-doodle="pin" aria-hidden="true" />
       <Container wide className="mt-14 md:mt-28">
         <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:gap-8">
           <Reveal y={40}>
@@ -249,6 +251,7 @@ export default function Contact() {
       </Container>
 
       {/* FAQ-lite */}
+      <div data-doodle="chat" aria-hidden="true" />
       <Container wide className="py-16 md:py-36">
         <div className="grid gap-6 md:gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div>

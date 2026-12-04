@@ -71,6 +71,11 @@ export const PREMIUM_THEMES = [
   "mothiram",
   "thaambulam",
   "madal",
+  "valayal",
+  "thoranam",
+  "padam",
+  "pallanguzhi",
+  "panneer",
 ] as const
 
 export type InviteTheme = typeof FREE_THEMES[number] | typeof PREMIUM_THEMES[number]
@@ -832,10 +837,10 @@ export const THEME_META: Record<InviteTheme, {
   },
 
   aura: {
-    name: { en: "AURA · Floating Silk 3D", ta: "ஆரா · மிதக்கும் பட்டு 3D" },
+    name: { en: "AURA · The Silk Unveiling 3D", ta: "ஆரா · மிதக்கும் பட்டு 3D" },
     blurb: {
-      en: "Translucent ivory silk floating in warm studio light, unfolding into your invitation",
-      ta: "வெதுவெதுப்பான ஒளியில் மிதக்கும் ஐவரி பட்டு விரிந்து உங்கள் அழைப்பிதழாக மலரும் காட்சி",
+      en: "Tap to lift the silk: an ivory veil peels off a gilt card on a marble plinth and floats away",
+      ta: "தொட்டு விலக்குங்கள்: பளிங்கு மேடையில் பொன் அட்டையை மூடிய ஐவரி பட்டு விலகி மிதந்து செல்லும்",
     },
     swatch: ["#FAF7F2", "#B59467"],
   },
@@ -843,8 +848,8 @@ export const THEME_META: Record<InviteTheme, {
   solenne: {
     name: { en: "SOLENNE · The Golden Arch 3D", ta: "சோலென் · பொன் வளைவு 3D" },
     blurb: {
-      en: "Walk through sunlit sandstone colonnades as golden-hour light reveals your vows",
-      ta: "சூரிய ஒளி தவழும் மணற்கல் வளைவுகள் வழியே நகர்ந்து உங்கள் அழைப்பிதழ் மலரும் காட்சி",
+      en: "Golden-hour sun through a sandstone arch walks across the floor until it lights your card",
+      ta: "மணற்கல் வளைவு வழியே மாலைச் சூரிய ஒளி தரையில் நகர்ந்து உங்கள் அழைப்பிதழை ஒளிரச் செய்யும்",
     },
     swatch: ["#F8F3EC", "#B88E4F"],
   },
@@ -852,8 +857,8 @@ export const THEME_META: Record<InviteTheme, {
   petalia: {
     name: { en: "PETALIA · Garden in Motion 3D", ta: "பெட்டாலியா · மலர்த்தோட்டம் 3D" },
     blurb: {
-      en: "Sculpted blush petals parting across a luminous morning garden as you scroll",
-      ta: "காலைத் தோட்டத்தில் மலர் இதழ்கள் அசைந்து விலக, உங்கள் அழைப்பிதழ் வெளிப்படும் காட்சி",
+      en: "A blush bud blooms ring by ring as you scroll, and a gilt medallion rises from its heart",
+      ta: "நகர்த்தும்போது இளஞ்சிவப்பு மொட்டு அடுக்கடுக்காய் மலர, அதன் நடுவிலிருந்து பொன் பதக்கம் எழும்",
     },
     swatch: ["#FCF8F7", "#B87C82"],
   },
@@ -861,8 +866,8 @@ export const THEME_META: Record<InviteTheme, {
   celeste: {
     name: { en: "CELESTE · The Celestial Reveal 3D", ta: "செலெஸ்ட் · வானொளித் திறப்பு 3D" },
     blurb: {
-      en: "Midnight stars and champagne-gold astrolabe rings align to unveil your celebration",
-      ta: "இரவு வானின் விண்மீன்களும் பொன் வளையங்களும் இணைந்து உங்கள் விழாவைத் திறக்கும் காட்சி",
+      en: "Tap: the rings of a brass armillary sphere spin, lock into true and join the stars",
+      ta: "தொடுங்கள்: பித்தளை வான்கோள வளையங்கள் சுழன்று சரியாகப் பொருந்த, நட்சத்திரங்கள் இணையும்",
     },
     swatch: ["#0B1221", "#D4B679"],
   },
@@ -870,8 +875,8 @@ export const THEME_META: Record<InviteTheme, {
   thamira: {
     name: { en: "THAMIRA · The Living Heritage 3D", ta: "தாமிரா · வாழும் பாரம்பரியம் 3D" },
     blurb: {
-      en: "Antique brass arches, living diya warmth, and sacred kolam geometry in graceful motion",
-      ta: "பழமையான பித்தளை வளைவுகளும் தீப ஒளியும் கோல வடிவங்களும் அசையும் பாரம்பரியக் காட்சி",
+      en: "Copper plates on a bronze ring fan open by lamplight; your initials kindle on the top plate",
+      ta: "விளக்கொளியில் செப்பேடுகள் விசிறியாய் விரிய, மேல் ஏட்டில் உங்கள் முதலெழுத்துகள் ஒளிரும்",
     },
     swatch: ["#F7F1E6", "#6A2029"],
   },
@@ -939,11 +944,56 @@ export const THEME_META: Record<InviteTheme, {
     swatch: ["#16100C", "#8C1C1C"],
   },
 
+  valayal: {
+    name: { en: "VALAYAL · Glass Bangles 3D", ta: "வளையல் · கண்ணாடி வளையல் 3D" },
+    blurb: {
+      en: "Tap: ruby, emerald and gold glass bangles drop and stack; a gold kada with your names lands last",
+      ta: "தொடுங்கள்: சிவப்பு, பச்சை, பொன் வளையல்கள் விழுந்து அடுக்க, உங்கள் பெயர் பொறித்த பொற்காப்பு இறுதியில் அமரும்",
+    },
+    swatch: ["#24121B", "#C3122F"],
+  },
+
+  thoranam: {
+    name: { en: "THORANAM · The Open Door 3D", ta: "தோரணம் · திறந்த வாசல் 3D" },
+    blurb: {
+      en: "A mango-leaf toran flips into place over a carved door, then the doors open on warm light",
+      ta: "செதுக்கிய வாசலில் மாவிலைத் தோரணம் விரிந்து அமர, கதவுகள் திறந்து வெதுவெதுப்பான ஒளி வரவேற்கும்",
+    },
+    swatch: ["#F2E6CF", "#3F7A2E"],
+  },
+
+  padam: {
+    name: { en: "PADAM · The Instant Print 3D", ta: "படம் · உடனடிப் புகைப்படம் 3D" },
+    blurb: {
+      en: "Tap: an instant camera flashes, the print drops onto the table and develops into your monogram",
+      ta: "தொடுங்கள்: கேமரா மின்ன, புகைப்படம் மேசையில் விழுந்து உங்கள் முதலெழுத்துகளாக உருவாகும்",
+    },
+    swatch: ["#E3EEE6", "#2E7D68"],
+  },
+
+  pallanguzhi: {
+    name: { en: "PALLANGUZHI · The Seed Board 3D", ta: "பல்லாங்குழி · விதைப் பலகை 3D" },
+    blurb: {
+      en: "Tap: seeds are sown pit by pit round a rosewood board; the last pit glows and your initials light",
+      ta: "தொடுங்கள்: பலகையின் குழிகளில் விதைகள் ஒவ்வொன்றாய் விழ, கடைசிக் குழி ஒளிர, முதலெழுத்துகள் மின்னும்",
+    },
+    swatch: ["#ECE0CC", "#7A3418"],
+  },
+
+  panneer: {
+    name: { en: "PANNEER · The Rosewater Welcome 3D", ta: "பன்னீர் · பன்னீர் வரவேற்பு 3D" },
+    blurb: {
+      en: "A silver sprinkler tips as you scroll; rosewater drops turn to petals and fall around your card",
+      ta: "நகர்த்தும்போது வெள்ளிச் சொம்பு சாய, பன்னீர்த் துளிகள் இதழ்களாக மாறி அழைப்பிதழைச் சுற்றி விழும்",
+    },
+    swatch: ["#F5E3E0", "#B2405A"],
+  },
+
   nilavu: {
     name: { en: "NILAVU · The Moonlit Jasmine Film", ta: "நிலவு · நிலா மல்லிகைத் திரைப்படம்" },
     blurb: {
-      en: "A 20-second midnight jasmine garden film drifting through mist and dew beneath silver moonlight",
-      ta: "நிலவொளியிலும் இரவுப் பனியிலும் பூத்த மல்லிகைத் தோட்டம் வழியே திறக்கும் 20 விநாடிப் படம்",
+      en: "A 12-second midnight jasmine garden film emerging from a glowing full moon",
+      ta: "முழு நிலவொளியிலிருந்து பூக்கும் மல்லிகைத் தோட்ட வழியே திறக்கும் 12 விநாடிப் படம்",
     },
     swatch: ["#070E1B", "#DCE5F2"],
   },

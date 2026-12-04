@@ -277,8 +277,18 @@ export function Vignette({ def, invite, lang, sample = false, size, still = fals
   )
 }
 
-const of = (id: VignetteId) => (props: CinematicSceneProps) => <Vignette def={VIGNETTES[id]} {...props} />
+const of = (id: VignetteId) => (props: CinematicSceneProps) => <Vignette def={VIGNETTES[id]!} {...props} />
 export const MangalyamInvite = of("mangalyam")
 export const MothiramInvite = of("mothiram")
 export const ThaambulamInvite = of("thaambulam")
 export const MadalInvite = of("madal")
+export const AuraInvite = of("aura")
+export const SolenneInvite = of("solenne")
+export const PetaliaInvite = of("petalia")
+export const CelesteInvite = of("celeste")
+export const ThamiraInvite = of("thamira")
+export const ValayalInvite = of("valayal")
+export const ThoranamInvite = of("thoranam")
+export const PadamInvite = of("padam")
+export const PallanguzhiInvite = of("pallanguzhi")
+export const PanneerInvite = of("panneer")

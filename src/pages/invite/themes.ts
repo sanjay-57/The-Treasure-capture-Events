@@ -802,40 +802,36 @@ const DESIGNS: Record<InviteTheme, () => ThemeStyle> = {
     name: { family: 'Cormorant Garamond', weight: 500, italic: true }, taName: { family: 'Noto Serif Tamil', weight: 600 },
     portrait: 'arch', frame: { inset: 12, lines: 1, color: 'rgba(170,16,39,0.3)' },
   }),
-  // The page itself lives in cinematic-v2/themes/aura; this supplies the thumbnail, PNG card and share sheet colours.
+  // Reworked as short 3D invitations (cinematic/vignette); these supply thumbnails and the share sheet's colours.
   aura: () => base({
-    base: 'linear-gradient(180deg, #FDFBF7, #FAF7F2 55%, #F2EAE0)', tone: '#FAF7F2', layout: 'center',
-    ink: '#231F1D', muted: '#70665E', accent: '#B59467', onAccent: '#FAF7F2', line: 'rgba(35,31,29,0.14)',
+    base: 'linear-gradient(180deg, #F4ECE2, #E8DDCF 60%, #DCCFBE)', tone: '#E8DDCF', layout: 'center',
+    ink: '#2A221C', muted: '#776A5D', accent: '#9A7444', onAccent: '#FFFBF4', line: 'rgba(180,138,78,0.3)',
     name: { family: 'Cormorant Garamond', weight: 500, italic: true }, taName: { family: 'Noto Serif Tamil', weight: 600 },
-    portrait: 'oval', frame: { inset: 12, lines: 1, color: 'rgba(181,148,103,0.45)' },
+    portrait: 'oval', frame: { inset: 12, lines: 1, color: 'rgba(180,138,78,0.5)' },
   }),
-
   solenne: () => base({
-    base: 'linear-gradient(180deg, #FBF8F3, #F4ECE0 58%, #EAE0D2)', tone: '#F8F3EC', layout: 'center',
-    ink: '#2A231E', muted: '#7A6D60', accent: '#B88E4F', onAccent: '#FDFBF7', line: 'rgba(42,35,30,0.14)',
-    name: { family: 'Cormorant Garamond', weight: 500, italic: false }, taName: { family: 'Noto Serif Tamil', weight: 600 },
-    portrait: 'arch', frame: { inset: 12, lines: 1, color: 'rgba(184,142,79,0.48)' },
+    base: 'linear-gradient(180deg, #4A2A14, #2B1A10 60%, #1C110A)', tone: '#2B1A10', layout: 'center',
+    ink: '#FFF1DC', muted: '#E2C6A2', accent: '#E0A95A', onAccent: '#2B1A10', line: 'rgba(224,169,90,0.32)',
+    name: { family: 'Cormorant Garamond', weight: 500, italic: true }, taName: { family: 'Noto Serif Tamil', weight: 600 },
+    portrait: 'arch', frame: { inset: 12, lines: 1, color: 'rgba(224,169,90,0.5)' },
   }),
-
   petalia: () => base({
-    base: 'linear-gradient(180deg, #FDFBFA, #FAF2F1 55%, #F4E8E6)', tone: '#FCF8F7', layout: 'center',
-    ink: '#2B2124', muted: '#7D6B70', accent: '#B87C82', onAccent: '#FDFBFA', line: 'rgba(43,33,36,0.12)',
+    base: 'linear-gradient(180deg, #FBF3EF, #F3E7E1 58%, #EBDAD3)', tone: '#F3E7E1', layout: 'center',
+    ink: '#3A1F25', muted: '#836A6E', accent: '#B4556A', onAccent: '#FFF8F8', line: 'rgba(180,85,106,0.24)',
     name: { family: 'Cormorant Garamond', weight: 500, italic: true }, taName: { family: 'Noto Serif Tamil', weight: 600 },
-    portrait: 'oval', frame: { inset: 12, lines: 1, color: 'rgba(184,124,130,0.44)' },
+    portrait: 'oval', frame: { inset: 12, lines: 1, color: 'rgba(180,85,106,0.42)' },
   }),
-
   celeste: () => base({
-    base: 'linear-gradient(180deg, #0D1628, #0B1221 56%, #070C17)', tone: '#0B1221', layout: 'center',
-    ink: '#F7F4EC', muted: '#A7B2C6', accent: '#D4B679', onAccent: '#0B1221', line: 'rgba(247,244,236,0.16)',
+    base: 'linear-gradient(180deg, #121B3E, #070B1F 60%, #04060F)', tone: '#070B1F', layout: 'center',
+    ink: '#F6EEDB', muted: '#AEB6CF', accent: '#D3A65C', onAccent: '#070B1F', line: 'rgba(211,166,92,0.3)',
     name: { family: 'Cormorant Garamond', weight: 500, italic: true }, taName: { family: 'Noto Serif Tamil', weight: 600 },
-    portrait: 'oval', frame: { inset: 12, lines: 1, color: 'rgba(212,182,121,0.45)' },
+    portrait: 'oval', frame: { inset: 12, lines: 1, color: 'rgba(211,166,92,0.5)' },
   }),
-
   thamira: () => base({
-    base: 'linear-gradient(180deg, #FAF6EE, #F7F1E6 56%, #EDE3D2)', tone: '#F7F1E6', layout: 'center',
-    ink: '#1F1916', muted: '#6B5E54', accent: '#6A2029', onAccent: '#FAF5EB', line: 'rgba(110,86,54,0.2)',
-    name: { family: 'Cormorant Garamond', weight: 500, italic: false }, taName: { family: 'Noto Serif Tamil', weight: 600 },
-    portrait: 'arch', frame: { inset: 12, lines: 1, color: 'rgba(157,124,71,0.5)' },
+    base: 'linear-gradient(180deg, #3A1E0E, #120A06 62%, #0A0503)', tone: '#120A06', layout: 'center',
+    ink: '#FFEBD4', muted: '#D8BC9E', accent: '#C98552', onAccent: '#1A0C05', line: 'rgba(201,133,82,0.32)',
+    name: { family: 'Cormorant Garamond', weight: 500, italic: true }, taName: { family: 'Noto Serif Tamil', weight: 600 },
+    portrait: 'arch', frame: { inset: 12, lines: 1, color: 'rgba(201,133,82,0.52)' },
   }),
 
   malligai: () => base({
@@ -883,6 +879,36 @@ const DESIGNS: Record<InviteTheme, () => ThemeStyle> = {
     ink: '#FFF5E6', muted: '#D8C8B2', accent: '#B8452E', onAccent: '#FFF5E6', line: 'rgba(168,128,63,0.34)',
     name: { family: 'Cormorant Garamond', weight: 500, italic: true }, taName: { family: 'Noto Serif Tamil', weight: 600 },
     portrait: 'oval', frame: { inset: 12, lines: 1, color: 'rgba(168,128,63,0.5)' },
+  }),
+  valayal: () => base({
+    base: 'linear-gradient(180deg, #4A2236, #24121B 62%, #160A10)', tone: '#24121B', layout: 'center',
+    ink: '#FFEFF2', muted: '#DDBFC8', accent: '#E2B04F', onAccent: '#24121B', line: 'rgba(226,176,79,0.32)',
+    name: { family: 'Cormorant Garamond', weight: 500, italic: true }, taName: { family: 'Noto Serif Tamil', weight: 600 },
+    portrait: 'oval', frame: { inset: 12, lines: 1, color: 'rgba(226,176,79,0.5)' },
+  }),
+  thoranam: () => base({
+    base: 'linear-gradient(180deg, #FBF4E6, #F2E6CF 58%, #E6D6B6)', tone: '#F2E6CF', layout: 'center',
+    ink: '#2C2014', muted: '#7A6A52', accent: '#3F7A2E', onAccent: '#FBF8F0', line: 'rgba(63,122,46,0.26)',
+    name: { family: 'Cormorant Garamond', weight: 500, italic: true }, taName: { family: 'Noto Serif Tamil', weight: 600 },
+    portrait: 'arch', frame: { inset: 12, lines: 1, color: 'rgba(192,138,46,0.5)' },
+  }),
+  padam: () => base({
+    base: 'linear-gradient(180deg, #F2F8F3, #E3EEE6 58%, #D5E5DA)', tone: '#E3EEE6', layout: 'center',
+    ink: '#1E2A26', muted: '#64746D', accent: '#2E7D68', onAccent: '#F6FBF8', line: 'rgba(46,125,104,0.24)',
+    name: { family: 'Cormorant Garamond', weight: 500, italic: true }, taName: { family: 'Noto Serif Tamil', weight: 600 },
+    portrait: 'oval', frame: { inset: 12, lines: 1, color: 'rgba(46,125,104,0.42)' },
+  }),
+  pallanguzhi: () => base({
+    base: 'linear-gradient(180deg, #F6EDDD, #ECE0CC 58%, #DFCFB4)', tone: '#ECE0CC', layout: 'center',
+    ink: '#2C1A10', muted: '#7A6450', accent: '#7A3418', onAccent: '#FFF6EA', line: 'rgba(122,52,24,0.24)',
+    name: { family: 'Cormorant Garamond', weight: 500, italic: true }, taName: { family: 'Noto Serif Tamil', weight: 600 },
+    portrait: 'arch', frame: { inset: 12, lines: 1, color: 'rgba(184,138,62,0.5)' },
+  }),
+  panneer: () => base({
+    base: 'linear-gradient(180deg, #FBEFEC, #F5E3E0 58%, #EBD2CE)', tone: '#F5E3E0', layout: 'center',
+    ink: '#3A1C22', muted: '#86686C', accent: '#B2405A', onAccent: '#FFF7F8', line: 'rgba(178,64,90,0.24)',
+    name: { family: 'Cormorant Garamond', weight: 500, italic: true }, taName: { family: 'Noto Serif Tamil', weight: 600 },
+    portrait: 'oval', frame: { inset: 12, lines: 1, color: 'rgba(178,64,90,0.42)' },
   }),
 
   nilavu: () => base({

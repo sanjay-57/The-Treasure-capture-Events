@@ -139,7 +139,7 @@ export function CinematicFramework({
     }
     setState("opening")
     // Choreographed sequence duration, then enters 'opened'
-    const duration = revealDuration ?? 3800
+    const duration = revealDuration ?? 2600
     window.setTimeout(() => {
       setState("opened")
     }, duration)

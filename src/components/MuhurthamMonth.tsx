@@ -4,6 +4,7 @@ import { Icon } from './Icon'
 import { Container, Eyebrow } from './ui'
 import { Reveal } from './motion'
 import { useLang, useT } from '../lib/i18n'
+import { carry } from './doodle/carry'
 import { LEAD_DAYS, muhurthamDetail, muhurthamsInMonth, type Muhurtham } from '../lib/muhurtham'
 import { useStore } from '../lib/store'
 
@@ -94,7 +95,20 @@ export function MuhurthamMonth() {
                 <li key={d.date} className={gone ? 'opacity-50' : ''}>
                   {gone ? <div className="h-full rounded-2xl border border-ink/10 bg-white px-4 py-4">{face}</div>
                     : soon ? <a href={wa} target="_blank" rel="noreferrer" className={cls}>{face}</a>
-                    : <Link to={`/book?date=${d.date}`} className={cls}>{face}</Link>}
+                    : (
+                      <Link
+                        to={`/book?date=${d.date}`}
+                        className={cls}
+                        onClick={e => {
+                          // Minnal, if it's around, catches the date and runs it to the form.
+                          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                          const label = at.toLocaleDateString(loc, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+                          if (carry({ date: d.date, label, from: e.currentTarget.getBoundingClientRect() })) e.preventDefault()
+                        }}
+                      >
+                        {face}
+                      </Link>
+                    )}
                 </li>
               )
             })}

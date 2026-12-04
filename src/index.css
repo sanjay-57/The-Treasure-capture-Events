@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=Noto+Serif+Tamil:wght@400;500;600;700&family=Hind+Madurai:wght@300;400;500;600;700&family=Arima:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=Noto+Serif+Tamil:wght@400;500;600;700&family=Hind+Madurai:wght@300;400;500;600;700&family=Arima:wght@400;500;600;700&family=Mrs+Saint+Delafield&display=swap');
 @import 'tailwindcss';
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -664,4 +664,131 @@ input[type='time']::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: p
   .st-sway, .st-swing, .st-pulse, .st-float, .st-twinkle, .st-bob, .st-foil, .st-glow, .st-flame, .st-spin, .st-flight-2 { animation: none; }
   .st-rise, .st-fall, .st-flight-0, .st-flight-1 { display: none; }
   .st-flap-l, .st-flap-r { animation-iteration-count: 1; animation-duration: 0.01s; }
+}
+
+/* Minnal, the doodle guide (components/doodle/Minnal.tsx) */
+@keyframes minnal-leg { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+@keyframes minnal-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes minnal-wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-22deg); } 75% { transform: rotate(14deg); } }
+@keyframes minnal-blink { 0%, 92%, 100% { transform: scaleY(0); } 95% { transform: scaleY(1); } }
+@keyframes minnal-scarf { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-12deg); } }
+@keyframes minnal-zz { 0% { opacity: 0; transform: translateY(2px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-4px); } }
+.minnal .leg { transform-box: fill-box; transform-origin: 50% 0; }
+.minnal.run .leg-l { animation: minnal-leg 0.26s ease-in-out infinite alternate; }
+.minnal.run .leg-r { animation: minnal-leg 0.26s ease-in-out infinite alternate-reverse; }
+.minnal.run .body { animation: minnal-bob 0.26s ease-in-out infinite; }
+.minnal .lid { transform-box: fill-box; transform-origin: 50% 50%; transform: scaleY(0); animation: minnal-blink 4.2s infinite; }
+.minnal .lid-shut { animation: none; transform: none; }
+.minnal.wave .arm-r { transform-box: fill-box; transform-origin: 0% 100%; animation: minnal-wave 1s ease-in-out 2; }
+.minnal .scarf { transform-box: fill-box; transform-origin: 0% 50%; animation: minnal-scarf 1.6s ease-in-out infinite; }
+.minnal .zz { animation: minnal-zz 2.4s ease-in-out infinite; }
+.minnal .zz-2 { animation-delay: 1.2s; }
+/* Vanakkam: a bow from the feet. */
+@keyframes minnal-bow { 0%, 100% { transform: rotate(0); } 30%, 68% { transform: translateY(2px) rotate(16deg); } }
+.minnal.bow .body { transform-box: fill-box; transform-origin: 50% 100%; animation: minnal-bow 1.4s ease-in-out; }
+/* English: a top hat appears, lifts, tips and goes. */
+@keyframes minnal-hat {
+  0% { opacity: 0; transform: translateY(-6px); }
+  20% { opacity: 1; transform: translateY(0); }
+  45% { transform: translateY(-5px) rotate(-18deg); }
+  72% { opacity: 1; transform: translateY(0) rotate(0); }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+.minnal .m-hat { transform-box: fill-box; transform-origin: 30% 100%; animation: minnal-hat 1.5s ease-in-out forwards; }
+/* A right answer in the quiz. */
+@keyframes minnal-dance {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  20% { transform: translateY(-7px) rotate(-10deg); }
+  40% { transform: translateY(0) rotate(0); }
+  60% { transform: translateY(-7px) rotate(10deg); }
+}
+.minnal.dance { animation: minnal-dance 0.65s ease-in-out 2; }
+/* The night lamp: its flame, and the glow it throws on the trail. */
+@keyframes minnal-flame { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(0.85, 1.14); } }
+.minnal .m-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: minnal-flame 0.7s ease-in-out infinite; }
+@keyframes minnal-glow { 0%, 100% { opacity: 0.8; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+.minnal-glow {
+  background: radial-gradient(circle, rgba(255, 186, 92, 0.42), rgba(255, 186, 92, 0.13) 38%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: minnal-glow 1.8s ease-in-out infinite;
+}
+/* The muhurtham date Minnal carries to the booking form. */
+.minnal-ticket {
+  display: inline-block; white-space: nowrap; padding: 3px 9px; border-radius: 6px;
+  background: #fffaf0; border: 1.5px solid #b98a2f; color: #9f0a30;
+  font: italic 600 14px/1.2 'Cormorant Garamond', Georgia, serif;
+  box-shadow: 0 8px 16px -8px rgba(0, 0, 0, 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .minnal * { animation: none !important; }
+  .minnal.dance, .minnal-glow { animation: none; }
+}
+
+/* ── Gallery burst on hover (pages/Gallery.tsx Tile) ── */
+@keyframes burst-flash { from { opacity: 0.35; } to { opacity: 0; } }
+.burst-flash { animation: burst-flash 0.12s ease-out forwards; }
+
+/* ── Film-strip divider (components/FilmStrip.tsx): sprocket holes along both edges ── */
+.film-strip { position: relative; }
+.film-strip::before, .film-strip::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 8px;
+  background: repeating-linear-gradient(90deg, transparent 0 7px, rgba(241, 230, 210, 0.82) 7px 15px, transparent 15px 22px);
+  -webkit-mask: linear-gradient(#000, #000); border-radius: 2px;
+}
+.film-strip::before { top: 7px; }
+.film-strip::after { bottom: 7px; }
+@media (min-width: 768px) {
+  .film-strip::before, .film-strip::after { height: 10px; background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(241, 230, 210, 0.82) 9px 19px, transparent 19px 28px); }
+  .film-strip::before { top: 9px; }
+  .film-strip::after { bottom: 9px; }
+}
+
+/* ── Shutter press on primary buttons (components/layout/ShutterPress.tsx) ── */
+@property --iris { syntax: '<length-percentage>'; inherits: false; initial-value: 150%; }
+@keyframes shutter-iris {
+  0% { --iris: 150%; opacity: 1; }
+  42% { --iris: 0%; }
+  55% { --iris: 0%; }
+  100% { --iris: 150%; opacity: 1; }
+}
+.shutter-iris {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+  background:
+    repeating-conic-gradient(from 12deg at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, 0.06) 0 2deg, transparent 2deg 51.4deg),
+    radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), transparent var(--iris), rgba(8, 6, 7, 0.62) calc(var(--iris) + 1px));
+  animation: shutter-iris 0.42s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+
+/* ── Polaroid toasts (components/layout/Shell.tsx Toaster): the picture develops ── */
+@keyframes polaroid-develop {
+  from { filter: sepia(0.8) brightness(1.9) contrast(0.45) saturate(0.4); }
+  to { filter: none; }
+}
+.polaroid-develop { animation: polaroid-develop 1.5s cubic-bezier(0.3, 0, 0.2, 1) both; }
+
+/* ── The diya (components/Lamp.tsx): theme toggle and page loader ── */
+@keyframes diya-flicker {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  25% { transform: scale(0.94, 1.06) rotate(-3deg); }
+  50% { transform: scale(1.04, 0.95) rotate(2deg); }
+  75% { transform: scale(0.97, 1.04) rotate(-1.5deg); }
+}
+@keyframes diya-breathe { 0%, 100% { opacity: 0.75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+@keyframes diya-smoke { 0% { opacity: 0; stroke-dashoffset: 14; } 25% { opacity: 0.7; } 100% { opacity: 0; stroke-dashoffset: 0; transform: translateY(-3px); } }
+.diya .diya-flame { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.3s; }
+.diya .diya-glow { transform-box: fill-box; transform-origin: 50% 50%; transition: opacity 0.4s; }
+.diya .diya-smoke { opacity: 0; stroke-dasharray: 14; }
+.diya-lit .diya-flame { animation: diya-flicker 1.6s ease-in-out infinite; }
+.diya-lit .diya-glow { animation: diya-breathe 2.4s ease-in-out infinite; }
+.diya-out .diya-flame { transform: scale(0.1, 0); opacity: 0; }
+.diya-out .diya-glow { opacity: 0; }
+.diya-out.diya-puff .diya-smoke { animation: diya-smoke 1.4s ease-out 0.15s 1 both; }
+
+/* The loader waits a moment before showing, so a quick load never flashes a lamp. */
+@keyframes lamp-loader-in { from { opacity: 0; } to { opacity: 1; } }
+.lamp-loader { animation: lamp-loader-in 0.4s ease-out 0.3s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .burst-flash, .shutter-iris, .polaroid-develop, .diya *, .lamp-loader { animation: none !important; }
+  .shutter-iris { display: none; }
 }

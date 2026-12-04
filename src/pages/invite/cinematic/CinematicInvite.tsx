@@ -26,11 +26,11 @@ const SCENES: Record<CinematicTheme, Scene> = {
   lens: scene(() => import("./LensLight"), "LensLight"),
   windowmaker: scene(() => import("./WindowmakerLetter"), "WindowmakerLetter"),
   aperture: scene(() => import("./ApertureFrame"), "ApertureFrame"),
-  aura: scene(() => import("../cinematic-v2/themes/aura/AuraInvitation"), "AuraInvitation"),
-  solenne: scene(() => import("../cinematic-v2/themes/solenne/SolenneInvitation"), "SolenneInvitation"),
-  petalia: scene(() => import("../cinematic-v2/themes/petalia/PetaliaInvitation"), "PetaliaInvitation"),
-  celeste: scene(() => import("../cinematic-v2/themes/celeste/CelesteInvitation"), "CelesteInvitation"),
-  thamira: scene(() => import("../cinematic-v2/themes/thamira/ThamiraInvitation"), "ThamiraInvitation"),
+  aura: scene(() => import("./vignette/Vignette"), "AuraInvite"),
+  solenne: scene(() => import("./vignette/Vignette"), "SolenneInvite"),
+  petalia: scene(() => import("./vignette/Vignette"), "PetaliaInvite"),
+  celeste: scene(() => import("./vignette/Vignette"), "CelesteInvite"),
+  thamira: scene(() => import("./vignette/Vignette"), "ThamiraInvite"),
   malligai: scene(() => import("./MalligaiFilm"), "MalligaiFilm"),
   mayil: scene(() => import("./MayilFilm"), "MayilFilm"),
   vilakku: scene(() => import("./DeepamFilm"), "DeepamFilm"),
@@ -39,6 +39,11 @@ const SCENES: Record<CinematicTheme, Scene> = {
   mothiram: scene(() => import("./vignette/Vignette"), "MothiramInvite"),
   thaambulam: scene(() => import("./vignette/Vignette"), "ThaambulamInvite"),
   madal: scene(() => import("./vignette/Vignette"), "MadalInvite"),
+  valayal: scene(() => import("./vignette/Vignette"), "ValayalInvite"),
+  thoranam: scene(() => import("./vignette/Vignette"), "ThoranamInvite"),
+  padam: scene(() => import("./vignette/Vignette"), "PadamInvite"),
+  pallanguzhi: scene(() => import("./vignette/Vignette"), "PallanguzhiInvite"),
+  panneer: scene(() => import("./vignette/Vignette"), "PanneerInvite"),
 }
 
 /** The 3D scene for a design (layout `cinematic`). The PNG never comes here; it uses the story card. */

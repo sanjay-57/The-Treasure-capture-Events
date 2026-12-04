@@ -12,6 +12,8 @@ import { CenterIntro, ClosingCta } from './content/shared'
 import { MandapamTurntable } from '../components/MandapamTurntable'
 import { InkReveal, InkText, ThreadRule } from '../components/lens'
 import { Darkroom, DarkroomImage, useEntry } from '../components/entrances'
+import { Signature } from '../components/Signature'
+import { PhotoLine } from '../components/PhotoLine'
 
 // ─── Copy ────────────────────────────────────────────────────────────────────
 
@@ -519,6 +521,11 @@ function FounderPage({ f, i, on, t, onClose }: { f: Founder; i: 0 | 1; on: boole
         >
           “{f.line[lang]}”
         </p>
+        {/* Signed by hand each time the page opens (wide screens: the phone panel has no room).
+            The name is a placeholder until the client sends it. */}
+        <div className="relative -mb-2 hidden w-full max-w-[20rem] shrink-0 text-[#e8c374] md:block">
+          <Signature text={f.name[lang]} on={on} />
+        </div>
       </div>
     </div>
   )
@@ -872,11 +879,12 @@ function Rituals() {
 
 function BehindTheScenes() {
   const t = useT(copy)
-  const tiles: { pair: Bi<ImgKey>; cap: string; cls: string; offset: number }[] = [
-    { pair: { en: 'm_cam_hands', ta: 'm_cam_hands' }, cap: t.bts1, cls: 'col-span-2 aspect-[16/9] md:col-span-4 md:row-span-1', offset: 40 },
-    { pair: { en: 'm_cam_dark', ta: 't_lamp_fire' }, cap: t.bts2, cls: 'aspect-[3/4] md:col-span-2 md:row-span-2 md:aspect-auto', offset: 70 },
-    { pair: { en: 'm_cam_lens', ta: 'm_cam_lens' }, cap: t.bts3, cls: 'aspect-[3/4] md:col-span-2 md:aspect-[4/3]', offset: 30 },
-    { pair: { en: 'm_cam_eye', ta: 't_kolam_hand' }, cap: t.bts4, cls: 'col-span-2 aspect-[16/10] md:col-span-2 md:aspect-[4/3]', offset: 50 },
+  // Hung on a drying line, swinging as the page scrolls (see PhotoLine).
+  const prints = [
+    { pair: { en: 'm_cam_hands', ta: 'm_cam_hands' } as Bi<ImgKey>, cap: t.bts1 },
+    { pair: { en: 'm_cam_dark', ta: 't_lamp_fire' } as Bi<ImgKey>, cap: t.bts2 },
+    { pair: { en: 'm_cam_lens', ta: 'm_cam_lens' } as Bi<ImgKey>, cap: t.bts3 },
+    { pair: { en: 'm_cam_eye', ta: 't_kolam_hand' } as Bi<ImgKey>, cap: t.bts4 },
   ]
   return (
     <section className="py-24 md:py-36">
@@ -887,17 +895,8 @@ function BehindTheScenes() {
             <p className="t-lead max-w-md text-ink/60 md:ml-auto">{t.btsLead}</p>
           </Reveal>
         </div>
-        <div className="mt-12 grid grid-cols-2 gap-3 md:mt-20 md:grid-cols-6 md:gap-4">
-          {tiles.map((x, i) => (
-            <ImageReveal key={i} delay={i * 0.08} className={`relative rounded-[22px] md:rounded-[28px] ${x.cls}`}>
-              <Parallax className="absolute inset-0" offset={x.offset}>
-                <LangImg pair={x.pair} className="h-full w-full" w={1100} sizes="(min-width:768px) 60vw, 100vw" />
-              </Parallax>
-              <span className="glass absolute bottom-2.5 left-2.5 max-w-[calc(100%-20px)] rounded-[14px] px-3 py-1.5 text-[12px] font-medium text-ink md:bottom-4 md:left-4 md:max-w-[calc(100%-24px)] md:truncate md:rounded-full md:px-3.5">
-                {x.cap}
-              </span>
-            </ImageReveal>
-          ))}
+        <div className="mt-12 md:mt-20">
+          <PhotoLine prints={prints} />
         </div>
       </Container>
     </section>

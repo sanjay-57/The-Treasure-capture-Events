@@ -54,7 +54,7 @@ export function ChettinadCourtyard(props: CinematicSceneProps) {
                 rotateY: cameraRotY,
               }}
               transition={{
-                duration: reducedMotion ? 0 : isOpening ? 3.2 : 0.8,
+                duration: reducedMotion ? 0 : isOpening ? 2.24 : 0.56,
                 ease: [0.22, 1, 0.36, 1],
               }}
             >
@@ -164,8 +164,8 @@ export function ChettinadCourtyard(props: CinematicSceneProps) {
                   z: isOpen || still ? 20 : -20,
                 }}
                 transition={{
-                  duration: reducedMotion ? 0 : 1.4,
-                  delay: reducedMotion || still ? 0 : 1.6,
+                  duration: reducedMotion ? 0 : 0.98,
+                  delay: reducedMotion || still ? 0 : 1.12,
                   ease: [0.22, 1, 0.36, 1],
                 }}
               >
@@ -252,7 +252,7 @@ export function ChettinadCourtyard(props: CinematicSceneProps) {
                       opacity: isOpen && !still ? 0.25 : 1,
                     }}
                     transition={{
-                      duration: reducedMotion ? 0 : 2.4,
+                      duration: reducedMotion ? 0 : 1.68,
                       ease: [0.25, 1, 0.35, 1],
                     }}
                   >
@@ -290,7 +290,7 @@ export function ChettinadCourtyard(props: CinematicSceneProps) {
                       opacity: isOpen && !still ? 0.25 : 1,
                     }}
                     transition={{
-                      duration: reducedMotion ? 0 : 2.4,
+                      duration: reducedMotion ? 0 : 1.68,
                       ease: [0.25, 1, 0.35, 1],
                     }}
                   >
@@ -338,7 +338,7 @@ export function ChettinadCourtyard(props: CinematicSceneProps) {
                     className="flex flex-col items-center"
                     initial={{ scale: 0.95, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.6 }}
+                    transition={{ duration: 0.42 }}
                   >
                     {/* Glowing Ceremonial Brass Door Plate & Knocker */}
                     <motion.div

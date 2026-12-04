@@ -7,8 +7,8 @@ import { Progress } from "./progress"
 const IDS = Object.keys(VIGNETTES) as (keyof typeof VIGNETTES)[]
 
 describe("short 3D invitations", () => {
-  it("are four premium cinematic themes whose links round-trip", () => {
-    expect(IDS).toEqual(["mangalyam", "mothiram", "thaambulam", "madal"])
+  it("are premium cinematic themes whose links round-trip", () => {
+    expect(IDS).toEqual(["aura", "solenne", "petalia", "celeste", "thamira", "mangalyam", "mothiram", "thaambulam", "madal", "valayal", "thoranam", "padam", "pallanguzhi", "panneer"])
     for (const id of IDS) {
       const invite: Invite = { en: ["A", "B"], ta: ["அ", "ஆ"], date: "2027-02-14", time: "07:30", venue: "V", theme: id }
       expect(toTheme(id)).toBe(id)
@@ -31,8 +31,8 @@ describe("short 3D invitations", () => {
         expect(d[k].ta.length).toBeGreaterThan(0)
       }
     }
-    // Two of each way in.
-    expect(IDS.filter(id => VIGNETTES[id].mode === "tap").length).toBe(2)
+    // Half are tapped, half scrolled.
+    expect(IDS.filter(id => VIGNETTES[id].mode === "tap").length).toBe(7)
   })
 
   it("a flick plays at the film's own pace, and scrolling back rewinds", () => {

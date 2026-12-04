@@ -142,12 +142,12 @@ export function TempleHallway(props: CinematicSceneProps) {
     return () => clearTimeout(timer)
   }, [reduce, size, onReady])
 
-  // Master timeline duration: 7.2s
+  // Master timeline duration: 3.02s
   useEffect(() => {
     if (phase !== "opening") return
     const timer = window.setTimeout(() => {
       setPhase("reading")
-    }, 7200)
+    }, 3000)
     return () => clearTimeout(timer)
   }, [phase])
 
@@ -352,7 +352,7 @@ export function TempleHallway(props: CinematicSceneProps) {
               <motion.section
                 initial={reduce ? false : { opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, ease: "easeOut" }}
+                transition={{ duration: 0.34, ease: "easeOut" }}
                 className="w-full bg-[#FAF7F0] rounded-3xl p-6 sm:p-10 border border-[#D8C9B3]/80 shadow-xl shadow-[#D8C9B3]/25 flex flex-col gap-7 relative overflow-hidden"
               >
                 {/* Thin Brass Edge Line & Corner Filigrees */}
@@ -570,7 +570,7 @@ export function TempleHallway(props: CinematicSceneProps) {
                   y: isOpening ? -8 : 0,
                 }}
                 transition={{
-                  duration: reduce ? 0 : isOpening ? 6.8 : 0.8,
+                  duration: reduce ? 0 : isOpening ? 2.86 : 0.34,
                   ease: [0.25, 1, 0.35, 1],
                 }}
               >
@@ -613,8 +613,8 @@ export function TempleHallway(props: CinematicSceneProps) {
                     opacity: isReading ? 0.35 : isOpening ? 0.5 : 1,
                   }}
                   transition={{
-                    duration: reduce ? 0 : 2.6,
-                    delay: isOpening ? 1.2 : 0,
+                    duration: reduce ? 0 : 1.09,
+                    delay: isOpening ? 0.5 : 0,
                     ease: [0.25, 1, 0.35, 1],
                   }}
                 >
@@ -634,8 +634,8 @@ export function TempleHallway(props: CinematicSceneProps) {
                     y: isReading || isOpening ? -50 : 0,
                   }}
                   transition={{
-                    duration: reduce ? 0 : 2.8,
-                    delay: isOpening ? 1.2 : 0,
+                    duration: reduce ? 0 : 1.18,
+                    delay: isOpening ? 0.5 : 0,
                     ease: [0.25, 1, 0.35, 1],
                   }}
                 >
@@ -656,8 +656,8 @@ export function TempleHallway(props: CinematicSceneProps) {
                     scale: isReading ? 0.95 : isOpening ? [1, 1.15, 1.1] : 1,
                   }}
                   transition={{
-                    duration: reduce ? 0 : 2.4,
-                    delay: isOpening ? 3.6 : 0,
+                    duration: reduce ? 0 : 1.01,
+                    delay: isOpening ? 1.51 : 0,
                     ease: [0.25, 1, 0.35, 1],
                   }}
                 >
@@ -690,8 +690,8 @@ export function TempleHallway(props: CinematicSceneProps) {
                           opacity: [0, 0.9, 0.8, 0],
                         }}
                         transition={{
-                          duration: 2.8,
-                          delay: 4.2 + i * 0.1,
+                          duration: 1.18,
+                          delay: 1.76 + i * 0.04,
                           ease: "easeOut",
                         }}
                       />
@@ -1040,8 +1040,8 @@ function KeepsakeFolioModel({
           opacity: isReading ? 0 : 1,
         }}
         transition={{
-          duration: reduce ? 0 : 2.2,
-          delay: isOpening ? 4.2 : 0,
+          duration: reduce ? 0 : 0.92,
+          delay: isOpening ? 1.76 : 0,
           ease: [0.25, 1, 0.35, 1],
         }}
       >
@@ -1056,8 +1056,8 @@ function KeepsakeFolioModel({
             rotate: isCoverOpen ? 45 : 0,
           }}
           transition={{
-            duration: reduce ? 0 : 1.2,
-            delay: isOpening ? 3.8 : 0,
+            duration: reduce ? 0 : 0.5,
+            delay: isOpening ? 1.6 : 0,
           }}
         >
           <div className="w-2.5 h-2.5 rounded-full bg-[#FAF7F0] opacity-80" />

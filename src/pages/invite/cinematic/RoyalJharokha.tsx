@@ -50,7 +50,7 @@ export function RoyalJharokha(props: CinematicSceneProps) {
                 rotateY: cameraRotY,
               }}
               transition={{
-                duration: reducedMotion ? 0 : isOpening ? 3.0 : 0.8,
+                duration: reducedMotion ? 0 : isOpening ? 2.1 : 0.56,
                 ease: [0.22, 1, 0.36, 1],
               }}
             >
@@ -132,8 +132,8 @@ export function RoyalJharokha(props: CinematicSceneProps) {
                   scale: isOpen || still ? 1 : 0.94,
                 }}
                 transition={{
-                  duration: reducedMotion ? 0 : 1.3,
-                  delay: reducedMotion || still ? 0 : 1.5,
+                  duration: reducedMotion ? 0 : 0.91,
+                  delay: reducedMotion || still ? 0 : 1.05,
                   ease: [0.22, 1, 0.36, 1],
                 }}
               >
@@ -182,7 +182,7 @@ export function RoyalJharokha(props: CinematicSceneProps) {
                       opacity: isOpen && !still ? 0.2 : 1,
                     }}
                     transition={{
-                      duration: reducedMotion ? 0 : 2.4,
+                      duration: reducedMotion ? 0 : 1.68,
                       ease: [0.25, 1, 0.35, 1],
                     }}
                   >
@@ -212,7 +212,7 @@ export function RoyalJharokha(props: CinematicSceneProps) {
                       opacity: isOpen && !still ? 0.2 : 1,
                     }}
                     transition={{
-                      duration: reducedMotion ? 0 : 2.4,
+                      duration: reducedMotion ? 0 : 1.68,
                       ease: [0.25, 1, 0.35, 1],
                     }}
                   >
@@ -252,7 +252,7 @@ export function RoyalJharokha(props: CinematicSceneProps) {
                     className="flex flex-col items-center"
                     initial={{ scale: 0.95, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.5 }}
+                    transition={{ duration: 0.35 }}
                   >
                     {/* Royal Red Lac Seal with Gold Insignia */}
                     <motion.div

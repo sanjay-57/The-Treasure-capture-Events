@@ -200,15 +200,15 @@ export function LivingEditorial(props: CinematicSceneProps) {
   // Master timeline driver when user triggers opening
   useEffect(() => {
     if (phase === "unwrapping") {
-      const t1 = window.setTimeout(() => setPhase("opening"), 1100)
+      const t1 = window.setTimeout(() => setPhase("opening"), 660)
       return () => clearTimeout(t1)
     }
     if (phase === "opening") {
-      const t2 = window.setTimeout(() => setPhase("composing"), 1400)
+      const t2 = window.setTimeout(() => setPhase("composing"), 840)
       return () => clearTimeout(t2)
     }
     if (phase === "composing") {
-      const t3 = window.setTimeout(() => setPhase("reading"), 2200)
+      const t3 = window.setTimeout(() => setPhase("reading"), 1320)
       return () => clearTimeout(t3)
     }
   }, [phase])
@@ -423,7 +423,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
               key="opening-scene"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: { duration: 0.6 } }}
+              exit={{ opacity: 0, transition: { duration: 0.36 } }}
               className="grid min-h-[calc(100vh-140px)] grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8"
             >
               {/* Left Column: Editorial Announcement & Open Trigger */}
@@ -529,7 +529,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
                             opacity: 0.9,
                           }
                     }
-                    transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
                     className="absolute -left-12 -bottom-10 z-0 w-44 rounded-sm bg-white p-2.5 shadow-xl transition-shadow"
                     style={{
                       boxShadow:
@@ -568,7 +568,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
                             opacity: 0.88,
                           }
                     }
-                    transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
                     className="absolute -right-12 -top-8 z-0 w-48 rounded-sm bg-white p-2.5 shadow-xl transition-shadow"
                     style={{
                       boxShadow:
@@ -619,7 +619,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
                           <motion.div
                             initial={{ x: "-100%" }}
                             animate={{ x: "200%" }}
-                            transition={{ duration: 1.4, ease: "easeInOut" }}
+                            transition={{ duration: 0.84, ease: "easeInOut" }}
                             className="absolute inset-0 bg-gradient-to-r from-transparent via-white/60 to-transparent"
                             style={{ transform: "skewX(-25deg)" }}
                           />
@@ -645,7 +645,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
                           : { rotateY: 0 }
                       }
                       transition={{
-                        duration: 1.3,
+                        duration: 0.78,
                         ease: [0.25, 1, 0.5, 1],
                       }}
                       className="absolute inset-0 z-20 origin-left rounded-lg border border-[#E8DEDF] bg-[#FCF8F7] p-6 shadow-2xl backface-hidden cursor-pointer"
@@ -719,7 +719,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
                           <motion.div
                             key="ribbon-assembly"
                             initial={{ opacity: 1 }}
-                            exit={{ opacity: 0, transition: { duration: 0.8 } }}
+                            exit={{ opacity: 0, transition: { duration: 0.48 } }}
                             className="pointer-events-none absolute inset-0 overflow-visible"
                           >
                             {/* Horizontal Ribbon Band */}
@@ -729,7 +729,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
                                   ? {
                                       scaleX: 0,
                                       opacity: 0,
-                                      transition: { duration: 0.8, ease: "easeIn" },
+                                      transition: { duration: 0.48, ease: "easeIn" },
                                     }
                                   : { scaleX: 1, opacity: 1 }
                               }
@@ -743,7 +743,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
                                   ? {
                                       scaleY: 0,
                                       opacity: 0,
-                                      transition: { duration: 0.8, ease: "easeIn" },
+                                      transition: { duration: 0.48, ease: "easeIn" },
                                     }
                                   : { scaleY: 1, opacity: 1 }
                               }
@@ -758,7 +758,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
                                       scale: 1.4,
                                       opacity: 0,
                                       rotateZ: 45,
-                                      transition: { duration: 0.7, ease: "easeOut" },
+                                      transition: { duration: 0.42, ease: "easeOut" },
                                     }
                                   : { scale: 1, opacity: 1, rotateZ: 0 }
                               }
@@ -789,7 +789,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
               key="reading-surface"
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
               className="space-y-12 sm:space-y-16"
             >
               {/* Studio Announcement Header */}

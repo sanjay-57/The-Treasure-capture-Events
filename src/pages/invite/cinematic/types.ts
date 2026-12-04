@@ -35,6 +35,11 @@ export const CINEMATIC_THEMES = [
   "mothiram",
   "thaambulam",
   "madal",
+  "valayal",
+  "thoranam",
+  "padam",
+  "pallanguzhi",
+  "panneer",
 ] as const
 export type CinematicTheme = typeof CINEMATIC_THEMES[number]
 
@@ -120,24 +125,24 @@ export const CINEMATIC_META: Record<CinematicTheme, { name: Bi; blurb: Bi }> = {
     blurb: { en: "Camera iris into darkroom where wedding print is developed", ta: "கேமரா இதழ் வழியாக இருட்டறைக்குள் உருவாகும் புகைப்படம்" },
   },
   aura: {
-    name: { en: "AURA · Floating Silk", ta: "ஆரா · மிதக்கும் பட்டு" },
-    blurb: { en: "Translucent ivory silk floating in warm studio light", ta: "வெதுவெதுப்பான ஒளியில் மிதக்கும் ஐவரி பட்டு" },
+    name: { en: "AURA · The Silk Unveiling", ta: "ஆரா · மிதக்கும் பட்டு" },
+    blurb: { en: "Ivory silk lifts off a gilt card and floats away", ta: "ஐவரி பட்டு விலகி பொன் அட்டை வெளிப்படும்" },
   },
   solenne: {
     name: { en: "SOLENNE · The Golden Arch", ta: "சோலென் · பொன் வளைவு" },
-    blurb: { en: "Sunlit sandstone arches opening toward your celebration", ta: "சூரிய ஒளி தவழும் மணற்கல் வளைவுகள் திறக்கும் காட்சி" },
+    blurb: { en: "Golden-hour light through an arch walks to your card", ta: "வளைவு வழியே மாலை ஒளி அழைப்பிதழை அடையும்" },
   },
   petalia: {
     name: { en: "PETALIA · Garden in Motion", ta: "பெட்டாலியா · மலர்த்தோட்டம்" },
-    blurb: { en: "Curved blush petals drifting across a serene garden", ta: "அமைதியான தோட்டத்தில் மலர் இதழ்கள் மிதக்கும் காட்சி" },
+    blurb: { en: "A blush bud blooms; a gilt medallion rises", ta: "இளஞ்சிவப்பு மொட்டு மலர, பொன் பதக்கம் எழும்" },
   },
   celeste: {
     name: { en: "CELESTE · The Celestial Reveal", ta: "செலெஸ்ட் · வானொளித் திறப்பு" },
-    blurb: { en: "Midnight sky and gold astrolabe rings aligning on scroll", ta: "இரவு வானும் பொன் வளையங்களும் இணைந்து திறக்கும் காட்சி" },
+    blurb: { en: "Brass armillary rings lock into true; the stars join", ta: "பித்தளை வான்கோள வளையங்கள் பொருந்த, நட்சத்திரங்கள் இணையும்" },
   },
   thamira: {
     name: { en: "THAMIRA · The Living Heritage", ta: "தாமிரா · வாழும் பாரம்பரியம்" },
-    blurb: { en: "Antique brass arches, living diya light, and kolam geometry", ta: "பித்தளை வளைவுகள், தீப ஒளி மற்றும் கோல வடிவக் காட்சி" },
+    blurb: { en: "Copper plates fan open; your initials kindle", ta: "செப்பேடுகள் விரிய, முதலெழுத்துகள் ஒளிரும்" },
   },
   malligai: {
     name: { en: "MALLIGAI · The Jasmine Film", ta: "மல்லிகை · திருமணத் திரைப்படம்" },
@@ -167,9 +172,29 @@ export const CINEMATIC_META: Record<CinematicTheme, { name: Bi; blurb: Bi }> = {
     name: { en: "MADAL · The Sealed Letter", ta: "மடல் · முத்திரைக் கடிதம்" },
     blurb: { en: "A brass seal presses wax; the envelope opens and the card rises", ta: "அரக்கு முத்திரை பதிந்து, உறை திறந்து அழைப்பிதழ் எழும்" },
   },
+  valayal: {
+    name: { en: "VALAYAL · Glass Bangles", ta: "வளையல் · கண்ணாடி வளையல்" },
+    blurb: { en: "Glass bangles stack; a gold kada with your names lands last", ta: "வளையல்கள் அடுக்க, பெயர் பொறித்த பொற்காப்பு அமரும்" },
+  },
+  thoranam: {
+    name: { en: "THORANAM · The Open Door", ta: "தோரணம் · திறந்த வாசல்" },
+    blurb: { en: "A mango-leaf toran flips into place and the doors open", ta: "மாவிலைத் தோரணம் அமர, கதவுகள் திறக்கும்" },
+  },
+  padam: {
+    name: { en: "PADAM · The Instant Print", ta: "படம் · உடனடிப் புகைப்படம்" },
+    blurb: { en: "A flash, a print, and your monogram develops", ta: "மின்னல், ஒரு புகைப்படம், உருவாகும் முதலெழுத்துகள்" },
+  },
+  pallanguzhi: {
+    name: { en: "PALLANGUZHI · The Seed Board", ta: "பல்லாங்குழி · விதைப் பலகை" },
+    blurb: { en: "Seeds sown round the board; your initials light", ta: "விதைகள் விழ, முதலெழுத்துகள் ஒளிரும்" },
+  },
+  panneer: {
+    name: { en: "PANNEER · The Rosewater Welcome", ta: "பன்னீர் · பன்னீர் வரவேற்பு" },
+    blurb: { en: "Rosewater turns to petals around your card", ta: "பன்னீர்த் துளிகள் இதழ்களாக மாறி விழும்" },
+  },
   nilavu: {
     name: { en: "NILAVU · The Moonlit Jasmine", ta: "நிலவு · நிலா மல்லிகைத் தோட்டம்" },
-    blurb: { en: "20-second moonlit jasmine garden, night mist & dew-petal wedding film", ta: "20 விநாடி நிலவொளி மல்லிகைத் தோட்டமும் பனித்துளியும் தவழும் திருமணப் படம்" },
+    blurb: { en: "12-second moonlit jasmine garden & full moon emergence wedding film", ta: "12 விநாடி முழு நிலவொளி மல்லிகைத் தோட்டத் திருமணப் படம்" },
   },
 }
 

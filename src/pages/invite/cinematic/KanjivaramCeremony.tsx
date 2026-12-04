@@ -50,7 +50,7 @@ export function KanjivaramCeremony(props: CinematicSceneProps) {
                 rotateY: cameraRotY,
               }}
               transition={{
-                duration: reducedMotion ? 0 : isOpening ? 3.0 : 0.8,
+                duration: reducedMotion ? 0 : isOpening ? 2.1 : 0.56,
                 ease: [0.22, 1, 0.36, 1],
               }}
             >
@@ -76,8 +76,8 @@ export function KanjivaramCeremony(props: CinematicSceneProps) {
                   scale: isOpen || still ? 1 : 0.95,
                 }}
                 transition={{
-                  duration: reducedMotion ? 0 : 1.3,
-                  delay: reducedMotion || still ? 0 : 1.5,
+                  duration: reducedMotion ? 0 : 0.91,
+                  delay: reducedMotion || still ? 0 : 1.05,
                   ease: [0.22, 1, 0.36, 1],
                 }}
               >
@@ -92,8 +92,8 @@ export function KanjivaramCeremony(props: CinematicSceneProps) {
                         backgroundPosition: ["-100% 0", "200% 0"],
                       }}
                       transition={{
-                        duration: 1.8,
-                        delay: 1.6,
+                        duration: 1.26,
+                        delay: 1.12,
                         ease: "easeInOut",
                       }}
                       style={{
@@ -145,7 +145,7 @@ export function KanjivaramCeremony(props: CinematicSceneProps) {
                       opacity: isOpen && !still ? 0.2 : 1,
                     }}
                     transition={{
-                      duration: reducedMotion ? 0 : 2.2,
+                      duration: reducedMotion ? 0 : 1.54,
                       ease: [0.22, 1, 0.36, 1],
                     }}
                   >
@@ -176,7 +176,7 @@ export function KanjivaramCeremony(props: CinematicSceneProps) {
                       opacity: isOpen && !still ? 0.2 : 1,
                     }}
                     transition={{
-                      duration: reducedMotion ? 0 : 2.2,
+                      duration: reducedMotion ? 0 : 1.54,
                       ease: [0.22, 1, 0.36, 1],
                     }}
                   >
@@ -202,7 +202,7 @@ export function KanjivaramCeremony(props: CinematicSceneProps) {
                         isOpen || still ? 0 : isOpening ? [1, 0.6, 0] : 1,
                     }}
                     transition={{
-                      duration: reducedMotion ? 0 : 1.2,
+                      duration: reducedMotion ? 0 : 0.84,
                       ease: "easeInOut",
                     }}
                   />
@@ -232,7 +232,7 @@ export function KanjivaramCeremony(props: CinematicSceneProps) {
                     className="flex flex-col items-center"
                     initial={{ scale: 0.95, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.5 }}
+                    transition={{ duration: 0.35 }}
                   >
                     {/* Embossed Brass Medallion */}
                     <motion.div

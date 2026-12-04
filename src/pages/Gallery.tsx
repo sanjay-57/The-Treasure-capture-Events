@@ -1,19 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useLenis } from 'lenis/react'
 import { Icon } from '../components/Icon'
 import { Button, Container, Eyebrow, Img, Segmented } from '../components/ui'
 import { EASE, Reveal, RevealText } from '../components/motion'
 import { FocusText, InkText } from '../components/lens'
 import { Exposure } from '../components/entrances'
+import { FilmStrip } from '../components/FilmStrip'
 import { GopuramSkyline, Kolam, Ornament, TamilOnly } from '../components/tamil'
 import { Lightbox } from '../components/Lightbox'
 import { PhotoOrbit } from '../components/PhotoOrbit'
 import { StoryCard, itemRatio, toLightbox, useGalleryItems } from '../components/gallery'
 import { DISTRICTS, districtName, type DistrictKey } from '../lib/data'
-import { GALLERY_CATS, SUB_BRANDS, STORIES, storiesForLang, type GalleryCat, type GalleryItem } from '../lib/gallery'
-import { photoUrl } from '../lib/images'
+import { GALLERY, GALLERY_CATS, SUB_BRANDS, STORIES, storiesForLang, type GalleryCat, type GalleryItem } from '../lib/gallery'
+import { photoUrl, type ImgKey } from '../lib/images'
 import { formatDate, useLang, useT } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { toast, useDarkHero, useTitle, useUi, useSeo } from '../lib/ui'
@@ -57,6 +58,10 @@ const copy = {
 }
 
 const PAGE = 24
+
+/** Two rolls for the film-strip dividers: weddings, then the smaller ceremonies. */
+const STRIP_A = GALLERY.filter(g => g.img && g.cat === 'weddings').slice(0, 9).map(g => g.img!)
+const STRIP_B = GALLERY.filter(g => g.img && g.cat !== 'weddings').slice(0, 9).map(g => g.img!)
 
 export default function Gallery() {
   useDarkHero('page')
@@ -130,6 +135,8 @@ export default function Gallery() {
         <PhotoOrbit items={items} onOpen={id => setParam('photo', id)} className="mt-10 md:mt-16" />
       </section>
 
+      <FilmStrip frames={STRIP_A} />
+
       {/* Stories rail */}
       <section className="relative py-16 md:py-32">
         <Container wide>
@@ -147,6 +154,8 @@ export default function Gallery() {
           ))}
         </div>
       </section>
+
+      <FilmStrip frames={STRIP_B} reverse />
 
       {/* Archive */}
       <section id="archive" className="relative pb-28">
@@ -569,11 +578,61 @@ function UniformGrid({ items, onOpen, saveLabel }: { items: GalleryItem[]; onOpe
   )
 }
 
+/**
+ * Three more frames from the same day, for the burst on hover: the rest of the item's
+ * story if it has one, otherwise neighbours from the same kind of event.
+ */
+function burstFrames(item: GalleryItem): ImgKey[] {
+  if (!item.img) return []
+  const story = item.story ? STORIES.find(s => s.slug === item.story) : undefined
+  if (story) {
+    const rest = story.images.filter(k => k !== item.img)
+    if (rest.length >= 3) return rest.slice(0, 3)
+  }
+  const same = GALLERY.filter(g => g.cat === item.cat && g.img && g.img !== item.img).map(g => g.img!)
+  const at = GALLERY.findIndex(g => g.id === item.id)
+  return [0, 1, 2].map(k => same[(Math.max(0, at) + k * 3) % same.length]).filter(Boolean)
+}
+
+/**
+ * Burst mode on hover: the tile flicks through three more frames from the same day,
+ * each with a tick of shutter flash and a frame counter, then rests back on its own
+ * photo, and goes again every couple of seconds while the pointer stays. Mouse only;
+ * nothing under reduced motion. The extra frames load on the first hover.
+ */
+function useBurst(frames: ImgKey[]) {
+  const reduce = useReducedMotion()
+  const [armed, setArmed] = useState(false)
+  const [frame, setFrame] = useState(-1)
+  const timers = useRef<number[]>([])
+  const stop = () => {
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+    setFrame(-1)
+  }
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  const run = () => {
+    const step = 190
+    frames.forEach((_, k) => timers.current.push(window.setTimeout(() => setFrame(k), 160 + k * step)))
+    timers.current.push(window.setTimeout(() => setFrame(-1), 160 + frames.length * step))
+    timers.current.push(window.setTimeout(run, 2600))
+  }
+  const on = (e: ReactPointerEvent) => {
+    if (reduce || e.pointerType !== 'mouse' || frames.length === 0) return
+    setArmed(true)
+    stop()
+    run()
+  }
+  return { armed, frame, on, off: stop }
+}
+
 function Tile({ item, index, onOpen, saveLabel, ratio, compact = false }: { item: GalleryItem; index: number; onOpen: (id: string) => void; saveLabel: string; ratio: number; compact?: boolean }) {
   const lang = useLang()
   const saved = useStore(s => s.moodboard.includes(item.id))
   const toggleMood = useStore(s => s.toggleMood)
   const cat = GALLERY_CATS.find(c => c.key === item.cat)?.name[lang]
+  const frames = useMemo(() => burstFrames(item), [item])
+  const burst = useBurst(frames)
 
   return (
     <motion.div
@@ -585,6 +644,8 @@ function Tile({ item, index, onOpen, saveLabel, ratio, compact = false }: { item
       transition={{ duration: 0.9, delay: (index % 4) * 0.06, ease: EASE, layout: { duration: 0.6, ease: EASE } }}
       className={`group relative overflow-hidden bg-ink-2 ${compact ? 'rounded-xl' : 'rounded-2xl'}`}
       style={{ aspectRatio: ratio }}
+      onPointerEnter={burst.on}
+      onPointerLeave={burst.off}
     >
       <button type="button" onClick={() => onOpen(item.id)} className="absolute inset-0 block h-full w-full cursor-zoom-in" aria-label={item.title[lang]}>
         <Img
@@ -597,6 +658,19 @@ function Tile({ item, index, onOpen, saveLabel, ratio, compact = false }: { item
           className="h-full w-full"
           imgClassName="transition-transform duration-[1.2s] ease-out group-hover:scale-[1.05]"
         />
+        {burst.armed && (
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0">
+            {frames.map((k, i) => (
+              <Img key={k} k={k} w={500} sizes="25vw" dark className={`absolute inset-0 h-full w-full ${burst.frame === i ? 'opacity-100' : 'opacity-0'}`} imgClassName="scale-[1.05]" />
+            ))}
+            {/* A tick of flash on each frame, and the camera's frame counter. */}
+            {burst.frame >= 0 && <span key={burst.frame} className="burst-flash absolute inset-0 bg-white" />}
+            <span className={`absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-black/55 px-2 py-1 font-mono text-[10px] tracking-wider text-white/90 transition-opacity duration-150 ${burst.frame >= 0 ? 'opacity-100' : 'opacity-0'}`}>
+              <span className="h-1.5 w-1.5 rounded-full bg-ruby-bright" />
+              {burst.frame + 2}/{frames.length + 1}
+            </span>
+          </span>
+        )}
         <span className="absolute inset-0 bg-gradient-to-t from-ink/75 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100 [@media(hover:none)]:opacity-100" />
         {/* Touch screens never hover, so the caption is always shown there. */}
         {!compact && (

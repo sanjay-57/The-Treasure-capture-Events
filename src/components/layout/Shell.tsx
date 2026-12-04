@@ -13,6 +13,18 @@ import { COMMON, isAdminPath, useLang, useT } from '../../lib/i18n'
 import { langFromSearch, withLangParam } from '../../lib/seo'
 import { markTransition } from '../../lib/transition'
 import { ApertureShutter, SHUTTER_MS } from './ApertureShutter'
+import { DoodleTrail } from '../doodle/DoodleTrail'
+import { ExposureDial } from './ExposureDial'
+import { ShutterPress } from './ShutterPress'
+
+/**
+ * Pages that arrive like a print in the developer tray instead of through the aperture:
+ * pale, warm and low in contrast, then coming up to full colour. Sign-in and the
+ * client dashboard are places guests come back to often, where the shutter would feel heavy.
+ */
+const DEVELOP = (path: string) => /^\/(login|dashboard)(\/|$)/.test(path)
+const UNDEVELOPED = 'sepia(0.75) brightness(1.65) contrast(0.55) saturate(0.35) blur(1.5px)'
+const DEVELOPED = 'sepia(0) brightness(1) contrast(1) saturate(1) blur(0px)'
 
 /**
  * Outlet with page transitions. The outgoing page fades up and blurs out,
@@ -26,6 +38,7 @@ export function AnimatedOutlet({ groupBy, scrollTop = true, className = '' }: { 
   const lenis = useLenis()
   const reduce = useReducedMotion()
   const key = groupBy ? groupBy(location.pathname) : location.pathname
+  const develop = !reduce && DEVELOP(location.pathname)
 
   return (
     <AnimatePresence
@@ -42,9 +55,11 @@ export function AnimatedOutlet({ groupBy, scrollTop = true, className = '' }: { 
         className={className}
         // A focus pull: the new page arrives a touch large and soft, and racks sharp.
         style={{ transformOrigin: '50% 45vh' }}
-        initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.035, filter: 'blur(10px)' }}
+        initial={reduce ? { opacity: 0 } : develop ? { opacity: 0, filter: UNDEVELOPED } : { opacity: 0, scale: 1.035, filter: 'blur(10px)' }}
         // Clear filter/transform when done: both create a containing block that would trap position:fixed children.
-        animate={{ opacity: 1, scale: 1, filter: 'blur(0px)', transition: { duration: 0.95, ease: EASE }, transitionEnd: { filter: 'none', transform: 'none' } }}
+        animate={develop
+          ? { opacity: 1, filter: DEVELOPED, transition: { opacity: { duration: 0.5, ease: EASE }, filter: { duration: 1.6, ease: [0.3, 0, 0.2, 1] } }, transitionEnd: { filter: 'none' } }
+          : { opacity: 1, scale: 1, filter: 'blur(0px)', transition: { duration: 0.95, ease: EASE }, transitionEnd: { filter: 'none', transform: 'none' } }}
         exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.985, filter: 'blur(6px)', transition: { duration: 0.35, ease: [0.4, 0, 1, 1] } }}
       >
         {outlet}
@@ -88,29 +103,42 @@ export function LangSync() {
   return null
 }
 
-export function ScrollProgress() {
+/** The thin bar along the top. Wide screens with the exposure dial don't need it. */
+export function ScrollProgress({ dial = false }: { dial?: boolean }) {
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 })
-  return <motion.div className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-ruby" style={{ scaleX }} />
+  return <motion.div className={`fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-ruby ${dial ? 'md:hidden' : ''}`} style={{ scaleX }} />
 }
 
+/**
+ * Notices arrive as Polaroids: the print slides up out of the camera at a slight tilt and
+ * its picture (the message) develops from pale and warm to full contrast, with the
+ * studio's mark written in the margin underneath.
+ */
 export function Toaster() {
   const toasts = useUi(s => s.toasts)
+  const lang = useLang()
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-[90] md:bottom-6 flex flex-col items-center gap-2 px-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-[90] md:bottom-6 flex flex-col items-center gap-3 px-4">
       <AnimatePresence>
-        {toasts.map(t => (
+        {toasts.map((t, i) => (
           <motion.div
             key={t.id}
             layout
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.97 }}
-            transition={{ duration: 0.4, ease: EASE }}
-            className={`${t.tone === 'ruby' ? 'glass-ruby' : 'glass-dark'} flex max-w-md items-center gap-2.5 rounded-full px-5 py-3 text-sm font-medium [&>svg]:shrink-0`}
+            role="status"
+            initial={{ opacity: 0, y: 70, rotate: -7, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, rotate: i % 2 ? 1.4 : -1.6, scale: 1 }}
+            exit={{ opacity: 0, y: 24, rotate: 4, scale: 0.96, transition: { duration: 0.3 } }}
+            transition={{ type: 'spring', stiffness: 240, damping: 20 }}
+            className="max-w-sm rounded-[3px] bg-[#fbf8f2] p-1.5 pb-0 shadow-[0_22px_40px_-18px_rgba(0,0,0,0.65)]"
           >
-            <Icon name="check" size={16} strokeWidth={2.2} />
-            {t.text}
+            <div className={`polaroid-develop flex items-center gap-2.5 rounded-[2px] px-4 py-3 text-sm font-medium text-white [&>svg]:shrink-0 ${t.tone === 'ruby' ? 'bg-ruby-deep' : 'bg-[#16141a]'}`}>
+              <Icon name="check" size={16} strokeWidth={2.2} />
+              {t.text}
+            </div>
+            <p className="px-1.5 py-1.5 text-right font-display text-[12px] italic leading-none text-[#4a3f37]/70">
+              {lang === 'ta' ? 'ட்ரெஷர் கேப்சர் · இப்போது' : 'Treasure Capture · just now'}
+            </p>
           </motion.div>
         ))}
       </AnimatePresence>
@@ -198,7 +226,8 @@ function PageCurtain() {
   useEffect(() => {
     if (key === first.current) return
     first.current = key
-    if (reduce) return
+    // Sign-in and the dashboard develop in place instead (see AnimatedOutlet).
+    if (reduce || DEVELOP(key)) return
     // Heroes wait for the iris to start opening before their entry plays.
     markTransition(SHUTTER_MS * 0.6)
     setRun(r => ({ key, n: (r?.n ?? 0) + 1 }))
@@ -211,13 +240,18 @@ function PageCurtain() {
 export function SiteLayout() {
   const { pathname } = useLocation()
   const ctaBar = ctaBarPath(pathname)
+  // The booking and dashboard flows have their own bars in that corner.
+  const dial = !/^\/(book|dashboard)(\/|$)/.test(pathname)
   return (
     <div className="flex min-h-[100svh] flex-col">
-      <ScrollProgress />
+      <ScrollProgress dial={dial} />
+      {dial && <ExposureDial />}
+      <ShutterPress />
       <PageCurtain />
       <Nav />
       <main className="relative flex-1">
         <AnimatedOutlet groupBy={groupTopLevel} />
+        <DoodleTrail key={pathname} path={pathname} />
       </main>
       <Footer ctaBar={ctaBar} />
       {ctaBar && <MobileCtaBar />}
