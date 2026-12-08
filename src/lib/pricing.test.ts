@@ -66,7 +66,7 @@ describe('candid bundles', () => {
 })
 
 describe('packages', () => {
-  it('Bronze, Silver and Gold hit their targets', () => {
+  it('Premium, Elite and Luxury hit their targets', () => {
     expect(presetSum(FAMILY, 'basic')).toBe(12500)
     expect(presetSum(FAMILY, 'standard')).toBe(19999)
     expect(presetSum(FAMILY, 'premium')).toBe(33999)
@@ -75,7 +75,7 @@ describe('packages', () => {
       expect(q.total).toBe(tierPreset(FAMILY, tier).target)
     }
   })
-  it('Bronze and Silver have no saving line; Gold saves ₹4,000', () => {
+  it('Premium and Elite have no saving line; Luxury saves ₹4,000', () => {
     expect(presetSaving(FAMILY, 'basic')).toBe(0)
     expect(presetSaving(FAMILY, 'standard')).toBe(0)
     expect(presetSaving(FAMILY, 'premium')).toBe(-4000)
@@ -96,14 +96,14 @@ describe('packages', () => {
     const q = computeQuote({ eventType: 'wedding', cart, distanceKm: 0 })
     expect(q.total).toBe(29999 - 749)
     expect(q.package?.removed).toEqual(['calendar'])
-    expect(q.package?.label.en).toBe('Gold package − Calendar')
+    expect(q.package?.label.en).toBe('Luxury package − Calendar')
   })
   it('adding an item keeps the package and extends the label', () => {
     const cart = setCartQty(tierCart(FAMILY, 'premium'), 'drone', 1)
     expect(cart.tier).toBe('premium')
     const q = computeQuote({ eventType: 'wedding', cart, distanceKm: 0 })
     expect(q.total).toBe(29999 + 13000)
-    expect(q.package?.label.en).toBe('Gold package + Drone · slow-motion')
+    expect(q.package?.label.en).toBe('Luxury package + Drone · slow-motion')
   })
   it('removing a main item drops to custom and loses the saving', () => {
     const cart = setCartQty(tierCart(FAMILY, 'premium'), 'album_1028_pkg_25', 0)
@@ -125,7 +125,7 @@ describe('packages', () => {
 })
 
 describe('package variants', () => {
-  it('Silver option 2 is ₹24,999 with no saving line', () => {
+  it('Elite option 2 is ₹24,999 with no saving line', () => {
     const cart = tierCart(FAMILY, 'standard', 1, undefined, 0)
     expect(cart.items.album_25).toBe(1)
     expect(cart.items.album_a4_15).toBeUndefined()
@@ -133,7 +133,7 @@ describe('package variants', () => {
     expect(q.total).toBe(24999)
     expect(q.lines.some(l => l.kind === 'saving')).toBe(false)
   })
-  it('Gold option 2 is ₹34,999 with the same ₹4,000 saving', () => {
+  it('Luxury option 2 is ₹34,999 with the same ₹4,000 saving', () => {
     const q = computeQuote({ eventType: 'birthday', cart: tierCart(FAMILY, 'premium', 1, undefined, 0), distanceKm: 0 })
     expect(q.total).toBe(34999)
     expect(q.package?.saving).toBe(-4000)
@@ -160,7 +160,7 @@ describe('wedding and outdoor packages', () => {
       expect(tierPreset(WED, tier).pending).toBe(true)
       expect(computeQuote({ eventType: 'wedding', cart: tierCart(WED, tier), distanceKm: 0 }).total).toBe(PLACEHOLDER_PRICE)
     }
-    expect(presetName(WED, 'standard').en).toBe('Package 2')
+    expect(presetName(WED, 'standard').en).toBe('Elite')
   })
   it('outdoor looks are the packages at ₹10,000 each, reels on top', () => {
     const OUT = { kind: 'outdoor' as const }
@@ -175,7 +175,7 @@ describe('wedding and outdoor packages', () => {
 })
 
 describe('album upgrades', () => {
-  it('Silver A4 → 25 sheets costs the ₹5,000 difference', () => {
+  it('Elite A4 → 25 sheets costs the ₹5,000 difference', () => {
     expect(albumUpgradeCost(tierCart(FAMILY, 'standard'), 25)).toBe(5000)
   })
   it('the same tier is free, a bigger tier pays the difference', () => {
@@ -221,7 +221,7 @@ describe('catalogue hygiene', () => {
 })
 
 describe('package UI helpers', () => {
-  it('variant switch shows the difference: Silver 12×15 +₹5,000, Gold 12×36 +₹5,000', () => {
+  it('variant switch shows the difference: Elite 12×15 +₹5,000, Luxury 12×36 +₹5,000', () => {
     expect(variantDelta(FAMILY, 'standard', 0)).toBe(5000)
     expect(variantDelta(FAMILY, 'premium', 0)).toBe(5000)
   })

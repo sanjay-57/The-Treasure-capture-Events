@@ -6,19 +6,20 @@ import { EASE } from '../../components/motion'
 import { DISTRICTS, districtName, type DistrictKey } from '../../lib/data'
 import { GALLERY, GALLERY_CATS, type GalleryCat, type Tone } from '../../lib/gallery'
 import { IMG, type ImgKey } from '../../lib/images'
-import { COMMON, useLang, useT, type Lang } from '../../lib/i18n'
+import { COMMON, locateHref, useLang, useT, type Lang } from '../../lib/i18n'
 import { toast, useTitle } from '../../lib/ui'
-import { usePrices, useStore, type CmsState } from '../../lib/store'
+import { gstOn, usePrices, useStore, type CmsState } from '../../lib/store'
 import { CATALOGUE, DEFAULT_PRICES, PRESET_KINDS, SECTION_META, pendingItems, presetName, presetSaving, presetSum, presetTarget, tierPreset, type CatalogueId, type FixedTier, type PresetKind, type Section } from '../../lib/catalogue'
 import { formatINR } from '../../lib/i18n'
 import { isLan } from '../../api/mode'
 import { uploadFile } from '../../api/upload'
 import { AC, FormSelect, PageHeader, Panel, SaveBar, SearchInput, Switch, Tabs, TextInput } from './kit'
+import { PageTextEditor, SiteLink, usePhotoUsage } from './CmsText'
 
 const copy = {
   eyebrow: { en: 'Headless CMS', ta: 'உள்ளடக்க மேலாண்மை' },
   title: { en: 'Website content', ta: 'இணையதள உள்ளடக்கம்' },
-  sub: { en: 'Banners, homepage photographs, portfolio and studio details. Changes go live on the public site instantly.', ta: 'பேனர்கள், முகப்புப் படங்கள், காட்சியகம், ஸ்டுடியோ விவரங்கள். மாற்றங்கள் உடனே இணையதளத்தில் தோன்றும்.' },
+  sub: { en: 'Banners, homepage photographs, every page’s text, portfolio and studio details. Each section has a “Show on site” link to the exact spot. Changes go live on the public site instantly.', ta: 'பேனர்கள், முகப்புப் படங்கள், காட்சியகம், ஸ்டுடியோ விவரங்கள். மாற்றங்கள் உடனே இணையதளத்தில் தோன்றும்.' },
   tabBanner: { en: 'Announcement', ta: 'அறிவிப்பு' },
   tabHero: { en: 'Homepage hero', ta: 'முகப்புப் படங்கள்' },
   tabGallery: { en: 'Portfolio', ta: 'காட்சியகம்' },
@@ -53,8 +54,14 @@ const copy = {
   kind_wedding: { en: 'Wedding, engagement, reception', ta: 'திருமணம், நிச்சயதார்த்தம், வரவேற்பு' },
   kind_outdoor: { en: 'Outdoor shoot', ta: 'வெளிப்புறப் படப்பிடிப்பு' },
   priceSaved: { en: 'Price updated — live for new quotes', ta: 'விலை புதுப்பிக்கப்பட்டது — புதிய மதிப்பீடுகளுக்கு' },
-  gstDefault: { en: 'Default GST on new quotes', ta: 'புதிய மதிப்பீடுகளில் இயல்பு GST' },
-  gstNone: { en: 'Not charged', ta: 'வசூலிக்கப்படவில்லை' },
+  gstDefault: { en: 'GST', ta: 'GST' },
+  gstSub: { en: 'Off: new quotes carry no GST and the GST box is hidden on orders. On: new quotes add GST at the rate below, split CGST + SGST on the invoice. Quotes already made keep what they have.', ta: 'அணைத்தால்: புதிய மதிப்பீடுகளில் GST இல்லை. இயக்கினால்: கீழே உள்ள விகிதத்தில் GST, ரசீதில் CGST + SGST ஆகப் பிரிக்கப்படும். ஏற்கனவே உள்ள மதிப்பீடுகள் மாறாது.' },
+  gstSwitch: { en: 'Charge GST on new quotes', ta: 'புதிய மதிப்பீடுகளில் GST வசூலி' },
+  gstRate: { en: 'Rate', ta: 'விகிதம்' },
+  gstin: { en: 'GSTIN (printed on GST invoices)', ta: 'GSTIN (GST ரசீதுகளில் அச்சிடப்படும்)' },
+  sac: { en: 'SAC code', ta: 'SAC குறியீடு' },
+  gstSave: { en: 'Save GST details', ta: 'GST விவரங்களைச் சேமி' },
+  gstSaved: { en: 'GST settings saved', ta: 'GST அமைப்புகள் சேமிக்கப்பட்டன' },
   bank: { en: 'Bank details on invoices', ta: 'ரசீதுகளில் வங்கி விவரம்' },
   bankSub: { en: 'Printed on every quote and invoice, and shown on the client’s billing page', ta: 'ஒவ்வொரு மதிப்பீடு, ரசீதிலும் அச்சிடப்பட்டு வாடிக்கையாளர் கட்டணப் பக்கத்திலும் காட்டப்படும்' },
   upi: { en: 'UPI ID', ta: 'UPI முகவரி' },
@@ -159,7 +166,7 @@ const copy = {
   unsplashNote: { en: 'Stock photos are Unsplash placeholders until the studio\'s own work replaces them.', ta: 'ஸ்டுடியோவின் படங்கள் வரும் வரை ஸ்டாக் படங்கள் Unsplash இடம்பிடிப்புகள்.' },
 }
 
-type Tab = 'banner' | 'hero' | 'gallery' | 'photos' | 'catalogue' | 'studio'
+type Tab = 'banner' | 'hero' | 'text' | 'gallery' | 'photos' | 'catalogue' | 'studio'
 // Full links, or a file uploaded to the studio server (served from /media/files/).
 const isUrl = (s: string) => /^https?:\/\/\S+\.\S+/.test(s.trim()) || /^\/media\/files\/[\w.-]+$/.test(s.trim())
 
@@ -194,19 +201,25 @@ export default function Cms() {
   const lang = useLang()
   const cms = useStore(s => s.cms)
   const updateCms = useStore(s => s.updateCms)
-  const [tab, setTab] = useState<Tab>('banner')
+  const [tab, setTab] = useState<Tab>(() => {
+    const want = new URLSearchParams(window.location.search).get('tab')
+    return (['banner', 'hero', 'text', 'gallery', 'photos', 'catalogue', 'studio'] as const).find(x => x === want) ?? 'banner'
+  })
   const [banner, setBanner] = useState(cms.banner)
   const [studio, setStudio] = useState(cms.studio)
+  const [text, setText] = useState(cms.text ?? {})
   useTitle({ en: 'Website CMS', ta: 'இணையதள உள்ளடக்கம்' })
 
-  const dirty = JSON.stringify(banner) !== JSON.stringify(cms.banner) || JSON.stringify(studio) !== JSON.stringify(cms.studio)
+  const dirty =
+    JSON.stringify(banner) !== JSON.stringify(cms.banner) || JSON.stringify(studio) !== JSON.stringify(cms.studio) || JSON.stringify(text) !== JSON.stringify(cms.text ?? {})
   const save = () => {
-    updateCms({ banner, studio })
+    updateCms({ banner, studio, text })
     toast(AC.saved[lang])
   }
   const discard = () => {
     setBanner(cms.banner)
     setStudio(cms.studio)
+    setText(cms.text ?? {})
   }
 
   return (
@@ -219,6 +232,7 @@ export default function Cms() {
         options={[
           { value: 'banner', label: t.tabBanner, icon: 'sparkle' },
           { value: 'hero', label: t.tabHero, icon: 'image' },
+          { value: 'text', label: 'Page text', icon: 'edit', count: Object.keys(cms.text ?? {}).length || undefined },
           { value: 'gallery', label: t.tabGallery, icon: 'grid', count: GALLERY.length + cms.extraGallery.length - cms.hiddenGallery.length },
           { value: 'photos', label: t.tabPhotos, icon: 'camera', count: Object.keys(cms.images ?? {}).length || undefined },
           { value: 'catalogue', label: t.tabCatalogue, icon: 'rupee', count: Object.keys(cms.catalogue.prices).length || undefined },
@@ -229,6 +243,7 @@ export default function Cms() {
         <motion.div key={tab} initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -8, filter: 'blur(6px)' }} transition={{ duration: 0.4, ease: EASE }}>
           {tab === 'banner' && <BannerEditor value={banner} onChange={setBanner} />}
           {tab === 'hero' && <HeroEditor />}
+          {tab === 'text' && <PageTextEditor value={text} onChange={setText} />}
           {tab === 'gallery' && <GalleryManager />}
           {tab === 'photos' && <SitePhotosEditor />}
           {tab === 'catalogue' && <RateCardEditor />}
@@ -274,7 +289,7 @@ function BannerEditor({ value, onChange }: { value: CmsState['banner']; onChange
         </div>
       </Panel>
 
-      <Panel title={t.preview} icon="eye">
+      <Panel title={t.preview} icon="eye" action={<SiteLink href={locateHref('/', '#site-banner', lang)} />}>
         <div className="space-y-4">
           {(['en', 'ta'] as Lang[]).map(l => (
             <div key={l}>
@@ -407,6 +422,7 @@ function PhotoEditModal({ k, current, onClose }: { k: ImgKey; current: string | 
         <p className="t-label text-ink/45">{t.editPhoto}</p>
         <h3 className="mt-1 font-mono text-[15px] text-ink">{k}</h3>
         <p className="mt-1 text-[13px] text-ink/55">{IMG[k].alt}</p>
+        <PhotoPlaces k={k} />
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <div>
             <p className="t-label mb-1.5 text-ink/50">{t.current} · {current ? t.replaced : t.stock}</p>
@@ -433,6 +449,19 @@ function PhotoEditModal({ k, current, onClose }: { k: ImgKey; current: string | 
         </div>
       </div>
     </Modal>
+  )
+}
+
+/** "Appears on" links for a photo slot: each opens the page and rings the photo. */
+function PhotoPlaces({ k }: { k: ImgKey }) {
+  const places = usePhotoUsage(k)
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+      <span className="text-[12px] text-ink/45">Appears on:</span>
+      {places === null && <span className="text-[12px] text-ink/35">checking…</span>}
+      {places?.length === 0 && <span className="text-[12px] text-ink/35">not placed on a page directly (used in a list or a story)</span>}
+      {places?.map(p => <SiteLink key={p.route} href={locateHref(p.route, `img:${k}`)} label={p.label} />)}
+    </div>
   )
 }
 
@@ -487,7 +516,12 @@ function HeroEditor() {
         subtitle={t.heroSub}
         icon="image"
         kolam
-        action={<Segmented<Lang> size="sm" value={which} onChange={v => { setWhich(v); setPool(v === 'ta' ? 'traditional' : 'modern') }} options={[{ value: 'en', label: t.forEn }, { value: 'ta', label: t.forTa }]} />}
+        action={
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <SiteLink href={locateHref('/', '#hero', which)} />
+            <Segmented<Lang> size="sm" value={which} onChange={v => { setWhich(v); setPool(v === 'ta' ? 'traditional' : 'modern') }} options={[{ value: 'en', label: t.forEn }, { value: 'ta', label: t.forTa }]} />
+          </div>
+        }
       >
         <p className="mb-3 text-[12.5px] text-ink/45"><span className="font-semibold text-ink">{list.length}</span> / 6</p>
         <LayoutGroup id={`hero-${which}`}>
@@ -551,7 +585,7 @@ function HeroEditor() {
 
 function SlideBtn({ icon, label, onClick, disabled }: { icon: 'chevronLeft' | 'chevronRight' | 'trash'; label: string; onClick: () => void; disabled?: boolean }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={label} className="flex h-8 w-8 items-center justify-center rounded-full text-white/80 transition hover:bg-white/15 md:h-7 md:w-7 hover:text-white disabled:opacity-25 cursor-pointer disabled:cursor-default">
+    <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={label} className="flex h-8 w-8 items-center justify-center rounded-full text-white/80 transition hover:bg-white/15 md:pointer-fine:h-7 md:pointer-fine:w-7 hover:text-white disabled:opacity-25 cursor-pointer disabled:cursor-default">
       <Icon name={icon} size={14} />
     </button>
   )
@@ -600,13 +634,23 @@ function GalleryManager() {
   }
 
   return (
-    <Panel title={t.gallery} subtitle={t.gallerySub} icon="grid" action={<Button size="sm" iconLeft="plus" onClick={() => setAdding(true)}>{t.addImage}</Button>}>
+    <Panel
+      title={t.gallery}
+      subtitle={t.gallerySub}
+      icon="grid"
+      action={
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <SiteLink href={locateHref('/gallery', '#archive', lang)} label="Open gallery" />
+          <Button size="sm" iconLeft="plus" onClick={() => setAdding(true)}>{t.addImage}</Button>
+        </div>
+      }
+    >
       <div className="no-scrollbar -mx-5 mb-4 flex gap-1.5 overflow-x-auto px-5 md:-mx-1 md:px-1" data-lenis-prevent>
         {GALLERY_CATS.map(c => {
           const active = c.key === cat
           const n = c.key === 'all' ? rows.length : rows.filter(r => r.cat === c.key).length
           return (
-            <button key={c.key} type="button" onClick={() => { setCat(c.key); setLimit(30) }} aria-pressed={active} className={`relative flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-colors md:h-9 cursor-pointer ${active ? 'text-white' : 'text-ink/60 hover:text-ink'}`}>
+            <button key={c.key} type="button" onClick={() => { setCat(c.key); setLimit(30) }} aria-pressed={active} className={`relative flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-colors md:pointer-fine:h-9 cursor-pointer ${active ? 'text-white' : 'text-ink/60 hover:text-ink'}`}>
               {active ? <motion.span layoutId="cms-cat" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 420, damping: 36 }} /> : <span className="absolute inset-0 rounded-full border border-ink/[0.08]" />}
               <span className="relative whitespace-nowrap">{c.name[lang]}</span>
               <span className={`relative text-[11px] tabular-nums ${active ? 'text-white/60' : 'text-ink/35'}`}>{n}</span>
@@ -637,12 +681,17 @@ function GalleryManager() {
                       {off && <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-white">{t.hidden}</span>}
                     </span>
                     <span className="flex gap-1">
+                      {!off && (
+                        <a href={r.img ? locateHref('/gallery', `img:${r.img}`, lang) : locateHref('/gallery', '#archive', lang)} target="_blank" rel="noreferrer" aria-label="Show on site" title="Show on site" className="glass-dark flex h-10 w-10 items-center justify-center rounded-full text-white/85 transition hover:text-white md:pointer-fine:h-8 md:pointer-fine:w-8 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100">
+                          <Icon name="external" size={14} />
+                        </a>
+                      )}
                       {r.custom && (
-                        <button type="button" onClick={() => del(r.id)} aria-label={t.delete} title={t.delete} className="glass-dark flex h-10 w-10 items-center justify-center rounded-full text-white/85 transition hover:text-white md:h-8 md:w-8 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100 cursor-pointer">
+                        <button type="button" onClick={() => del(r.id)} aria-label={t.delete} title={t.delete} className="glass-dark flex h-10 w-10 items-center justify-center rounded-full text-white/85 transition hover:text-white md:pointer-fine:h-8 md:pointer-fine:w-8 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100 cursor-pointer">
                           <Icon name="trash" size={14} />
                         </button>
                       )}
-                      <button type="button" onClick={() => toggle(r.id)} aria-pressed={!off} aria-label={off ? t.show : t.hide} title={off ? t.show : t.hide} className={`relative flex h-10 w-10 items-center justify-center rounded-full transition md:h-8 md:w-8 cursor-pointer ${off ? 'bg-ruby text-white shadow-ruby' : 'glass-dark text-white/85 hover:text-white [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100'}`}>
+                      <button type="button" onClick={() => toggle(r.id)} aria-pressed={!off} aria-label={off ? t.show : t.hide} title={off ? t.show : t.hide} className={`relative flex h-10 w-10 items-center justify-center rounded-full transition md:pointer-fine:h-8 md:pointer-fine:w-8 cursor-pointer ${off ? 'bg-ruby text-white shadow-ruby' : 'glass-dark text-white/85 hover:text-white [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100'}`}>
                         <Icon name="eye" size={15} />
                         {off && <span className="absolute h-[1.5px] w-4 rotate-45 rounded-full bg-white" />}
                       </button>
@@ -745,7 +794,16 @@ function StudioEditor({ value, onChange }: { value: CmsState['studio']; onChange
           <TextInput label={t.review} value={value.googleReviewUrl} onChange={v => set({ googleReviewUrl: v })} inputMode="url" className="sm:col-span-2" />
         </div>
       </Panel>
-      <Panel title={t.preview} icon="eye">
+      <Panel
+        title={t.preview}
+        icon="eye"
+        action={
+          <div className="flex flex-wrap justify-end gap-1.5">
+            <SiteLink href={locateHref('/contact', `text:${value.phone}`, lang)} label="Contact page" />
+            <SiteLink href={locateHref('/', `text:${value.email}`, lang)} label="Footer" />
+          </div>
+        }
+      >
         <div className="ambient-dark relative overflow-hidden rounded-[22px] p-5 text-white md:p-6">
           {lang === 'ta' && <div className="kolam-bg-white pointer-events-none absolute inset-0 opacity-[0.05]" />}
           <p className="t-label relative text-white/45">{t.visitUs}</p>
@@ -767,12 +825,50 @@ function StudioEditor({ value, onChange }: { value: CmsState['studio']; onChange
 const SECTIONS: Section[] = ['crew', 'addon', 'deliverable', 'special']
 const UNIT_KEY = { session: 'perSession', each: 'perItem', shoot: 'perShoot', included: 'includedUnit', month: 'perMonth' } as const
 
+/** The GST switch (off by default: TTC does not charge GST yet), its rate, and the numbers printed on GST invoices. */
+function GstPanel() {
+  const t = useT(copy)
+  const cat = useStore(s => s.cms.catalogue)
+  const updateCms = useStore(s => s.updateCms)
+  const on = gstOn(cat)
+  const [gstin, setGstin] = useState(cat.gstin ?? '')
+  const [sac, setSac] = useState(cat.sac ?? '')
+  const save = (patch: Partial<CmsState['catalogue']>) => updateCms({ catalogue: { ...useStore.getState().cms.catalogue, ...patch } })
+  const dirty = gstin.trim() !== (cat.gstin ?? '') || sac.trim() !== (cat.sac ?? '')
+  return (
+    <Panel title={t.gstDefault} subtitle={t.gstSub} icon="receipt">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-[13.5px] font-medium text-ink">{t.gstSwitch}</span>
+        <Switch checked={on} onChange={v => save({ gstOn: v, gstPct: cat.gstPct || 18 })} label={t.gstSwitch} />
+      </div>
+      {on && (
+        <>
+          <p className="t-label mb-2 mt-4 text-ink/45">{t.gstRate}</p>
+          <div className="flex flex-wrap gap-2">
+            {[5, 12, 18].map(p => (
+              <button key={p} type="button" onClick={() => save({ gstPct: p })} className={`h-10 rounded-full px-4 text-[13px] font-medium transition cursor-pointer ${cat.gstPct === p ? 'bg-ink text-white' : 'border border-ink/10 bg-white text-ink/60 hover:border-ink/30'}`}>
+                {p}%
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <TextInput label={t.gstin} value={gstin} onChange={v => setGstin(v.toUpperCase())} placeholder="33AAAAA0000A1Z5" />
+        <TextInput label={t.sac} value={sac} onChange={v => setSac(v.replace(/[^\d]/g, ''))} inputMode="numeric" />
+      </div>
+      <div className="mt-3 flex justify-end">
+        <Button variant="ink" size="sm" disabled={!dirty} onClick={() => { save({ gstin: gstin.trim() || undefined, sac: sac.trim() || undefined }); toast(t.gstSaved) }}>{t.gstSave}</Button>
+      </div>
+    </Panel>
+  )
+}
+
 function RateCardEditor() {
   const t = useT(copy)
   const lang = useLang()
   const prices = usePrices()
   const overrides = useStore(s => s.cms.catalogue.prices)
-  const gstPct = useStore(s => s.cms.catalogue.gstPct)
   const bank = useStore(s => s.cms.bank)
   const setCataloguePrice = useStore(s => s.setCataloguePrice)
   const updateCms = useStore(s => s.updateCms)
@@ -783,7 +879,7 @@ function RateCardEditor() {
 
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-      <Panel title={t.rateCard} subtitle={t.rateCardSub} icon="rupee" bodyClass="p-0">
+      <Panel title={t.rateCard} subtitle={t.rateCardSub} icon="rupee" bodyClass="p-0" action={<SiteLink href={locateHref('/services', '#packages', lang)} label="Prices on site" />}>
         <div className="flex flex-wrap gap-2 border-b hairline px-5 py-3 md:px-6">
           {[false, true].map(v => (
             <button key={String(v)} type="button" onClick={() => setOnlyPending(v)} className={`h-9 rounded-full px-4 text-[12.5px] font-medium transition cursor-pointer ${onlyPending === v ? 'bg-ink text-white' : 'bg-fg/[0.05] text-ink/65 hover:bg-fg/[0.09]'}`}>
@@ -825,15 +921,7 @@ function RateCardEditor() {
           )}
         </Panel>
 
-        <Panel title={t.gstDefault} icon="receipt">
-          <div className="flex flex-wrap gap-2">
-            {[0, 5, 12, 18].map(p => (
-              <button key={p} type="button" onClick={() => updateCms({ catalogue: { ...useStore.getState().cms.catalogue, prices: overrides, gstPct: p } })} className={`h-10 rounded-full px-4 text-[13px] font-medium transition cursor-pointer ${gstPct === p ? 'bg-ink text-white' : 'border border-ink/10 bg-white text-ink/60 hover:border-ink/30'}`}>
-                {p === 0 ? t.gstNone : `${p}%`}
-              </button>
-            ))}
-          </div>
-        </Panel>
+        <GstPanel />
         <Panel title={t.bank} subtitle={t.bankSub} icon="building">
           <div className="grid gap-4 sm:grid-cols-2">
             <TextInput label={t.upi} value={bankDraft.upi} onChange={v => setBankDraft({ ...bankDraft, upi: v })} className="sm:col-span-2" />

@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { useStore } from '../lib/store'
+import { EMPTY_DRAFT, useStore } from '../lib/store'
 import { bindRemote } from './remote'
 
 const calls: { store: string; action: string; args: unknown[] }[] = []
@@ -43,5 +43,16 @@ describe('bindRemote', () => {
     const id = await useStore.getState().submitEnquiry()
     expect(id).toBe('TTC-2026-0999')
     expect((calls.at(-1)!.args[0] as { name: string }).name).toBe('Z')
+  })
+  it('a lead goes to the server and this device still remembers it (no popup again, booking prefilled)', async () => {
+    reply = () => ({ result: null, seq: 4, changes: [], me })
+    useStore.setState({ lead: null, leadPromptDone: false, draft: { ...EMPTY_DRAFT } })
+    const details = { event: 'wedding', district: 'madurai', date: '2027-03-01', message: 'Two days' }
+    await useStore.getState().captureLead('Meera', '+91 98765 43210', 'contact', details as never)
+    expect(calls.at(-1)).toEqual({ store: 'ttc', action: 'captureLead', args: ['Meera', '+91 98765 43210', 'contact', details] })
+    const s = useStore.getState()
+    expect(s.leadPromptDone).toBe(true)
+    expect(s.lead).toMatchObject({ name: 'Meera', contact: '+91 98765 43210', event: 'wedding' })
+    expect(s.draft).toMatchObject({ name: 'Meera', contact: '+91 98765 43210' })
   })
 })

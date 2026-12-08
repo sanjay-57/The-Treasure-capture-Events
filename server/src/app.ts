@@ -36,7 +36,7 @@ export interface Built {
 export async function buildApp(cfg: Config, opts: { logger?: boolean; seed?: SeedMode; fetch?: typeof fetch } = {}): Promise<Built> {
   const db = openDb(cfg.dataDir)
   const docs = new Docs(db)
-  const sessions = new Sessions(db)
+  const sessions = new Sessions(db, docs)
   const media = new Media(cfg.dataDir)
   const hub = new Hub(sessions, docs)
   const engine = new Engine(docs, changes => {
@@ -81,7 +81,7 @@ export async function buildApp(cfg: Config, opts: { logger?: boolean; seed?: See
   })
 
   app.setErrorHandler((err: any, req, reply) => {
-    if (err instanceof HttpError) return reply.code(err.status).send({ error: err.code, message: err.message })
+    if (err instanceof HttpError) return reply.code(err.status).send({ ...err.extra, error: err.code, message: err.message })
     if (err instanceof ZodError) return reply.code(400).send({ error: 'invalid', issues: err.issues.slice(0, 5) })
     if (err.statusCode && err.statusCode < 500) return reply.code(err.statusCode).send({ error: err.code ?? 'error', message: err.message })
     req.log.error(err)

@@ -4,7 +4,8 @@ import { Icon } from '../../components/Icon'
 import { Button, Container, Eyebrow, LangImg } from '../../components/ui'
 import { EASE, Reveal, RevealText } from '../../components/motion'
 import { Kolam, KolamCorner, TamilOnly } from '../../components/tamil'
-import { useLang, type Bi } from '../../lib/i18n'
+import { useLang, useT, type Bi } from '../../lib/i18n'
+import { useStore } from '../../lib/store'
 import type { ImgKey } from '../../lib/images'
 
 /*
@@ -105,6 +106,15 @@ export function FaqList({ items, dark = false, defaultOpen = 0 }: { items: FaqIt
 // ─── Closing call to action ──────────────────────────────────────────────────
 
 /** Rounded photo band with a glass panel. Sits above the footer's own dark CTA. */
+const callCopy = { call: { en: 'Call us', ta: 'அழைக்க' } }
+
+/** Call Us (tel:), next to WhatsApp and Enquire wherever those sit. */
+export function CallUsButton({ variant = 'outline-light', size = 'lg' }: { variant?: 'outline-light' | 'outline'; size?: 'sm' | 'md' | 'lg' }) {
+  const t = useT(callCopy)
+  const studio = useStore(s => s.cms.studio)
+  return <Button href={`tel:${studio.phone.replace(/\s/g, '')}`} size={size} variant={variant} iconLeft="phone">{t.call}</Button>
+}
+
 export function ClosingCta({
   eyebrow, title, lead, pair, primary, secondary,
 }: {
@@ -139,6 +149,7 @@ export function ClosingCta({
                       {secondary.label}
                     </Button>
                   )}
+                  {secondary?.icon !== 'phone' && <CallUsButton />}
                 </div>
               </div>
             </div>

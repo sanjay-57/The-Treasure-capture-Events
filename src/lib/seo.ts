@@ -120,7 +120,7 @@ export function studioJsonLd(studio: StudioInfo, areaServed: string[], offers: {
     '@context': 'https://schema.org',
     '@type': ['LocalBusiness', 'ProfessionalService'],
     '@id': `${SITE_URL}/#studio`,
-    name: 'The Treasure Capture Events',
+    name: 'The Treasure Captures Events',
     description: 'Wedding and family-function photography and videography studio in Madurai, Tamil Nadu.',
     url: SITE_URL,
     telephone: studio.phone.replace(/\s/g, ''),

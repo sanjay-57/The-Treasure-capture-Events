@@ -77,7 +77,7 @@ export function PictorialTales() {
       <section className="mt-16 min-[1500px]:hidden md:mt-24" aria-label={t.tales}>
         <Reveal>
           <p className="t-3 text-ink">{t.tales}</p>
-          <p className="mt-1 text-[14px] text-ink/55">{t.talesNote}</p>
+          {lang !== 'ta' && <p className="mt-1 text-[14px] text-ink/55">{t.talesNote}</p>}
         </Reveal>
         <div className="-mx-5 mt-5 overflow-hidden md:mx-0 [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]">
           <div className="tales-left flex w-max gap-3 md:gap-4" style={{ ['--tales-dur' as string]: `${items.length * 7}s` }}>

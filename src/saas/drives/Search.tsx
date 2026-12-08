@@ -1,19 +1,54 @@
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Icon } from '../../components/Icon'
 import { BackLink, Button, EmptyState } from '../../components/ui'
 import { FormSelect, PageHeader, Panel, SearchInput, TextInput } from '../../pages/admin/kit'
 import { formatDate, useLang, useT } from '../../lib/i18n'
 import { useTitle } from '../../lib/ui'
-import { assetsCsv, dateOf, searchAssets, type AssetQuery } from '../scan'
+import { assetsCsv, dateOf, searchAssets, type AssetQuery, type StoredAsset } from '../scan'
 import { useCurrentStudio, useStudioStore } from '../store'
 import type { AssetKind } from '../types'
 import { formatBytes } from '../usage'
 import { DRV } from './copy'
 import { downloadText, useDriveAssets } from './data'
+import { catalogueOnServer, serverSearch, serverSearchAll } from './catalogue'
 import { drivesOf } from '../scope'
 
 type KindQ = AssetKind | 'all'
+
+const PAGE = 500
+
+interface Found {
+  rows: StoredAsset[]
+  total: number
+  error?: boolean
+}
+
+/** LAN mode: the server searches every drive and sorts before paging; `cap` grows with "show more". */
+function useServerSearch(q: AssetQuery | null, cap: number): Found | null {
+  const key = q ? JSON.stringify(q) : ''
+  const [state, setState] = useState<(Found & { key: string }) | null>(null)
+  useEffect(() => {
+    if (!q) return
+    const have = state && state.key === key && !state.error ? state.rows.length : 0
+    if (have && (have >= cap || have >= state!.total)) return
+    let live = true
+    const timer = setTimeout(
+      () =>
+        serverSearch(q, Math.min(2000, cap - have), have).then(
+          p => live && setState(s => ({ key, rows: s && s.key === key && have ? [...s.rows, ...p.rows] : p.rows, total: p.total })),
+          () => live && setState({ key, rows: [], total: 0, error: true }),
+        ),
+      have ? 0 : 250,
+    )
+    return () => {
+      live = false
+      clearTimeout(timer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, cap])
+  return q && state && state.key === key ? state : null
+}
 
 /** /studio/drives/search: find a file across every drive. */
 export default function Search() {
@@ -23,18 +58,24 @@ export default function Search() {
   const studio = useCurrentStudio()
   const all = useStudioStore(s => s.drives)
   const drives = useMemo(() => drivesOf(all, studio?.id), [all, studio?.id])
-  const assets = useDriveAssets(useMemo(() => drives.map(d => d.id), [drives]))
+  const lan = catalogueOnServer()
+  // Mock mode searches the rows in this browser; LAN mode asks the server, so nothing is loaded here.
+  const assets = useDriveAssets(useMemo(() => (lan ? [] : drives.map(d => d.id)), [drives, lan]))
   const [q, setQ] = useState<AssetQuery & { kind: KindQ }>({ text: '', folder: '', camera: '', from: '', to: '', kind: 'all' })
+  const [cap, setCap] = useState(PAGE)
   const dq = useDeferredValue(q)
   const active = !!(dq.text?.trim() || dq.folder?.trim() || dq.camera?.trim() || dq.from || dq.to || dq.kind !== 'all')
-  const result = useMemo(() => (assets && active ? searchAssets(assets, dq) : null), [assets, dq, active])
+  const qKey = JSON.stringify(dq)
+  useEffect(() => setCap(PAGE), [qKey])
+  const local = useMemo(() => (!lan && assets && active ? searchAssets(assets, dq, cap) : null), [lan, assets, dq, active, cap])
+  const remote = useServerSearch(lan && active ? dq : null, cap)
+  const result: Found | null = lan ? remote : local
   const byId = useMemo(() => new Map(drives.map(d => [d.id, d])), [drives])
   if (!studio) return null
 
-  const exportCsv = () => {
-    if (!assets) return
-    const rows = searchAssets(assets, dq, Infinity).rows
-    downloadText(`drive-search-${new Date().toISOString().slice(0, 10)}.csv`, assetsCsv(rows, id => byId.get(id)))
+  const exportCsv = async () => {
+    const rows = lan ? await serverSearchAll(dq).catch(() => null) : assets ? searchAssets(assets, dq, Infinity).rows : null
+    if (rows) downloadText(`drive-search-${new Date().toISOString().slice(0, 10)}.csv`, assetsCsv(rows, id => byId.get(id)))
   }
 
   return (
@@ -63,9 +104,11 @@ export default function Search() {
 
       {drives.length === 0 ? (
         <EmptyState icon="inbox" title={t.noDrivesSearch} action={<Button variant="ink" to="/studio/drives">{t.add}</Button>} />
-      ) : assets === null ? (
+      ) : !active ? null : result === null ? (
         <p className="py-10 text-center text-[14px] text-ink/45">{t.loading}</p>
-      ) : !result ? null : result.total === 0 ? (
+      ) : result.error ? (
+        <EmptyState icon="info" title={t.searchFailed} />
+      ) : result.total === 0 ? (
         <EmptyState icon="search" title={t.noResults} />
       ) : (
         <>
@@ -101,6 +144,11 @@ export default function Search() {
               )
             })}
           </Panel>
+          {result.rows.length < result.total && (
+            <div className="mt-4 flex justify-center">
+              <Button variant="outline" onClick={() => setCap(c => c + PAGE)}>{t.showMore(Math.min(PAGE, result.total - result.rows.length))}</Button>
+            </div>
+          )}
         </>
       )}
     </div>

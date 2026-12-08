@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { Icon } from '../../components/Icon'
 import { Button } from '../../components/ui'
@@ -44,6 +45,7 @@ const copy = {
   reopened: { en: 'The client can change their picks again', ta: 'வாடிக்கையாளர் மீண்டும் மாற்றலாம்' },
   included: { en: 'Included', ta: 'சேர்க்கப்பட்டவை' },
   commonOnly: { en: 'Common only', ta: 'பொதுவானவை மட்டும்' },
+  refs: { en: 'reference photos from the client', ta: 'வாடிக்கையாளரின் மாதிரிப் படங்கள்' },
 }
 
 export function PosesPanel({ o }: { o: Order }) {
@@ -75,6 +77,12 @@ export function PosesPanel({ o }: { o: Order }) {
             <p className="mt-4 text-[12px] text-ink/40">
               {t.included}: {plan.faiths.length ? plan.faiths.map(f => FAITHS.find(x => x.key === f)?.label[lang]).join(' · ') : t.commonOnly}
             </p>
+            {!!o.poseRefs?.length && (
+              <Link to={`/admin/poses/${o.id}`} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-ruby-soft px-3 py-1.5 text-[12.5px] font-medium text-ruby-deep transition hover:bg-ruby-soft/70">
+                <Icon name="image" size={13} />
+                {o.poseRefs.length} {t.refs}
+              </Link>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
@@ -128,15 +136,16 @@ function Editor({ o, onDone, onCancel }: { o: Order; onDone: () => void; onCance
   const lang = useLang()
   const send = useStore(s => s.sendPoses)
   const plan = o.poses
-  const available = useMemo(() => faithsFor(o.eventType), [o.eventType])
+  const own = useStore(s => s.cms.poses)
+  const available = useMemo(() => faithsFor(o.eventType, true), [o.eventType, own])
   const [faiths, setFaiths] = useState<Faith[]>(plan?.faiths ?? (o.religion && available.includes(o.religion) ? [o.religion] : []))
   const [left, setLeft] = useState<Set<string>>(() => {
     if (!plan) return new Set()
-    return new Set(posesFor(o.eventType, plan.faiths).map(p => p.id).filter(id => !plan.ids.includes(id)))
+    return new Set(posesFor(o.eventType, plan.faiths, true).map(p => p.id).filter(id => !plan.ids.includes(id)))
   })
   const [confirm, setConfirm] = useState(false)
 
-  const pool = posesFor(o.eventType, faiths)
+  const pool = posesFor(o.eventType, faiths, true)
   const chosen = pool.filter(p => !left.has(p.id))
   const paid = paidTotal(o) > 0
   const groups: { key: string; label: string; poses: PoseDef[] }[] = [

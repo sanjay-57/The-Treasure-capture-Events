@@ -1,3 +1,5 @@
+import type { PinCheck } from '../../api/auth'
+
 /** Every string the client gallery shows, English and Tamil side by side. No TTC wording: these carry the studio's brand. */
 
 export const gateCopy = {
@@ -24,6 +26,9 @@ export const gateCopy = {
   whoLabel: { en: 'Who is choosing? (optional)', ta: 'யார் தேர்வு செய்கிறீர்கள்? (விருப்பம்)' },
   whoHint: { en: 'Helps when the family picks together on different phones.', ta: 'குடும்பத்தினர் வெவ்வேறு போன்களில் சேர்ந்து தேர்வு செய்யும்போது உதவும்.' },
   whoPlaceholder: { en: 'Your name', ta: 'உங்கள் பெயர்' },
+  choosingAs: { en: 'Choosing as {name}', ta: 'தேர்வு செய்பவர்: {name}' },
+  whoChange: { en: 'Change', ta: 'மாற்று' },
+  whoSave: { en: 'Save', ta: 'சேமி' },
   enter: { en: 'View photos', ta: 'படங்களைப் பார்' },
   language: { en: 'Language', ta: 'மொழி' },
 }
@@ -113,6 +118,9 @@ export const submitCopy = {
   saved: { en: 'Saved', ta: 'சேமிக்கப்பட்டது' },
   saving: { en: 'Saving…', ta: 'சேமிக்கிறது…' },
   offline: { en: 'Saved on this phone, will sync', ta: 'இந்த போனில் சேமிக்கப்பட்டது, பின்னர் ஒத்திசைக்கும்' },
+  notSaved: { en: 'Offline · not saved yet', ta: 'இணைப்பு இல்லை · இன்னும் சேமிக்கப்படவில்லை' },
+  notSavedHint: { en: 'Your hearts are kept on this phone and sent when you are back online. Keep this page open.', ta: 'உங்கள் தேர்வுகள் இந்த போனில் உள்ளன; இணைப்பு வந்ததும் அனுப்பப்படும். இந்தப் பக்கத்தை மூட வேண்டாம்.' },
+  waitOnline: { en: 'Some hearts are not saved yet. Connect to the internet, then submit.', ta: 'சில தேர்வுகள் இன்னும் சேமிக்கப்படவில்லை. இணையத்துடன் இணைத்து, பின்னர் சமர்ப்பியுங்கள்.' },
   whoPicked: { en: 'Picked by', ta: 'தேர்வு செய்தவர்கள்' },
   thanksTitle: { en: 'Thank you! Your selection has gone to {studio}', ta: 'நன்றி! உங்கள் தேர்வு {studio}-க்கு அனுப்பப்பட்டது' },
   thanksBody: { en: 'They’ll start designing your album. Below are the photos you chose.', ta: 'அவர்கள் உங்கள் ஆல்பத்தை வடிவமைக்கத் தொடங்குவார்கள். நீங்கள் தேர்ந்த படங்கள் கீழே.' },
@@ -120,6 +128,26 @@ export const submitCopy = {
   askReopen: { en: 'Ask the studio to reopen', ta: 'மீண்டும் திறக்க ஸ்டுடியோவிடம் கேளுங்கள்' },
   reopenMsg: { en: 'Hello! This is about "{title}". We submitted {count} photos and would like to change our selection. Could you reopen the gallery?', ta: 'வணக்கம்! "{title}" பற்றி. நாங்கள் {count} படங்களைச் சமர்ப்பித்தோம், தேர்வை மாற்ற விரும்புகிறோம். கேலரியை மீண்டும் திறக்க முடியுமா?' },
   pausedMsg: { en: 'Hello! I tried to open our gallery "{title}" but it says paused. Could you help?', ta: 'வணக்கம்! "{title}" கேலரியைத் திறக்க முயன்றேன், இடைநிறுத்தப்பட்டுள்ளது என்கிறது. உதவ முடியுமா?' },
+}
+
+/** Why a PIN did not open the link. Only `wrong` blames the PIN. */
+export const pinCopy = {
+  wrong: { en: 'That PIN doesn’t match. Try again.', ta: 'PIN பொருந்தவில்லை. மீண்டும் முயலுங்கள்.' },
+  locked: { en: 'Too many wrong PINs on this link. Try again in {when}, or ask the studio for the PIN.', ta: 'இந்த இணைப்பில் பல தவறான PIN-கள். {when} கழித்து முயலுங்கள், அல்லது ஸ்டுடியோவிடம் PIN-ஐக் கேளுங்கள்.' },
+  minutes: { en: '{n} min', ta: '{n} நிமிடம்' },
+  hours: { en: 'about {n} hours', ta: 'சுமார் {n} மணி நேரம்' },
+  offline: { en: 'Can’t reach the studio right now. Check your internet or Wi-Fi and try again.', ta: 'இப்போது ஸ்டுடியோவை அணுக முடியவில்லை. இணையம் அல்லது Wi-Fi-ஐச் சரிபார்த்து மீண்டும் முயலுங்கள்.' },
+  busy: { en: 'Many phones are opening this at once. Wait a minute and try again.', ta: 'பல போன்கள் ஒரே நேரத்தில் திறக்கின்றன. ஒரு நிமிடம் கழித்து மீண்டும் முயலுங்கள்.' },
+  paused: { en: 'The studio has paused this link. Please contact them.', ta: 'ஸ்டுடியோ இந்த இணைப்பை இடைநிறுத்தியுள்ளது. அவர்களைத் தொடர்பு கொள்ளுங்கள்.' },
+  error: { en: 'Something went wrong. Please try again.', ta: 'ஏதோ தவறு நடந்தது. மீண்டும் முயலுங்கள்.' },
+}
+
+/** The line to show under the PIN box, or '' when it opened. */
+export function pinMessage(r: PinCheck, t: { [K in keyof typeof pinCopy]: string }): string {
+  if (r.ok) return ''
+  if (r.why !== 'locked') return t[r.why]
+  const when = r.minutes > 90 ? fill(t.hours, { n: Math.ceil(r.minutes / 60) }) : fill(t.minutes, { n: r.minutes })
+  return fill(t.locked, { when })
 }
 
 /** "{title}" style templates. */

@@ -9,15 +9,16 @@ import { DISTRICTS, DISTRICT_FACTS, eventByKey, type DistrictKey, type EventKey 
 import { EVENT_GALLERY_CAT, eventGallery } from '../lib/gallery'
 import { EVENT_LANDING, landingCopy, type LandingCopy } from '../lib/landing'
 import { LANDING_EVENTS, breadcrumbJsonLd, faqJsonLd, jsonLdString, landingPath, parseLandingSlug, serviceJsonLd } from '../lib/seo'
-import { formatINR, useLang, useT, type Lang } from '../lib/i18n'
+import { formatINR, useLang, useT, type Lang, siteCopy } from '../lib/i18n'
 import { usePrices, useStore } from '../lib/store'
 import { useDarkHero, useSeo, useTitle } from '../lib/ui'
+import { waAskEvent, waLink } from '../lib/phone'
 import NotFound from './NotFound'
 
-const copy = {
+const copy = siteCopy({ scope: 'landing', page: 'District pages', section: 'District & event pages', route: '/photography/madurai/wedding' }, {
   home: { en: 'Home', ta: 'முகப்பு' },
   areas: { en: 'Areas we cover', ta: 'நாங்கள் வரும் இடங்கள்' },
-  check: { en: 'Check your date', ta: 'தேதியைப் பாருங்கள்' },
+  check: { en: 'Check your date', ta: 'தேதி பார்க்க' },
   whatsapp: { en: 'WhatsApp us', ta: 'வாட்ஸ்அப்' },
   from: { en: 'Packages from', ta: 'தொகுப்புகள்' },
   fromSuffix: { en: '', ta: 'முதல்' },
@@ -27,20 +28,20 @@ const copy = {
   places: { en: 'Well-known backdrops', ta: 'பிரபலமான பின்னணிகள்' },
   travel: { en: 'Travel', ta: 'பயணம்' },
   packages: { en: 'Packages and prices', ta: 'தொகுப்புகளும் விலையும்' },
-  packagesLead: { en: 'One 4-hour session, before travel. Change anything in the package when you book.', ta: 'ஒரு 4 மணி நேரத்துக்கு, பயணம் தனி. பதிவு செய்யும்போது தொகுப்பில் எதையும் மாற்றலாம்.' },
-  toConfirm: { en: 'price to confirm', ta: 'விலை உறுதி செய்ய வேண்டும்' },
-  choose: { en: 'Choose this', ta: 'இதைத் தேர்ந்தெடுங்கள்' },
+  packagesLead: { en: 'One 4-hour session, before travel. Change anything in the package when you book.', ta: '4 மணி நேரம், பயணம் தனி. பதிவின்போது மாற்றலாம்.' },
+  toConfirm: { en: 'price to confirm', ta: 'விலை உறுதியாகவில்லை' },
+  choose: { en: 'Choose this', ta: 'தேர்வு' },
   work: { en: 'From our work', ta: 'எங்கள் படங்களிலிருந்து' },
-  seeAll: { en: 'See the gallery', ta: 'காட்சியகத்தைப் பாருங்கள்' },
-  faq: { en: 'Questions families ask', ta: 'குடும்பங்கள் கேட்கும் கேள்விகள்' },
-  otherDistricts: { en: 'Same event, other districts', ta: 'அதே நிகழ்வு, மற்ற மாவட்டங்கள்' },
+  seeAll: { en: 'See the gallery', ta: 'காட்சியகம்' },
+  faq: { en: 'Questions families ask', ta: 'அடிக்கடி கேள்விகள்' },
+  otherDistricts: { en: 'Same event, other districts', ta: 'மற்ற மாவட்டங்கள்' },
   otherEvents: { en: 'More in', ta: 'மேலும்' },
   indexTitle: { en: 'Photography across\nTamil Nadu', ta: 'தமிழ்நாடு முழுவதும்\nபுகைப்படம்' },
   indexLead: {
     en: 'Eight districts, each with a local team. Pick your district and the function to see what we cover, what it costs and photos from our own work.',
-    ta: 'எட்டு மாவட்டங்கள், ஒவ்வொன்றிலும் உள்ளூர்க் குழு. உங்கள் மாவட்டத்தையும் விழாவையும் தேர்ந்தெடுத்து, நாங்கள் படம்பிடிப்பவை, விலை, எங்கள் படங்களைப் பாருங்கள்.',
+    ta: 'எட்டு மாவட்டங்கள், ஒவ்வொன்றிலும் உள்ளூர்க் குழு. உங்கள் மாவட்டத்தையும் விழாவையும் தேர்ந்தெடுங்கள்.',
   },
-}
+})
 
 const INDEX_TITLE = { en: 'Photography across Tamil Nadu', ta: 'தமிழ்நாடு முழுவதும் புகைப்படம்' }
 const INDEX_SEO = {
@@ -75,9 +76,10 @@ export function DistrictRedirect() {
 function LandingView({ page }: { page: LandingCopy }) {
   const lang = useLang()
   const t = useT(copy)
-  const wa = useStore(s => s.cms.studio.whatsapp).replace(/\D/g, '')
+  const whatsapp = useStore(s => s.cms.studio.whatsapp)
   const d = DISTRICTS.find(x => x.key === page.district)!
   const ev = eventByKey(page.event)!
+  const wa = waLink(whatsapp, waAskEvent(ev.name[lang], d.name[lang], lang))
   const path = landingPath(page.district, page.event)
   const bookHref = `/book?district=${page.district}&event=${page.event}`
 
@@ -121,7 +123,7 @@ function LandingView({ page }: { page: LandingCopy }) {
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.85, duration: 0.9, ease: EASE }} className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Button to={bookHref} size="lg" icon="arrowRight">{t.check}</Button>
-            <Button href={`https://wa.me/${wa}`} size="lg" variant="glass-ruby" iconLeft="whatsapp">{t.whatsapp}</Button>
+            <Button href={wa} size="lg" variant="glass-ruby" iconLeft="whatsapp">{t.whatsapp}</Button>
             {page.from !== undefined && (
               <p className="text-sm text-white/65 sm:ml-3">{t.from} <span className="font-semibold text-white">{formatINR(page.from)}</span> {t.fromSuffix}</p>
             )}
@@ -173,7 +175,7 @@ function LandingView({ page }: { page: LandingCopy }) {
                 <p className="mt-3 font-display text-4xl leading-none text-ink">{formatINR(p.price)}</p>
                 {p.pending && <p className="mt-2 text-[12px] text-ruby">{t.toConfirm}</p>}
                 <p className="mt-4 flex-1 text-[15px] leading-relaxed text-ink/60">{p.pitch[lang]}</p>
-                <Button to={bookHref} variant="outline" icon="arrowRight" className="mt-6 self-start">{t.choose}</Button>
+                <Button to={`${bookHref}&tier=${p.tier}`} variant="outline" icon="arrowRight" className="mt-6 self-start">{t.choose}</Button>
               </Reveal>
             ))}
           </div>
@@ -185,7 +187,7 @@ function LandingView({ page }: { page: LandingCopy }) {
         <section className="pb-16 md:pb-28">
           <Container className="flex items-end justify-between gap-4">
             <Reveal><Eyebrow>{t.work}</Eyebrow></Reveal>
-            <Link to={`/gallery?cat=${EVENT_GALLERY_CAT[page.event]}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-ink/70 hover:text-ink">
+            <Link to={`/gallery?cat=${EVENT_GALLERY_CAT[page.event]}`} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-ink/70 hover:text-ink">
               {t.seeAll} <Icon name="arrowRight" size={15} />
             </Link>
           </Container>
@@ -286,7 +288,7 @@ function DistrictCard({ district, delay }: { district: DistrictKey; delay: numbe
         <ul className="mt-4 flex flex-wrap gap-2">
           {LANDING_EVENTS.map(e => (
             <li key={e}>
-              <Link to={landingPath(district, e)} className="inline-flex min-h-10 items-center rounded-full border border-ink/12 px-3 py-1.5 text-[13px] text-ink/70 transition md:min-h-0 hover:border-ruby/50 hover:text-ruby">
+              <Link to={landingPath(district, e)} className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full border border-ink/12 px-3 py-1.5 text-[13px] text-ink/70 transition md:min-h-0 hover:border-ruby/50 hover:text-ruby">
                 {eventByKey(e)!.name[lang]}
               </Link>
             </li>

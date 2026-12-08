@@ -7,18 +7,22 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react"
-import { useLocation, useParams } from "react-router"
+import { Link, useLocation, useParams } from "react-router"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { Icon, type IconName } from "../../components/Icon"
 import { Qr } from "../../components/Qr"
 import { LangToggle } from "../../components/layout/Nav"
 import { useLang, type Lang } from "../../lib/i18n"
 import {
+  birthdaySample,
   countdown,
   dateParts,
   decodeInvite,
   directionsUrl,
+  editInvitePath,
   inviteDay,
+  inviteTitle,
+  isBirthdayTheme,
   isPremium,
   mapEmbedUrl,
   rsvpUrl,
@@ -96,6 +100,7 @@ const copy = {
   tap: { en: "Tap the cookie", ta: "பிஸ்கட்டைத் தொடுங்கள்" },
   another: { en: "Another cookie", ta: "இன்னொரு பிஸ்கட்" },
   share: { en: "Share", ta: "பகிர்" },
+  edit: { en: "Edit this invitation", ta: "இந்த அழைப்பிதழைத் திருத்த" },
   close: { en: "Close", ta: "மூடு" },
   caricature: { en: "Caricature of the couple", ta: "மணமக்களின் கேரிகேச்சர்" },
   broken: {
@@ -147,7 +152,9 @@ export default function InvitePage() {
     () =>
       payload
         ? decodeInvite(payload)
-        : {
+        : toTheme(theme) && isBirthdayTheme(toTheme(theme)!)
+          ? { ...birthdaySample(toTheme(theme)!, SAMPLE.date), layout: sampleLayout === "card" ? ("card" as const) : ("story" as const) }
+          : {
             ...SAMPLE,
             theme: chosenTheme,
             layout:
@@ -163,7 +170,7 @@ export default function InvitePage() {
 
   useEffect(() => {
     if (!invite) return
-    document.title = `${invite[lang][0]} & ${invite[lang][1]}`
+    document.title = inviteTitle(invite, lang)
     // OG tags from the payload, for previews that run scripts.
     const set = (p: string, c: string) => {
       let m = document.head.querySelector<HTMLMetaElement>(
@@ -176,7 +183,7 @@ export default function InvitePage() {
       }
       m.content = c
     }
-    set("og:title", `${invite.en[0]} weds ${invite.en[1]}`)
+    set("og:title", isBirthdayTheme(invite.theme) ? inviteTitle(invite, "en") : `${invite.en[0]} weds ${invite.en[1]}`)
     set("og:description", `${inviteDay(invite.date, "en")} · ${invite.venue}`)
   }, [invite, lang])
 
@@ -209,6 +216,18 @@ export default function InvitePage() {
             ink: sheetInk(s),
             line: sheetLine(s),
           }}
+          extra={
+            // The builder on /invitations, opened on a copy of this invite with every detail filled in.
+            payload ? (
+              <Link
+                to={editInvitePath(invite)}
+                className="flex min-h-11 max-w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border px-5 text-[13px] font-medium transition hover:opacity-80"
+                style={{ borderColor: sheetLine(s), color: sheetInk(s) }}
+              >
+                <Icon name="edit" size={15} /> {t.edit}
+              </Link>
+            ) : undefined
+          }
         />
       }
     />
@@ -280,7 +299,10 @@ function ClassicInvite({
   onReady?: () => void
 }) {
   const t = labels(lang)
-  const s = themeStyle(invite.theme)
+  // With the flowers turned off, falling petals become a soft twinkle.
+  const noFlowers = invite.flowers === false
+  const base = themeStyle(invite.theme)
+  const s = useMemo(() => (noFlowers && base.fx === "petals" ? { ...base, fx: "twinkle" as const } : base), [base, noFlowers])
   const reduce = useReducedMotion() || still
   const premium = isPremium(invite.theme)
   const own = premium ? art || invite.caricature : undefined
@@ -689,7 +711,7 @@ function Particles({ s }: { s: ThemeStyle }) {
               width: confetti ? p.size * 0.6 : p.size,
               height: confetti ? p.size * 1.1 : p.size * 0.7,
               background: p.color,
-              borderRadius: confetti ? 2 : "80% 0 80% 0",
+              borderRadius: confetti ? 2 : "72% 28% 72% 28% / 64% 36% 64% 36%",
               opacity: 0.88,
             }}
             initial={{ top: "-4%", rotate: p.rot }}
@@ -1449,7 +1471,7 @@ function ActionBar({
           style={{ fontSize: fs(1.3, 2.8), color: s.muted }}
         >
           <p style={{ color: s.ink }}>{t.scan}</p>
-          <p className="mt-1 opacity-75">The Treasure Capture Events</p>
+          <p className="mt-1 opacity-75">The Treasure Captures Events</p>
         </div>
       </div>
     )
@@ -1492,7 +1514,7 @@ function ActionBar({
         className="opacity-60"
         style={{ fontSize: fs(1, 2.2), color: s.muted }}
       >
-        The Treasure Capture Events · Madurai
+        The Treasure Captures Events · Madurai
       </p>
     </div>
   )
@@ -1635,7 +1657,7 @@ export function MapSheet({
             href={directionsUrl(invite)}
             target="_blank"
             rel="noreferrer"
-            className="flex min-h-11 items-center justify-center gap-2 rounded-full text-[14px] font-semibold"
+            className="flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full text-[14px] font-semibold"
             style={{ background: s.accent, color: s.onAccent }}
           >
             <Icon name="mapPin" size={15} /> {t.directions}
@@ -1645,7 +1667,7 @@ export function MapSheet({
               href={rsvp}
               target="_blank"
               rel="noreferrer"
-              className="flex min-h-11 items-center justify-center gap-2 rounded-full border text-[14px] font-semibold"
+              className="flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border text-[14px] font-semibold"
               style={{ borderColor: sheetLine(s) }}
             >
               <Icon name="whatsapp" size={15} /> {t.rsvp}
@@ -2047,7 +2069,7 @@ export function FortuneCookie({
         <button
           type="button"
           onClick={() => setState((x) => ({ index: null, round: x.round + 1 }))}
-          className="mt-6 min-h-11 rounded-full border px-5 text-[13px] cursor-pointer"
+          className="mt-6 min-h-11 whitespace-nowrap rounded-full border px-5 text-[13px] cursor-pointer"
           style={{ borderColor: s.line, color: s.ink }}
         >
           {labels.another}

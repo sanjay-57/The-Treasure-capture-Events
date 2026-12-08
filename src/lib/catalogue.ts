@@ -323,7 +323,7 @@ export function coverageFor(hours: number): Coverage {
 
 export const OVERTIME_NOTE: Bi = {
   en: 'Running over on the day is charged per extra hour started: +35 % for one hour, +65 % for two.',
-  ta: 'அன்று நேரம் கூடினால், தொடங்கிய ஒவ்வொரு கூடுதல் மணி நேரத்திற்கும் கட்டணம்: ஒரு மணி நேரத்திற்கு +35 %, இரண்டிற்கு +65 %.',
+  ta: 'நேரம் கூடினால், தொடங்கிய ஒவ்வொரு மணிக்கும்: 1 மணி +35 %, 2 மணி +65 %.',
 }
 
 // ─── Prices (catalogue + admin overrides) ────────────────────────────────────
@@ -415,7 +415,7 @@ export const hasOutdoor = (items: Cart['items']) => OUTDOOR_IDS.some(id => (item
 /**
  * Sets a quantity, enforcing exclusive groups and item maximums. Removing a
  * package's main item switches the cart to custom; any other change keeps the
- * package (and its saving) and the label becomes "Gold + Drone − Calendar".
+ * package (and its saving) and the label becomes "Luxury + Drone − Calendar".
  */
 export function setCartQty(cart: Cart, id: CatalogueId, qty: number): Cart {
   const item = CATALOGUE_BY_ID[id]
@@ -479,7 +479,7 @@ export function cartEntries(cart: Cart): { item: CatalogueItem; qty: number }[] 
 
 /**
  * Which package family an event uses. Weddings and family functions get
- * Bronze / Silver / Gold; baby and maternity are lighter; special shoots are
+ * Premium / Elite / Luxury; baby and maternity are lighter; special shoots are
  * priced per shoot; corporate work is crew only, no albums.
  */
 export type PresetKind = 'family' | 'wedding' | 'outdoor' | 'maternity' | 'shoot' | 'corporate'
@@ -503,7 +503,7 @@ export interface TierPreset {
   target?: number
   /** Removing one of these ends the package; everything else is an option. */
   main?: CatalogueId[]
-  /** Card name when it differs from Bronze / Silver / Gold. */
+  /** Card name when it differs from Premium / Elite / Luxury. */
   name?: Bi
   /** Alternative versions of the package, e.g. a bigger album. */
   variants?: PackageVariant[]
@@ -512,10 +512,10 @@ export interface TierPreset {
 }
 
 export const TIER_META: Record<TierKey, { name: Bi; popular?: boolean }> = {
-  basic: { name: { en: 'Bronze', ta: 'பிராஞ்ச்' } },
-  standard: { name: { en: 'Silver', ta: 'சில்வர்' }, popular: true },
-  premium: { name: { en: 'Gold', ta: 'கோல்ட்' } },
-  custom: { name: { en: 'Custom', ta: 'நீங்களே மாற்றியது' } },
+  basic: { name: { en: 'Premium', ta: 'பிரீமியம்' } },
+  standard: { name: { en: 'Elite', ta: 'எலைட்' }, popular: true },
+  premium: { name: { en: 'Luxury', ta: 'லக்சுரி' } },
+  custom: { name: { en: 'Custom', ta: 'தனிப்பயன்' } },
 }
 
 const PRESETS: Record<PresetKind, Record<FixedTier, TierPreset>> = {
@@ -542,22 +542,19 @@ const PRESETS: Record<PresetKind, Record<FixedTier, TierPreset>> = {
     },
   },
   wedding: {
-    basic: {
-      name: { en: 'Package 1', ta: 'தொகுப்பு 1' },
+    basic: {
       items: { trad_photo: 1, trad_video: 1, outdoor_mini: 1 },
       target: P, pending: true,
       main: ['trad_photo', 'trad_video'],
       pitch: { en: 'Traditional photo and video with the 30-min film, plus a 2-hour outdoor mini shoot.', ta: 'பாரம்பரிய படம் & வீடியோ (30 நிமிடப் படம்), 2 மணி நேர வெளிப்புற மினி படப்பிடிப்பு.' },
     },
-    standard: {
-      name: { en: 'Package 2', ta: 'தொகுப்பு 2' },
+    standard: {
       items: { trad_photo: 1, trad_video: 1, look_temple: 1, frame_a3: 1 },
       target: P, pending: true,
       main: ['trad_photo', 'trad_video', 'look_temple'],
       pitch: { en: 'A full 4-hour outdoor shoot and an A3 frame.', ta: 'முழு 4 மணி நேர வெளிப்புறப் படப்பிடிப்பு, A3 பிரேம்.' },
     },
-    premium: {
-      name: { en: 'Tier 2', ta: 'அடுக்கு 2' },
+    premium: {
       items: { trad_photo: 1, trad_video: 1, album_1028_25: 1 },
       target: P, pending: true,
       main: ['trad_photo', 'trad_video', 'album_1028_25'],
@@ -666,7 +663,7 @@ export function presetTarget(spec: TierSpec, tier: FixedTier, variant?: number):
   return v ? v.target : preset.target
 }
 
-/** Card name: Bronze / Silver / Gold unless the preset names itself. */
+/** Card name: Premium / Elite / Luxury unless the preset names itself. */
 export const presetName = (spec: TierSpec, tier: FixedTier): Bi => PRESETS[spec.kind][tier].name ?? TIER_META[tier].name
 
 export const tierPitch = (spec: TierSpec, tier: FixedTier): Bi => PRESETS[spec.kind][tier].pitch
@@ -692,7 +689,7 @@ export function presetSaving(spec: TierSpec, tier: FixedTier, prices: PriceMap =
   return target === undefined ? 0 : target - presetSum(spec, tier, prices, variant)
 }
 
-/** Price difference between a package's variant and its base, e.g. Silver 12×15 = +₹5,000. */
+/** Price difference between a package's variant and its base, e.g. Elite 12×15 = +₹5,000. */
 export function variantDelta(spec: TierSpec, tier: FixedTier, variant: number, prices: PriceMap = DEFAULT_PRICES): number {
   const base = presetTarget(spec, tier) ?? presetSum(spec, tier, prices)
   const v = presetTarget(spec, tier, variant) ?? presetSum(spec, tier, prices, variant)
@@ -729,7 +726,7 @@ export const PRESET_KINDS = Object.keys(PRESETS) as PresetKind[]
 
 export const tierName = (tier: TierKey): Bi => TIER_META[tier].name
 
-/** The cart's package name, using its preset kind (e.g. "Package 2", "Beach look"). */
+/** The cart's package name, using its preset kind (e.g. "Elite", "Beach look"). */
 export const cartTierName = (cart: Cart): Bi =>
   cart.tier === 'custom' ? TIER_META.custom.name : presetName({ kind: cart.kind ?? 'family' }, cart.tier)
 
@@ -739,7 +736,7 @@ export const cartCrew = (cart: Cart) => cartEntries(cart).filter(e => e.item.sec
 /** Everything beyond the crew that carries a price — the "extras" chips. */
 export const cartExtras = (cart: Cart) => cartEntries(cart).filter(e => e.item.section !== 'crew' && e.item.unit !== 'included')
 
-/** Short bilingual label like "Silver · 6 h". */
+/** Short bilingual label like "Elite · 6 h". */
 export const cartLabel = (cart: Cart): Bi => {
   const h = cartHours(cart)
   return {

@@ -13,9 +13,9 @@ import { useT } from '../lib/i18n'
 const copy = {
   label: { en: 'Find the venue on the map', ta: 'மண்டபத்தை வரைபடத்தில் தேடுங்கள்' },
   ph: { en: 'Type the mahal or hall name', ta: 'மண்டபம் அல்லது அரங்கின் பெயர்' },
-  hint: { en: 'Picking one fills the name, address and map pin. You can still edit them.', ta: 'ஒன்றைத் தேர்ந்தால் பெயர், முகவரி, வரைபடப் புள்ளி நிரப்பப்படும். பிறகு திருத்தலாம்.' },
+  hint: { en: 'Picking one fills the name, address and map pin. You can still edit them.', ta: 'தேர்ந்தால் பெயர், முகவரி, பின் தானாக நிரம்பும்.' },
   searching: { en: 'Searching…', ta: 'தேடுகிறது…' },
-  none: { en: 'Nothing found. Try a shorter name, or drop the pin on the map below.', ta: 'எதுவும் கிடைக்கவில்லை. சுருக்கமான பெயரை முயலுங்கள், அல்லது கீழே வரைபடத்தில் புள்ளி வையுங்கள்.' },
+  none: { en: 'Nothing found. Try a shorter name, or drop the pin on the map below.', ta: 'கிடைக்கவில்லை. சுருக்கமான பெயரை முயலுங்கள், அல்லது வரைபடத்தில் பின் போடுங்கள்.' },
   results: { en: 'Places', ta: 'இடங்கள்' },
 }
 

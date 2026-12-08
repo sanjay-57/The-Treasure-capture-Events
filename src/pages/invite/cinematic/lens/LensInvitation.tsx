@@ -471,7 +471,7 @@ export function LensInvitation({ invite, lang, art, share, topBar, film = false,
               {share && <button type="button" onClick={() => setSheet("share")} className={pill} style={{ borderColor: COLOR.line }}><Icon name="share" size={15} /> {copy.share[lang]}</button>}
             </div>
           </div>
-          <p className="mt-8 text-[11px]" style={{ color: COLOR.muted }}>The Treasure Capture Events · Madurai</p>
+          <p className="mt-8 text-[11px]" style={{ color: COLOR.muted }}>The Treasure Captures Events · Madurai</p>
         </div>
       </section>
 
@@ -527,7 +527,7 @@ export function LensStill({ invite, lang, art, size }: { invite: Invite; lang: L
         {venue && <Qr text={directionsUrl(invite)} size={78} color={COLOR.charcoal} background="#ffffff" label={copy.scan[lang]} className="rounded-lg" />}
         <div className="max-w-[110px] text-left text-[10.5px] leading-snug" style={{ color: COLOR.muted }}>
           {venue && <p style={{ color: COLOR.charcoal }}>{copy.scan[lang]}</p>}
-          <p className="mt-1">The Treasure Capture Events</p>
+          <p className="mt-1">The Treasure Captures Events</p>
         </div>
       </div>
     </div>

@@ -9,6 +9,13 @@ const PATHS = {
   chevronRight: <path d="m9 18 6-6-6-6" />,
   chevronDown: <path d="m6 9 6 6 6-6" />,
   menu: <path d="M4 8h16M4 16h16" />,
+  dots: (
+    <>
+      <circle cx="5.5" cy="12" r="1.25" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.25" fill="currentColor" />
+      <circle cx="18.5" cy="12" r="1.25" fill="currentColor" />
+    </>
+  ),
   x: <path d="M6 6l12 12M18 6 6 18" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   plus: <path d="M12 5v14M5 12h14" />,
@@ -194,6 +201,7 @@ const PATHS = {
   ),
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />,
   download: <path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14" />,
+  pendrive: <path d="M8.5 9.5h7a1 1 0 0 1 1 1V20a1.5 1.5 0 0 1-1.5 1.5H9A1.5 1.5 0 0 1 7.5 20v-9.5a1 1 0 0 1 1-1ZM9.5 9.5V3h5v6.5M11 5.5h.01M13 5.5h.01" />,
   quote: <path d="M9.5 7C6.5 8 5 10.5 5 14v3h5v-5H7.5c0-2 .8-3.4 2.5-4L9.5 7Zm9 0c-3 1-4.5 3.5-4.5 7v3h5v-5h-2.5c0-2 .8-3.4 2.5-4l-.5-1Z" />,
 } as const
 

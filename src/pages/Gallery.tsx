@@ -8,56 +8,63 @@ import { EASE, Reveal, RevealText } from '../components/motion'
 import { FocusText, InkText } from '../components/lens'
 import { Exposure } from '../components/entrances'
 import { FilmStrip } from '../components/FilmStrip'
-import { GopuramSkyline, Kolam, Ornament, TamilOnly } from '../components/tamil'
+import { Kolam, Ornament, TamilOnly, VaasalKolam } from '../components/tamil'
 import { Lightbox } from '../components/Lightbox'
 import { PhotoOrbit } from '../components/PhotoOrbit'
 import { StoryCard, itemRatio, toLightbox, useGalleryItems } from '../components/gallery'
 import { DISTRICTS, districtName, type DistrictKey } from '../lib/data'
 import { GALLERY, GALLERY_CATS, SUB_BRANDS, STORIES, storiesForLang, type GalleryCat, type GalleryItem } from '../lib/gallery'
 import { photoUrl, type ImgKey } from '../lib/images'
-import { formatDate, useLang, useT } from '../lib/i18n'
+import { formatDate, useLang, useT, siteCopy } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { toast, useDarkHero, useTitle, useUi, useSeo } from '../lib/ui'
 
-const copy = {
+const copy = siteCopy({ scope: 'gallery', page: 'Gallery', section: 'Gallery page', route: '/gallery' }, {
   eyebrow: { en: 'Portfolio · 2018 — 2026', ta: 'எங்கள் படைப்புகள் · 2018 — 2026' },
   the: { en: 'the', ta: '' },
   title: { en: 'Gallery', ta: 'காட்சியகம்' },
-  lead: { en: 'frames from weddings, rituals and quiet in-between moments across eight districts of Tamil Nadu.', ta: 'படங்கள் — தமிழ்நாட்டின் எட்டு மாவட்டங்களில் திருமணங்கள், சடங்குகள், இடைப்பட்ட அமைதியான தருணங்கள்.' },
+  lead: { en: 'frames from weddings, rituals and quiet in-between moments across eight districts of Tamil Nadu.', ta: 'படங்கள் — எட்டு மாவட்டங்களின் திருமணங்கள், சடங்குகள், அமைதியான தருணங்கள்.' },
   scroll: { en: 'Scroll to explore', ta: 'கீழே உருட்டுங்கள்' },
   featured: { en: 'Featured story', ta: 'சிறப்புக் கதை' },
   viewStory: { en: 'View the story', ta: 'கதையைப் பார்க்க' },
   photos: { en: 'photos', ta: 'படங்கள்' },
   guests: { en: 'guests', ta: 'விருந்தினர்' },
   orbitEyebrow: { en: 'In the round', ta: 'சுற்றிப் பாருங்கள்' },
-  orbitTitle: { en: 'Spin through\na season of frames', ta: 'ஒரு பருவத்தின் படங்களைச்\nசுழற்றிப் பாருங்கள்' },
-  orbitHint: { en: 'Drag to spin · tap a frame to open it', ta: 'இழுத்துச் சுழற்றுங்கள் · படத்தைத் தொட்டுத் திறக்கலாம்' },
+  orbitTitle: { en: 'Spin through\na season of frames', ta: 'படங்களைச்\nசுழற்றிப் பாருங்கள்' },
+  orbitHint: { en: 'Drag to spin · tap a frame to open it', ta: 'இழுத்துச் சுழற்றுங்கள்' },
   storiesEyebrow: { en: 'Stories', ta: 'கதைகள்' },
-  storiesTitle: { en: 'Whole days, told in order.', ta: 'முழு நாள், வரிசையாகச் சொல்லப்பட்ட கதை.' },
+  storiesTitle: { en: 'Whole days, told in order.', ta: 'முழு நாள், வரிசையாக.' },
   archiveEyebrow: { en: 'The archive', ta: 'படக் களஞ்சியம்' },
   archiveTitle: { en: 'Every frame, a keepsake.', ta: 'ஒவ்வொரு படமும் ஒரு பொக்கிஷம்.' },
-  archiveLead: { en: 'Filter by occasion or district. Tap the heart on anything you love to build a moodboard, then send it with your enquiry.', ta: 'விழா அல்லது மாவட்டம் வாரியாகத் தேடுங்கள். பிடித்த படங்களில் இதயத்தைத் தொட்டு மனப்பலகை உருவாக்கி, பதிவுடன் அனுப்புங்கள்.' },
+  archiveLead: { en: 'Filter by occasion or district. Tap the heart on anything you love to build a moodboard, then send it with your enquiry.', ta: 'விழா, மாவட்டம் வாரியாகப் பாருங்கள். பிடித்தவற்றை இதயம் தொட்டுச் சேமியுங்கள்.' },
   allDistricts: { en: 'All districts', ta: 'அனைத்து மாவட்டங்கள்' },
   moodboard: { en: 'Moodboard', ta: 'மனப்பலகை' },
   masonry: { en: 'Masonry', ta: 'சுவர்' },
   grid: { en: 'Grid', ta: 'கட்டம்' },
   frames: { en: 'frames', ta: 'படங்கள்' },
-  emptyMood: { en: 'Your moodboard is empty', ta: 'உங்கள் மனப்பலகை காலியாக உள்ளது' },
-  emptyMoodBody: { en: 'Tap the heart on any photo to save it here.', ta: 'எந்தப் படத்திலும் இதயத்தைத் தொட்டு இங்கே சேமியுங்கள்.' },
-  emptyFilter: { en: 'Nothing here yet', ta: 'இங்கு இன்னும் எதுவும் இல்லை' },
-  emptyFilterBody: { en: 'Try another district or occasion.', ta: 'வேறு மாவட்டம் அல்லது விழாவைத் தேர்ந்தெடுங்கள்.' },
-  reset: { en: 'Show everything', ta: 'அனைத்தையும் காட்டு' },
-  saved: { en: 'saved', ta: 'சேமிக்கப்பட்டவை' },
+  emptyMood: { en: 'Your moodboard is empty', ta: 'மனப்பலகை காலி' },
+  emptyMoodBody: { en: 'Tap the heart on any photo to save it here.', ta: 'இதயத்தைத் தொட்டுச் சேமியுங்கள்.' },
+  emptyFilter: { en: 'Nothing here yet', ta: 'இன்னும் இல்லை' },
+  emptyFilterBody: { en: 'Try another district or occasion.', ta: 'வேறு மாவட்டம் அல்லது விழா பாருங்கள்.' },
+  reset: { en: 'Show everything', ta: 'அனைத்தும்' },
+  saved: { en: 'saved', ta: 'சேமித்தவை' },
   send: { en: 'Send with enquiry', ta: 'பதிவுடன் அனுப்பு' },
   clear: { en: 'Clear', ta: 'அழி' },
-  sentMood: { en: 'Moodboard attached to your booking', ta: 'மனப்பலகை உங்கள் பதிவுடன் இணைக்கப்பட்டது' },
+  sentMood: { en: 'Moodboard attached to your booking', ta: 'மனப்பலகை இணைக்கப்பட்டது' },
   save: { en: 'Save to moodboard', ta: 'மனப்பலகையில் சேர்' },
-  ctaTitle: { en: 'See yourself in these frames?', ta: 'இந்தப் படங்களில் உங்களைக் காண்கிறீர்களா?' },
-  ctaBody: { en: 'Tell us your date and district — your quote is ready in a minute.', ta: 'தேதியும் மாவட்டமும் சொல்லுங்கள் — ஒரு நிமிடத்தில் கட்டண மதிப்பீடு.' },
-  cta: { en: 'Check my date', ta: 'என் தேதியைச் சரிபார்' },
-}
+  ctaTitle: { en: 'See yourself in these frames?', ta: 'அடுத்த கதை உங்களுடையதா?' },
+  ctaBody: { en: 'Tell us your date and district — your quote is ready in a minute.', ta: 'தேதியும் ஊரும் சொல்லுங்கள் — ஒரு நிமிடத்தில் விலை.' },
+  cta: { en: 'Check my date', ta: 'தேதி பார்க்க' },
+  categories: { en: 'Categories', ta: 'வகைகள்' },
+  hoverHint: { en: 'Hover to preview · click to open', ta: 'மேலே வைத்தால் முன்னோட்டம் · தொட்டால் திறக்கும்' },
+  openCat: { en: 'Open {cat}', ta: '{cat} திறக்க' },
+  privateTitle: { en: 'Looking for your own photos?', ta: 'உங்கள் படங்களைத் தேடுகிறீர்களா?' },
+  privateBody: { en: 'Client galleries are private. Sign in with your phone to see yours.', ta: 'வாடிக்கையாளர் காட்சியகம் தனிப்பட்டது. உங்கள் எண்ணுடன் நுழையுங்கள்.' },
+  privateCta: { en: 'Open my private gallery', ta: 'என் தனிக் காட்சியகம்' },
+})
 
-const PAGE = 24
+/** Frames added per step; the next step loads well before the reader gets there, so scrolling never waits. */
+const PAGE = 36
 
 /** Two rolls for the film-strip dividers: weddings, then the smaller ceremonies. */
 const STRIP_A = GALLERY.filter(g => g.img && g.cat === 'weddings').slice(0, 9).map(g => g.img!)
@@ -185,7 +192,15 @@ export default function Gallery() {
           labels={{ all: t.allDistricts, moodboard: t.moodboard, masonry: t.masonry, grid: t.grid, frames: t.frames }}
         />
 
-        <Container wide className="mt-6 md:mt-8">
+        <Container wide className="mt-6 md:mt-8 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-10">
+          <CategoryRail
+            items={items}
+            cat={moodOnly ? null : cat}
+            counts={counts}
+            onCat={c => { setParam('view', null); setParam('cat', c === 'all' ? null : c) }}
+            labels={{ title: t.categories, hint: t.hoverHint, open: t.openCat, privateTitle: t.privateTitle, privateBody: t.privateBody, privateCta: t.privateCta }}
+          />
+          <div className="min-w-0">
           {!moodOnly && cat !== 'all' && SUB_BRANDS[cat as GalleryCat] && <SubBrandHeader cat={cat as GalleryCat} />}
           {filtered.length === 0 && !moodOnly && cat !== 'all' && SUB_BRANDS[cat as GalleryCat] ? null : filtered.length === 0 ? (
             <div className="flex flex-col items-center py-24 text-center">
@@ -200,6 +215,7 @@ export default function Gallery() {
             <UniformGrid items={filtered.slice(0, limit)} onOpen={id => setParam('photo', id)} saveLabel={t.save} />
           )}
           {limit < filtered.length && <LoadMore onVisible={() => setLimit(l => l + PAGE)} />}
+          </div>
         </Container>
       </section>
 
@@ -210,7 +226,7 @@ export default function Gallery() {
           <Ornament dark className="mb-8" />
           <RevealText text={t.ctaTitle} className="t-1 max-w-3xl text-white" />
           <Reveal delay={0.15}><p className="t-lead mt-5 max-w-xl text-white/55">{t.ctaBody}</p></Reveal>
-          <Reveal delay={0.25} className="mt-9 w-full sm:w-auto"><Button magnetic to="/book" size="lg" icon="arrowRight" className="w-full sm:w-auto">{t.cta}</Button></Reveal>
+          <Reveal delay={0.25} className="mt-9 w-full sm:w-auto"><Button to="/book" size="lg" icon="arrowRight" className="w-full sm:w-auto">{t.cta}</Button></Reveal>
         </Container>
       </section>
 
@@ -265,7 +281,7 @@ function WallHero({ items, count, storyCount, onPick }: { items: GalleryItem[]; 
       <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-ink to-transparent" />
       <TamilOnly>
         <div className="kolam-bg-white absolute inset-0 opacity-[0.06]" />
-        <GopuramSkyline className="absolute inset-x-0 bottom-0" color="#0a0a0b" />
+        <VaasalKolam className="absolute inset-x-0 bottom-0" opacity={0.55} draw />
       </TamilOnly>
 
       <motion.div style={{ y: titleY, opacity: titleOpacity }} className="relative z-10 flex h-full flex-col items-center justify-center px-5 pt-16 text-center">
@@ -291,11 +307,11 @@ function WallHero({ items, count, storyCount, onPick }: { items: GalleryItem[]; 
         )}
         <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.7, ease: EASE }} className="t-lead mt-6 max-w-xl text-white/70">
           <span className="font-semibold text-white">{count}</span> {t.lead}
-          <span className="mt-1 block text-[13px] text-white/45">{storyCount} {lang === 'ta' ? 'முழுக் கதைகள்' : 'full stories'} · 8 {lang === 'ta' ? 'மாவட்டங்கள்' : 'districts'}</span>
+          {lang === 'ta' ? null : <span className="mt-1 block text-[13px] text-white/45">{storyCount} full stories · 8 districts</span>}
         </motion.p>
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.9, ease: EASE }} className="mt-7 flex max-w-2xl flex-wrap justify-center gap-2 md:mt-9">
           {GALLERY_CATS.filter(c => c.key !== 'all').map(c => (
-            <button key={c.key} type="button" onClick={() => onPick(c.key as GalleryCat)} className="glass-dark h-10 rounded-full px-4 text-[13px] font-medium text-white/85 transition hover:bg-white/15 hover:text-white cursor-pointer">
+            <button key={c.key} type="button" onClick={() => onPick(c.key as GalleryCat)} className="glass-dark h-10 whitespace-nowrap rounded-full px-4 text-[13px] font-medium text-white/85 transition hover:bg-white/15 hover:text-white cursor-pointer">
               {c.name[lang]}
             </button>
           ))}
@@ -328,12 +344,12 @@ function SubBrandHeader({ cat }: { cat: GalleryCat }) {
   return (
     <div className="mb-8 flex flex-col gap-5 rounded-[28px] border border-white/10 bg-white/[0.04] p-6 md:mb-10 md:flex-row md:items-center md:justify-between md:p-8">
       <div className="min-w-0">
-        <p className="t-label text-white/45">{lang === 'ta' ? 'The Treasure Capture Events வழங்கும்' : 'by The Treasure Capture Events'}</p>
+        <p className="t-label text-white/45">{lang === 'ta' ? 'The Treasure Captures Events வழங்கும்' : 'by The Treasure Captures Events'}</p>
         <p className="mt-2 font-display text-[34px] leading-none text-white md:text-[44px]">{b.wordmark}</p>
         <p className="mt-2 text-[15px] font-medium text-white/75">{b.tagline[lang]}</p>
         <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-white/55">{b.note[lang]}</p>
       </div>
-      <Button to={`/contact?brand=${cat}`} variant="ruby" icon="arrowRight" className="shrink-0">{lang === 'ta' ? 'தொடர்பு கொள்ள' : 'Contact us'}</Button>
+      <Button to={`/contact?brand=${cat}`} variant="ruby" icon="arrowRight" className="shrink-0">{lang === 'ta' ? 'தொடர்புக்கு' : 'Contact us'}</Button>
     </div>
   )
 }
@@ -378,9 +394,9 @@ function FeaturedStory() {
                   <span className="flex items-center gap-1.5"><Icon name="users" size={15} />{story.guests.toLocaleString('en-IN')} {t.guests}</span>
                   <span className="flex items-center gap-1.5"><Icon name="mapPin" size={15} />{districtName(story.district, lang)}</span>
                 </div>
-                <span className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-ruby px-5 text-sm font-semibold text-white transition group-hover:bg-ruby-bright sm:inline-flex sm:h-auto sm:w-auto sm:py-2.5 md:mt-6">
+                <span className="btn-ruby mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition-colors duration-200 group-hover:bg-[#8a0829]! sm:inline-flex sm:h-auto sm:w-auto sm:py-2.5 md:mt-6">
                   {t.viewStory}
-                  <Icon name="arrowRight" size={16} className="transition-transform group-hover:translate-x-1" />
+                  <Icon name="arrowRight" size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" />
                 </span>
               </Reveal>
               <div className="hidden gap-3 lg:flex">
@@ -439,7 +455,7 @@ function FilterBar({
   return (
     <div className="sticky z-30 px-5 transition-[top] duration-500 ease-out md:px-8" style={{ top: navHidden ? 12 : 'calc(var(--nav-h) + 8px)' }}>
       <div className="glass-dark mx-auto flex max-w-[1376px] items-center gap-2 rounded-full p-1.5">
-        <div className="no-scrollbar flex min-w-0 flex-1 snap-x snap-proximity items-center gap-1 overflow-x-auto overscroll-x-contain" data-lenis-prevent>
+        <div className="no-scrollbar flex min-w-0 flex-1 snap-x snap-proximity items-center gap-1 overflow-x-auto overscroll-x-contain lg:invisible" data-lenis-prevent>
           {GALLERY_CATS.map(c => {
             const active = !moodOnly && cat === c.key
             const n = counts[c.key] ?? 0
@@ -449,7 +465,7 @@ function FilterBar({
                 key={c.key}
                 type="button"
                 onClick={() => onCat(c.key)}
-                className={`relative h-10 shrink-0 snap-start whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors cursor-pointer ${active ? 'text-ink' : 'text-white/70 hover:text-white'}`}
+                className={`relative h-10 shrink-0 snap-start whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors cursor-pointer ${active ? 'theme-light text-ink' : 'text-white/70 hover:text-white'}`}
               >
                 {active && <motion.span layoutId="gal-cat" className="absolute inset-0 -z-10 rounded-full bg-white" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
                 <span className="relative">{c.name[lang]}</span>
@@ -460,7 +476,7 @@ function FilterBar({
         </div>
 
         <div className="relative hidden shrink-0 md:block">
-          <button type="button" onClick={() => setOpen(o => !o)} className="flex h-10 items-center gap-2 rounded-full border border-white/12 px-4 text-[13px] font-medium text-white/80 transition hover:border-white/30 cursor-pointer" aria-expanded={open}>
+          <button type="button" onClick={() => setOpen(o => !o)} className="flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-white/12 px-4 text-[13px] font-medium text-white/80 transition hover:border-white/30 cursor-pointer" aria-expanded={open}>
             <Icon name="mapPin" size={15} />
             {district === 'all' ? labels.all : districtName(district, lang)}
             <Icon name="chevronDown" size={14} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -492,7 +508,7 @@ function FilterBar({
           type="button"
           onClick={onMood}
           aria-pressed={moodOnly}
-          className={`flex h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium transition cursor-pointer ${moodOnly ? 'bg-ruby text-white' : 'border border-white/12 text-white/80 hover:border-white/30'}`}
+          className={`flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition cursor-pointer ${moodOnly ? 'bg-ruby text-white' : 'border border-white/12 text-white/80 hover:border-white/30'}`}
         >
           <Icon name="heart" size={15} className={moodCount > 0 ? 'fill-current' : ''} />
           <span className="hidden sm:inline">{labels.moodboard}</span>
@@ -676,8 +692,8 @@ function Tile({ item, index, onOpen, saveLabel, ratio, compact = false }: { item
         {!compact && (
           <span className="absolute inset-x-1.5 bottom-1.5 translate-y-3 opacity-0 transition-all duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100 sm:inset-x-2 sm:bottom-2 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
             <span className="glass-dark block rounded-xl px-2.5 py-2 text-left sm:px-3.5 sm:py-2.5">
-              <span className="block truncate font-display text-[15px] leading-tight text-white sm:text-[17px]">{item.title[lang]}</span>
-              <span className="mt-0.5 block truncate text-xs text-white/55">{districtName(item.district, lang)} · {cat}</span>
+              <span className={`block font-display leading-tight text-white ${lang === 'ta' ? 'line-clamp-2 text-[14px] sm:text-[15px]' : 'truncate text-[15px] sm:text-[17px]'}`}>{item.title[lang]}</span>
+              <span className="mt-0.5 block truncate text-xs text-white/55">{districtName(item.district, lang)}{lang === 'ta' ? '' : ` · ${cat}`}</span>
             </span>
           </span>
         )}
@@ -704,14 +720,111 @@ function LoadMore({ onVisible }: { onVisible: () => void }) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && onVisible(), { rootMargin: '600px 0px' })
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && onVisible(), { rootMargin: '2000px 0px' })
     io.observe(el)
     return () => io.disconnect()
   }, [onVisible])
+  return <div ref={ref} aria-hidden="true" className="h-px" />
+}
+
+// ─── Vertical category list with a hover preview ─────────────────────────────
+
+const PREVIEW_MIN = 10
+const PREVIEW_MAX = 25
+
+/**
+ * The archive's categories as a vertical list (client review, Dec 2026). Hovering or
+ * focusing one shows a contact sheet of 10–25 of its frames beside the list; a click
+ * opens the category below. Under lg the filter bar's chips do this job instead.
+ */
+function CategoryRail({ items, cat, counts, onCat, labels }: {
+  items: GalleryItem[]
+  cat: string | null
+  counts: Record<string, number>
+  onCat: (c: string) => void
+  labels: { title: string; hint: string; open: string; privateTitle: string; privateBody: string; privateCta: string }
+}) {
+  const lang = useLang()
+  const reduce = useReducedMotion()
+  const navHidden = useUi(s => s.navHidden)
+  const [hover, setHover] = useState<string | null>(null)
+  const timer = useRef<number | undefined>(undefined)
+  const peek = (k: string | null) => {
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setHover(k), k ? 120 : 180)
+  }
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  const frames = useMemo(() => {
+    if (!hover) return []
+    const pool = items.filter(i => i.img && (hover === 'all' || i.cat === hover))
+    return pool.slice(0, Math.max(Math.min(PREVIEW_MAX, pool.length), Math.min(PREVIEW_MIN, pool.length)))
+  }, [hover, items])
+  const hoverName = GALLERY_CATS.find(c => c.key === hover)?.name[lang] ?? ''
+
   return (
-    <div ref={ref} className="flex justify-center py-12">
-      <span className="h-6 w-6 animate-spin rounded-full border-2 border-white/15 border-t-ruby" />
-    </div>
+    <aside className="relative hidden lg:sticky lg:block" style={{ top: navHidden ? 84 : 'calc(var(--nav-h) + 84px)' }} onPointerLeave={() => peek(null)}>
+      <p className="t-label text-white/45">{labels.title}</p>
+      <p className="mt-1 text-[12px] text-white/35">{labels.hint}</p>
+      <ul className="mt-4 border-l border-white/10">
+        {GALLERY_CATS.map(c => {
+          const n = counts[c.key] ?? 0
+          if (c.key !== 'all' && n === 0 && !SUB_BRANDS[c.key]) return null
+          const active = cat === c.key
+          return (
+            <li key={c.key}>
+              <button
+                type="button"
+                onClick={() => onCat(c.key)}
+                onPointerEnter={() => peek(c.key)}
+                onFocus={() => peek(c.key)}
+                onBlur={() => peek(null)}
+                aria-current={active ? 'true' : undefined}
+                aria-label={labels.open.replace('{cat}', c.name[lang])}
+                className={`group relative -ml-px flex w-full cursor-pointer items-center justify-between gap-3 border-l-2 py-2.5 pl-4 pr-2 text-left text-[15px] transition-colors ${active ? 'border-ruby-bright font-semibold text-white' : 'border-transparent text-white/60 hover:border-white/40 hover:text-white'}`}
+              >
+                <span>{c.name[lang]}</span>
+                <span className="text-[12px] tabular-nums text-white/35">{n}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+
+      <div className="mt-8 rounded-2xl border border-white/10 p-4">
+        <p className="flex items-center gap-2 text-[14px] font-semibold text-white"><Icon name="lock" size={14} />{labels.privateTitle}</p>
+        <p className="mt-1.5 text-[12.5px] leading-relaxed text-white/50">{labels.privateBody}</p>
+        <Link to="/login" className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-gold-bright hover:text-white">{labels.privateCta}<Icon name="arrowRight" size={13} /></Link>
+      </div>
+
+      <AnimatePresence>
+        {hover && frames.length > 0 && (
+          <motion.div
+            key={hover}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: EASE }}
+            className="pointer-events-none absolute left-[calc(100%+16px)] top-0 z-40 w-[min(620px,calc(100vw-340px))] rounded-[22px] bg-[#111]/95 p-3 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] ring-1 ring-white/10 backdrop-blur-xl"
+          >
+            <p className="px-1 pb-2 text-[13px] font-semibold text-white/80">{hoverName} · {frames.length}</p>
+            <div className="grid grid-cols-5 gap-1.5">
+              {frames.map((it, i) => (
+                <motion.img
+                  key={it.id}
+                  src={photoUrl(it.img!, 220)}
+                  alt=""
+                  loading="lazy"
+                  initial={reduce ? false : { opacity: 0, scale: 0.94 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: Math.min(i * 0.015, 0.3), duration: 0.25 }}
+                  className="aspect-square w-full rounded-md object-cover"
+                />
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </aside>
   )
 }
 
@@ -757,8 +870,8 @@ function MoodboardBar() {
             <span className="min-w-0 flex-1 truncate text-[13px] text-white/80 sm:flex-none">
               <span className="font-semibold text-white tabular-nums">{saved.length}</span> {t.saved}
             </span>
-            <button type="button" onClick={clearMood} className="hidden rounded-full px-3 py-2 text-[13px] text-white/55 transition hover:text-white sm:block cursor-pointer">{t.clear}</button>
-            <button type="button" onClick={send} className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-ruby px-4 text-[13px] font-semibold text-white transition hover:bg-ruby-bright cursor-pointer sm:h-10">
+            <button type="button" onClick={clearMood} className="hidden whitespace-nowrap rounded-full px-3 py-2 text-[13px] text-white/55 transition hover:text-white sm:block cursor-pointer">{t.clear}</button>
+            <button type="button" onClick={send} className="btn-ruby flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-4 text-[13px] font-semibold transition-colors duration-200 active:translate-y-px cursor-pointer sm:h-10">
               {t.send}
               <Icon name="arrowRight" size={15} />
             </button>

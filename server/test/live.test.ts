@@ -27,7 +27,7 @@ describe('live updates', () => {
     const studio = await t.withCode('+91 90000 11111', 'studio') // demo studio st_lens
     expect((await studio.get('/api/me')).body.studioId).toBe('st_lens')
     const cust = t.device('192.168.1.50')
-    expect((await cust.post('/api/auth/gate', { code: 'demo4821', pin: '2026' })).status).toBe(200)
+    expect((await cust.post('/api/auth/gate', { code: 'demo4821', pin: '4821' })).status).toBe(200)
     const custTab = tab(cust.cookie)
     const strangerTab = tab('')
     const other = await t.withCode('+91 93333 44444', 'studio')

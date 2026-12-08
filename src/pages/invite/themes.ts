@@ -353,7 +353,7 @@ function monsoon(): Legacy {
     rain += `M${r1(x)} ${r1(y)}l-3 13`
   }
   const top = art(GRID, 124, clouds + `<path d="${rain}" stroke="#dbe8ff" stroke-width="1" stroke-linecap="round" opacity="0.4"/>`)
-  const petal = `M0 0C-7 -10 -5 -23 0 -30C5 -23 7 -10 0 0Z`
+  const petal = `M0 0C-7 -10 -7 -20 -3 -27.4C-1.5 -30 1.5 -30 3 -27.4C7 -20 7 -10 0 0Z`
   const lotus = (x: number, y: number, k: number) => {
     let p = ''
     for (const a of [-64, -40, 40, 64]) p += `<path d="${petal}" fill="#e98fb0" transform="rotate(${a})"/>`
@@ -423,7 +423,7 @@ const peacockScales = () => {
 }
 
 const lotusTile = (c: string) => {
-  const petal = 'M0 0C-5 -7 -4 -16 0 -21C4 -16 5 -7 0 0Z'
+  const petal = 'M0 0C-5 -7 -5 -14 -2.1 -19.2C-1 -21 1 -21 2.1 -19.2C5 -14 5 -7 0 0Z'
   const l = (x: number, y: number) => `<g transform="translate(${x} ${y})" fill="none" stroke="${c}" stroke-width="1">${[-50, -25, 0, 25, 50].map(a => `<path d="${petal}" transform="rotate(${a})"/>`).join('')}<path d="M-14 2Q0 7 14 2"/></g>`
   return tile(64, l(16, 26) + l(48, 58) + `<circle cx="48" cy="20" r="1.4" fill="${c}"/><circle cx="16" cy="52" r="1.4" fill="${c}"/>`, 0.32)
 }
@@ -917,6 +917,32 @@ const DESIGNS: Record<InviteTheme, () => ThemeStyle> = {
     name: { family: 'Cormorant Garamond', weight: 500, italic: true }, taName: { family: 'Noto Serif Tamil', weight: 600 },
     portrait: 'oval', frame: { inset: 12, lines: 1, color: 'rgba(220,229,242,0.48)' },
   }),
+
+  // Birthdays: drawn for the story page (story/birthday.tsx); these are their colours for the sheets and picker fonts.
+  thottil: () => base({
+    base: 'linear-gradient(180deg, #fff6ef 0%, #fdeae8 55%, #efe9f7 100%)', tone: '#fdeae8', texture: 'paper',
+    ink: '#43344f', muted: 'rgba(67,52,79,0.7)', accent: '#b8466a', onAccent: '#fff8f3', card: 'rgba(184,70,106,0.06)', line: 'rgba(184,70,106,0.24)',
+    name: { family: 'Fredoka', weight: 600, italic: false }, taName: { family: 'Baloo Thambi 2', weight: 700 },
+    fx: 'petals', fxColors: ['#f7c6d0', '#bfe3d6', '#fbe3a6'], portrait: 'circle',
+  }),
+  balloons: () => base({
+    base: '#fff6d2', tone: '#ffc83d',
+    ink: '#2b2350', muted: 'rgba(43,35,80,0.7)', accent: '#d6361f', onAccent: '#ffffff', card: 'rgba(43,35,80,0.05)', line: 'rgba(43,35,80,0.18)',
+    name: { family: 'Lilita One', weight: 400, italic: false }, taName: { family: 'Baloo Thambi 2', weight: 800 },
+    fx: 'confetti', fxColors: ['#ff5a5f', '#ffc83d', '#3ec1d3', '#7bd389', '#8e6cf0'], portrait: 'circle',
+  }),
+  neon: () => base({
+    base: 'radial-gradient(120% 70% at 50% 0%, #2a0f4a 0%, #14082a 55%, #07030f 100%)', tone: '#14082a',
+    ink: '#f6efff', muted: 'rgba(246,239,255,0.72)', accent: '#ff4fd8', onAccent: '#14082a', card: 'rgba(255,255,255,0.06)', line: 'rgba(56,232,255,0.32)', dark: true,
+    qr: ['#14082a', '#f6efff'], name: { family: 'Yellowtail', weight: 400, italic: false }, taName: { family: 'Catamaran', weight: 800 },
+    fx: 'twinkle', fxColors: ['#ff4fd8', '#38e8ff', '#ffe066'], portrait: 'circle',
+  }),
+  manivizha: () => base({
+    base: 'linear-gradient(180deg, #fdf3e1 0%, #f6e2c0 100%)', tone: '#f6e2c0', texture: 'paper', frame: { inset: 12, lines: 2, color: 'rgba(140,28,19,0.4)' },
+    ink: '#3f0d0a', muted: 'rgba(63,13,10,0.7)', accent: '#8c1c13', onAccent: '#fff6e6', card: 'rgba(140,28,19,0.06)', line: 'rgba(140,28,19,0.24)',
+    name: { family: 'Yeseva One', weight: 400, italic: false }, taName: { family: 'Noto Serif Tamil', weight: 700 },
+    fx: 'float', fxColors: ['#ffcf6b', '#ffe9b0'], ...gold, portrait: 'arch',
+  }),
 }
 
 const cache = new Map<InviteTheme, ThemeStyle>()
@@ -994,6 +1020,11 @@ const FONT_SPECS: Record<string, string> = {
   'Anton': 'Anton',
   'Kavivanar': 'Kavivanar',
   'Catamaran': 'Catamaran:wght@300..900',
+  'Fredoka': 'Fredoka:wght@400..700',
+  'Baloo Thambi 2': 'Baloo+Thambi+2:wght@400..800',
+  'Lilita One': 'Lilita+One',
+  'Yellowtail': 'Yellowtail',
+  'Monoton': 'Monoton',
 }
 
 const loaded = new Map<string, Promise<void>>()

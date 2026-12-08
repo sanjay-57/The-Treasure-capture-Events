@@ -26,7 +26,7 @@ import type { CinematicSceneProps } from "./types"
 /**
  * THE IMPOSSIBLE FRAME
  *
- * A contemporary sculptural 3D invitation experience for The Treasure Capture Events.
+ * A contemporary sculptural 3D invitation experience for The Treasure Captures Events.
  *
  * The central visual is one continuous sculptural ruby ribbon that transforms through
  * a choreographed 5-phase sequence:
@@ -64,8 +64,8 @@ const frameCopy = {
     ta: "தி இம்பாசிபிள் ஃபிரேம் · சிற்பக்கலை அழைப்பிதழ்",
   },
   studioName: {
-    en: "The Treasure Capture Events",
-    ta: "தி ட்ரெஷர் கேப்சர் ஈவென்ட்ஸ்",
+    en: "The Treasure Captures Events",
+    ta: "தி ட்ரெஷர் கேப்சர்ஸ் ஈவென்ட்ஸ்",
   },
   invitationLabel: {
     en: "Ceremonial Wedding Invitation",
@@ -249,7 +249,7 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
     const icsContent = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//The Treasure Capture Events//The Impossible Frame//EN",
+      "PRODID:-//The Treasure Captures Events//The Impossible Frame//EN",
       "CALSCALE:GREGORIAN",
       "METHOD:PUBLISH",
       "BEGIN:VEVENT",

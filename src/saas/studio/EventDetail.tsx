@@ -14,7 +14,7 @@ import { SettingsTab } from './tabs/SettingsTab'
 export { SelectionTab }
 
 const copy = {
-  back: { en: 'All events', ta: 'அனைத்து நிகழ்வுகள்' },
+  back: { en: 'Post Production', ta: 'பின்தயாரிப்பு' },
   upload: { en: 'Upload', ta: 'பதிவேற்றம்' },
   share: { en: 'Share', ta: 'பகிர்' },
   progress: { en: 'Progress', ta: 'முன்னேற்றம்' },

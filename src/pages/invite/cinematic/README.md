@@ -1,6 +1,6 @@
 # 3D & Cinematic Invitations (`src/pages/invite/cinematic`)
 
-This module powers all **17 interactive 3D invitations** in **The Treasure Capture Events** application, split across two distinct experiences:
+This module powers all **17 interactive 3D invitations** in **The Treasure Captures Events** application, split across two distinct experiences:
 
 1. **Interactive 3D Invitations (13 themes)** — Fast-loading, tap-to-open CSS-3D and motion-choreographed scenes (`closed → opening → opened`) with pointer parallax, interactive cards, fortune cookies, maps, and RSVP controls.
 2. **Long Cinematic 3D Films (4 themes)** — Scroll-driven, real-time **Three.js / React Three Fiber** WebGL journeys (`20s–43s` story timelines) featuring keyframed cameras, synthesized **Web Audio** soundscapes, live typography textures, and seamless handoffs into the HTML invitation.

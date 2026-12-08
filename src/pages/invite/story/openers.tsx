@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { motion } from 'motion/react'
+import { animate, motion, useMotionValue, useTransform } from 'motion/react'
 import type { Lang } from '../../../lib/i18n'
 import type { Invite } from '../../../lib/invite'
 import { rnd, svgUrl } from '../themes'
@@ -18,7 +18,7 @@ import { shade, type StoryTheme } from './theme'
 const EASE = [0.65, 0, 0.25, 1] as const
 
 const DURATION: Record<StoryTheme['opener'], number> = {
-  doors: 2900, arch: 2900, curtains: 2300, strings: 2500, gates: 2500, envelope: 3300, chapel: 3300, jaali: 3100,
+  doors: 2900, arch: 2900, curtains: 2300, strings: 2500, gates: 2500, envelope: 3000, chapel: 3300, jaali: 3100,
 }
 
 const copy = {
@@ -417,21 +417,56 @@ function Gatefold({ th, open, initials }: { th: StoryTheme; open: boolean; initi
 
 // ─── Envelope ───────────────────────────────────────────────────────────────
 
+/*
+ * The envelope opens in one unbroken movement, each beat starting before the
+ * last has settled so nothing stops and restarts: the seal cracks and slips
+ * away, the flap swings back in real perspective (shading as it turns edge-on,
+ * trading places with the card at exactly 90°), the card glides up out of the
+ * pocket and decelerates, then the envelope sinks away while the card drifts
+ * to the centre and the page fades in behind it.
+ */
+const ENV = {
+  seal: { delay: 0, duration: 0.75 },
+  flap: { delay: 0.25, duration: 1.1 },
+  rise: { delay: 1.0, duration: 1.2 },
+  sink: { delay: 2.0, duration: 1.0 },
+  settle: { delay: 2.0, duration: 1.1 },
+}
+const GLIDE = [0.22, 1, 0.36, 1] as const   // fast out, long soft landing
+const SWING = [0.45, 0.05, 0.2, 1] as const // eases in, then settles gently
+const FALL = [0.55, 0, 0.8, 0.35] as const  // gathers speed as it leaves
+const SMOOTH = [0.65, 0, 0.35, 1] as const
+
 function Envelope({ th, open, initials, names, lang }: { th: StoryTheme; open: boolean; initials: [string, string]; names: [string, string]; lang: Lang }) {
   const [base, dark, light] = th.shell
-  const [flapBack, setFlapBack] = useState(false)
+  // The flap's angle drives its layer and its shading, so it swaps behind the card exactly when edge-on.
+  const flap = useMotionValue(0)
+  const flapZ = useTransform(flap, v => (v > 90 ? 0 : 4))
+  const outsideShade = useTransform(flap, [0, 90], [0, 0.32])
+  const linerShade = useTransform(flap, [90, 180], [0.32, 0])
   useEffect(() => {
-    if (!open) return setFlapBack(false)
-    const id = window.setTimeout(() => setFlapBack(true), 1000)
-    return () => window.clearTimeout(id)
-  }, [open])
-  const liner = `radial-gradient(circle at 50% 50%, ${th.trim} 0 1.4px, transparent 1.8px) 0 0 / 14px 14px, radial-gradient(circle at 50% 50%, ${th.trim}66 0 5px, transparent 5.5px) 7px 7px / 14px 14px, ${th.paper.startsWith('rgba') ? '#fbf6ec' : th.paper}`
+    if (!open) {
+      flap.set(0)
+      return
+    }
+    const run = animate(flap, 180, { ...ENV.flap, ease: SWING })
+    return () => run.stop()
+  }, [open, flap])
+
+  const at = (k: keyof typeof ENV, ease: readonly number[]) => (open ? { ...ENV[k], ease: [...ease] as [number, number, number, number] } : { duration: 0 })
+  // Everything but the card sinks away together at the end.
+  const sink = {
+    animate: open ? { y: '46cqh', opacity: 0 } : { y: '0cqh', opacity: 1 },
+    transition: open ? { y: { ...ENV.sink, ease: [...FALL] as [number, number, number, number] }, opacity: { delay: ENV.sink.delay + 0.25, duration: ENV.sink.duration - 0.25, ease: 'easeIn' as const } } : { duration: 0 },
+  }
+  const paperColour = th.paper.startsWith('rgba') ? '#fbf6ec' : th.paper
+  const liner = `radial-gradient(circle at 50% 50%, ${th.trim} 0 1.4px, transparent 1.8px) 0 0 / 14px 14px, radial-gradient(circle at 50% 50%, ${th.trim}66 0 5px, transparent 5.5px) 7px 7px / 14px 14px, ${paperColour}`
   const seal = (half: 'left' | 'right') => (
     <motion.div
       className="absolute inset-0 overflow-hidden"
       style={{ clipPath: half === 'left' ? 'polygon(0 0, 52% 0, 46% 50%, 54% 100%, 0 100%)' : 'polygon(52% 0, 100% 0, 100% 100%, 54% 100%, 46% 50%)' }}
-      animate={open ? { x: half === 'left' ? -18 : 18, y: 60, rotate: half === 'left' ? -28 : 28, opacity: 0 } : { x: 0, y: 0, rotate: 0, opacity: 1 }}
-      transition={{ duration: 0.8, ease: 'easeIn' }}
+      animate={open ? { x: half === 'left' ? -16 : 16, y: 46, rotate: half === 'left' ? -24 : 24, opacity: 0 } : { x: 0, y: 0, rotate: 0, opacity: 1 }}
+      transition={open ? { ...ENV.seal, ease: [0.5, 0, 0.75, 0], opacity: { delay: 0.3, duration: 0.45 } } : { duration: 0 }}
     >
       <div
         className="flex h-full w-full items-center justify-center rounded-full"
@@ -441,65 +476,91 @@ function Envelope({ th, open, initials, names, lang }: { th: StoryTheme; open: b
       </div>
     </motion.div>
   )
+  const flapShape = 'polygon(0 0, 100% 0, 50% 100%)'
   return (
     <div className="absolute inset-0" style={{ background: th.bg }}>
       <div className="absolute inset-0" style={{ background: `radial-gradient(60% 40% at 50% 50%, ${th.dark ? 'rgba(255,240,200,0.12)' : 'rgba(255,255,255,0.7)'}, transparent 70%)` }} />
+      {/* A warm glow gathers as the card comes out. */}
+      <motion.div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: `radial-gradient(46% 30% at 50% 44%, ${th.dark ? 'rgba(255,226,160,0.22)' : 'rgba(255,250,236,0.9)'}, transparent 72%)` }}
+        initial={false}
+        animate={{ opacity: open ? 1 : 0 }}
+        transition={open ? { delay: ENV.rise.delay, duration: 1.6, ease: 'easeOut' } : { duration: 0 }}
+      />
       {th.finale === 'stars' && Array.from({ length: 30 }, (_, i) => (
         <span key={i} className="st-twinkle absolute rounded-full bg-white" style={{ left: `${rnd(i) * 100}%`, top: `${rnd(i + 40) * 100}%`, width: 2 + rnd(i + 3) * 2, height: 2 + rnd(i + 3) * 2, animationDelay: `${rnd(i + 9) * 4}s` }} />
       ))}
-      <p className="absolute inset-x-0 top-[17cqh] text-center text-[3.4cqw] uppercase tracking-[0.35em]" style={{ color: th.muted, fontFamily: `${th.serif}, serif` }}>
-        {copy.invited[lang]}
-      </p>
-      <motion.div
-        className="absolute left-1/2 top-1/2 h-[60cqw] w-[86cqw]"
-        style={{ x: '-50%', y: '-50%', perspective: '900px' }}
-        animate={open ? { y: ['-50%', '-50%', '40%'], opacity: [1, 1, 0] } : { y: '-50%', opacity: 1 }}
-        transition={{ duration: 3.2, times: [0, 0.6, 1], ease: 'easeIn' }}
+      <motion.p
+        className="absolute inset-x-0 top-[17cqh] text-center text-[3.4cqw] uppercase tracking-[0.35em]"
+        style={{ color: th.muted, fontFamily: `${th.serif}, serif` }}
+        initial={false}
+        animate={{ opacity: open ? 0 : 1, y: open ? -8 : 0 }}
+        transition={open ? { delay: 0.6, duration: 0.8, ease: 'easeOut' } : { duration: 0 }}
       >
-        <div className={open ? undefined : 'st-float'} style={{ position: 'absolute', inset: 0 }}>
-          {/* Back and liner. */}
-          <div className="absolute inset-0 rounded-[2cqw]" style={{ background: `linear-gradient(160deg, ${dark}, ${base})`, boxShadow: '0 30px 60px rgba(0,0,0,0.35)' }} />
-          {/* The card, rising out once the flap is up. */}
-          <motion.div
-            className="absolute inset-x-[5%] top-[6%] flex h-[88%] flex-col items-center justify-center rounded-[1.4cqw] text-center"
-            style={{ background: th.paper.startsWith('rgba') ? '#fbf6ec' : th.paper, boxShadow: '0 4px 14px rgba(0,0,0,0.2)', color: th.dark ? '#2a1c10' : th.ink, zIndex: 1 }}
-            animate={open ? { y: ['0%', '0%', '-62%', '-62%'], scale: [1, 1, 1.04, 1.6], opacity: [1, 1, 1, 0] } : { y: '0%', scale: 1, opacity: 1 }}
-            transition={{ duration: 3.2, times: [0, 0.34, 0.62, 1], ease: EASE }}
-          >
-            <span style={{ fontFamily: `${th.script}, cursive`, fontSize: '8cqw', lineHeight: 1.1 }}>{names[0]}</span>
-            <span style={{ fontFamily: `${th.serif}, serif`, fontSize: '3cqw', letterSpacing: '0.2em' }}>&amp;</span>
-            <span style={{ fontFamily: `${th.script}, cursive`, fontSize: '8cqw', lineHeight: 1.1 }}>{names[1]}</span>
-            <span className="mt-1 uppercase" style={{ fontSize: '2.3cqw', letterSpacing: '0.24em', opacity: 0.6 }}>{copy.weds[lang]}</span>
-          </motion.div>
-          {/* Front pocket. */}
-          <div
-            className="absolute inset-0 rounded-[2cqw]"
-            style={{
-              zIndex: 2,
-              background: `linear-gradient(200deg, ${light}, ${base} 50%, ${dark})`,
-              clipPath: 'polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%)',
-              boxShadow: 'inset 0 -2px 0 rgba(0,0,0,0.2)',
-            }}
-          >
-            <div className="absolute inset-0" style={{ background: `linear-gradient(32deg, transparent 49.6%, ${shade(base, -0.25)} 50%, transparent 50.6%), linear-gradient(-32deg, transparent 49.6%, ${shade(base, -0.25)} 50%, transparent 50.6%)` }} />
-          </div>
-          {/* Flap: outside face and liner face. */}
-          <motion.div
-            className="absolute inset-x-0 top-0 h-[62%]"
-            style={{ transformOrigin: 'top center', transformStyle: 'preserve-3d', zIndex: flapBack ? 0 : 4 }}
-            animate={{ rotateX: open ? 178 : 0 }}
-            transition={{ duration: 0.8, delay: 0.45, ease: EASE }}
-          >
-            <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${light}, ${base})`, clipPath: 'polygon(0 0, 100% 0, 50% 100%)', backfaceVisibility: 'hidden', filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.3))' }} />
-            <div className="absolute inset-0" style={{ background: liner, clipPath: 'polygon(0 0, 100% 0, 50% 100%)', transform: 'rotateX(180deg)', backfaceVisibility: 'hidden' }} />
-          </motion.div>
-          {/* Wax seal on the flap's tip; it cracks in two. */}
-          <div className="absolute left-1/2 top-[62%] z-[5] h-[17cqw] w-[17cqw] -translate-x-1/2 -translate-y-1/2" style={{ filter: 'drop-shadow(0 3px 4px rgba(0,0,0,0.4))' }}>
-            {seal('left')}
-            {seal('right')}
+        {copy.invited[lang]}
+      </motion.p>
+      <div className="absolute left-1/2 top-1/2 h-[60cqw] w-[86cqw] -translate-x-1/2 -translate-y-1/2">
+        {/* The idle float pauses where it is on the tap instead of snapping back to rest. */}
+        <div className="st-float absolute inset-0" style={{ animationPlayState: open ? 'paused' : 'running' }}>
+          <div className="absolute inset-0" style={{ perspective: '1100px', perspectiveOrigin: '50% 0%' }}>
+            {/* Back. */}
+            <motion.div className="absolute inset-0 rounded-[2cqw]" style={{ background: `linear-gradient(160deg, ${dark}, ${base})`, boxShadow: '0 30px 60px rgba(0,0,0,0.35)' }} {...sink} />
+            {/* The card glides up out of the pocket, then drifts to the centre as the envelope falls away. */}
+            <motion.div
+              className="absolute inset-x-[5%] top-[6%] h-[88%]"
+              style={{ zIndex: 1 }}
+              initial={false}
+              animate={open ? { y: '-56%' } : { y: '0%' }}
+              transition={at('rise', GLIDE)}
+            >
+              <motion.div
+                className="flex h-full w-full flex-col items-center justify-center rounded-[1.4cqw] text-center"
+                style={{ background: paperColour, color: th.dark ? '#2a1c10' : th.ink }}
+                initial={false}
+                animate={open ? { y: '50%', scale: 1.14, boxShadow: '0 24px 50px rgba(0,0,0,0.28)' } : { y: '0%', scale: 1, boxShadow: '0 4px 14px rgba(0,0,0,0.2)' }}
+                transition={at('settle', SMOOTH)}
+              >
+                <span style={{ fontFamily: `${th.script}, cursive`, fontSize: '8cqw', lineHeight: 1.1 }}>{names[0]}</span>
+                <span style={{ fontFamily: `${th.serif}, serif`, fontSize: '3cqw', letterSpacing: '0.2em' }}>&amp;</span>
+                <span style={{ fontFamily: `${th.script}, cursive`, fontSize: '8cqw', lineHeight: 1.1 }}>{names[1]}</span>
+                <span className="mt-1 uppercase" style={{ fontSize: '2.3cqw', letterSpacing: '0.24em', opacity: 0.6 }}>{copy.weds[lang]}</span>
+              </motion.div>
+            </motion.div>
+            {/* Front pocket. */}
+            <motion.div
+              className="absolute inset-0 rounded-[2cqw]"
+              style={{
+                zIndex: 2,
+                background: `linear-gradient(200deg, ${light}, ${base} 50%, ${dark})`,
+                clipPath: 'polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%)',
+                boxShadow: 'inset 0 -2px 0 rgba(0,0,0,0.2)',
+              }}
+              {...sink}
+            >
+              <div className="absolute inset-0" style={{ background: `linear-gradient(32deg, transparent 49.6%, ${shade(base, -0.25)} 50%, transparent 50.6%), linear-gradient(-32deg, transparent 49.6%, ${shade(base, -0.25)} 50%, transparent 50.6%)` }} />
+            </motion.div>
+            {/* Flap: outside face and liner face, each shading as it turns away from the light. */}
+            <motion.div
+              className="absolute inset-x-0 top-0 h-[62%]"
+              style={{ transformOrigin: 'top center', transformStyle: 'preserve-3d', rotateX: flap, zIndex: flapZ }}
+              {...sink}
+            >
+              <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${light}, ${base})`, clipPath: flapShape, backfaceVisibility: 'hidden' }}>
+                <motion.div className="absolute inset-0 bg-black" style={{ opacity: outsideShade }} />
+              </div>
+              <div className="absolute inset-0" style={{ background: liner, clipPath: flapShape, transform: 'rotateX(180deg)', backfaceVisibility: 'hidden' }}>
+                <motion.div className="absolute inset-0 bg-black" style={{ opacity: linerShade }} />
+              </div>
+            </motion.div>
+            {/* Wax seal on the flap's tip; it cracks in two. */}
+            <motion.div className="absolute left-1/2 top-[62%] z-[5] h-[17cqw] w-[17cqw] -translate-x-1/2 -translate-y-1/2" style={{ filter: 'drop-shadow(0 3px 4px rgba(0,0,0,0.4))' }} {...sink}>
+              {seal('left')}
+              {seal('right')}
+            </motion.div>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   )
 }

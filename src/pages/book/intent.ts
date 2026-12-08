@@ -16,7 +16,7 @@ export type Intent =
    */
   | { kind: 'tier'; tier: FixedTier | 'custom'; family?: PresetKind; fallback?: CatalogueId }
   | { kind: 'hours'; hours: number }
-  /** A question about a package's contents: "what's in Gold?". Nothing changes. */
+  /** A question about a package's contents: "what's in Luxury?". Nothing changes. */
   | { kind: 'askPackage'; tier: FixedTier; family?: PresetKind }
   /** A question about albums: "album எவ்வளவு?". Nothing changes. */
   | { kind: 'askAlbum' }
@@ -96,9 +96,9 @@ const LINE_MATCH: [AlbumLineKey, Matcher][] = [
 
 /** Package words. Outdoor looks and wedding package names only mean a package for their own family. */
 const TIER_MATCH: { tier: FixedTier | 'custom'; m: Matcher; family?: PresetKind; fallback?: CatalogueId }[] = [
-  { tier: 'basic', m: { en: /\b(bronze|basic|essential|simple|cheapest)\b/, ta: ['பிராஞ்ச', 'ப்ரான்ஸ', 'பேசிக', 'அடிப்படை', 'எளிய'] } },
-  { tier: 'standard', m: { en: /\b(silver|standard|popular)\b/, ta: ['சில்வர', 'ஸ்டாண்டர்ட', 'பிரபல'] } },
-  { tier: 'premium', m: { en: /\b(gold|premium|luxury|full package)\b/, ta: ['கோல்ட', 'தங்க', 'பிரீமியம'] } },
+  { tier: 'basic', m: { en: /\b(premium|bronze|basic|essential|simple|cheapest)\b/, ta: ['பிரீமிய', 'பிராஞ்ச', 'ப்ரான்ஸ', 'பேசிக', 'அடிப்படை', 'எளிய'] } },
+  { tier: 'standard', m: { en: /\b(elite|silver|standard|popular)\b/, ta: ['எலைட', 'சில்வர', 'ஸ்டாண்டர்ட', 'பிரபல'] } },
+  { tier: 'premium', m: { en: /\b(luxury|gold|full package)\b/, ta: ['லக்சுரி', 'லக்ஷுரி', 'கோல்ட', 'தங்க'] } },
   { tier: 'basic', family: 'wedding', m: { en: /\b(package (1|one))\b/, ta: ['தொகுப்பு 1'] } },
   { tier: 'standard', family: 'wedding', m: { en: /\b(package (2|two))\b/, ta: ['தொகுப்பு 2'] } },
   { tier: 'premium', family: 'wedding', m: { en: /\b(tier (2|two))\b/, ta: ['அடுக்கு 2'] } },
@@ -124,7 +124,7 @@ const TOTAL: Matcher = {
   en: /\b(total|price|cost|how much|quote|amount|budget|summary|my cart|what'?s in)\b/,
   ta: ['எவ்வளவு', 'மொத்த', 'விலை', 'கட்டணம்', 'தொகை', 'செலவு', 'பட்டியல்', 'சுருக்கம்', 'என்ன இருக்கு'],
 }
-/** Asking rather than ordering: "what's in Gold", "how much is the album", "ஆல்பம் எவ்வளவு". */
+/** Asking rather than ordering: "what's in Luxury", "how much is the album", "ஆல்பம் எவ்வளவு". */
 const ASK: Matcher = {
   en: /\b(what'?s in|what is in|what comes (in|with)|what do(es)? (i|you|we) get|includes?|included|how much|price of|cost of|how do(es)? .* work|tell me about|explain)\b/,
   ta: ['என்ன இருக்கு', 'என்ன இருக்கிறது', 'என்னென்ன', 'என்ன உள்ள', 'எவ்வளவு', 'விலை என்ன', 'எப்படி'],
@@ -222,7 +222,7 @@ export function parseIntents(raw: string): Intent[] {
     if (hit(clause, CLEAR)) continue
     const removing = hit(clause, REMOVE)
     const adding = hit(clause, ADD)
-    // "What's in Gold?" and "album எவ்வளவு?" are answered, never applied.
+    // "What's in Luxury?" and "album எவ்வளவு?" are answered, never applied.
     if ((asking || hit(clause, ASK)) && !removing && !adding) {
       const tiers = TIER_MATCH.filter(t => t.tier !== 'custom' && hit(clause, t.m))
       for (const t of tiers) push({ kind: 'askPackage', tier: t.tier as FixedTier, family: t.family })

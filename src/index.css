@@ -107,7 +107,7 @@
   [class~='bg-ruby'], [class~='bg-ruby-bright'], [class~='bg-ruby-deep'],
   [class^='bg-black'], [class*=' bg-black'],
   [class^='bg-[#'], [class*=' bg-[#'],
-  .glass-dark, .glass-ruby, .glass-ruby-clear, .glass-ruby-dark, .btn-ruby, .ambient-dark,
+  .glass-dark, .glass-ruby, .glass-ruby-clear, .glass-ruby-dark, .btn-ruby, .btn-dark, .ambient-dark,
   [class^='bg-amber-'], [class*=' bg-amber-'], [class^='bg-emerald-'], [class*=' bg-emerald-'], [class^='bg-sky-'], [class*=' bg-sky-'],
   [class^='bg-cyan-'], [class*=' bg-cyan-'], [class^='bg-slate-'], [class*=' bg-slate-'], [class^='bg-stone-'], [class*=' bg-stone-'],
   [class^='bg-red-'], [class*=' bg-red-'], [class^='bg-rose-'], [class*=' bg-rose-'],
@@ -131,6 +131,8 @@
   --c-gold-text: #a8791c;
   --c-gold-deep-text: #6f4f0e;
   --c-hairline: rgba(159, 10, 48, 0.12);
+  --gl-pop-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 248, 249, 0.86) 40%, rgba(252, 240, 242, 0.9));
+  --gl-rim: rgba(255, 255, 255, 0.9);
   --gl-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 45%), linear-gradient(165deg, rgba(255, 246, 247, 0.74), rgba(251, 233, 235, 0.58));
   --gl-strong-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 40%), linear-gradient(165deg, rgba(255, 250, 250, 0.9), rgba(251, 236, 238, 0.8));
   --gl-tint-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 45%), linear-gradient(165deg, rgba(251, 226, 229, 0.9), rgba(248, 214, 219, 0.74));
@@ -173,6 +175,8 @@
   --c-gold-deep-text: #d9b26a;
   /* A 12% dark-ruby line vanishes on the dark surface; lift it to the dark ruby text hue. */
   --c-hairline: rgba(255, 102, 133, 0.16);
+  --gl-pop-bg: linear-gradient(180deg, rgba(44, 32, 36, 0.9), rgba(24, 20, 22, 0.92) 45%, rgba(18, 16, 17, 0.94));
+  --gl-rim: rgba(255, 255, 255, 0.22);
   --gl-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 45%), linear-gradient(165deg, rgba(34, 24, 28, 0.78), rgba(22, 19, 21, 0.66));
   --gl-strong-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 40%), linear-gradient(165deg, rgba(32, 26, 28, 0.92), rgba(22, 20, 21, 0.86));
   --gl-tint-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 45%), linear-gradient(165deg, rgba(86, 14, 34, 0.9), rgba(58, 12, 25, 0.8));
@@ -194,7 +198,7 @@
   [class*='bg-[#6' i], [class*='bg-[#7' i], [class*='bg-[#8' i],
   [class~='bg-amber-400/10'], [class~='bg-amber-500/10'], [class~='bg-amber-600/30'], [class~='bg-amber-900/40'],
   [class~='bg-stone-800'], [class~='bg-red-500'], [class~='bg-red-600'], [class~='bg-emerald-600'], [class~='bg-emerald-800'], [class~='bg-amber-600'],
-  .glass-dark, .glass-ruby, .glass-ruby-clear, .glass-ruby-dark, .btn-ruby, .ambient-dark, .theme-fixed
+  .glass-dark, .glass-ruby, .glass-ruby-clear, .glass-ruby-dark, .btn-ruby, .btn-dark, .ambient-dark, .theme-fixed
 ) {
   --c-fg: #f1f1f3;
   --c-ruby-text: #ff8aa3;
@@ -206,7 +210,7 @@
   [class~='bg-ink'], [class~='bg-ink-2'], [class~='bg-ink-3'],
   [class^='bg-ink/'], [class*=' bg-ink/'], [class~='bg-ruby'], [class~='bg-ruby-deep'], [class^='bg-black'], [class*=' bg-black'],
   [class*='bg-[#0' i], [class*='bg-[#1' i], [class*='bg-[#2' i],
-  .glass-dark, .glass-ruby, .glass-ruby-dark, .btn-ruby, .ambient-dark
+  .glass-dark, .glass-ruby, .glass-ruby-dark, .btn-ruby, .btn-dark, .ambient-dark
 ) :where(
   [class~='bg-white'], [class*='bg-white/8'], [class*='bg-white/9'], [class~='bg-paper'], [class~='bg-mist'], [class~='bg-smoke'],
   [class~='bg-ruby-soft'], [class~='bg-gold-soft'], .glass, .glass-strong, .glass-ruby-tint
@@ -422,23 +426,69 @@ html.lenis, html.lenis body { height: auto; }
   box-shadow: var(--gl-tint-shadow);
 }
 
+/* Popovers off the nav (⋯ menu, order card): denser glass so text stays crisp over any page. */
+.glass-pop {
+  background: var(--gl-pop-bg);
+  backdrop-filter: blur(40px) saturate(200%);
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
+  border: 1px solid var(--gl-line);
+  box-shadow:
+    inset 0 1px 0 var(--gl-rim),
+    0 2px 6px -2px rgba(60, 0, 16, 0.12),
+    0 40px 80px -32px rgba(60, 0, 16, 0.42);
+}
+
+/* Liquid-glass rim: light catches the top-left edge and fades round to a ruby glint
+   bottom-right. A masked 1px ring, so it sits on any glass without touching its fill. */
+/* No position here: unlayered CSS would beat Tailwind's `absolute`. Hosts are already positioned. */
+.glass-rim { isolation: isolate; }
+.glass-rim::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(130deg, var(--gl-rim), rgba(255, 255, 255, 0.06) 30%, rgba(255, 255, 255, 0) 62%, rgba(244, 24, 79, 0.32));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
 /* Ruby glass hover lift shared by interactive ruby surfaces */
 .glass-ruby-hover { transition: box-shadow 0.3s var(--ease-out-expo), transform 0.3s var(--ease-out-expo), filter 0.3s; }
 .glass-ruby-hover:hover { filter: saturate(115%) brightness(1.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 24px 56px -16px rgba(159, 10, 48, 0.7); }
 
-/* Primary ruby button: gem-like gradient with a specular top edge. */
+/* Buttons. Flat and printed rather than glossy: a solid ink of colour, a hairline,
+   a 1px lip at the bottom edge that disappears when pressed. No gradients, no glow,
+   no shine sweep. Hover only deepens the colour. */
 .btn-ruby {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 50%),
-    linear-gradient(160deg, #d31d46, #9f0a30 60%, #7f0324);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    inset 0 -1px 0 rgba(104, 2, 28, 0.6),
-    0 14px 34px -12px rgba(159, 10, 48, 0.6);
+  background: #a10b32;
+  border: 1px solid #8a0829;
+  box-shadow: inset 0 -2px 0 rgba(60, 0, 16, 0.28);
   color: #fff;
 }
-.btn-ruby:hover { filter: brightness(1.08) saturate(110%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 18px 40px -12px rgba(159, 10, 48, 0.7); }
+.btn-ruby:hover { background: #8a0829; }
+.btn-ruby:active { box-shadow: none; }
+
+/* Secondary on dark surfaces and photographs: a quiet smoked panel with a hairline. */
+.btn-dark {
+  background: rgba(10, 10, 11, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff;
+}
+.btn-dark:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.5); }
+
+/* Secondary on light surfaces (also icon buttons floating over photos). */
+.btn-light {
+  background: color-mix(in srgb, var(--c-paper) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c-fg) 12%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.btn-light:hover { border-color: color-mix(in srgb, var(--c-fg) 30%, transparent); }
 
 /* Ruby edge glow used on focused/selected glass. @utility so hover:/focus: variants work. */
 @utility ring-ruby-glow { box-shadow: 0 0 0 1px rgba(159, 10, 48, 0.35), 0 0 0 5px rgba(159, 10, 48, 0.1), 0 0 28px -6px rgba(244, 24, 79, 0.45); }
@@ -533,6 +583,14 @@ html.lenis, html.lenis body { height: auto; }
   0% { transform: scale(0.9); opacity: 0.7; }
   100% { transform: scale(2.2); opacity: 0; }
 }
+
+/* A soft ring breathing out from a pill: "this one needs you". */
+@keyframes halo {
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(1.14, 1.35); opacity: 0; }
+}
+.animate-halo { animation: halo 2.6s var(--ease-out-expo) infinite; }
+@media (prefers-reduced-motion: reduce) { .animate-halo { animation: none; opacity: 0; } }
 
 .animate-kenburns { animation: kenburns 14s var(--ease-out-expo) forwards; }
 .animate-marquee { animation: marquee 38s linear infinite; }
@@ -660,6 +718,14 @@ input[type='time']::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: p
 .st-flight-0 { left: 0; top: 0; animation: st-flight-0 19s ease-in-out infinite; opacity: 0; }
 .st-flight-1 { left: 0; top: 0; animation: st-flight-1 23s ease-in-out infinite; opacity: 0; }
 .st-flight-2 { animation: st-flight-2 7s ease-in-out infinite; }
+/* Birthday invites (pages/invite/story/birthday.tsx): disco-ball facets sliding round, neon flickering on, balloons drifting. */
+@keyframes bd-facets { to { transform: translateX(-24px); } }
+@keyframes bd-flicker { 0% { opacity: 0.08; } 6% { opacity: 1; } 9% { opacity: 0.25; } 13% { opacity: 1; } 38% { opacity: 1; } 40% { opacity: 0.45; } 43%, 100% { opacity: 1; } }
+@keyframes bd-drift { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-0.6em) rotate(2deg); } }
+.bd-facets { animation: bd-facets 2.6s linear infinite; }
+.bd-flicker { animation: bd-flicker 2.4s linear 1 both; }
+.bd-drift { animation: bd-drift 4.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .bd-facets, .bd-flicker, .bd-drift { animation: none; } }
 @media (prefers-reduced-motion: reduce) {
   .st-sway, .st-swing, .st-pulse, .st-float, .st-twinkle, .st-bob, .st-foil, .st-glow, .st-flame, .st-spin, .st-flight-2 { animation: none; }
   .st-rise, .st-fall, .st-flight-0, .st-flight-1 { display: none; }

@@ -4,9 +4,10 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Icon } from '../../components/Icon'
 import { Button, EmptyState } from '../../components/ui'
 import { EASE } from '../../components/motion'
-import { formatDateTime, useLang, useT, type Bi } from '../../lib/i18n'
+import { formatDate, formatDateTime, useLang, useT, type Bi } from '../../lib/i18n'
+import { districtName, eventByKey } from '../../lib/data'
 import { toast, useTitle } from '../../lib/ui'
-import { normalizePhone, useStore, type Lead } from '../../lib/store'
+import { isBookable, normalizePhone, useStore, type Lead } from '../../lib/store'
 import { AC, Avatar, CopyButton, PageHeader, SearchInput, relTime, telHref, waHref } from './kit'
 
 const copy = {
@@ -34,7 +35,8 @@ const copy = {
   emptyTitle: { en: 'No leads yet', ta: 'இன்னும் வாய்ப்புகள் இல்லை' },
   emptyBody: { en: 'When a first-time visitor leaves their name and number in the welcome popup or contact form, they appear here.', ta: 'முதல் முறை வருபவர் வரவேற்பு பாப்-அப் அல்லது தொடர்புப் படிவத்தில் பெயரும் எண்ணும் அளித்தால், அவை இங்கே தோன்றும்.' },
   seeSite: { en: 'Open website', ta: 'இணையதளம் திற' },
-  greeting: { en: 'Vanakkam {name}! Thank you for visiting The Treasure Capture Events. When is your celebration? We would love to share a quote.', ta: 'வணக்கம் {name}! The Treasure Capture Events தளத்திற்கு வந்ததற்கு நன்றி. உங்கள் விழா எப்போது? கட்டண மதிப்பீட்டைப் பகிர விரும்புகிறோம்.' },
+  otherPlace: { en: 'Somewhere else', ta: 'வேறு இடம்' },
+  greeting: { en: 'Vanakkam {name}! Thank you for visiting The Treasure Captures Events. When is your celebration? We would love to share a quote.', ta: 'வணக்கம் {name}! The Treasure Captures Events தளத்திற்கு வந்ததற்கு நன்றி. உங்கள் விழா எப்போது? கட்டண மதிப்பீட்டைப் பகிர விரும்புகிறோம்.' },
 }
 
 const SOURCES: Record<string, Bi> = {
@@ -78,17 +80,24 @@ export default function Leads() {
   ]
 
   const start = (l: Lead) => {
-    updateDraft({ name: l.name, contact: l.contact })
+    updateDraft({
+      name: l.name,
+      contact: l.contact,
+      ...(l.event && isBookable(l.event) ? { eventType: l.event } : {}),
+      ...(l.district && l.district !== 'other' ? { district: l.district } : {}),
+      ...(l.date ? { date: l.date } : {}),
+      ...(l.message ? { notes: l.message } : {}),
+    })
     toast(t.prefilled)
     navigate('/book')
   }
 
   const exportCsv = () => {
-    const rows = [['Name', 'Phone', 'Language', 'Source', 'Captured at', 'Order'], ...list.map(l => [l.name, l.contact, l.lang === 'ta' ? 'Tamil' : l.lang === 'en' ? 'English' : '', l.source, l.at, orderByPhone.get(normalizePhone(l.contact)) ?? ''])]
+    const rows = [['Name', 'Phone', 'Language', 'Source', 'Event', 'District', 'Event date', 'Message', 'Captured at', 'Order'], ...list.map(l => [l.name, l.contact, l.lang === 'ta' ? 'Tamil' : l.lang === 'en' ? 'English' : '', l.source, l.event ? eventByKey(l.event)?.name.en ?? l.event : '', l.district ? (l.district === 'other' ? 'Other' : districtName(l.district, 'en')) : '', l.date ?? '', l.message ?? '', l.at, orderByPhone.get(normalizePhone(l.contact)) ?? ''])]
     const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n')
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }))
-    a.download = `treasure-captures-leads-${new Date().toISOString().slice(0, 10)}.csv`
+    a.download = `the-treasure-capture-events-leads-${new Date().toISOString().slice(0, 10)}.csv`
     a.click()
     URL.revokeObjectURL(a.href)
     toast(t.exported)
@@ -117,7 +126,7 @@ export default function Leads() {
               {['all', ...sources].map(s => {
                 const on = src === s
                 return (
-                  <button key={s} type="button" onClick={() => setSrc(s)} aria-pressed={on} className={`relative h-10 shrink-0 rounded-full px-3.5 text-[13px] font-medium transition-colors md:h-9 cursor-pointer ${on ? 'text-white' : 'text-ink/60 hover:text-ink'}`}>
+                  <button key={s} type="button" onClick={() => setSrc(s)} aria-pressed={on} className={`relative h-10 shrink-0 rounded-full px-3.5 text-[13px] font-medium transition-colors md:pointer-fine:h-9 cursor-pointer ${on ? 'text-white' : 'text-ink/60 hover:text-ink'}`}>
                     {on ? <motion.span layoutId="lead-src" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 420, damping: 36 }} /> : <span className="absolute inset-0 rounded-full border border-ink/[0.08] bg-white" />}
                     <span className="relative whitespace-nowrap">{s === 'all' ? t.all : sourceLabel(s, lang)}</span>
                   </button>
@@ -138,6 +147,12 @@ export default function Leads() {
                   {list.map((l, i) => {
                     const orderId = orderByPhone.get(normalizePhone(l.contact))
                     const greeting = t.greeting.replace('{name}', l.name.split(' ')[0])
+                    // What the Contact form told us: event · district · date, then their message.
+                    const about = [
+                      l.event && eventByKey(l.event)?.name[lang],
+                      l.district && (l.district === 'other' ? t.otherPlace : districtName(l.district, lang)),
+                      l.date && formatDate(l.date, lang),
+                    ].filter(Boolean).join(' · ')
                     return (
                       <motion.li key={l.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: { delay: Math.min(i, 10) * 0.03, duration: 0.45, ease: EASE } }} exit={{ opacity: 0 }} className="border-b hairline last:border-0">
                         <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-3 px-4 py-4 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] md:gap-4 md:px-6">
@@ -150,6 +165,8 @@ export default function Leads() {
                               ) : (
                                 <p className="truncate text-[12px] text-ink/45 md:hidden">{l.contact}</p>
                               )}
+                              {about && <p className="mt-0.5 truncate text-[12px] text-ink/60">{about}</p>}
+                              {l.message && <p className="mt-0.5 line-clamp-2 text-[12px] italic text-ink/50" title={l.message}>“{l.message}”</p>}
                             </div>
                           </div>
                           <p className="hidden items-center gap-0.5 text-[13.5px] tabular-nums text-ink md:flex">{l.contact}<CopyButton text={l.contact} label={t.copy} /></p>
@@ -160,8 +177,8 @@ export default function Leads() {
                           </div>
                           <p className="shrink-0 whitespace-nowrap text-right text-[11.5px] leading-relaxed text-ink/45 md:hidden">{relTime(l.at, lang)}<br />{sourceLabel(l.source, lang)}</p>
                           <div className="col-span-2 flex items-center gap-2 pl-[50px] md:col-span-1 md:justify-end md:gap-1.5 md:pl-0">
-                            <a href={telHref(l.contact)} aria-label={`${t.call} ${l.name}`} title={t.call} className="flex h-10 w-10 shrink-0 items-center md:h-9 md:w-9 justify-center rounded-full border border-ink/10 text-ink/60 transition hover:border-ink/30 hover:text-ink"><Icon name="phone" size={15} /></a>
-                            <a href={waHref(l.contact, greeting)} target="_blank" rel="noreferrer" aria-label={`${t.wa} ${l.name}`} title={t.wa} className="flex h-10 w-10 shrink-0 items-center md:h-9 md:w-9 justify-center rounded-full border border-ink/10 text-ink/60 transition hover:border-ink/30 hover:text-ink"><Icon name="whatsapp" size={15} /></a>
+                            <a href={telHref(l.contact)} aria-label={`${t.call} ${l.name}`} title={t.call} className="flex h-10 w-10 shrink-0 items-center md:pointer-fine:h-9 md:pointer-fine:w-9 justify-center rounded-full border border-ink/10 text-ink/60 transition hover:border-ink/30 hover:text-ink"><Icon name="phone" size={15} /></a>
+                            <a href={waHref(l.contact, greeting)} target="_blank" rel="noreferrer" aria-label={`${t.wa} ${l.name}`} title={t.wa} className="flex h-10 w-10 shrink-0 items-center md:pointer-fine:h-9 md:pointer-fine:w-9 justify-center rounded-full border border-ink/10 text-ink/60 transition hover:border-ink/30 hover:text-ink"><Icon name="whatsapp" size={15} /></a>
                             <Button size="sm" variant={orderId ? 'outline' : 'ink'} icon="arrowRight" onClick={() => start(l)} className="flex-1 max-md:!h-10 md:flex-none">{t.book}</Button>
                           </div>
                         </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Icon } from '../../components/Icon'
 import { Button } from '../../components/ui'
@@ -12,7 +12,7 @@ import { endOfDayIso, isoDate } from './shared'
 
 const copy = {
   title: { en: 'New event', ta: 'புதிய நிகழ்வு' },
-  eyebrow: { en: 'Events', ta: 'நிகழ்வுகள்' },
+  eyebrow: { en: 'Post Production', ta: 'பின்தயாரிப்பு' },
   name: { en: 'Event title', ta: 'நிகழ்வுத் தலைப்பு' },
   namePh: { en: 'Divya & Rahul · Wedding', ta: 'திவ்யா & ராகுல் · திருமணம்' },
   date: { en: 'Event date', ta: 'நிகழ்வு தேதி' },
@@ -62,10 +62,14 @@ export default function EventNew() {
     setNewChapter('')
   }
 
+  // On the LAN server creating is a round trip: a second tap meanwhile would make a second gallery.
+  const busy = useRef(false)
   const submit = async () => {
+    if (busy.current) return
     if (!f.title.trim() || !f.clientNames.trim()) return toast(t.need, 'ruby')
     if (f.pin && !/^\d{4}$/.test(f.pin)) return toast(t.badPin, 'ruby')
     const cs = chapters.filter(c => c.name.trim()).map((c, i) => ({ ...c, name: c.name.trim(), sort: i }))
+    busy.current = true
     const ev = await createEvent(studio.id, {
       title: f.title.trim(),
       date: f.date,
@@ -77,6 +81,7 @@ export default function EventNew() {
       lang: f.lang,
       chapters: cs.length ? cs : undefined,
     })
+    busy.current = false
     if (!ev) return
     navigate(`/studio/events/${ev.id}?tab=upload`, { replace: true })
   }

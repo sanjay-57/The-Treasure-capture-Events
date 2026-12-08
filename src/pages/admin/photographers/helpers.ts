@@ -129,7 +129,7 @@ export function wingTotals(d: WingData, now = new Date()) {
     awaitingSelection: d.events.filter(e => e.status === 'open' && live.some(r => r.studio.id === e.studioId)).length,
     storage: live.reduce((n, r) => n + r.storage, 0),
     dues: live.reduce((n, r) => n + r.due, 0),
-    collected: d.terms.reduce((n, t) => n + t.amount, 0),
+    collected: d.terms.reduce((n, t) => n + (t.voidedAt ? 0 : t.amount), 0),
   }
 }
 
@@ -148,13 +148,13 @@ const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'n
 export const planLine = (plan: Plan) => `${plan.name} at ${inr(plan.pricePerMonth)}/month (${inr(planTotal(plan))})`
 
 export function paidText(studio: Studio, plan: Plan, endsAt: string, product: string): string {
-  return `Hi ${firstName(studio)}, payment received for ${studio.name} on ${product}: ${planLine(plan)}. Your account is active until ${day(endsAt)}. Sign in with this number to set up your brand and open your first gallery. – The Treasure Capture Events`
+  return `Hi ${firstName(studio)}, payment received for ${studio.name} on ${product}: ${planLine(plan)}. Your account is active until ${day(endsAt)}. Sign in with this number to set up your brand and open your first gallery. – The Treasure Captures Events`
 }
 
 export function reminderText(studio: Studio, plan: Plan, product: string): string {
-  return `Hi ${firstName(studio)}, a gentle reminder from The Treasure Capture Events: ${inr(planTotal(plan))} is due for your ${product} plan (${planLine(plan)}). You can pay by UPI or bank transfer and reply here once done. Thank you!`
+  return `Hi ${firstName(studio)}, a gentle reminder from The Treasure Captures Events: ${inr(planTotal(plan))} is due for your ${product} plan (${planLine(plan)}). You can pay by UPI or bank transfer and reply here once done. Thank you!`
 }
 
 export function revokedText(studio: Studio, graceDays: number, product: string): string {
-  return `Hi ${firstName(studio)}, your ${product} account for ${studio.name} is on hold because the payment is not confirmed. Client gallery links keep working for ${graceDays} days. Pay the renewal and we will switch it back on right away. – The Treasure Capture Events`
+  return `Hi ${firstName(studio)}, your ${product} account for ${studio.name} is on hold because the payment is not confirmed. Client gallery links keep working for ${graceDays} days. Pay the renewal and we will switch it back on right away. – The Treasure Captures Events`
 }

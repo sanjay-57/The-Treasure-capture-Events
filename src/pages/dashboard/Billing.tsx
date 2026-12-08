@@ -4,28 +4,28 @@ import { Button, Card } from '../../components/ui'
 import { Reveal } from '../../components/motion'
 import { InvoiceDoc, PRINT_CSS } from '../../components/InvoiceDoc'
 import { formatINR, useLang, useT } from '../../lib/i18n'
-import { balanceDue, milestones, paidTotal, useMyOrder, useStore, type Order } from '../../lib/store'
+import { balanceDue, creditDue, livePayments, milestones, paidTotal, useMyOrder, useStore, type Order } from '../../lib/store'
 import { toast, useTitle } from '../../lib/ui'
 import { PageIntro, ProgressRing, TamilCorners } from './shared'
 
 const copy = {
   eyebrow: { en: 'Billing', ta: 'கட்டணம்' },
-  title: { en: 'Your invoice, always up to date.', ta: 'உங்கள் ரசீது, எப்போதும் புதுப்பிக்கப்பட்டது.' },
+  title: { en: 'Your invoice, always up to date.', ta: 'உங்கள் ரசீது, எப்போதும் புதிதாக.' },
   lead: {
     en: 'Payments are made offline — UPI, bank transfer or at the studio. We record each one against your invoice the day it arrives.',
-    ta: 'கட்டணம் நேரடியாகச் செலுத்தப்படும் — UPI, வங்கி பரிமாற்றம் அல்லது ஸ்டுடியோவில். ஒவ்வொன்றையும் பெற்ற அன்றே ரசீதில் பதிவு செய்வோம்.',
+    ta: 'UPI, வங்கி அல்லது ஸ்டுடியோவில் செலுத்துங்கள்; அன்றே ரசீதில் பதிவோம்.',
   },
   print: { en: 'Download / print', ta: 'பதிவிறக்கம் / அச்சிடு' },
   summary: { en: 'Payment progress', ta: 'கட்டண நிலை' },
   paidOf: { en: 'paid', ta: 'செலுத்தியது' },
   total: { en: 'Total', ta: 'மொத்தம்' },
   received: { en: 'Received', ta: 'பெறப்பட்டது' },
-  balance: { en: 'Balance due', ta: 'நிலுவைத் தொகை' },
-  settled: { en: 'Fully settled. Thank you!', ta: 'முழுமையாகச் செலுத்தப்பட்டது. நன்றி!' },
+  balance: { en: 'Balance due', ta: 'நிலுவை' },
+  settled: { en: 'Fully settled. Thank you!', ta: 'முழுதும் செலுத்தியாயிற்று. நன்றி!' },
   nextUp: { en: 'Next payment', ta: 'அடுத்த கட்டணம்' },
-  advance: { en: 'Advance to confirm your date', ta: 'தேதியை உறுதி செய்ய முன்பணம்' },
+  advance: { en: 'Advance to confirm your date', ta: 'முன்பணம்' },
   event: { en: 'Before the event', ta: 'நிகழ்வுக்கு முன்' },
-  delivery: { en: 'Before album delivery', ta: 'ஆல்பம் ஒப்படைப்புக்கு முன்' },
+  delivery: { en: 'Before album delivery', ta: 'ஆல்பம் தரும் முன்' },
   howTo: { en: 'How to pay', ta: 'செலுத்தும் முறை' },
   upi: { en: 'UPI', ta: 'UPI' },
   bank: { en: 'Bank transfer', ta: 'வங்கி பரிமாற்றம்' },
@@ -38,10 +38,14 @@ const copy = {
   cashNote: { en: 'Mon–Sat, 9:30 am – 8 pm', ta: 'திங்கள்–சனி, காலை 9:30 – இரவு 8' },
   addRef: {
     en: 'Add your order ID in the payment note, then send the UTR / reference on WhatsApp so we can record it.',
-    ta: 'கட்டணக் குறிப்பில் ஆர்டர் எண்ணைச் சேர்த்து, UTR / குறிப்பு எண்ணை வாட்ஸ்அப்பில் அனுப்புங்கள் — உடனே பதிவு செய்வோம்.',
+    ta: 'குறிப்பில் ஆர்டர் எண்ணைச் சேர்த்து, UTR எண்ணை வாட்ஸ்அப்பில் அனுப்புங்கள்.',
   },
   sendRef: { en: 'Send reference on WhatsApp', ta: 'வாட்ஸ்அப்பில் அனுப்பு' },
-  askQuote: { en: 'Ask about this quote', ta: 'இந்த மதிப்பீடு பற்றிக் கேள்' },
+  askQuote: { en: 'Ask about this quote', ta: 'மதிப்பீடு பற்றிக் கேள்' },
+  credit: { en: 'Credit / refund due', ta: 'திருப்ப வேண்டியது' },
+  creditNote: { en: 'You paid more than the bill. We will refund it or keep it as credit, as you prefer — tell us on WhatsApp.', ta: 'கூடுதலாகச் செலுத்தியுள்ளீர்கள். திருப்பித் தரவா, வரவாக வைக்கவா? WhatsApp-ல் சொல்லுங்கள்.' },
+  preparingH: { en: 'Your quote is being prepared', ta: 'உங்கள் மதிப்பீடு தயாராகிறது' },
+  preparingB: { en: 'We will call to go through your booking, then send the final quote here and on WhatsApp. Please don’t pay anything until then.', ta: 'அழைத்துப் பேசிய பின் மதிப்பீட்டை இங்கும் WhatsApp-லும் அனுப்புவோம். அதுவரை பணம் வேண்டாம்.' },
   copied: { en: 'Copied', ta: 'நகலெடுக்கப்பட்டது' },
   copy: { en: 'Copy', ta: 'நகலெடு' },
 }
@@ -51,6 +55,8 @@ export default function Billing() {
   const t = useT(copy)
   const order = useMyOrder()
   if (!order) return null
+  // Until the studio sends it, the quote is a draft: no invoice, no balance, no pay details.
+  if (!order.invoice.sentAt && livePayments(order).length === 0) return <Preparing order={order} />
 
   return (
     <div>
@@ -87,11 +93,32 @@ export default function Billing() {
   )
 }
 
+function Preparing({ order }: { order: Order }) {
+  const t = useT(copy)
+  const studio = useStore(s => s.cms.studio)
+  const ask = encodeURIComponent(`Hi! I have a question about my booking ${order.id}. `)
+  return (
+    <div>
+      <PageIntro eyebrow={t.eyebrow} title={t.preparingH} lead={t.preparingB} />
+      <Reveal>
+        <Card className="relative max-w-xl p-5 sm:p-6">
+          <TamilCorners />
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-ruby-soft text-ruby"><Icon name="clock" size={20} /></span>
+          <p className="mt-4 text-[15px] font-semibold">{t.preparingH}</p>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink/60">{t.preparingB}</p>
+          <Button href={`https://wa.me/${studio.whatsapp.replace(/\D/g, '')}?text=${ask}`} variant="outline" iconLeft="whatsapp" className="mt-5 max-sm:w-full">{t.askQuote}</Button>
+        </Card>
+      </Reveal>
+    </div>
+  )
+}
+
 function Summary({ order, className = '' }: { order: Order; className?: string }) {
   const t = useT(copy)
   const paid = paidTotal(order)
   const total = order.quote.total
   const due = balanceDue(order)
+  const credit = creditDue(order)
   const pct = total > 0 ? Math.min(1, paid / total) : 0
   const next = milestones(order).find(m => !m.done)
   return (
@@ -114,12 +141,14 @@ function Summary({ order, className = '' }: { order: Order; className?: string }
               <dd className="font-medium tabular-nums">{formatINR(paid)}</dd>
             </div>
             <div className="flex justify-between gap-2 border-t border-ink/[0.07] pt-2">
-              <dt className="font-medium">{t.balance}</dt>
-              <dd className={`font-semibold tabular-nums ${due > 0 ? 'text-ruby' : ''}`}>{formatINR(due)}</dd>
+              <dt className="min-w-0 font-medium">{credit > 0 ? t.credit : t.balance}</dt>
+              <dd className={`shrink-0 font-semibold tabular-nums ${due > 0 || credit > 0 ? 'text-ruby' : ''}`}>{formatINR(credit > 0 ? credit : due)}</dd>
             </div>
           </dl>
         </div>
-        {due === 0 ? (
+        {credit > 0 ? (
+          <p className="mt-4 text-[13px] leading-relaxed text-ink/65">{t.creditNote}</p>
+        ) : due === 0 ? (
           <p className="mt-4 flex items-center gap-2 text-[13px] font-medium text-ruby">
             <Icon name="check" size={14} strokeWidth={2.4} />
             {t.settled}

@@ -13,8 +13,8 @@ import { photosUnlocked } from './shared'
 
 const copy = {
   demo: { en: 'Demo', ta: 'டெமோ' },
-  title: { en: 'Presentation mode', ta: 'விளக்கக் காட்சி முறை' },
-  body: { en: 'Jump this demo order to any stage to show each feature.', ta: 'ஒவ்வொரு வசதியையும் காட்ட, இந்த டெமோ ஆர்டரை எந்த நிலைக்கும் மாற்றலாம்.' },
+  title: { en: 'Presentation mode', ta: 'டெமோ முறை' },
+  body: { en: 'Jump this demo order to any stage to show each feature.', ta: 'டெமோ ஆர்டரை எந்த நிலைக்கும் மாற்றலாம்.' },
   moved: { en: 'Demo order moved to', ta: 'டெமோ ஆர்டர் மாற்றப்பட்டது:' },
   stage: { en: 'Stage', ta: 'நிலை' },
   design: { en: 'Photo selection design', ta: 'படத் தேர்வு வடிவமைப்பு' },
@@ -119,7 +119,7 @@ export function DemoSwitcher({ order }: { order: Order }) {
         type="button"
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
-        className="glass-dark flex h-11 items-center gap-2.5 rounded-full pl-2 pr-4 text-[13px] font-medium text-white shadow-2xl transition hover:bg-white/10 cursor-pointer"
+        className="glass-dark flex h-11 items-center gap-2.5 whitespace-nowrap rounded-full pl-2 pr-4 text-[13px] font-medium text-white shadow-2xl transition hover:bg-white/10 cursor-pointer"
       >
         <span className="flex h-7 items-center rounded-full bg-ruby px-2.5 text-[11px] font-semibold uppercase tracking-wider">{t.demo}</span>
         <span className="tabular-nums text-white/70">

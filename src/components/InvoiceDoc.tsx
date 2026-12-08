@@ -1,12 +1,14 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { motion } from 'motion/react'
 import { Icon, LogoMark } from './Icon'
 import { Badge } from './ui'
 import { EASE } from './motion'
 import { COMMON, formatDate, formatINR, useLang, useT } from '../lib/i18n'
 import { districtName, eventByKey } from '../lib/data'
-import { balanceDue, invoiceState, milestones, paidTotal, useStore, type MilestoneKey, type Order, type Payment } from '../lib/store'
+import { balanceDue, creditDue, invoiceState, livePayments, milestones, paidTotal, receiptNo, useStore, type MilestoneKey, type Order, type Payment } from '../lib/store'
 import { cartHours } from '../lib/catalogue'
+import { gstSplit } from '../lib/pricing'
 
 /*
  * The invoice as a document — the studio's own, no third-party billing.
@@ -50,6 +52,24 @@ const copy = {
   payTo: { en: 'Pay to', ta: 'செலுத்த' },
   synced: { en: 'Issued by the studio', ta: 'ஸ்டுடியோவால் வழங்கப்பட்டது' },
   thanks: { en: 'Thank you for trusting us with your memories.', ta: 'உங்கள் நினைவுகளை எங்களிடம் ஒப்படைத்தமைக்கு நன்றி.' },
+  credit: { en: 'Credit / refund due', ta: 'திருப்பித் தர வேண்டியது' },
+  creditNote: { en: 'Paid more than the bill. The studio refunds it or keeps it as credit, as you prefer.', ta: 'பில்லை விட அதிகமாகச் செலுத்தப்பட்டது. உங்கள் விருப்பப்படி ஸ்டுடியோ திருப்பித் தரும் அல்லது வரவாக வைக்கும்.' },
+  refund: { en: 'Refund', ta: 'திருப்பிச் செலுத்தியது' },
+  voided: { en: 'Voided', ta: 'ரத்து' },
+  receipt: { en: 'Receipt', ta: 'ரசீது' },
+  receiptFor: { en: 'Payment receipt', ta: 'கட்டண ரசீது' },
+  refundVoucher: { en: 'Refund voucher', ta: 'திருப்பிச் செலுத்தும் சீட்டு' },
+  receivedFrom: { en: 'Received from', ta: 'பெறப்பட்டது' },
+  paidTo: { en: 'Paid to', ta: 'செலுத்தப்பட்டது' },
+  towards: { en: 'Towards', ta: 'எதற்காக' },
+  date: { en: 'Date', ta: 'தேதி' },
+  mode: { en: 'Mode', ta: 'முறை' },
+  receiptNo: { en: 'Receipt no.', ta: 'ரசீது எண்' },
+  billTotal: { en: 'Bill total', ta: 'பில் மொத்தம்' },
+  paidSoFar: { en: 'Paid so far', ta: 'இதுவரை செலுத்தியது' },
+  recordedBy: { en: 'Recorded by', ta: 'பதிவு செய்தவர்' },
+  gstin: { en: 'GSTIN', ta: 'GSTIN' },
+  sac: { en: 'SAC', ta: 'SAC' },
   gstNote: { en: 'Amounts in Indian rupees. Travel is estimated from the venue address and confirmed before the event.', ta: 'தொகைகள் இந்திய ரூபாயில். பயணம் இடத்தின் முகவரியிலிருந்து மதிப்பிடப்பட்டு நிகழ்வுக்கு முன் உறுதி செய்யப்படும்.' },
 }
 
@@ -64,6 +84,9 @@ export function InvoiceDoc({ order, print = false, showPayments = true }: { orde
   const state = invoiceState(order)
   const paid = paidTotal(order)
   const due = balanceDue(order)
+  const credit = creditDue(order)
+  const cat = useStore(s => s.cms.catalogue)
+  const split = gstSplit(order.quote.tax, order.invoice.gstPct)
   const ev = eventByKey(order.eventType)
   const q = order.quote
   const itemSections = q.sections.filter(s => !['adjustment', 'tax'].includes(s.key))
@@ -105,7 +128,7 @@ export function InvoiceDoc({ order, print = false, showPayments = true }: { orde
           <Meta label={t.issued} value={formatDate(order.invoice.issuedAt, lang)} />
           <Meta label={order.invoice.revisedAt ? t.revised : t.orderRef} value={order.invoice.revisedAt ? formatDate(order.invoice.revisedAt, lang) : <span className="font-mono">{order.id}</span>} />
           <Meta label={t.customer} value={<span className="font-mono">{order.customerId}</span>} />
-          <Meta label={t.balance} value={<span className={due > 0 ? 'text-ruby' : ''}>{formatINR(due)}</span>} />
+          {credit > 0 ? <Meta label={t.credit} value={<span className="text-ruby">{formatINR(credit)}</span>} /> : <Meta label={t.balance} value={<span className={due > 0 ? 'text-ruby' : ''}>{formatINR(due)}</span>} />}
         </dl>
 
         {/* Parties */}
@@ -135,11 +158,11 @@ export function InvoiceDoc({ order, print = false, showPayments = true }: { orde
           {itemSections.map(sec => (
             <div key={sec.key} className="border-b border-ink/[0.06] py-3">
               <div className="flex items-baseline justify-between gap-3">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-ruby">
+                <p className="min-w-0 text-[12px] font-semibold uppercase tracking-[0.1em] text-ruby">
                   {sec.name[lang]}
                   {sec.key === 'crew' && <span className="ml-1.5 normal-case tracking-normal text-ink/45">· {cartHours(order.cart)} {t.hours}</span>}
                 </p>
-                <p className="text-[13px] font-semibold tabular-nums">{formatINR(sec.amount)}</p>
+                <p className="shrink-0 text-[13px] font-semibold tabular-nums">{formatINR(sec.amount)}</p>
               </div>
               <ul className="mt-1.5">
                 {sec.lines.map(l => (
@@ -171,15 +194,21 @@ export function InvoiceDoc({ order, print = false, showPayments = true }: { orde
             )}
             {adjustments?.lines.map((l, i) => (
               <div key={i} className="flex justify-between gap-4 text-ink/70">
-                <dt>{l.label[lang]}</dt>
-                <dd className={`tabular-nums ${l.amount < 0 ? 'text-ruby' : ''}`}>{l.amount < 0 ? '−' : '+'}{formatINR(Math.abs(l.amount))}</dd>
+                <dt className="min-w-0">{l.label[lang]}</dt>
+                <dd className={`shrink-0 tabular-nums ${l.amount < 0 ? 'text-ruby' : ''}`}>{l.amount < 0 ? '−' : '+'}{formatINR(Math.abs(l.amount))}</dd>
               </div>
             ))}
             {q.tax > 0 && (
-              <div className="flex justify-between gap-4 text-ink/70">
-                <dt>GST {order.invoice.gstPct}%</dt>
-                <dd className="tabular-nums">{formatINR(q.tax)}</dd>
-              </div>
+              <>
+                <div className="flex justify-between gap-4 text-ink/70">
+                  <dt>CGST {split.half}%</dt>
+                  <dd className="tabular-nums">{formatINR(split.cgst)}</dd>
+                </div>
+                <div className="flex justify-between gap-4 text-ink/70">
+                  <dt>SGST {split.half}%</dt>
+                  <dd className="tabular-nums">{formatINR(split.sgst)}</dd>
+                </div>
+              </>
             )}
             <div className="flex justify-between gap-4 border-t border-ink/10 pt-3">
               <dt className="font-semibold">{t.total}</dt>
@@ -190,9 +219,10 @@ export function InvoiceDoc({ order, print = false, showPayments = true }: { orde
               <dd className="tabular-nums">− {formatINR(paid)}</dd>
             </div>
             <div className="flex items-baseline justify-between gap-4 border-t border-ink/10 pt-3">
-              <dt className="font-semibold">{t.balance}</dt>
-              <dd className={`font-display text-[24px] font-semibold tabular-nums sm:text-[28px] ${due > 0 ? 'text-ruby' : 'text-ink'}`}>{formatINR(due)}</dd>
+              <dt className="min-w-0 font-semibold">{credit > 0 ? t.credit : t.balance}</dt>
+              <dd className={`shrink-0 font-display text-[24px] font-semibold tabular-nums sm:text-[28px] ${due > 0 || credit > 0 ? 'text-ruby' : 'text-ink'}`}>{formatINR(credit > 0 ? credit : due)}</dd>
             </div>
+            {credit > 0 && <p className="text-[12.5px] leading-relaxed text-ink/55">{t.creditNote}</p>}
           </dl>
         </div>
 
@@ -218,12 +248,13 @@ export function InvoiceDoc({ order, print = false, showPayments = true }: { orde
         {showPayments && (
           <div className="mt-8 sm:mt-10">
             <p className="t-label text-ink/45">{t.payments}</p>
-            {order.payments.length === 0 ? (
+            {livePayments(order).length === 0 ? (
               <p className="mt-3 rounded-2xl border border-dashed border-ink/15 p-4 text-[13.5px] text-ink/50">{t.noPayments}</p>
             ) : (
               <ul className="mt-3 space-y-2">
-                {order.payments.map(p => (
-                  <PaymentRow key={p.id} p={p} />
+                {/* Voided entries stay in the admin ledger; the invoice shows what counts. */}
+                {livePayments(order).map(p => (
+                  <PaymentRow key={p.id} p={p} action={!print ? <ReceiptButton order={order} p={p} /> : undefined} />
                 ))}
               </ul>
             )}
@@ -240,6 +271,13 @@ export function InvoiceDoc({ order, print = false, showPayments = true }: { orde
           </div>
           <div>
             {order.invoice.note && <p className="mb-2 whitespace-pre-line text-ink/75">{order.invoice.note}</p>}
+            {q.tax > 0 && (cat.gstin || cat.sac) && (
+              <p className="mb-2 text-ink/75">
+                {cat.gstin && <>{t.gstin} <span className="font-mono">{cat.gstin}</span></>}
+                {cat.gstin && cat.sac && ' · '}
+                {cat.sac && <>{t.sac} <span className="font-mono">{cat.sac}</span></>}
+              </p>
+            )}
             <p className="leading-relaxed">{t.gstNote}</p>
           </div>
         </div>
@@ -258,10 +296,11 @@ export function InvoiceDoc({ order, print = false, showPayments = true }: { orde
 }
 
 function Meta({ label, value }: { label: string; value: ReactNode }) {
+  const lang = useLang()
   return (
     <div className="min-w-0">
       <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/40">{label}</dt>
-      <dd className="mt-1 break-words font-medium text-ink/85 md:truncate">{value}</dd>
+      <dd className={`mt-1 break-words font-medium text-ink/85 ${lang === 'ta' ? '' : 'md:truncate'}`}>{value}</dd>
     </div>
   )
 }
@@ -270,22 +309,107 @@ export function PaymentRow({ p, action }: { p: Payment; action?: ReactNode }) {
   const t = useT(copy)
   const lang = useLang()
   const mode = p.mode === 'upi' ? t.upi : p.mode === 'bank' ? t.bank : t.cash
-  const icon = p.mode === 'cash' ? 'home' : p.mode === 'bank' ? 'building' : 'phone'
+  const icon = p.kind === 'refund' ? 'refresh' : p.mode === 'cash' ? 'home' : p.mode === 'bank' ? 'building' : 'phone'
+  const refund = p.kind === 'refund'
   return (
-    <li className="flex items-center gap-3 rounded-2xl border hairline p-3 sm:gap-3.5 sm:p-3.5">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ruby-soft text-ruby">
+    <li className={`flex items-center gap-3 rounded-2xl border hairline p-3 sm:gap-3.5 sm:p-3.5 ${p.voided ? 'bg-fg/[0.02]' : ''}`}>
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${p.voided ? 'bg-fg/[0.05] text-ink/35' : refund ? 'bg-fg/[0.06] text-ink/70' : 'bg-ruby-soft text-ruby'}`}>
         <Icon name={icon} size={17} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-medium">{mode}</span>
+        <span className={`block text-[14px] font-medium ${p.voided ? 'text-ink/45' : ''}`}>
+          {refund ? `${t.refund} · ${mode}` : mode}
+          {p.voided && <span className="ml-2 rounded-full bg-fg/[0.07] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-ink/55">{t.voided}</span>}
+        </span>
         <span className="block truncate text-[12.5px] text-ink/50">
           {formatDate(p.at, lang)}
           {p.note ? ` · ${p.note}` : ''}
+          {p.voided ? ` · ${p.voided.reason}` : ''}
         </span>
       </span>
-      <span className="shrink-0 text-[15px] font-semibold tabular-nums">{formatINR(p.amount)}</span>
+      <span className={`shrink-0 text-[15px] font-semibold tabular-nums ${p.voided ? 'text-ink/35 line-through' : ''}`}>{refund ? '−' : ''}{formatINR(p.amount)}</span>
       {action}
     </li>
+  )
+}
+
+/** Prints one payment's receipt (or a refund's voucher) on its own, leaving the invoice out. */
+export function ReceiptButton({ order, p, className = '' }: { order: Order; p: Payment; className?: string }) {
+  const t = useT(copy)
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    document.body.classList.add('ttc-receipt')
+    const done = () => {
+      document.body.classList.remove('ttc-receipt')
+      setOpen(false)
+    }
+    window.addEventListener('afterprint', done, { once: true })
+    const id = requestAnimationFrame(() => window.print())
+    return () => {
+      cancelAnimationFrame(id)
+      window.removeEventListener('afterprint', done)
+      document.body.classList.remove('ttc-receipt')
+    }
+  }, [open])
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} aria-label={`${t.receipt} ${receiptNo(order, p)}`} title={t.receipt} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/40 transition hover:bg-fg/[0.06] hover:text-ink md:h-8 md:w-8 cursor-pointer ${className}`}>
+        <Icon name="receipt" size={15} />
+      </button>
+      {open && createPortal(
+        <div id="ttc-print" className="theme-light ttc-receipt">
+          <style>{PRINT_CSS}</style>
+          <PaymentReceipt order={order} p={p} />
+        </div>,
+        document.body,
+      )}
+    </>
+  )
+}
+
+/** One payment as a plain black-on-white document. */
+export function PaymentReceipt({ order, p }: { order: Order; p: Payment }) {
+  const t = useT(copy)
+  const c = useT(COMMON)
+  const lang = useLang()
+  const studio = useStore(s => s.cms.studio)
+  const ev = eventByKey(order.eventType)
+  const refund = p.kind === 'refund'
+  const mode = p.mode === 'upi' ? t.upi : p.mode === 'bank' ? t.bank : t.cash
+  const row = (label: string, value: ReactNode) => (
+    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '6px 0', borderBottom: '1px solid #eee' }}>
+      <span style={{ color: '#666' }}>{label}</span>
+      <span style={{ fontWeight: 500, textAlign: 'right' }}>{value}</span>
+    </div>
+  )
+  return (
+    <div style={{ fontFamily: 'system-ui, sans-serif', color: '#0a0a0b', fontSize: 13, maxWidth: 640, margin: '0 auto' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, borderBottom: '2px solid #0a0a0b', paddingBottom: 12 }}>
+        <div>
+          <p style={{ fontSize: 18, fontWeight: 600 }}>{c.brand}</p>
+          <p style={{ color: '#666' }}>{lang === 'ta' ? studio.addressTa : studio.addressEn}</p>
+          <p style={{ color: '#666' }}>{studio.phone} · {studio.email}</p>
+        </div>
+        <div style={{ textAlign: 'right' }}>
+          <p style={{ fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#666' }}>{refund ? t.refundVoucher : t.receiptFor}</p>
+          <p style={{ fontFamily: 'ui-monospace, monospace', fontSize: 16, fontWeight: 600 }}>{receiptNo(order, p)}</p>
+        </div>
+      </div>
+      <p style={{ marginTop: 20, fontSize: 28, fontWeight: 600 }}>{refund ? '−' : ''}{formatINR(p.amount)}</p>
+      <div style={{ marginTop: 12 }}>
+        {row(refund ? t.paidTo : t.receivedFrom, `${order.client.name} · ${order.client.contact}`)}
+        {row(t.towards, `${ev?.name[lang] ?? order.eventType}${order.date ? ` · ${formatDate(order.date, lang)}` : ''} · ${order.invoiceId} · ${order.id}`)}
+        {row(t.date, formatDate(p.at, lang))}
+        {row(t.mode, mode)}
+        {p.note && row(refund ? t.refund : t.description, p.note)}
+        {row(t.billTotal, formatINR(order.quote.total))}
+        {row(t.paidSoFar, formatINR(paidTotal(order)))}
+        {creditDue(order) > 0 ? row(t.credit, formatINR(creditDue(order))) : row(t.balance, formatINR(balanceDue(order)))}
+        {p.by && row(t.recordedBy, p.by)}
+      </div>
+      <p style={{ marginTop: 24, color: '#666' }}>{t.thanks}</p>
+    </div>
   )
 }
 
@@ -298,4 +422,5 @@ export const PRINT_CSS = `
   body > *:not(#ttc-print) { display: none !important; }
   #ttc-print { display: block !important; }
   #ttc-print * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.ttc-receipt #ttc-print:not(.ttc-receipt) { display: none !important; }
 }`

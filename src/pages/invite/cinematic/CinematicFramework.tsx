@@ -315,7 +315,7 @@ export function CinematicFramework({
               </div>
 
               <p className="text-[11px] font-medium tracking-wide text-white/50">
-                The Treasure Capture Events · Madurai
+                The Treasure Captures Events · Madurai
               </p>
             </motion.div>
           )}

@@ -53,6 +53,13 @@ export default async function adminRoutes(app: FastifyInstance, ctx: Ctx) {
     ctx.audit(me.name, 'admin.disable', aid)
     return { ok: true }
   })
+  app.post('/api/admin/admins/:id/enable', async req => {
+    const me = admin(req)
+    const { id: aid } = req.params as { id: string }
+    db.prepare('UPDATE admins SET disabled = 0 WHERE id = ?').run(aid)
+    ctx.audit(me.name, 'admin.enable', aid)
+    return { ok: true }
+  })
 
   /**
    * Brings data typed into a browser during the mock period onto the server. Body = the
@@ -84,10 +91,14 @@ export default async function adminRoutes(app: FastifyInstance, ctx: Ctx) {
     return { imported: counts }
   })
 
-  /** Wipes every record and reloads the demo (or an empty site). Accounts and sessions stay. */
+  /**
+   * Wipes every record and reloads the demo (or an empty site). Accounts and sessions stay.
+   * The admin must type RESET, and a backup is taken first when BACKUP_DIR is set.
+   */
   app.post('/api/admin/reset', async req => {
     const me = admin(req)
-    const body = z.object({ mode: z.enum(['demo', 'empty']) }).parse(req.body)
+    const body = z.object({ mode: z.enum(['demo', 'empty']), confirm: z.literal('RESET') }).parse(req.body)
+    if (ctx.cfg.backupDir) await backupNow(ctx)
     db.prepare('DELETE FROM assets').run()
     seed(engine, docs, body.mode)
     ctx.audit(me.name, 'reset', body.mode)

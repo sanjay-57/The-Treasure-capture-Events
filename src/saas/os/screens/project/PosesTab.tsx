@@ -86,7 +86,7 @@ export default function PosesTab({ p }: { p: Project }) {
     const w = window.open('', '_blank')
     if (!w) return
     const rows = shotList(plan)
-      .map((x, i) => `<li><img src="${poseSrc(x)}" alt=""><div><h3>${i + 1}. ${esc(x.title[lang])}</h3>${x.steps.map(s => `<p><b>${esc(WHO[s.who][lang])}:</b> ${esc(s.text[lang])}</p>`).join('')}</div></li>`)
+      .map((x, i) => `<li>${poseSrc(x) ? `<img src="${poseSrc(x)}" alt="">` : ''}<div><h3>${i + 1}. ${esc(x.title[lang])}</h3>${x.steps.map(s => `<p><b>${esc(WHO[s.who][lang])}:</b> ${esc(s.text[lang])}</p>`).join('')}</div></li>`)
       .join('')
     w.document.write(`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(t.shotList)} · ${esc(p.name)}</title><style>body{font:14px/1.45 system-ui,sans-serif;margin:24px;color:#111}h1{font-size:22px;margin:0}h2{font-size:14px;color:#666;font-weight:500;margin:4px 0 18px}ol{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}li{display:flex;gap:12px;break-inside:avoid;border:1px solid #ddd;border-radius:10px;padding:10px}img{width:90px;height:120px;object-fit:cover;border-radius:6px}h3{font-size:15px;margin:0 0 6px}p{margin:0 0 4px}</style></head><body><h1>${esc(t.shotList)} · ${esc(p.name)}</h1><h2>${esc(studio.name)}${p.events[0]?.date ? ` · ${esc(formatDate(p.events[0].date, lang))}` : ''}</h2><ol>${rows}</ol><script>onload=()=>print()</script></body></html>`)
     w.document.close()

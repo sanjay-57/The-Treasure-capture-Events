@@ -1,4 +1,4 @@
-import { useId, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useId, type CSSProperties, type ReactNode } from 'react'
 import { rnd } from '../themes'
 
 /*
@@ -11,6 +11,9 @@ import { rnd } from '../themes'
  */
 
 export type Wash = [light: string, mid: string, deep: string]
+
+/** True when the couple turned the flowers off: blooms, posies and lotuses draw nothing. */
+export const NoFlowers = createContext(false)
 
 export const BLUE: Wash = ['#a9cfd8', '#7fb3c2', '#4f8a9c']
 export const PEACH: Wash = ['#f8cdb9', '#f0a593', '#d97a72']
@@ -36,10 +39,13 @@ function WetFilters({ id, seed }: { id: string; seed: number }) {
   )
 }
 
-/** A petal pointing up from the origin, with a soft notch at its tip. */
+/**
+ * A petal pointing up from the origin with a round, soft top: the sides flow
+ * straight into the cap (the tangents match), so there is no corner anywhere.
+ */
 function petal(len: number, wide: number): string {
   const w = wide, l = len
-  return `M0 0C${-w * 0.8} ${-l * 0.2} ${-w * 1.15} ${-l * 0.72} ${-w * 0.45} ${-l * 0.97}Q0 ${-l * 0.88} ${w * 0.45} ${-l * 0.97}C${w * 1.15} ${-l * 0.72} ${w * 0.8} ${-l * 0.2} 0 0Z`
+  return `M0 0C${-w * 0.8} ${-l * 0.2} ${-w * 1.15} ${-l * 0.72} ${-w * 0.5} ${-l * 0.98}C${-w * 0.24} ${-l * 1.084} ${w * 0.24} ${-l * 1.084} ${w * 0.5} ${-l * 0.98}C${w * 1.15} ${-l * 0.72} ${w * 0.8} ${-l * 0.2} 0 0Z`
 }
 
 /**
@@ -48,12 +54,14 @@ function petal(len: number, wide: number): string {
  */
 export function Flower({ wash = BLUE, seed = 1, lite = false, petals = 5, className, style }: { wash?: Wash; seed?: number; lite?: boolean; petals?: number; className?: string; style?: CSSProperties }) {
   const id = useId().replace(/:/g, '')
+  const off = useContext(NoFlowers)
   const parts = Array.from({ length: petals }, (_, i) => {
     const a = (360 / petals) * i + rnd(seed + i) * 14 - 7
     const l = 78 + rnd(seed + i * 3) * 18
     const w = 40 + rnd(seed + i * 5) * 12
     return { a, l, w, d: petal(l, w) }
   })
+  if (off) return null
   return (
     <svg viewBox="0 0 200 200" className={className} style={style} aria-hidden="true">
       {!lite && <WetFilters id={id} seed={seed} />}
@@ -139,9 +147,9 @@ function Rose({ wash, cx, cy, r, seed, lite, id }: { wash: Wash; cx: number; cy:
   )
 }
 
-/** A pointed leaf from (x, y) at an angle, with its midrib in ink. */
+/** A leaf from (x, y) at an angle, its tip rounded off, with its midrib in ink. */
 function Leaf({ x, y, a, l, id, lite, tone = 1 }: { x: number; y: number; a: number; l: number; id: string; lite: boolean; tone?: number }) {
-  const d = `M0 0C${l * 0.22} ${-l * 0.22} ${l * 0.7} ${-l * 0.24} ${l} 0C${l * 0.7} ${l * 0.24} ${l * 0.22} ${l * 0.22} 0 0Z`
+  const d = softLeaf(l, 0.24)
   return (
     <g transform={`translate(${x} ${y}) rotate(${a})`}>
       <path d={d} fill={SAGE[tone]} opacity={0.75} filter={lite ? undefined : `url(#${id}w)`} />
@@ -150,9 +158,17 @@ function Leaf({ x, y, a, l, id, lite, tone = 1 }: { x: number; y: number; a: num
   )
 }
 
+/** A leaf along +x, `l` long and `w`·l wide, whose tip is a small round cap rather than a point. */
+export function softLeaf(l: number, w: number): string {
+  const f = (n: number) => n.toFixed(1)
+  return `M0 0C${f(l * 0.24)} ${f(-l * w)} ${f(l * 0.74)} ${f(-l * w)} ${f(l * 0.93)} ${f(-l * 0.06)}Q${f(l)} 0 ${f(l * 0.93)} ${f(l * 0.06)}C${f(l * 0.74)} ${f(l * w)} ${f(l * 0.24)} ${f(l * w)} 0 0Z`
+}
+
 /** A corner posy: two or three roses with leaves and buds, 200 × 200, tucked into the bottom-left corner. */
 export function Posy({ seed = 2, lite = false, wash = PEACH, second = BLUSH, className, style }: { seed?: number; lite?: boolean; wash?: Wash; second?: Wash; className?: string; style?: CSSProperties }) {
   const id = useId().replace(/:/g, '')
+  const off = useContext(NoFlowers)
+  if (off) return null
   return (
     <svg viewBox="0 0 200 200" className={className} style={style} aria-hidden="true">
       {!lite && <WetFilters id={id} seed={seed + 20} />}

@@ -1,4 +1,5 @@
-import { useId, type CSSProperties, type ReactNode } from 'react'
+import { useContext, useId, type CSSProperties, type ReactNode } from 'react'
+import { NoFlowers } from './bloom'
 
 /*
  * Painted scenes for the hero of the scene designs: a whole landscape in vector,
@@ -99,7 +100,10 @@ function Palm({ x, y, h, lean, s = 1, leaf, leafDark, trunk, seed = 1 }: { x: nu
 
 /** A lotus: back petals, front petals and a gold heart. */
 function Lotus({ x, y, s = 1, back, front }: { x: number; y: number; s?: number; back: string; front: string }) {
-  const petal = 'M0 0C-5 -5 -4.5 -14 0 -20C4.5 -14 5 -5 0 0Z'
+  // Rounded at the tip: the sides arrive at a shoulder and a short arc caps them.
+  const petal = 'M0 0C-5 -5 -5 -13 -2 -18.2C-1 -19.9 1 -19.9 2 -18.2C5 -13 5 -5 0 0Z'
+  const off = useContext(NoFlowers)
+  if (off) return null
   return (
     <g transform={`translate(${r1(x)} ${r1(y)}) scale(${s})`}>
       {[-64, -32, 0, 32, 64].map(a => <path key={a} d={petal} fill={back} transform={`rotate(${a}) scale(0.95 1)`} />)}

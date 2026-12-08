@@ -20,6 +20,8 @@ export interface Config {
   backupDir?: string
   /** Print OTP codes to the console too. */
   logOtp: boolean
+  /** TESTING ONLY: every login code is this one, nothing is sent or shown, no code limits. Ignored unless lanOnly. */
+  fixedCode?: string
   /** WhatsApp Cloud API; undefined = off (codes read out by staff). */
   wa?: WaConfig
 }
@@ -43,6 +45,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     adminPassword: env.ADMIN_PASSWORD || undefined,
     backupDir: env.BACKUP_DIR ? path.resolve(SERVER_ROOT, env.BACKUP_DIR) : undefined,
     logOtp: env.LOG_OTP !== 'false',
+    fixedCode: env.LAN_ONLY !== 'false' && /^\d{4}$/.test(env.FIXED_CODE ?? '') ? env.FIXED_CODE : undefined,
     wa:
       env.WA_TOKEN && env.WA_PHONE_ID && env.WA_APP_SECRET
         ? {

@@ -41,7 +41,7 @@ const ui = {
   loading: { en: "Preparing…", ta: "தயாராகிறது…" },
   hint: { en: "Scroll to open the aperture", ta: "துளையைத் திறக்க மெல்ல நகர்த்துங்கள்" },
   sample: { en: "Sample invite", ta: "மாதிரி அழைப்பிதழ்" },
-  studio: { en: "The Treasure Capture Events", ta: "The Treasure Capture Events" },
+  studio: { en: "The Treasure Captures Events", ta: "The Treasure Captures Events" },
 }
 
 /** Length of the pinned scroll track, in screens: about 30 seconds of unhurried scrolling for seven chapters. */

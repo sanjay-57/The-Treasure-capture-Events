@@ -6,6 +6,7 @@ import { EASE } from '../../components/motion'
 import { KolamCorner } from '../../components/tamil'
 import { formatINR, useLang, useT, type Bi } from '../../lib/i18n'
 import { useStore } from '../../lib/store'
+import { getVoiceLang, setVoiceLang, useVoiceLang } from '../../lib/voiceLang'
 import {
   ALBUM_TIERS, CATALOGUE_BY_ID, MAX_HOURS, MIN_HOURS, SESSION_HOURS, albumIn, cartHours, cartPackageItems, cartTierName, MAX_SESSIONS, MIN_SESSIONS, TIER_META, cartExtras, coverageFor,
   cartEntries, presetName, resolvePrices, setCartHours, setCartQty, tierCart, tierPreset, variantDelta,
@@ -19,29 +20,30 @@ import { computeQuote } from '../../lib/pricing'
 import { PACKAGE_ALBUM_POINTS } from '../../lib/packageNote'
 
 const copy = {
-  title: { en: 'Cart assistant', ta: 'குரல் உதவியாளர்' },
+  title: { en: 'Minnal · cart assistant', ta: 'மின்னல் · குரல் உதவியாளர்' },
   subtitle: { en: 'Speak in Tamil or English', ta: 'தமிழிலோ ஆங்கிலத்திலோ பேசுங்கள்' },
   voiceOn: { en: 'Spoken replies on', ta: 'குரல் பதில் இயக்கத்தில்' },
   voiceOff: { en: 'Spoken replies off', ta: 'குரல் பதில் நிறுத்தத்தில்' },
-  placeholder: { en: 'Type or tap the mic', ta: 'தட்டச்சு செய்யுங்கள் அல்லது மைக்கைத் தொடுங்கள்' },
+  placeholder: { en: 'Type or tap the mic', ta: 'எழுதுங்கள் அல்லது பேசுங்கள்' },
   send: { en: 'Send', ta: 'அனுப்பு' },
-  mic: { en: 'Speak to the assistant', ta: 'உதவியாளரிடம் பேசுங்கள்' },
+  mic: { en: 'Speak to Minnal', ta: 'மின்னலிடம் பேசுங்கள்' },
   stopMic: { en: 'Stop listening', ta: 'கேட்பதை நிறுத்து' },
   listening: { en: 'Listening…', ta: 'கேட்கிறேன்…' },
-  noMic: { en: 'Voice input is not available in this browser — type your request instead.', ta: 'இந்த உலாவியில் குரல் உள்ளீடு இல்லை — உங்கள் கோரிக்கையைத் தட்டச்சு செய்யுங்கள்.' },
+  noMic: { en: 'Voice input is not available in this browser — type your request instead.', ta: 'இந்த உலாவியில் குரல் இல்லை — தட்டச்சு செய்யுங்கள்.' },
   try: { en: 'Try', ta: 'முயற்சிக்கவும்' },
   you: { en: 'You', ta: 'நீங்கள்' },
   log: { en: 'Conversation', ta: 'உரையாடல்' },
+  language: { en: 'Voice language', ta: 'குரல் மொழி' },
 }
 
 const GREETING: Bi = {
   en: 'Vanakkam! Tell me what you would like. I can add or remove items, switch packages, set your hours, pick an album, or read out your total.',
-  ta: 'வணக்கம்! உங்களுக்கு என்ன வேண்டும் என்று சொல்லுங்கள். பொருட்களைச் சேர்க்கவோ நீக்கவோ, தொகுப்பை மாற்றவோ, நேரத்தை அமைக்கவோ, ஆல்பம் தேர்ந்தெடுக்கவோ, மொத்தத் தொகையைச் சொல்லவோ முடியும்.',
+  ta: 'வணக்கம்! என்ன வேண்டும் என்று சொல்லுங்கள் — சேர்க்க, நீக்க, தொகுப்பு மாற்ற, மொத்தம் கேட்க.',
 }
 
 const HELP: Bi = {
-  en: 'You can say things like “add drone”, “switch to Gold”, “six hours”, “add cinematic”, “Aura 35 sheets” or “what’s my total?”.',
-  ta: '“ட்ரோன் சேர்”, “கோல்ட் தொகுப்பு”, “ஆறு மணி நேரம்”, “சினிமா வீடியோ சேர்”, “Aura 35 sheets”, “மொத்தம் எவ்வளவு?” என்று சொல்லலாம்.',
+  en: 'You can say things like “add drone”, “switch to Luxury”, “six hours”, “add cinematic”, “Aura 35 sheets” or “what’s my total?”.',
+  ta: '“ட்ரோன் சேர்”, “லக்சுரி தொகுப்பு”, “ஆறு மணி நேரம்”, “மொத்தம் எவ்வளவு?” என்று சொல்லலாம்.',
 }
 
 interface Msg {
@@ -263,15 +265,17 @@ function useSuggestions(): Bi[] {
   list.push(has('pendrive') ? { en: 'Add semi-candid video', ta: 'செமி-கேண்டிட் வீடியோ சேர்' } : { en: 'Add a pendrive', ta: 'பென்டிரைவ் சேர்' })
   list.push(cartHours(cart) <= SESSION_HOURS ? { en: 'Make it six hours', ta: 'ஆறு மணி நேரம்' } : { en: 'Just four hours', ta: 'நான்கு மணி நேரம் மட்டும்' })
   list.push(has('vid_cinematic') ? { en: 'Add documentary too', ta: 'ஆவணப் பாணியும் சேர்' } : { en: 'Add cinematic video', ta: 'சினிமா வீடியோ சேர்' })
-  list.push(cart.tier === 'premium' ? { en: 'Switch to Silver', ta: 'சில்வர் தொகுப்பு' } : { en: 'Switch to Gold', ta: 'கோல்ட் தொகுப்பு' })
-  list.push({ en: 'Aura 35 sheets', ta: 'Aura 35 sheets' })
-  list.push({ en: 'What’s in Gold?', ta: 'கோல்டில் என்ன இருக்கு?' })
+  list.push(cart.tier === 'premium' ? { en: 'Switch to Elite', ta: 'எலைட் தொகுப்பு' } : { en: 'Switch to Luxury', ta: 'லக்சுரி தொகுப்பு' })
+  list.push({ en: 'Aura 35 sheets', ta: 'ஆரா 35 தாள்' })
+  list.push({ en: 'What’s in Luxury?', ta: 'லக்சுரி-ல என்ன இருக்கு?' })
   list.push({ en: 'What’s my total?', ta: 'மொத்தம் எவ்வளவு?' })
   return list
 }
 
 export function VoiceAssistant() {
   const lang = useLang()
+  // Replies, speech and the mic use the voice language; the panel's labels follow the site.
+  const vlang = useVoiceLang()
   const t = useT(copy)
   const navigate = useNavigate()
   const suggestions = useSuggestions()
@@ -279,7 +283,7 @@ export function VoiceAssistant() {
   const [input, setInput] = useState('')
   const [voiceReplies, setVoiceReplies] = useState(true)
   const [thinking, setThinking] = useState(false)
-  const { speak, stop: stopSpeaking, speaking, supported: canSpeak } = useSpeaker(lang)
+  const { speak, stop: stopSpeaking, speaking, supported: canSpeak } = useSpeaker(vlang)
   const logRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(1)
   const timers = useRef<number[]>([])
@@ -308,8 +312,7 @@ export function VoiceAssistant() {
           const { reply, goNext } = runIntents(intents)
           setThinking(false)
           setMessages(m => [...m, { id: nextId.current++, from: 'bot', text: reply }])
-          const current = useStore.getState().lang
-          if (voiceReplies && canSpeak) speak(reply[current])
+          if (voiceReplies && canSpeak) speak(reply[getVoiceLang()])
           if (goNext) timers.current.push(window.setTimeout(() => navigate('/book/details'), 1400))
         }, 420),
       )
@@ -317,7 +320,7 @@ export function VoiceAssistant() {
     [voiceReplies, canSpeak, speak, navigate],
   )
 
-  const listener = useListener(lang, handle)
+  const listener = useListener(vlang, handle)
 
   useEffect(() => {
     const el = logRef.current
@@ -361,6 +364,24 @@ export function VoiceAssistant() {
             <p className="truncate font-display text-[1.15rem] font-semibold leading-tight text-ink md:text-[1.25rem]">{t.title}</p>
             <p className="truncate text-[12px] text-ink/50">{t.subtitle}</p>
           </div>
+          <div className="flex shrink-0 items-center rounded-full bg-fg/[0.06] p-0.5" role="group" aria-label={t.language}>
+            {(['en', 'ta'] as const).map(l => (
+              <button
+                key={l}
+                type="button"
+                onClick={() => {
+                  if (l === vlang) return
+                  stopSpeaking()
+                  if (listener.listening) listener.stop()
+                  setVoiceLang(l)
+                }}
+                aria-pressed={vlang === l}
+                className={`h-8 rounded-full px-2.5 text-[12px] font-semibold transition cursor-pointer ${vlang === l ? 'bg-ink text-white' : 'text-ink/55 hover:text-ink'}`}
+              >
+                {l === 'en' ? 'EN' : 'தமிழ்'}
+              </button>
+            ))}
+          </div>
           {canSpeak && (
             <button
               type="button"
@@ -382,7 +403,7 @@ export function VoiceAssistant() {
         <div ref={logRef} data-lenis-prevent role="log" aria-live="polite" aria-label={t.log} className="no-scrollbar h-[min(300px,45dvh)] space-y-3 overflow-y-auto overscroll-contain px-4 py-4 sm:h-[320px] sm:px-6 sm:py-5">
           <AnimatePresence initial={false}>
             {messages.map(m => {
-              const text = typeof m.text === 'string' ? m.text : m.text[lang]
+              const text = typeof m.text === 'string' ? m.text : m.text[vlang]
               const mine = m.from === 'user'
               return (
                 <motion.div
@@ -427,10 +448,10 @@ export function VoiceAssistant() {
             <button
               key={s.en}
               type="button"
-              onClick={() => handle(s[lang])}
+              onClick={() => handle(s[vlang])}
               className="h-10 shrink-0 rounded-full border border-ink/10 bg-white/70 px-3.5 text-[12.5px] md:h-9 font-medium text-ink/70 transition hover:border-ruby/40 hover:text-ruby cursor-pointer first:ml-2 last:mr-2"
             >
-              {s[lang]}
+              {s[vlang]}
             </button>
           ))}
         </div>

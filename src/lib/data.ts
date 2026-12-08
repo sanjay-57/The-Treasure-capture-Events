@@ -19,12 +19,12 @@ export interface District {
 export const DISTRICTS: District[] = [
   { key: 'madurai', name: { en: 'Madurai', ta: 'மதுரை' }, note: { en: 'Head studio · Temple city', ta: 'முதன்மை ஸ்டுடியோ · கோயில் நகரம்' }, img: 'd_madurai', centre: { lat: 9.9252, lng: 78.1198 } },
   { key: 'chennai', name: { en: 'Chennai', ta: 'சென்னை' }, note: { en: 'Coastal & city weddings', ta: 'கடற்கரை & நகர விழாக்கள்' }, img: 'd_chennai', centre: { lat: 13.0827, lng: 80.2707 } },
-  { key: 'coimbatore', name: { en: 'Coimbatore', ta: 'கோயம்புத்தூர்' }, note: { en: 'Western ghats backdrops', ta: 'மேற்குத் தொடர்ச்சி மலைப் பின்னணி' }, img: 'd_coimbatore', centre: { lat: 11.0168, lng: 76.9558 } },
+  { key: 'coimbatore', name: { en: 'Coimbatore', ta: 'கோயம்புத்தூர்' }, note: { en: 'Western ghats backdrops', ta: 'மலைப் பின்னணி' }, img: 'd_coimbatore', centre: { lat: 11.0168, lng: 76.9558 } },
   { key: 'thanjavur', name: { en: 'Thanjavur', ta: 'தஞ்சாவூர்' }, note: { en: 'Big Temple heritage', ta: 'பெரிய கோயில் பாரம்பரியம்' }, img: 't_tn_big', centre: { lat: 10.787, lng: 79.1378 } },
-  { key: 'salem', name: { en: 'Salem', ta: 'சேலம்' }, note: { en: 'Yercaud hills & grand mahals', ta: 'ஏற்காடு மலை & பிரமாண்ட மண்டபங்கள்' }, img: 'd_salem', centre: { lat: 11.6643, lng: 78.146 } },
+  { key: 'salem', name: { en: 'Salem', ta: 'சேலம்' }, note: { en: 'Yercaud hills & grand mahals', ta: 'ஏற்காடு & மண்டபங்கள்' }, img: 'd_salem', centre: { lat: 11.6643, lng: 78.146 } },
   { key: 'tirunelveli', name: { en: 'Tirunelveli', ta: 'திருநெல்வேலி' }, note: { en: 'Nellaiappar & river ghats', ta: 'நெல்லையப்பர் & தாமிரபரணி' }, img: 'd_tirunelveli', centre: { lat: 8.7139, lng: 77.7567 } },
-  { key: 'theni', name: { en: 'Theni', ta: 'தேனி' }, note: { en: 'Hills, farms & outdoor shoots', ta: 'மலை, வயல் & வெளிப்புறப் படப்பிடிப்பு' }, img: 'd_theni', centre: { lat: 10.0104, lng: 77.4768 } },
-  { key: 'dindigul', name: { en: 'Dindigul', ta: 'திண்டுக்கல்' }, note: { en: 'Kodaikanal pre-wedding trails', ta: 'கொடைக்கானல் திருமணத்திற்கு முந்தைய படப்பிடிப்பு' }, img: 'd_dindigul', centre: { lat: 10.3673, lng: 77.9803 } },
+  { key: 'theni', name: { en: 'Theni', ta: 'தேனி' }, note: { en: 'Hills, farms & outdoor shoots', ta: 'மலை, வயல் படப்பிடிப்பு' }, img: 'd_theni', centre: { lat: 10.0104, lng: 77.4768 } },
+  { key: 'dindigul', name: { en: 'Dindigul', ta: 'திண்டுக்கல்' }, note: { en: 'Kodaikanal pre-wedding trails', ta: 'கொடைக்கானல் ப்ரீ-வெட்டிங்' }, img: 'd_dindigul', centre: { lat: 10.3673, lng: 77.9803 } },
 ]
 
 export const districtName = (key: string, lang: 'en' | 'ta') => DISTRICTS.find(d => d.key === key)?.name[lang] ?? key
@@ -141,7 +141,7 @@ export interface EventType {
   name: Bi
   blurb: Bi
   img: Bi<ImgKey>
-  /** Whether "Bride / Groom meeting" applies, otherwise "Family consultation". */
+  /** Couple events (wedding, engagement…): "Event discussion"; otherwise "Family meetup / online discussion". */
   couple: boolean
   /** Which package presets this event expands to. */
   tiers: TierSpec
@@ -157,7 +157,7 @@ export const EVENTS: EventType[] = [
   { key: 'earpiercing', bucket: 'family', name: { en: 'Ear piercing', ta: 'காதுகுத்து' }, blurb: { en: 'Kaadhu Kuthu at home or temple', ta: 'வீட்டிலோ கோயிலிலோ காதுகுத்து' }, img: { en: 'm_baby_smile', ta: 't_temple_mandapam' }, couple: false, tiers: { kind: 'family' } },
   { key: 'naming', bucket: 'family', name: { en: 'Naming ceremony', ta: 'பெயர் சூட்டு விழா' }, blurb: { en: 'Peyar Soottu — the first celebration', ta: 'குழந்தையின் முதல் கொண்டாட்டம்' }, img: { en: 'm_baby_wrap', ta: 't_diya_hands' }, couple: false, tiers: { kind: 'family' } },
   { key: 'birthday', bucket: 'family', name: { en: 'Birthday', ta: 'பிறந்தநாள்' }, blurb: { en: 'Cakes, candles and candid chaos', ta: 'கேக், மெழுகுவர்த்தி, மகிழ்ச்சி' }, img: { en: 'm_bday_girl', ta: 't_diya_many' }, couple: false, tiers: { kind: 'family' } },
-  { key: 'babyshower', bucket: 'maternity', name: { en: 'Baby shower', ta: 'வளைகாப்பு' }, blurb: { en: 'Valaikappu bangles and blessings', ta: 'வளையல்களும் ஆசிகளும்' }, img: { en: 'm_mehndi_hands', ta: 't_jewel_set' }, couple: false, tiers: { kind: 'family' } },
+  { key: 'babyshower', bucket: 'maternity', name: { en: 'Valaikaappu (Baby shower)', ta: 'வளைகாப்பு' }, blurb: { en: 'Valaikappu bangles and blessings', ta: 'வளையல்களும் ஆசிகளும்' }, img: { en: 'm_mehndi_hands', ta: 't_jewel_set' }, couple: false, tiers: { kind: 'family' } },
   { key: 'babyshoot', bucket: 'maternity', name: { en: 'Baby shoot', ta: 'குழந்தை படப்பிடிப்பு' }, blurb: { en: 'Newborn and milestone portraits', ta: 'பிறந்த குழந்தை & மைல்கல் படங்கள்' }, img: { en: 'm_baby_hat', ta: 't_diya_glow' }, couple: false, tiers: { kind: 'maternity' }, bookable: false },
   { key: 'prewedding', bucket: 'special', name: { en: 'Pre / post-wedding', ta: 'திருமணத்திற்கு முன் / பின்' }, blurb: { en: 'A couple shoot before or after the big day', ta: 'பெரிய நாளுக்கு முன்னோ பின்னோ ஜோடி படப்பிடிப்பு' }, img: { en: 'm_couple_pinksky', ta: 't_saree_temple' }, couple: true, tiers: { kind: 'shoot', shootItem: 'prepost_wedding' } },
   { key: 'outdoor', bucket: 'special', name: { en: 'Outdoor shoot', ta: 'வெளிப்புறப் படப்பிடிப்பு' }, blurb: { en: 'Couple, baby or maternity, on location', ta: 'ஜோடி, குழந்தை, வளைகாப்பு — வெளிப்புறத்தில்' }, img: { en: 'm_couple_field', ta: 't_tn_paddy' }, couple: false, tiers: { kind: 'outdoor' } },
@@ -177,7 +177,7 @@ export type CrowdKey = 'intimate' | 'medium' | 'large' | 'grand'
 export const CROWDS: { key: CrowdKey; name: Bi; range: string; add: number; note: Bi }[] = [
   { key: 'intimate', name: { en: 'Intimate', ta: 'சிறிய விழா' }, range: '< 50', add: 0, note: { en: 'Homes, close family', ta: 'வீடு, நெருங்கிய உறவினர்' } },
   { key: 'medium', name: { en: 'Medium', ta: 'நடுத்தரம்' }, range: '50–150', add: 0, note: { en: 'Small halls', ta: 'சிறிய மண்டபம்' } },
-  { key: 'large', name: { en: 'Large', ta: 'பெரியது' }, range: '150–400', add: 0, note: { en: 'We plan a second photographer', ta: 'இரண்டாவது புகைப்படக் கலைஞரைத் திட்டமிடுவோம்' } },
+  { key: 'large', name: { en: 'Large', ta: 'பெரியது' }, range: '150–400', add: 0, note: { en: 'We plan a second photographer', ta: 'இரு புகைப்படக் கலைஞர்கள்' } },
   { key: 'grand', name: { en: 'Grand', ta: 'பிரமாண்டம்' }, range: '400+', add: 0, note: { en: 'Three-person team', ta: 'மூவர் குழு' } },
 ]
 
@@ -217,7 +217,7 @@ export const STATUS_ORDER: OrderStatus[] = [
 export const STATUS_META: Record<OrderStatus, { name: Bi; desc: Bi; cta?: { label: Bi; to: string } }> = {
   ENQUIRY: {
     name: { en: 'Enquiry received', ta: 'விசாரணை பெறப்பட்டது' },
-    desc: { en: 'Thank you for trusting us with your day — we’ll call your family to confirm the date.', ta: 'உங்கள் நாளை எங்களிடம் நம்பி ஒப்படைத்ததற்கு நன்றி — தேதியை உறுதிசெய்ய உங்கள் குடும்பத்தை அழைப்போம்.' },
+    desc: { en: 'Thank you for trusting us with your day — we’ll call your family to confirm the date.', ta: 'நன்றி! தேதியை உறுதிசெய்ய அழைப்போம்.' },
     cta: { label: { en: 'Track order', ta: 'ஆர்டர் நிலை' }, to: '/dashboard/track' },
   },
   TEAM_MEETING: {
@@ -226,18 +226,18 @@ export const STATUS_META: Record<OrderStatus, { name: Bi; desc: Bi; cta?: { labe
     cta: { label: { en: 'Track order', ta: 'ஆர்டர் நிலை' }, to: '/dashboard/track' },
   },
   BRIDE_GROOM_MEETING: {
-    name: { en: 'Couple meeting', ta: 'மணமக்கள் சந்திப்பு' },
+    name: { en: 'Event discussion', ta: 'நிகழ்வு ஆலோசனை' },
     desc: { en: 'A walkthrough of rituals, shot list and timings with you.', ta: 'சடங்குகள், படப் பட்டியல், நேரம் பற்றி உங்களுடன் கலந்துரையாடல்.' },
     cta: { label: { en: 'Track order', ta: 'ஆர்டர் நிலை' }, to: '/dashboard/track' },
   },
   EVENT_PICTURES: {
-    name: { en: 'Event captured', ta: 'நிகழ்வு படம்பிடிக்கப்பட்டது' },
+    name: { en: 'Event captured', ta: 'படப்பிடிப்பு முடிந்தது' },
     desc: { en: 'The day is done. Your photos are being culled and graded.', ta: 'விழா முடிந்தது. படங்கள் தேர்ந்தெடுத்து மெருகேற்றப்படுகின்றன.' },
     cta: { label: { en: 'Track order', ta: 'ஆர்டர் நிலை' }, to: '/dashboard/track' },
   },
   SELECT_PHOTOS: {
-    name: { en: 'Select your photos', ta: 'படங்களைத் தேர்ந்தெடுக்கவும்' },
-    desc: { en: 'Your proofing gallery is open. Pick favourites for the album.', ta: 'உங்கள் தேர்வு கேலரி திறந்துள்ளது. ஆல்பத்திற்கான படங்களைத் தேர்ந்தெடுங்கள்.' },
+    name: { en: 'Select your photos', ta: 'படத் தேர்வு' },
+    desc: { en: 'Your proofing gallery is open. Pick favourites for the album.', ta: 'கேலரி திறந்துள்ளது. ஆல்பத்துக்குப் படங்களைத் தேருங்கள்.' },
     cta: { label: { en: 'Select photos', ta: 'படங்களைத் தேர்ந்தெடு' }, to: '/dashboard/photos' },
   },
   ALBUM_CUSTOMIZATION: {
@@ -252,15 +252,15 @@ export const STATUS_META: Record<OrderStatus, { name: Bi; desc: Bi; cta?: { labe
   },
   DELIVERED: {
     name: { en: 'Delivered', ta: 'ஒப்படைக்கப்பட்டது' },
-    desc: { en: 'Your album is home. We would love your review.', ta: 'உங்கள் ஆல்பம் வீடு வந்துவிட்டது. உங்கள் கருத்தை எதிர்பார்க்கிறோம்.' },
+    desc: { en: 'Your album is home. We would love your review.', ta: 'ஆல்பம் வீடு வந்தது. உங்கள் கருத்தைச் சொல்லுங்கள்.' },
     cta: { label: { en: 'Leave a review', ta: 'கருத்து தெரிவி' }, to: '/dashboard/review' },
   },
 }
 
-/** Couple events say "Couple meeting"; family ceremonies say "Family consultation". */
+/** Every event says "Event discussion"; family ceremonies say "Family meetup / online discussion". */
 export function statusName(status: OrderStatus, eventKey: string | undefined, lang: 'en' | 'ta'): string {
   if (status === 'BRIDE_GROOM_MEETING' && eventKey && !eventByKey(eventKey)?.couple) {
-    return lang === 'ta' ? 'குடும்ப ஆலோசனை' : 'Family consultation'
+    return lang === 'ta' ? 'குடும்பச் சந்திப்பு / இணைய ஆலோசனை' : 'Family meetup / online discussion'
   }
   return STATUS_META[status].name[lang]
 }
@@ -406,7 +406,7 @@ export const PROOF_CATEGORIES: { key: ProofCategory; name: Bi; blurb: Bi }[] = [
   {
     key: 'traditional',
     name: { en: 'Traditional', ta: 'பாரம்பரியம்' },
-    blurb: { en: 'Rituals, jewellery, lamps and the details that carry the ceremony.', ta: 'சடங்குகள், நகைகள், விளக்குகள் — விழாவைச் சுமக்கும் நுணுக்கங்கள்.' },
+    blurb: { en: 'Rituals, jewellery, lamps and the details that carry the ceremony.', ta: 'சடங்குகள், நகைகள், விளக்குகள்.' },
   },
   {
     key: 'groups',
@@ -443,6 +443,8 @@ export interface GalleryCover {
   banner: ImgKey[]
   /** Display picture shown in the middle of the cover. */
   dp: ImgKey
+  /** A photo uploaded just for the display picture; wins over `dp` when set. */
+  dpUrl?: string
   name: string
   date: string
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '../../../components/ui'
 import { ConfirmModal, FormSelect, Panel, TextInput } from '../../../pages/admin/kit'
@@ -7,6 +7,7 @@ import { toast } from '../../../lib/ui'
 import { useStudioStore } from '../../store'
 import type { StudioEvent } from '../../types'
 import { forgetUploads } from '../../upload'
+import { useSaveOnLeave } from '../../os/unsaved'
 import { endOfDayIso, isoDate } from '../shared'
 
 const copy = {
@@ -16,6 +17,7 @@ const copy = {
   clients: { en: 'Client names', ta: 'வாடிக்கையாளர் பெயர்கள்' },
   phone: { en: 'Client WhatsApp', ta: 'வாடிக்கையாளர் WhatsApp' },
   pin: { en: 'PIN (optional, 4 digits)', ta: 'PIN (விருப்பம், 4 இலக்கம்)' },
+  projectPin: { en: 'The customer opens this gallery with the project PIN, shown at the top of the project.', ta: 'திட்டத்தின் மேலே உள்ள திட்ட PIN-உடன் வாடிக்கையாளர் இந்தக் காட்சியகத்தைத் திறப்பார்.' },
   quota: { en: 'Photos to pick', ta: 'தேர்வு செய்ய வேண்டிய படங்கள்' },
   deadline: { en: 'Choose by', ta: 'தேர்வுக்கான கடைசி நாள்' },
   lang: { en: 'Client language', ta: 'வாடிக்கையாளர் மொழி' },
@@ -29,7 +31,8 @@ const copy = {
   confirm: { en: 'Delete this event for good?', ta: 'இந்த நிகழ்வை நிரந்தரமாக நீக்கவா?' },
 }
 
-export function SettingsTab({ event: ev }: { event: StudioEvent }) {
+/** `inProject`: the gallery of a project, which opens with the project PIN and saves when you leave the form. */
+export function SettingsTab({ event: ev, inProject = false }: { event: StudioEvent; inProject?: boolean }) {
   const t = useT(copy)
   const navigate = useNavigate()
   const updateEvent = useStudioStore(s => s.updateEvent)
@@ -46,22 +49,35 @@ export function SettingsTab({ event: ev }: { event: StudioEvent }) {
     lang: ev.lang,
   }))
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF(x => ({ ...x, [k]: v }))
+  const savedAs = useRef(JSON.stringify(f))
 
-  const save = () => {
-    if (!f.title.trim() || !f.clientNames.trim()) return toast(t.need, 'ruby')
-    if (f.pin && !/^\d{4}$/.test(f.pin)) return toast(t.badPin, 'ruby')
+  const save = (quiet = false): boolean => {
+    if (!f.title.trim() || !f.clientNames.trim()) {
+      toast(t.need, 'ruby')
+      return false
+    }
+    if (!inProject && f.pin && !/^\d{4}$/.test(f.pin)) {
+      toast(t.badPin, 'ruby')
+      return false
+    }
     updateEvent(ev.id, {
       title: f.title.trim(),
       date: f.date,
       clientNames: f.clientNames.trim(),
       clientPhone: f.clientPhone.trim(),
-      pin: f.pin || undefined,
+      // A project's gallery keeps no PIN of its own; the project PIN guards it.
+      ...(inProject ? {} : { pin: f.pin || undefined }),
       quota: Math.max(1, Number(f.quota) || ev.quota),
+      // The studio has now chosen the number (see quotaFromDefault).
+      quotaFromDefault: undefined,
       deadline: f.deadline === isoDate(new Date(ev.deadline)) ? ev.deadline : endOfDayIso(f.deadline),
       lang: f.lang,
     })
-    toast(t.saved)
+    savedAs.current = JSON.stringify(f)
+    if (!quiet) toast(t.saved)
+    return true
   }
+  useSaveOnLeave(() => JSON.stringify(f) === savedAs.current || save(true), inProject)
 
   return (
     <div className="grid max-w-3xl gap-6">
@@ -73,7 +89,11 @@ export function SettingsTab({ event: ev }: { event: StudioEvent }) {
           <TextInput label={t.date} type="date" value={f.date} onChange={v => set('date', v)} />
           <TextInput label={t.deadline} type="date" value={f.deadline} onChange={v => set('deadline', v)} />
           <TextInput label={t.quota} inputMode="numeric" value={f.quota} onChange={v => set('quota', v.replace(/\D/g, ''))} />
-          <TextInput label={t.pin} inputMode="numeric" value={f.pin} onChange={v => set('pin', v.replace(/\D/g, '').slice(0, 4))} />
+          {inProject ? (
+            <p className="self-end text-[12.5px] text-ink/50">{t.projectPin}</p>
+          ) : (
+            <TextInput label={t.pin} inputMode="numeric" value={f.pin} onChange={v => set('pin', v.replace(/\D/g, '').slice(0, 4))} />
+          )}
           <FormSelect label={t.lang} value={f.lang} onChange={v => set('lang', v)} options={[{ value: 'en', label: 'English' }, { value: 'ta', label: 'தமிழ்' }]} />
           <div className="flex items-end justify-end sm:col-span-2"><Button type="submit">{t.save}</Button></div>
         </form>
@@ -86,6 +106,7 @@ export function SettingsTab({ event: ev }: { event: StudioEvent }) {
         open={confirm}
         onClose={() => setConfirm(false)}
         onConfirm={() => {
+          savedAs.current = JSON.stringify(f)
           forgetUploads(ev.id)
           deleteEvent(ev.id)
           navigate('/studio', { replace: true })

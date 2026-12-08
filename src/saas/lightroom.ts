@@ -6,7 +6,8 @@ import type { Pick, Proof } from './types'
  * into the Library Filter (Text · Filename · Contains) it shows those RAWs.
  */
 
-export const stripExt = (name: string) => name.replace(/\.[A-Za-z0-9]{2,5}$/, '')
+/** Drops a photo file extension only: "Sharma.0012" is a stem with a dot, not "Sharma" plus an extension. */
+export const stripExt = (name: string) => name.replace(/\.(jpe?g|png|heic|heif|tiff?|webp|avif|dng|cr2|cr3|crw|nef|nrw|arw|srf|sr2|raf|orf|rw2|rwl|pef|srw|3fr|iiq|x3f|erf|kdc|mrw|raw)$/i, '')
 
 /** Lightroom's text search splits on spaces, so a name with a space can't be found this way. */
 export const hasSpace = (name: string) => /\s/.test(name)
@@ -69,7 +70,9 @@ export function exportGroups(selected: Proof[]): ExportGroup[] {
 }
 
 const cell = (v: string | number | undefined) => {
-  const s = v === undefined ? '' : String(v)
+  let s = v === undefined ? '' : String(v)
+  // Customer notes go into this file: a leading = + - @ would run as a formula in Excel or Sheets.
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 

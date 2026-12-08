@@ -123,3 +123,31 @@ export function useProofSrc(proof: Proof | undefined, size: 'thumb' | 'full' = '
   }, [remote, key])
   return src
 }
+
+/** Image sources for many proofs at once (album and e-album previews), by proof id. Missing ones are left out. */
+export function useProofSrcs(proofs: readonly Proof[], size: 'thumb' | 'full' = 'full'): Map<string, string> {
+  const sync = () => {
+    const m = new Map<string, string>()
+    for (const p of proofs) {
+      const remote = size === 'thumb' ? p.thumbUrl ?? p.url : p.url
+      const key = size === 'thumb' ? p.thumbKey ?? p.previewKey : p.previewKey
+      const src = remote ?? (key ? urlCache.get(key) : undefined)
+      if (src) m.set(p.id, src)
+    }
+    return m
+  }
+  const [srcs, setSrcs] = useState(sync)
+  useEffect(() => {
+    setSrcs(sync())
+    // Previews made in this browser (mock mode) live in IndexedDB.
+    const local = proofs.filter(p => !(size === 'thumb' ? p.thumbUrl ?? p.url : p.url) && (size === 'thumb' ? p.thumbKey ?? p.previewKey : p.previewKey))
+    if (!local.length) return
+    let live = true
+    Promise.all(local.map(p => blobUrl((size === 'thumb' ? p.thumbKey ?? p.previewKey : p.previewKey)!).catch(() => undefined))).then(() => live && setSrcs(sync()))
+    return () => {
+      live = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [proofs, size])
+  return srcs
+}

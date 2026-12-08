@@ -8,8 +8,9 @@ import { KolamCorner } from '../../components/tamil'
 import { STATUS_ORDER, districtName, eventByKey, statusName } from '../../lib/data'
 import { formatDate, formatINR, useLang, useT } from '../../lib/i18n'
 import { useTitle } from '../../lib/ui'
-import { balanceDue, paidTotal, useStore, type Order } from '../../lib/store'
+import { balanceDue, isOpenOrder, paidTotal, useStore, type Order } from '../../lib/store'
 import { useStudioStore } from '../../saas/store'
+import { notHouse } from '../../saas/house'
 import { formatBytes } from '../../saas/usage'
 import { wingTotals } from './photographers/helpers'
 import { AC, AvatarStack, PageHeader, Panel, StatusPill, WaBubble, daysUntil, inDays, relTime } from './kit'
@@ -77,7 +78,9 @@ export default function Overview() {
   const t = useT(copy)
   const lang = useLang()
   const session = useStore(s => s.session)
-  const orders = useStore(s => s.orders)
+  const allOrders = useStore(s => s.orders)
+  // Cancelled and lost orders leave the counts and totals; money actually received still counts as collected.
+  const orders = useMemo(() => allOrders.filter(isOpenOrder), [allOrders])
   const outbox = useStore(s => s.outbox)
   const workers = useStore(s => s.workers)
   const leads = useStore(s => s.leads)
@@ -89,7 +92,7 @@ export default function Overview() {
   const stTerms = useStudioStore(s => s.terms)
   const stPlans = useStudioStore(s => s.plans)
   const wing = useMemo(
-    () => wingTotals({ studios: stStudios, events: stEvents, proofs: stProofs, activity: stActivity, terms: stTerms, plans: stPlans }),
+    () => wingTotals({ studios: notHouse(stStudios), events: stEvents, proofs: stProofs, activity: stActivity, terms: stTerms, plans: stPlans }),
     [stStudios, stEvents, stProofs, stActivity, stTerms, stPlans],
   )
 
@@ -110,14 +113,14 @@ export default function Overview() {
       enquiries: orders.filter(o => o.status === 'ENQUIRY').length,
       next30: upcoming.filter(x => x.d <= 30).length,
       upcoming,
-      collected: orders.reduce((s, o) => s + paidTotal(o), 0),
+      collected: allOrders.reduce((s, o) => s + paidTotal(o), 0),
       pending: confirmed.reduce((s, o) => s + balanceDue(o), 0),
       pendingCount: confirmed.filter(o => balanceDue(o) > 0).length,
       booked: confirmed.reduce((s, o) => s + o.quote.total, 0),
       invoices,
       byStatus: STATUS_ORDER.map(s => ({ s, n: orders.filter(o => o.status === s).length })),
     }
-  }, [orders])
+  }, [orders, allOrders])
 
   const first = (session?.name ?? '').split(' ')[0]
 
@@ -255,7 +258,7 @@ export default function Overview() {
             { icon: 'phone' as const, label: t.qLeads, to: '/admin/leads' },
             { icon: 'image' as const, label: t.qBanner, to: '/admin/cms' },
           ].map(q => (
-            <Link key={q.to} to={q.to} className="group flex min-h-[60px] items-center gap-3 rounded-2xl border hairline bg-white px-3.5 py-3 text-[13.5px] md:min-h-0 md:px-4 md:py-3.5 font-medium text-ink/75 transition hover:-translate-y-0.5 hover:border-ink/15 hover:text-ink hover:shadow-soft">
+            <Link key={q.to} to={q.to} className="group flex min-h-[60px] items-center gap-3 rounded-2xl border hairline bg-white px-3.5 py-3 text-[13.5px] md:pointer-fine:min-h-0 md:px-4 md:py-3.5 font-medium text-ink/75 transition hover:-translate-y-0.5 hover:border-ink/15 hover:text-ink hover:shadow-soft">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-fg/[0.045] text-ink/60 transition group-hover:bg-ruby group-hover:text-white"><Icon name={q.icon} size={15} /></span>
               <span className="min-w-0 flex-1 leading-snug">{q.label}</span>
             </Link>
@@ -272,10 +275,10 @@ function Kpi({ i, icon, label, value, sub, money, highlight, to, display }: { i:
     <>
       {highlight && <div className="pointer-events-none absolute -right-10 -top-16 h-44 w-44 rounded-full bg-ruby-bright/40 blur-3xl" />}
       {lang === 'ta' && <KolamCorner className={`pointer-events-none absolute right-2 top-2 ${highlight ? 'opacity-40 [&_*]:stroke-white [&_circle]:fill-white' : 'opacity-50'}`} />}
-      <span className={`relative flex h-8 w-8 items-center justify-center rounded-xl md:h-9 md:w-9 ${highlight ? 'bg-white/10 text-white' : 'bg-fg/[0.045] text-ink/65'}`}>
+      <span className={`relative flex h-8 w-8 items-center justify-center rounded-xl md:pointer-fine:h-9 md:pointer-fine:w-9 ${highlight ? 'bg-white/10 text-white' : 'bg-fg/[0.045] text-ink/65'}`}>
         <Icon name={icon} size={17} />
       </span>
-      <p className={`relative mt-4 line-clamp-2 min-h-[2.75em] text-[12.5px] font-medium leading-snug md:mt-5 md:min-h-0 ${highlight ? 'text-white/65' : 'text-ink/55'}`}>{label}</p>
+      <p className={`relative mt-4 line-clamp-2 min-h-[2.75em] text-[12.5px] font-medium leading-snug md:mt-5 md:pointer-fine:min-h-0 ${highlight ? 'text-white/65' : 'text-ink/55'}`}>{label}</p>
       <p className={`relative mt-1.5 whitespace-nowrap font-display font-medium leading-none tracking-tight ${lang === 'ta' ? 'text-[22px] sm:text-[28px] md:text-[34px]' : 'text-[25px] sm:text-[32px] md:text-[40px]'}`}>
         {display ?? <Counter to={value} prefix={money ? '₹' : ''} duration={1.6} />}
       </p>
@@ -306,7 +309,7 @@ function Pipeline({ data, unit }: { data: { s: (typeof STATUS_ORDER)[number]; n:
             to={`/admin/orders?status=${d.s}`}
             onMouseEnter={() => setHover(i)}
             onFocus={() => setHover(i)}
-            className={`grid grid-cols-[minmax(0,8.5rem)_1fr_auto] items-center gap-2.5 rounded-xl px-1.5 py-2 transition min-[400px]:grid-cols-[minmax(0,9.5rem)_1fr_auto] md:grid-cols-[minmax(0,12rem)_1fr_auto] md:gap-3 md:px-2 md:py-1.5 ${hover === i ? 'bg-fg/[0.03]' : ''}`}
+            className={`grid grid-cols-[minmax(0,8.5rem)_1fr_auto] items-center gap-2.5 rounded-xl px-1.5 py-2 transition min-[400px]:grid-cols-[minmax(0,9.5rem)_1fr_auto] md:grid-cols-[minmax(0,12rem)_1fr_auto] md:gap-3 md:px-2 md:pointer-fine:py-1.5 ${hover === i ? 'bg-fg/[0.03]' : ''}`}
             aria-label={`${statusName(d.s, undefined, lang)}: ${d.n} ${unit}`}
           >
             <span className="flex min-w-0 items-center gap-2 text-[12.5px] text-ink/65">

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-import { assetsCsv, cameraName, diffAssets, duplicatesByFingerprint, eventsFromAssets, exifDate, exifToFields, fingerprintOf, folderOf, folderTree, kindOf, matchSelection, parseMarker, pathSkipped, searchAssets, splitName, toAsset, type StoredAsset } from './scan'
+import { acceptFingerprint, assetsCsv, cameraName, detectScope, diffAssets, duplicateGroups, eventsFromAssets, exifDate, exifToFields, fingerprintOf, folderOf, folderStats, folderTree, kindOf, markerFileIn, matchSelection, needsRemovalConfirm, parseMarker, pathSkipped, searchAssets, sourceFromFiles, splitName, takeFingerprint, toAsset, verifyCsv, verifyReport, type StoredAsset } from './scan'
 
 const at = (d: string) => new Date(d).getTime()
 const A = (path: string, extra: Partial<StoredAsset> = {}, driveId = 'd1'): StoredAsset => ({ ...toAsset(driveId, { path, bytes: 100, modified: at('2026-02-01T10:00:00Z') }), ...extra })
@@ -79,10 +79,29 @@ describe('derived views', () => {
     expect(w.children.map(c => c.name)).toEqual(['RAW', 'Video'])
     expect(w.children[0]).toMatchObject({ files: 3, bytes: 61, path: '2026/Sharma wedding/RAW' })
   })
-  it('groups duplicates by fingerprint across drives', () => {
-    const g = duplicatesByFingerprint([A('a.jpg', { fingerprint: 'f1' }), A('b.jpg', { fingerprint: 'f1' }, 'd2'), A('c.jpg', { fingerprint: 'f2' }), A('d.jpg')])
-    expect(g).toHaveLength(1)
-    expect(g[0].map(a => a.driveId)).toEqual(['d1', 'd2'])
+  it('groups duplicates by fingerprint, or name and size, around one drive (D7)', () => {
+    const g = duplicateGroups(
+      [
+        A('a.jpg', { fingerprint: 'f1' }, 'd2'),
+        A('b.jpg', { fingerprint: 'f1' }),
+        A('c.jpg', { fingerprint: 'f2' }),
+        A('x/IMG_1.JPG', { bytes: 300 }),
+        A('y/img_1.jpg', { bytes: 300 }, 'd2'),
+        A('z/IMG_1.JPG', { bytes: 301 }, 'd2'),
+        A('n.txt'),
+        A('m/n.txt', {}, 'd2'),
+        A('p.jpg', { fingerprint: 'f9' }, 'd2'),
+        A('q.jpg', { fingerprint: 'f9' }, 'd3'),
+      ],
+      'd1',
+    )
+    // Sidecars and other files never group; groups without a d1 file are left out; most bytes first.
+    expect(g.map(x => [x.key, x.by, x.count])).toEqual([
+      ['n:img_1.jpg:300', 'name', 2],
+      ['f:f1', 'fingerprint', 2],
+    ])
+    // This drive's file first.
+    expect(g[1].rows.map(a => a.driveId)).toEqual(['d1', 'd2'])
   })
   it('searches by text, kind, folder, camera and date; caps rows', () => {
     const rows = [...assets, A('2025/Old/IMG_1.JPG', { camera: 'Canon EOS R5', takenAt: '2025-05-05T00:00:00.000Z' })]
@@ -163,5 +182,132 @@ describe('fingerprint and marker', () => {
     expect(parseMarker('{"markerId":"u1","studioId":"s","label":"A","createdAt":"t"}')).toEqual({ markerId: 'u1', studioId: 's', label: 'A', createdAt: 't' })
     expect(parseMarker('{"label":"A"}')).toBeNull()
     expect(parseMarker('not json')).toBeNull()
+  })
+})
+
+describe('safe scans (D2, D3)', () => {
+  const meta = { camera: 'Canon EOS R5', takenAt: '2026-01-10T05:00:00.000Z', fingerprint: '100-abc', metaAt: 'x' }
+  it('matches a renamed folder on name, size and date and keeps the camera details', () => {
+    const prev = [A('2026/Sharma/RAW/DSC_1.NEF', meta), A('2026/Sharma/RAW/DSC_2.NEF')]
+    const next = [A('2026/Sharma wedding/RAW/DSC_1.NEF'), A('2026/Sharma wedding/RAW/DSC_2.NEF', { bytes: 555 })]
+    const d = diffAssets(prev, next)
+    expect(d.moved).toHaveLength(1)
+    expect(d.moved[0].from.path).toBe('2026/Sharma/RAW/DSC_1.NEF')
+    expect(d.moved[0].to).toMatchObject({ id: 'd1:2026/Sharma wedding/RAW/DSC_1.NEF', path: '2026/Sharma wedding/RAW/DSC_1.NEF', folder: '2026/Sharma wedding', ...meta })
+    // Different size: not the same file.
+    expect(d.added.map(a => a.path)).toEqual(['2026/Sharma wedding/RAW/DSC_2.NEF'])
+    expect(d.removed.map(a => a.path)).toEqual(['2026/Sharma/RAW/DSC_2.NEF'])
+  })
+  it('pairs each vanished file with one new path only', () => {
+    const d = diffAssets([A('a/IMG_1.JPG', meta)], [A('b/IMG_1.JPG'), A('c/IMG_1.JPG')])
+    expect(d.moved).toHaveLength(1)
+    expect(d.added).toHaveLength(1)
+    expect(d.removed).toHaveLength(0)
+  })
+  it('keeps the rows of unreadable folders and files instead of removing them', () => {
+    const prev = [A('Locked/a.jpg'), A('Locked/sub/b.jpg'), A('Open/c.jpg'), A('Open/bad.jpg'), A('Open/gone.jpg')]
+    const d = diffAssets(prev, [A('Open/c.jpg')], { unreadable: ['Locked', 'Open/bad.jpg'] })
+    expect(d.kept.map(a => a.path).sort()).toEqual(['Locked/a.jpg', 'Locked/sub/b.jpg', 'Open/bad.jpg'])
+    expect(d.removed.map(a => a.path)).toEqual(['Open/gone.jpg'])
+  })
+  it('a subfolder scan only touches that folder', () => {
+    const prev = [A('2025/Old/a.jpg'), A('2026/Sharma/RAW/1.NEF'), A('2026/Sharma/RAW/2.NEF')]
+    const d = diffAssets(prev, [A('2026/Sharma/RAW/1.NEF')], { scope: '2026/Sharma' })
+    expect(d.kept.map(a => a.path)).toEqual(['2025/Old/a.jpg'])
+    expect(d.removed.map(a => a.path)).toEqual(['2026/Sharma/RAW/2.NEF'])
+  })
+  it('finds where a picked subfolder sits on the drive', () => {
+    const prev = [A('2025/Old/a.jpg'), A('2026/Sharma/RAW/1.NEF'), A('2026/Sharma/RAW/2.NEF'), A('Backup/Other/x.jpg')]
+    expect(detectScope('Sharma', prev, [{ path: 'RAW/1.NEF' }, { path: 'RAW/2.NEF' }, { path: 'RAW/3.NEF' }])).toBe('2026/Sharma')
+    // The top folder of the drive: paths line up as they are.
+    expect(detectScope('Drive A', prev, [{ path: '2026/Sharma/RAW/1.NEF' }])).toBe('')
+    // A folder of that name, but none of its files: not a subfolder scan.
+    expect(detectScope('Sharma', prev, [{ path: 'new/1.jpg' }, { path: 'new/2.jpg' }])).toBe('')
+    expect(detectScope('Sharma', [], [{ path: 'RAW/1.NEF' }])).toBe('')
+  })
+  it('asks before removing more than 20% of a drive', () => {
+    expect(needsRemovalConfirm(20, 100)).toBe(false)
+    expect(needsRemovalConfirm(21, 100)).toBe(true)
+    expect(needsRemovalConfirm(1, 2)).toBe(true)
+    expect(needsRemovalConfirm(0, 100)).toBe(false)
+    expect(needsRemovalConfirm(5, 0)).toBe(false)
+  })
+})
+
+describe('drive marker on Firefox and Safari (D4)', () => {
+  const file = (rel: string, text = 'x') => {
+    const f = new File([text], rel.slice(rel.lastIndexOf('/') + 1))
+    Object.defineProperty(f, 'webkitRelativePath', { value: rel })
+    return f
+  }
+  it('reads .tce-drive.json from the picked folder list', async () => {
+    const marker = JSON.stringify({ markerId: 'u-1', studioId: 's', label: 'Drive A', createdAt: 't' })
+    const files = [file('Drive A/2026/x.jpg'), file('Drive A/2026/.tce-drive.json', '{"markerId":"wrong"}'), file('Drive A/.tce-drive.json', marker)]
+    expect(markerFileIn(files)?.webkitRelativePath).toBe('Drive A/.tce-drive.json')
+    const src = await sourceFromFiles(files)
+    expect(src).toMatchObject({ reader: 'input', rootName: 'Drive A', canWrite: false, marker: { markerId: 'u-1', label: 'Drive A' } })
+  })
+  it('no marker, or a broken one, means "ask which drive"', async () => {
+    expect((await sourceFromFiles([file('B/x.jpg')]))?.marker).toBeNull()
+    expect((await sourceFromFiles([file('B/.tce-drive.json', 'oops')]))?.marker).toBeNull()
+    expect(await sourceFromFiles([])).toBeNull()
+  })
+})
+
+describe('search and folder totals (D7, D8)', () => {
+  it('sorts every match before capping', () => {
+    const rows = [A('z/1.jpg'), A('b/1.jpg'), A('a/10.jpg'), A('a/9.jpg')]
+    expect(searchAssets(rows, { kind: 'photo' }, 2).rows.map(a => a.path)).toEqual(['a/9.jpg', 'a/10.jpg'])
+    expect(searchAssets(rows, { kind: 'photo' }, 2).total).toBe(4)
+  })
+  it('totals event folders per drive', () => {
+    const s = folderStats([A('2026/X/1.NEF', { takenAt: '2026-01-02T00:00:00.000Z' }), A('2026/X/1.xmp', { bytes: 1 }), A('2026/X/2.jpg', {}, 'd2'), A('root.jpg')])
+    expect(s).toHaveLength(2)
+    expect(s.find(x => x.driveId === 'd1')).toMatchObject({ folder: '2026/X', files: 2, media: 1, bytes: 101, from: '2026-01-02T00:00:00.000Z', to: '2026-01-02T00:00:00.000Z' })
+  })
+})
+
+describe('verify (D5)', () => {
+  it('keeps the earlier fingerprint until the change is accepted', () => {
+    const prev = A('a.NEF', { fingerprint: 'old', metaAt: 'x' })
+    const next: StoredAsset = { ...prev }
+    expect(takeFingerprint(prev, next, 'new', true)).toBe(true)
+    expect(next).toMatchObject({ fingerprint: 'old', fpNow: 'new' })
+    // Verified again, still different: still compared with the first reading.
+    const again: StoredAsset = { ...next }
+    expect(takeFingerprint(next, again, 'newer', true)).toBe(true)
+    expect(again).toMatchObject({ fingerprint: 'old', fpNow: 'newer' })
+    // Reads like the original again: the flag goes.
+    const back: StoredAsset = { ...again }
+    expect(takeFingerprint(again, back, 'old', true)).toBe(false)
+    expect(back.fpNow).toBeUndefined()
+    // Accepting adopts the new reading.
+    expect(acceptFingerprint(again)).toMatchObject({ fingerprint: 'newer' })
+    expect('fpNow' in acceptFingerprint(again)).toBe(false)
+    // A normal scan, or a file never fingerprinted: just take it.
+    const plain: StoredAsset = { ...prev }
+    expect(takeFingerprint(prev, plain, 'new', false)).toBe(false)
+    expect(plain.fingerprint).toBe('new')
+    const fresh = A('b.NEF')
+    expect(takeFingerprint(fresh, fresh, 'f', true)).toBe(false)
+  })
+  it('a moved file keeps a pending verify result', () => {
+    const d = diffAssets([A('old/a.NEF', { fingerprint: 'old', fpNow: 'new', metaAt: 'x' })], [A('new/a.NEF')])
+    expect(d.moved[0].to).toMatchObject({ fingerprint: 'old', fpNow: 'new' })
+  })
+  it('lists which files changed, went missing, are new or could not be read', () => {
+    const prev = [A('a.NEF'), A('b.NEF'), A('c.NEF'), A('d.NEF')]
+    const next = [A('a.NEF'), A('b.NEF', { bytes: 999 }), A('d.NEF'), A('e.NEF')]
+    const diff = diffAssets(prev, next)
+    const items = verifyReport({ diff, notFound: diff.removed }, { mismatchedPaths: ['d.NEF'], unreadablePaths: ['a.NEF'] }, next)
+    expect(items.map(i => [i.kind, i.path, i.bytes])).toEqual([
+      ['content', 'd.NEF', 100],
+      ['unreadable', 'a.NEF', 100],
+      ['missing', 'c.NEF', 100],
+      ['changed', 'b.NEF', 999],
+      ['new', 'e.NEF', 100],
+    ])
+    expect(verifyCsv(items, { label: 'Drive A' }).split('\n')[1]).toBe('Drive A,content,d.NEF,100')
+    expect(verifyReport({ diff: diffAssets(prev, prev), notFound: [] }, null)).toEqual([])
   })
 })

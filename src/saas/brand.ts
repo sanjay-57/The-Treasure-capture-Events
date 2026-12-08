@@ -4,7 +4,7 @@
  * Client galleries never show this: they carry the photographer's own brand.
  */
 export const PRODUCT = {
-  name: 'Treasure Capture Studio',
+  name: 'Treasure Captures Studio',
   short: 'TC Studio',
-  by: 'by The Treasure Capture Events',
+  by: 'by The Treasure Captures Events',
 }

@@ -9,7 +9,7 @@ import { useLang } from '../lib/i18n'
  * scrolling the page is not caught by the map.
  */
 
-const gateCopy = { en: 'Tap to move the map', ta: 'வரைபடத்தை நகர்த்தத் தட்டவும்' }
+const gateCopy = { en: 'Tap to move the map', ta: 'தட்டி நகர்த்துங்கள்' }
 
 /** Touch-only cover over an embedded map; a tap hands gestures to the map until the user touches elsewhere. */
 export function MapGate({ children }: { children: ReactNode }) {

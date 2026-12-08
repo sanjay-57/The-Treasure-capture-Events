@@ -75,7 +75,7 @@ export function StoryCard({ story, index = 0, className = '', cover }: { story: 
           </>
         )}
         <div className={`absolute top-4 flex justify-center ${lang === 'ta' ? 'inset-x-14' : 'inset-x-4'}`}>
-          <span className="glass-dark max-w-full truncate rounded-full px-3 py-1 text-[11px] font-medium text-white/85">{story.event[lang]} · {districtName(story.district, lang)}</span>
+          <span className="glass-dark max-w-full truncate rounded-full px-3 py-1 text-[11px] font-medium text-white/85">{lang === 'ta' ? story.event.ta : `${story.event.en} · ${districtName(story.district, 'en')}`}</span>
         </div>
         <div className="absolute inset-x-0 bottom-0 p-5 text-white md:p-6">
           <p className="text-[13px] text-white/60">{formatDate(story.date, lang, { month: 'long', year: 'numeric' })}</p>

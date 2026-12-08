@@ -34,6 +34,16 @@ import { MINNAL, type Quiz } from './guide'
  */
 
 const QUIZ_KEY = 'ttc-minnal-quiz'
+/** The visitor's style answers (Traditional or Candid, film length…), kept on the device for the booking call. */
+export const PREF_KEY = 'ttc-style-prefs'
+function savePref(question: string, choice: string) {
+  try {
+    const all = JSON.parse(localStorage.getItem(PREF_KEY) ?? '{}') as Record<string, string>
+    localStorage.setItem(PREF_KEY, JSON.stringify({ ...all, [question]: choice }))
+  } catch {
+    // Private mode: nothing kept.
+  }
+}
 type QuizLog = Record<string, boolean>
 const readQuizLog = (): QuizLog => {
   try { return JSON.parse(sessionStorage.getItem(QUIZ_KEY) || '{}') as QuizLog } catch { return {} }
@@ -278,12 +288,14 @@ export function Minnal({ pageY, start, end, xAt, marks, intro, wide }: {
   const answer = (choice: 0 | 1) => {
     if (!quiz) return
     const q = quiz.quiz
-    const ok = choice === q.answer
+    // A preference has no wrong answer: it is noted, and Minnal answers the choice made.
+    const ok = q.pref ? true : choice === q.answer
     const log = { ...quizLog, [q.q.en]: ok }
+    if (q.pref) savePref(q.q.en, q.options[choice].en)
     writeQuizLog(log)
     setQuizLog(log)
     setQuiz(null)
-    speak(ok ? q.right : q.wrong, 4200)
+    speak(q.pref ? (choice === 0 ? q.right : q.wrong) : ok ? q.right : q.wrong, 4200)
     if (ok && !reduce) {
       setFlash(f => f + 1)
       setDance(true)
@@ -293,7 +305,8 @@ export function Minnal({ pageY, start, end, xAt, marks, intro, wide }: {
     const asked = marks.filter(m => m.quiz).map(m => m.quiz!.q.en)
     if (asked.length && asked.every(k => k in log)) {
       const n = asked.filter(k => log[k]).length
-      setTimeout(() => speak(fill(n === asked.length ? MINNAL.quizAll : MINNAL.quizSome, { n, t: asked.length }), 5200), 4300)
+      const prefs = marks.some(m => m.quiz?.pref)
+      setTimeout(() => speak(prefs ? MINNAL.prefDone : fill(n === asked.length ? MINNAL.quizAll : MINNAL.quizSome, { n, t: asked.length }), 5200), 4300)
     }
   }
   const stars = marks.filter(m => m.quiz && quizLog[m.quiz.q.en]).map(m => m.y)

@@ -1,4 +1,5 @@
 import { useTheme } from '../../lib/theme'
+import { isLan } from '../../api/mode'
 import { useEffect, useMemo, useRef, useState, Suspense } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
@@ -10,11 +11,12 @@ import { AnimatedOutlet } from '../../components/layout/Shell'
 import { eventByKey } from '../../lib/data'
 import { COMMON, useLang, useT, type Bi } from '../../lib/i18n'
 import { toast } from '../../lib/ui'
-import { normalizePhone, useStore } from '../../lib/store'
+import { isOpenOrder, normalizePhone, useStore } from '../../lib/store'
 import { useStudioStore } from '../../saas/store'
 import { deriveStatus } from '../../saas/usage'
 import { AC, Avatar, ConfirmModal, StatusPill, useIsPhone } from './kit'
 import { LoginCodes } from '../../components/LoginCodes'
+import { Wordmark } from '../../components/Wordmark'
 
 const copy = {
   viewSite: { en: 'View site', ta: 'இணையதளம்' },
@@ -91,7 +93,7 @@ function useCounts() {
   return useMemo(() => {
     const pending = studios.filter(x => deriveStatus(x) === 'pending').length
     return {
-      orders: orders.filter(o => o.status === 'ENQUIRY').length,
+      orders: orders.filter(o => o.status === 'ENQUIRY' && isOpenOrder(o)).length,
       team: workers.filter(w => w.available).length,
       messages: outbox.length,
       leads: leads.length,
@@ -113,8 +115,8 @@ function SidebarContent({ onNavigate, layoutKey }: { onNavigate?: () => void; la
       <Link to="/admin" onClick={onNavigate} className="group flex items-center gap-3 px-6 pb-7 pt-7">
         <LogoMark size={32} className="transition-transform duration-500 group-hover:rotate-[8deg]" />
         <span className="min-w-0 leading-tight">
-          <span className={`block truncate text-white ${lang === 'ta' ? 'font-accent text-[15px] font-semibold' : 'font-display text-[20px] font-semibold tracking-tight'}`}>{COMMON.brandShort[lang]}</span>
-          <span className="block text-[11px] font-medium text-white/40">{AC.console[lang]}</span>
+          <Wordmark light size={18} />
+          <span className="mt-1.5 block text-[11px] font-medium text-white/40">{AC.console[lang]}</span>
         </span>
       </Link>
 
@@ -260,7 +262,7 @@ function GlobalSearch() {
           role="combobox"
           aria-expanded={open && !!q}
           aria-controls="admin-search-list"
-          className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-[16px] outline-none placeholder:text-ink/35 md:text-[14px]"
+          className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-[16px] outline-none placeholder:text-ink/35 md:pointer-fine:text-[14px]"
         />
         <kbd className="hidden shrink-0 rounded-md border border-ink/10 bg-fg/[0.03] px-1.5 py-0.5 font-sans text-[11px] font-medium text-ink/40 md:block">⌘K</kbd>
       </label>
@@ -308,7 +310,7 @@ function GlobalSearch() {
 
 // ─── Account menu ────────────────────────────────────────────────────────────
 
-function AccountMenu({ onReset }: { onReset: () => void }) {
+function AccountMenu({ onReset }: { onReset?: () => void }) {
   const t = useT(copy)
   const session = useStore(s => s.session)
   const logout = useStore(s => s.logout)
@@ -356,7 +358,7 @@ function AccountMenu({ onReset }: { onReset: () => void }) {
             <div className="h-px bg-fg/[0.06]" />
             <MenuRow icon="external" label={t.viewSite} onClick={() => { setOpen(false); navigate('/') }} />
             <MenuRow icon={theme.dark ? 'sun' : 'moon'} label={theme.dark ? t.lightMode : t.darkMode} onClick={theme.toggle} />
-            <MenuRow icon="refresh" label={t.reset} onClick={() => { setOpen(false); onReset() }} />
+            {onReset && <MenuRow icon="refresh" label={t.reset} onClick={() => { setOpen(false); onReset() }} />}
             <MenuRow
               icon="logout"
               label={t.signOut}
@@ -377,7 +379,7 @@ function AccountMenu({ onReset }: { onReset: () => void }) {
 
 function MenuRow({ icon, label, onClick, danger }: { icon: IconName; label: string; onClick: () => void; danger?: boolean }) {
   return (
-    <button type="button" onClick={onClick} className={`mt-1 flex min-h-11 w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[13.5px] md:min-h-0 font-medium transition cursor-pointer ${danger ? 'text-ruby hover:bg-ruby-soft' : 'text-ink/75 hover:bg-fg/[0.05] hover:text-ink'}`}>
+    <button type="button" onClick={onClick} className={`mt-1 flex min-h-11 w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[13.5px] md:pointer-fine:min-h-0 font-medium transition cursor-pointer ${danger ? 'text-ruby hover:bg-ruby-soft' : 'text-ink/75 hover:bg-fg/[0.05] hover:text-ink'}`}>
       <Icon name={icon} size={16} />
       {label}
     </button>
@@ -467,12 +469,13 @@ export default function AdminLayout() {
                 <Icon name="external" size={15} />
                 {t.viewSite}
               </Link>
-              <AccountMenu onReset={() => setConfirmReset(true)} />
+              {/* On the real server a reset would wipe live orders; the CLI (`npm --prefix server run admin -- seed demo`) still does it. */}
+              <AccountMenu onReset={isLan() ? undefined : () => setConfirmReset(true)} />
             </div>
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1320px] px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 md:px-8 md:pb-24 md:pt-10">
+        <main className="mx-auto max-w-[1320px] px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 md:px-8 lg:pb-24 md:pt-10">
           <Suspense fallback={<div className="min-h-[60vh]" />}>
             <AnimatedOutlet />
           </Suspense>
@@ -480,7 +483,7 @@ export default function AdminLayout() {
       </div>
 
       {/* Phone tab bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/[0.06] bg-white/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden" aria-label="Admin">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/[0.06] bg-white/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 lg:hidden" aria-label="Admin">
         <div className="grid h-16 grid-cols-5 px-1">
           {TABS.map(item => {
             const n = item.count ? counts[item.count] : 0

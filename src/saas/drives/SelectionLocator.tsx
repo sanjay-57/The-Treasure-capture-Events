@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { Icon } from '../../components/Icon'
 import { CopyButton, Panel } from '../../pages/admin/kit'
 import { useT } from '../../lib/i18n'
-import { matchSelection } from '../scan'
+import { matchSelection, type WantedFile } from '../scan'
 import { useStudioStore } from '../store'
 import { DRV } from './copy'
 import { CopyChosen } from './CopyChosen'
@@ -15,7 +15,7 @@ import { nf, useDriveAssets } from './data'
  * proof filenames (no extension) to files on the studio's scanned drives,
  * preferring RAW, and lists what it cannot find.
  */
-export function SelectionLocator({ studioId, filenames, folderName = 'Chosen originals' }: { studioId: string; filenames: string[]; folderName?: string }) {
+export function SelectionLocator({ studioId, filenames, folderName = 'Chosen originals' }: { studioId: string; filenames: WantedFile[]; folderName?: string }) {
   const t = useT(DRV)
   const all = useStudioStore(s => s.drives)
   const drives = useMemo(() => all.filter(d => d.studioId === studioId), [all, studioId])

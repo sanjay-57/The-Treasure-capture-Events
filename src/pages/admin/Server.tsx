@@ -26,6 +26,8 @@ const copy = {
   disableTitle: { en: 'Disable {name}?', ta: '{name} ஐ முடக்கவா?' },
   disableBody: { en: 'They can no longer sign in to admin. Their past actions stay in the log.', ta: 'அவர்கள் இனி நிர்வாகத்தில் உள்நுழைய முடியாது. அவர்களின் முந்தைய செயல்கள் பதிவில் இருக்கும்.' },
   disabledToast: { en: 'Account disabled', ta: 'கணக்கு முடக்கப்பட்டது' },
+  enable: { en: 'Turn back on', ta: 'மீண்டும் இயக்கு' },
+  enabledToast: { en: 'Account turned back on', ta: 'கணக்கு மீண்டும் இயக்கப்பட்டது' },
   add: { en: 'Add an admin', ta: 'நிர்வாகியைச் சேர்' },
   name: { en: 'Name', ta: 'பெயர்' },
   password: { en: 'Password (8+ characters)', ta: 'கடவுச்சொல் (8+ எழுத்துகள்)' },
@@ -123,6 +125,11 @@ function LanPanels() {
       toast(t.disabledToast)
       load()
     }, e => toast(errText(e)))
+  const enable = (a: Admin) =>
+    api(`/api/admin/admins/${a.id}/enable`, { method: 'POST' }).then(() => {
+      toast(t.enabledToast)
+      load()
+    }, e => toast(errText(e)))
 
   return (
     <div className="grid gap-5 md:grid-cols-2">
@@ -134,7 +141,10 @@ function LanPanels() {
               <p className="text-[12.5px] text-ink/50">{a.lastLoginAt ? t.lastIn.replace('{when}', relTime(a.lastLoginAt, lang)) : t.never}</p>
             </div>
             {a.disabled ? (
-              <span className="rounded-full bg-fg/[0.06] px-2.5 py-1 text-[11.5px] font-semibold text-ink/55">{t.disabled}</span>
+              <span className="flex items-center gap-2">
+                <span className="rounded-full bg-fg/[0.06] px-2.5 py-1 text-[11.5px] font-semibold text-ink/55">{t.disabled}</span>
+                <Button size="sm" variant="ghost" onClick={() => enable(a)}>{t.enable}</Button>
+              </span>
             ) : (
               <Button size="sm" variant="ghost" onClick={() => setToDisable(a)}>{t.disable}</Button>
             )}

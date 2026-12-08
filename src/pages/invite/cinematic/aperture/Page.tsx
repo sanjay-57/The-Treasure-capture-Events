@@ -257,7 +257,7 @@ export function AperturePage({ invite, lang, art, share, topBar, motion = true, 
           </div>
           <ApertureMark size={84} color={COLOR.goldBright} turn />
         </div>
-        <p className="mt-9 text-center text-[11px]" style={{ color: "rgba(255,255,255,0.55)" }}>The Treasure Capture Events · Madurai</p>
+        <p className="mt-9 text-center text-[11px]" style={{ color: "rgba(255,255,255,0.55)" }}>The Treasure Captures Events · Madurai</p>
       </section>
 
       {sheet === "map" && (
@@ -314,7 +314,7 @@ export function ApertureStill({ invite, lang, art, size }: { invite: Invite; lan
         <Qr text={directionsUrl(invite)} size={80} color={COLOR.ink} background="#ffffff" label={copy.scan[lang]} className="rounded-lg" />
         <div className="max-w-[140px] text-left text-[10.5px] leading-snug" style={{ color: COLOR.muted }}>
           <p style={{ color: COLOR.ink }}>{copy.scan[lang]}</p>
-          <p className="mt-1">The Treasure Capture Events</p>
+          <p className="mt-1">The Treasure Captures Events</p>
         </div>
       </div>
     </div>

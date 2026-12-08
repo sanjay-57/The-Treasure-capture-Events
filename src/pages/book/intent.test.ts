@@ -14,7 +14,7 @@ describe('voice intents', () => {
   })
   it('maps package names, including Tamil', () => {
     expect(kinds('switch to gold')).toContainEqual(expect.objectContaining({ kind: 'tier', tier: 'premium' }))
-    expect(kinds('கோல்ட் தொகுப்பு')).toContainEqual(expect.objectContaining({ kind: 'tier', tier: 'premium' }))
+    expect(kinds('லக்சுரி தொகுப்பு')).toContainEqual(expect.objectContaining({ kind: 'tier', tier: 'premium' }))
     expect(kinds('beach')).toContainEqual(expect.objectContaining({ kind: 'tier', tier: 'standard', family: 'outdoor', fallback: 'look_beach' }))
   })
   it('knows the candid styles', () => {
@@ -42,7 +42,7 @@ describe('voice intents', () => {
   })
   it('answers questions without changing the cart', () => {
     expect(kinds("what's in gold?")).toEqual([{ kind: 'askPackage', tier: 'premium', family: undefined }])
-    expect(kinds('கோல்டில் என்ன இருக்கு')).toContainEqual(expect.objectContaining({ kind: 'askPackage', tier: 'premium' }))
+    expect(kinds('லக்சுரி-ல என்ன இருக்கு')).toContainEqual(expect.objectContaining({ kind: 'askPackage', tier: 'premium' }))
     expect(kinds('how much is silver')).toContainEqual(expect.objectContaining({ kind: 'askPackage', tier: 'standard' }))
     expect(kinds('album எவ்வளவு?')).toEqual([{ kind: 'askAlbum' }])
     expect(kinds('how much is the album')).toEqual([{ kind: 'askAlbum' }])

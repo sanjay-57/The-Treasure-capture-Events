@@ -466,7 +466,7 @@ export function buildLens(gl: THREE.WebGLRenderer, quality: Quality, copy: LensC
     x.font = "italic 500 22px Georgia, serif"
     x.save()
     x.rotate(-0.35)
-    for (let r = -6; r < 16; r++) for (let k = -2; k < 4; k++) x.fillText("The Treasure Capture Events", k * 300 + (r % 2) * 150, r * 46)
+    for (let r = -6; r < 16; r++) for (let k = -2; k < 4; k++) x.fillText("The Treasure Captures Events", k * 300 + (r % 2) * 150, r * 46)
     x.restore()
     return tex(c, true, [1, 1])
   })()

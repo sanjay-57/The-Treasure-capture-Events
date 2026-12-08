@@ -18,16 +18,16 @@ import { AnimatedINR, hoursLabel, useQuote, useStepAction, useTypingInField } fr
 
 const copy = {
   live: { en: 'Live quote', ta: 'நேரலை மதிப்பீடு' },
-  updates: { en: 'Updates as you choose', ta: 'நீங்கள் தேர்வு செய்யும்போதே மாறும்' },
+  updates: { en: 'Updates as you choose', ta: 'உடனே மாறும்' },
   estimated: { en: 'Estimated total', ta: 'மதிப்பிடப்பட்ட மொத்தம்' },
-  empty: { en: 'Choose your event to see a live price.', ta: 'நேரலை விலையைக் காண உங்கள் நிகழ்வைத் தேர்ந்தெடுங்கள்.' },
-  emptyNote: { en: 'Every line is itemised — no hidden charges.', ta: 'ஒவ்வொரு கட்டணமும் தனித்தனியாகக் காட்டப்படும் — மறைமுகக் கட்டணம் இல்லை.' },
+  empty: { en: 'Choose your event to see a live price.', ta: 'நிகழ்வைத் தேர்ந்தால் விலை தெரியும்.' },
+  emptyNote: { en: 'Every line is itemised — no hidden charges.', ta: 'மறைமுகக் கட்டணம் இல்லை.' },
   free: { en: 'Included', ta: 'அடங்கும்' },
   session: { en: 'session', ta: 'அமர்வு' },
   sessions: { en: 'sessions', ta: 'அமர்வுகள்' },
-  hours: { en: 'h', ta: 'மணி நேரம்' },
-  noPay: { en: 'No payment now — pay offline after we confirm your date.', ta: 'இப்போது கட்டணம் இல்லை — தேதி உறுதியான பின் நேரடியாகச் செலுத்தலாம்.' },
-  gst: { en: 'Indicative estimate. We confirm the date and send the final quote on WhatsApp.', ta: 'தோராயமான மதிப்பீடு. தேதியை உறுதி செய்து இறுதி மதிப்பீட்டை WhatsApp-ல் அனுப்புவோம்.' },
+  hours: { en: 'h', ta: 'மணி' },
+  noPay: { en: 'No payment now — pay offline after we confirm your date.', ta: 'இப்போது கட்டணம் இல்லை — தேதி உறுதியானதும் செலுத்தலாம்.' },
+  gst: { en: 'Indicative estimate. We confirm the date and send the final quote on WhatsApp.', ta: 'தோராய மதிப்பீடு. இறுதி விலை WhatsApp-ல் வரும்.' },
   startOver: { en: 'Start over', ta: 'மீண்டும் தொடங்கு' },
   view: { en: 'View quote', ta: 'மதிப்பீடு' },
   hide: { en: 'Hide', ta: 'மூடு' },
@@ -89,12 +89,12 @@ function GroupHead({ title, amount, sub, gold = false }: { title: string; amount
   const t = useT(copy)
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <p className={`flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] ${gold ? 'text-gold-deep' : 'text-ruby'}`}>
+      <p className={`flex min-w-0 flex-wrap items-center gap-x-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] ${gold ? 'text-gold-deep' : 'text-ruby'}`}>
         {gold && <Icon name="gem" size={12} />}
         {title}
         {sub && <span className="ml-1.5 normal-case tracking-normal text-ink/45">· {sub}</span>}
       </p>
-      {amount !== undefined && <span className="text-[13px] font-semibold tabular-nums text-ink">{amount === 0 ? t.free : formatINR(amount)}</span>}
+      {amount !== undefined && <span className="shrink-0 whitespace-nowrap text-[13px] font-semibold tabular-nums text-ink">{amount === 0 ? t.free : formatINR(amount)}</span>}
     </div>
   )
 }
@@ -283,7 +283,7 @@ export function SummaryBody({ compact = false }: { compact?: boolean }) {
               resetDraft()
               navigate('/book')
             }}
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full text-[12px] font-medium text-ink/50 transition hover:bg-fg/[0.05] hover:text-ink cursor-pointer ${compact ? 'h-10 px-3' : 'px-2 py-1'}`}
+            className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full text-[12px] font-medium text-ink/50 transition hover:bg-fg/[0.05] hover:text-ink cursor-pointer ${compact ? 'h-10 px-3' : 'px-2 py-1'}`}
           >
             <Icon name="refresh" size={13} />
             {t.startOver}
@@ -392,7 +392,7 @@ export function MobileQuoteBar() {
                     onClick={() => !action.busy && action.onNext()}
                     disabled={action.disabled}
                     aria-label={action.label}
-                    className={`inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ruby px-5 text-[15px] font-medium text-white shadow-ruby transition active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-fg/15 disabled:text-ink/45 disabled:shadow-none cursor-pointer ${quote ? 'shrink-0' : 'flex-1'}`}
+                    className={`inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-md btn-ruby px-5 text-[15px] font-medium transition-colors duration-200 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer ${quote ? 'shrink-0' : 'flex-1'}`}
                   >
                     {action.busy ? (
                       <motion.span className="h-4 w-4 rounded-full border-2 border-white/40 border-t-white" animate={{ rotate: 360 }} transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }} />
@@ -404,7 +404,7 @@ export function MobileQuoteBar() {
                     )}
                   </button>
                 ) : (
-                  <button type="button" onClick={() => setOpen(true)} className="inline-flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-ink px-5 text-[14px] font-medium text-white cursor-pointer">
+                  <button type="button" onClick={() => setOpen(true)} className="inline-flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-ink px-5 text-[14px] font-medium text-white cursor-pointer">
                     {t.view}
                     <Icon name="chevronDown" size={15} className="rotate-180" />
                   </button>
@@ -438,7 +438,7 @@ export function MobileQuoteBar() {
                   <AnimatedINR value={quote.total} className="block font-display text-[1.5rem] font-semibold leading-tight text-ink" />
                 </CartTarget>
               </span>
-              <span className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-medium text-white">
+              <span className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-ink px-4 text-[13px] font-medium text-white">
                 {t.view}
                 <Icon name="chevronDown" size={15} className="rotate-180" />
               </span>
@@ -465,7 +465,7 @@ export function MobileQuoteBar() {
               <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-fg/15" aria-hidden="true" />
               <div className="mb-4 flex items-center justify-between gap-3">
                 <p className="t-3">{t.sheet}</p>
-                <button type="button" onClick={() => setOpen(false)} className="flex h-10 shrink-0 items-center gap-1 rounded-full bg-fg/[0.06] px-4 text-[13px] font-medium text-ink/70 cursor-pointer">
+                <button type="button" onClick={() => setOpen(false)} className="flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-fg/[0.06] px-4 text-[13px] font-medium text-ink/70 cursor-pointer">
                   {t.hide}
                   <Icon name="chevronDown" size={15} />
                 </button>
@@ -482,7 +482,7 @@ export function MobileQuoteBar() {
                       action.onNext()
                     }}
                     disabled={action.disabled}
-                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ruby px-5 text-[15px] font-medium text-white shadow-ruby transition active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-fg/15 disabled:text-ink/45 disabled:shadow-none cursor-pointer"
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md btn-ruby px-5 text-[15px] font-medium transition-colors duration-200 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                   >
                     {action.label}
                     <Icon name={action.icon ?? 'arrowRight'} size={17} />

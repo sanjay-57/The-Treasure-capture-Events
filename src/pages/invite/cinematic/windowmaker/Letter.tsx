@@ -361,7 +361,7 @@ export function WindowmakerPage({ invite, lang, art, share, topBar, motion = tru
           </div>
           <MakersMark size={108} />
         </div>
-        <p className="mt-9 text-center text-[11px]" style={{ color: COLOR.muted }}>The Treasure Capture Events · Madurai</p>
+        <p className="mt-9 text-center text-[11px]" style={{ color: COLOR.muted }}>The Treasure Captures Events · Madurai</p>
       </section>
 
       {sheet === "map" && (
@@ -412,7 +412,7 @@ export function WindowmakerStill({ invite, lang, art, size }: { invite: Invite; 
         <Qr text={directionsUrl(invite)} size={80} color={COLOR.charcoal} background="#ffffff" label={copy.scan[lang]} className="rounded-lg" />
         <div className="max-w-[140px] text-left text-[10.5px] leading-snug" style={{ color: COLOR.muted }}>
           <p style={{ color: COLOR.charcoal }}>{copy.scan[lang]}</p>
-          <p className="mt-1">The Treasure Capture Events</p>
+          <p className="mt-1">The Treasure Captures Events</p>
         </div>
       </div>
     </div>

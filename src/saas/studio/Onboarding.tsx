@@ -4,7 +4,7 @@ import { Button } from '../../components/ui'
 import { useT } from '../../lib/i18n'
 import { toast, useTitle } from '../../lib/ui'
 import { PRODUCT } from '../brand'
-import { useCurrentStudio, useStudioStore } from '../store'
+import { brandLogo, initialsLogo, useCurrentStudio, useStudioStore } from '../store'
 import { StudioTheme } from '../theme'
 import { BrandingForm, LangToggle, brandingOf, type BrandingDraft } from './shared'
 
@@ -31,7 +31,8 @@ export default function Onboarding() {
 
   const save = () => {
     if (!draft.name.trim()) return toast(t.needName, 'ruby')
-    updateStudio(studio.id, { ...draft, name: draft.name.trim(), watermark: draft.watermark.trim(), onboarded: true })
+    const name = draft.name.trim()
+    updateStudio(studio.id, { ...draft, name, logoUrl: brandLogo(studio, { ...draft, name }), watermark: draft.watermark.trim(), onboarded: true })
     navigate('/studio', { replace: true })
   }
 
@@ -45,7 +46,8 @@ export default function Onboarding() {
         <h1 className="text-[28px] font-semibold tracking-tight text-ink md:text-[34px]">{t.h}</h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink/55">{t.sub}</p>
         <div className="mt-8 rounded-[26px] border border-ink/[0.08] bg-white p-5 md:p-8">
-          <BrandingForm value={draft} onChange={setDraft} hideLogo />
+          {/* The logo picker shows when signup was done without one (initials stand in). */}
+          <BrandingForm value={draft} onChange={setDraft} hideLogo={studio.logoUrl !== initialsLogo(studio.name, studio.accent)} />
           <div className="mt-8 flex justify-end">
             <Button onClick={save} icon="arrowRight">{t.save}</Button>
           </div>

@@ -15,7 +15,11 @@ import type { SketchKey } from './sketches'
  */
 
 /** A two-answer question Minnal asks at a stop (Services): right answers earn a star on the trail. */
-export interface Quiz { q: Bi; options: [Bi, Bi]; answer: 0 | 1; right: Bi; wrong: Bi }
+/**
+ * A two-answer question at a stop. A trivia question has a right `answer`; a preference
+ * question (`pref`) has none: `right` is the reply to the first option, `wrong` to the second.
+ */
+export interface Quiz { q: Bi; options: [Bi, Bi]; answer: 0 | 1; right: Bi; wrong: Bi; pref?: boolean }
 export interface Stop { sketch: SketchKey; say: Bi; quiz?: Quiz }
 export interface Route { intro: Bi; stops: Stop[]; fill?: SketchKey[] }
 
@@ -55,13 +59,13 @@ export const ROUTES: Record<string, Route> = {
   '/services': {
     intro: { en: "Everything we do, with prices. I'll point out the good bits.", ta: 'நாங்கள் செய்யும் எல்லாமும், விலையுடன். முக்கியமானவற்றைக் காட்டுகிறேன்.' },
     stops: [
-      { sketch: 'garland', say: { en: "Pick your ceremony to see what's covered.", ta: 'உங்கள் விழாவைத் தேர்ந்தெடுத்து என்ன அடங்கும் என்று பாருங்கள்.' }, quiz: { q: { en: 'Quick one! Which comes first?', ta: 'ஒரு சின்னக் கேள்வி! எது முதலில் வரும்?' }, options: [{ en: 'Nichayathartham', ta: 'நிச்சயதார்த்தம்' }, { en: 'Muhurtham', ta: 'முகூர்த்தம்' }], answer: 0, right: { en: 'Right! The engagement first, then the big day.', ta: 'சரி! முதலில் நிச்சயம், பிறகு திருமண நாள்.' }, wrong: { en: 'Almost! Nichayathartham, the engagement, comes first.', ta: 'கிட்டத்தட்ட! நிச்சயதார்த்தம்தான் முதலில்.' } } },
+      { sketch: 'garland', say: { en: "Pick your ceremony to see what's covered.", ta: 'உங்கள் விழாவைத் தேர்ந்தெடுத்து என்ன அடங்கும் என்று பாருங்கள்.' }, quiz: { pref: true, q: { en: 'Quick one! Which feels more like you?', ta: 'ஒரு சின்னக் கேள்வி! உங்களுக்கு எது பிடிக்கும்?' }, options: [{ en: 'Traditional', ta: 'பாரம்பரியம்' }, { en: 'Candid', ta: 'கேண்டிட்' }], answer: 0, right: { en: 'Traditional it is: every ritual and every relative, framed properly.', ta: 'பாரம்பரியம்: ஒவ்வொரு சடங்கும், ஒவ்வொரு உறவும், முறையாக.' }, wrong: { en: 'Candid it is: real laughs and stolen glances, caught as they happen.', ta: 'கேண்டிட்: உண்மையான சிரிப்பும் பார்வைகளும், நடக்கும்போதே.' } } },
       { sketch: 'frame', say: { en: 'Three packages, side by side.', ta: 'மூன்று தொகுப்புகள், அருகருகே.' } },
       { sketch: 'leaf', say: { en: 'Everything in a package, served on a banana leaf.', ta: 'தொகுப்பில் உள்ள எல்லாம், வாழை இலையில் பரிமாறி.' } },
-      { sketch: 'sparkle', say: { en: 'Little extras. Tap a card to turn it over.', ta: 'சிறு கூடுதல்கள். ஒரு அட்டையைத் தொட்டுத் திருப்புங்கள்.' }, quiz: { q: { en: 'What is tied with three knots at the muhurtham?', ta: 'முகூர்த்தத்தில் மூன்று முடிச்சு இடுவது எதற்கு?' }, options: [{ en: 'The kankanam', ta: 'கங்கணம்' }, { en: 'The thali', ta: 'தாலி' }], answer: 1, right: { en: 'Yes! The thali: three knots, three promises.', ta: 'ஆம்! தாலி: மூன்று முடிச்சு, மூன்று வாக்குறுதிகள்.' }, wrong: { en: 'Not quite. The kankanam goes on the wrist; the thali gets the knots.', ta: 'இல்லை. கங்கணம் கையில்; முடிச்சு தாலிக்கு.' } } },
+      { sketch: 'sparkle', say: { en: 'Little extras. Tap a card to turn it over.', ta: 'சிறு கூடுதல்கள். ஒரு அட்டையைத் தொட்டுத் திருப்புங்கள்.' }, quiz: { pref: true, q: { en: 'Your film: the whole ceremony, or a short highlight?', ta: 'வீடியோ: முழு விழாவா, சிறு ஹைலைட்டா?' }, options: [{ en: 'Full ceremony', ta: 'முழு விழா' }, { en: 'Short highlight', ta: 'சிறு ஹைலைட்' }], answer: 0, right: { en: 'A full film: nothing left out, for the elders to watch again.', ta: 'முழு வீடியோ: எதுவும் விடுபடாமல், பெரியோர் மீண்டும் பார்க்க.' }, wrong: { en: 'A highlight: three to five minutes, made for sharing.', ta: 'ஹைலைட்: மூன்று முதல் ஐந்து நிமிடம், பகிர்வதற்கு.' } } },
       { sketch: 'calendar', say: { en: 'From the first call to the album at your door.', ta: 'முதல் அழைப்பு முதல் உங்கள் வீட்டு வாசலில் ஆல்பம் வரை.' } },
-      { sketch: 'album', say: { en: 'Albums bound to outlive us all.', ta: 'தலைமுறை தாண்டும் ஆல்பங்கள்.' }, quiz: { q: { en: 'What do the elders shower on the couple as a blessing?', ta: 'பெரியோர் மணமக்கள் மீது ஆசியாகத் தூவுவது எது?' }, options: [{ en: 'Akshathai', ta: 'அட்சதை' }, { en: 'Rose petals', ta: 'ரோஜா இதழ்கள்' }], answer: 0, right: { en: 'Right! Rice with turmeric and kumkum.', ta: 'சரி! மஞ்சள், குங்குமம் கலந்த அரிசி.' }, wrong: { en: 'Petals are lovely, but the blessing is akshathai.', ta: 'இதழ்கள் அழகுதான், ஆனால் ஆசி அட்சதையால்.' } } },
-      { sketch: 'pin', say: { en: 'The same standard in all eight districts.', ta: 'எட்டு மாவட்டங்களிலும் ஒரே தரம்.' }, quiz: { q: { en: 'Which ceremony gives a newborn its name?', ta: 'குழந்தைக்குப் பெயர் சூட்டும் விழா எது?' }, options: [{ en: 'Seemantham', ta: 'சீமந்தம்' }, { en: 'Namakaranam', ta: 'நாமகரணம்' }], answer: 1, right: { en: 'Yes! Seemantham comes before the baby does.', ta: 'ஆம்! சீமந்தம் குழந்தை பிறப்பதற்கு முன்.' }, wrong: { en: 'Close! Seemantham is before the birth; Namakaranam names the baby.', ta: 'கிட்டத்தட்ட! சீமந்தம் பிறப்புக்கு முன்; நாமகரணத்தில் பெயர் சூட்டுவர்.' } } },
+      { sketch: 'album', say: { en: 'Albums bound to outlive us all.', ta: 'தலைமுறை தாண்டும் ஆல்பங்கள்.' }, quiz: { pref: true, q: { en: 'Colours: warm and rich, or bright and airy?', ta: 'நிறம்: செழுமையான வெதுவெதுப்பா, பிரகாசமான வெளிச்சமா?' }, options: [{ en: 'Warm & rich', ta: 'செழுமை' }, { en: 'Bright & airy', ta: 'பிரகாசம்' }], answer: 0, right: { en: 'Warm and rich: deep silk reds and lamp-lit gold.', ta: 'செழுமை: பட்டு சிவப்பும் விளக்கொளிப் பொன்னும்.' }, wrong: { en: 'Bright and airy: soft light, clean whites, gentle colour.', ta: 'பிரகாசம்: மென்மையான ஒளி, தெளிவான வெண்மை.' } } },
+      { sketch: 'pin', say: { en: 'The same standard in all eight districts.', ta: 'எட்டு மாவட்டங்களிலும் ஒரே தரம்.' }, quiz: { pref: true, q: { en: 'Your album: classic pages, or a storybook?', ta: 'ஆல்பம்: பாரம்பரியப் பக்கங்களா, கதைப் புத்தகமா?' }, options: [{ en: 'Classic', ta: 'பாரம்பரியம்' }, { en: 'Storybook', ta: 'கதைப் புத்தகம்' }], answer: 0, right: { en: 'Classic: the full family, ritual by ritual.', ta: 'பாரம்பரியம்: முழுக் குடும்பமும், சடங்கு வாரியாக.' }, wrong: { en: 'Storybook: the day told like a story, with room to breathe.', ta: 'கதைப் புத்தகம்: அந்த நாள் ஒரு கதையாக.' } } },
       { sketch: 'chat', say: { en: 'Questions? Most answers are right here.', ta: 'கேள்விகளா? பெரும்பாலான பதில்கள் இங்கேயே.' } },
       { sketch: 'heart', say: { en: 'Ready? Tap me to book or WhatsApp us.', ta: 'தயாரா? முன்பதிவு அல்லது WhatsApp-க்கு என்னைத் தொடுங்கள்.' } },
     ],
@@ -86,7 +90,7 @@ export const ROUTES: Record<string, Route> = {
     ],
   },
   '/contact': {
-    intro: { en: 'Say hello. A real person replies within two working hours.', ta: 'வணக்கம் சொல்லுங்கள். இரண்டு வேலை நேரத்துக்குள் ஒருவர் பதில் தருவார்.' },
+    intro: { en: 'Say hello. A real person replies within minutes.', ta: 'வணக்கம் சொல்லுங்கள். சில நிமிடங்களில் ஒருவர் பதில் தருவார்.' },
     stops: [
       { sketch: 'plane', say: { en: 'Call, WhatsApp or email: whichever suits you.', ta: 'அழைக்கலாம், WhatsApp அல்லது மின்னஞ்சல்: உங்களுக்கு வசதியானது.' } },
       { sketch: 'pin', say: { en: 'Or fill in the form, or visit us on West Masi Street.', ta: 'அல்லது படிவத்தை நிரப்புங்கள், அல்லது மேல மாசி வீதிக்கு வாருங்கள்.' } },
@@ -234,6 +238,7 @@ export const MINNAL = {
   close: { en: 'Close', ta: 'மூடு' },
   quizAll: { en: 'You got {n} of {t}. You know your rituals!', ta: '{t}-இல் {n} சரி. சடங்குகள் உங்களுக்கு நன்றாகத் தெரியும்!' },
   quizSome: { en: 'You got {n} of {t}. We know the rest, so you can relax.', ta: '{t}-இல் {n} சரி. மீதியை நாங்கள் பார்த்துக்கொள்கிறோம்.' },
+  prefDone: { en: 'Noted your style. We plan the day around it, and you can tell us more on the call.', ta: 'உங்கள் விருப்பம் குறித்துக்கொண்டோம். அதைச் சுற்றியே திட்டமிடுவோம்.' },
   got: { en: 'Got it! {d} is a good day. Taking it to booking…', ta: 'எடுத்துக்கொண்டேன்! {d} நல்ல நாள். முன்பதிவுக்குக் கொண்டு போகிறேன்…' },
   here: { en: "Here's your date: {d}. I've filled it in for you.", ta: 'இதோ உங்கள் நாள்: {d}. நானே நிரப்பிவிட்டேன்.' },
 } satisfies Record<string, Bi>

@@ -1,4 +1,4 @@
-import { api } from './client'
+import { api, ApiError } from './client'
 import type { Change, Me } from './collections'
 import { restartLive } from './live'
 import { isLan } from './mode'
@@ -50,13 +50,31 @@ export function eventGateOpen(eventId: string | undefined): boolean {
   return projects.some(p => p.galleryEventId === eventId && me.gates.projects.includes(p.id))
 }
 
+/**
+ * Result of a customer PIN check. `wrong` is the only one that is the PIN's fault; the others
+ * must say what happened instead of "PIN doesn't match".
+ */
+export type PinCheck =
+  | { ok: true }
+  | { ok: false; why: 'wrong' | 'offline' | 'paused' | 'busy' | 'error' }
+  | { ok: false; why: 'locked'; minutes: number }
+
 /** Checks a customer PIN: on the server in LAN mode, against the record otherwise. */
-export async function checkPin(code: string, pin: string | undefined, expected: string | undefined): Promise<boolean> {
-  if (!isLan()) return !expected || pin?.trim() === expected
+export async function checkPin(code: string, pin: string | undefined, expected: string | undefined): Promise<PinCheck> {
+  if (!isLan()) return !expected || pin?.trim() === expected ? { ok: true } : { ok: false, why: 'wrong' }
   try {
     await openGate(code, pin?.trim())
-    return true
-  } catch {
-    return false
+    return { ok: true }
+  } catch (e) {
+    if (!(e instanceof ApiError) || e.status === 0) return { ok: false, why: 'offline' }
+    if (e.status === 401) return { ok: false, why: 'wrong' }
+    if (e.status === 403 && e.code === 'paused') return { ok: false, why: 'paused' }
+    if (e.status === 429 && e.code === 'locked') {
+      const s = Number(e.data?.retryAfter)
+      return { ok: false, why: 'locked', minutes: Number.isFinite(s) && s > 0 ? Math.ceil(s / 60) : 15 }
+    }
+    // The per-minute request limit (many phones on one Wi-Fi at once), not a wrong PIN.
+    if (e.status === 429) return { ok: false, why: 'busy' }
+    return { ok: false, why: 'error' }
   }
 }

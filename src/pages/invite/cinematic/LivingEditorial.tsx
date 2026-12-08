@@ -26,7 +26,7 @@ import type { CinematicSceneProps } from "./types"
 /**
  * THE LIVING EDITORIAL
  *
- * A photography-led luxury editorial 3D invitation for The Treasure Capture Events.
+ * A photography-led luxury editorial 3D invitation for The Treasure Captures Events.
  *
  * Palette tokens:
  * - Warm ivory background: #FCF8F7
@@ -61,8 +61,8 @@ const editorialCopy = {
     ta: "தி லிவிங் எடிட்டோரியல் · கலைப்படைப்புத் தொகுப்பு",
   },
   studioName: {
-    en: "The Treasure Capture Events",
-    ta: "தி ட்ரெஷர் கேப்சர் ஈவென்ட்ஸ்",
+    en: "The Treasure Captures Events",
+    ta: "தி ட்ரெஷர் கேப்சர்ஸ் ஈவென்ட்ஸ்",
   },
   invitationLabel: {
     en: "Fine Art Wedding Invitation",
@@ -251,7 +251,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
     const icsContent = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//The Treasure Capture Events//The Living Editorial//EN",
+      "PRODID:-//The Treasure Captures Events//The Living Editorial//EN",
       "CALSCALE:GREGORIAN",
       "METHOD:PUBLISH",
       "BEGIN:VEVENT",

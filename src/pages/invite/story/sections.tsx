@@ -4,7 +4,7 @@ import { Icon, type IconName } from '../../../components/Icon'
 import { Tilt } from '../../../components/motion'
 import type { Lang } from '../../../lib/i18n'
 import {
-  calendarUrl, countdown, dateParts, directionsUrl, eventDirectionsUrl, inviteDay, isPremium, rsvpUrl, timeLabel, wishUrl,
+  calendarUrl, countdown, dateParts, directionsUrl, eventDirectionsUrl, inviteDay, isBirthdayTheme, isPremium, rsvpUrl, timeLabel, wishUrl,
   type Invite, type InviteEvent,
 } from '../../../lib/invite'
 import { coupleUrl, personUrl } from '../caricature'
@@ -53,7 +53,7 @@ const copy = {
   presence: { en: 'Your presence is the greatest gift', ta: 'உங்கள் வருகையே எங்களுக்குப் பெரும் பரிசு' },
   share: { en: 'Share invite', ta: 'பகிர்' },
   fortune: { en: 'A fortune for you', ta: 'வாழ்த்துச் சீட்டு' },
-  crafted: { en: 'Crafted by The Treasure Captures', ta: 'The Treasure Captures வடிவமைப்பு' },
+  crafted: { en: 'Crafted by The Treasure Captures Events', ta: 'The Treasure Captures Events வடிவமைப்பு' },
   weds: { en: 'weds', ta: '&' },
   welcome: { en: 'You are invited', ta: 'அன்புடன் அழைக்கிறோம்' },
   onwards: { en: 'onwards', ta: 'முதல்' },
@@ -67,6 +67,28 @@ const copy = {
   wishSent: { en: 'Your blessing is on its way', ta: 'உங்கள் வாழ்த்து சென்றுகொண்டிருக்கிறது' },
   wishAgain: { en: 'Write another', ta: 'இன்னொன்று எழுது' },
 }
+
+/** The same page on a birthday design: no couple, no muhurtham; a party with one honoree. */
+const BIRTHDAY_COPY: typeof copy = {
+  ...copy,
+  countdown: { en: 'Counting down to the party', ta: 'விழாவுக்கு இன்னும்' },
+  married: { en: 'It’s party time!', ta: 'விழா இனிதே நடக்கிறது!' },
+  events: { en: 'The programme', ta: 'நிகழ்ச்சி நிரல்' },
+  muhurtham: { en: 'The celebration', ta: 'பிறந்தநாள் விழா' },
+  venue: { en: 'The venue', ta: 'விழா நடைபெறும் இடம்' },
+  rsvpTitle: { en: 'Will you come?', ta: 'வருவீர்களா?' },
+  rsvpLine: { en: 'Tell us on WhatsApp so we can save you a seat.', ta: 'உங்களுக்கு இடம் ஒதுக்க, வாட்ஸ்அப்பில் தெரிவியுங்கள்.' },
+  rsvp: { en: 'Count me in', ta: 'நிச்சயம் வருகிறோம்' },
+  blessing: { en: 'With love', ta: 'அன்புடன்' },
+  presence: { en: 'Your presence is the best present', ta: 'உங்கள் வருகையே சிறந்த பரிசு' },
+  wishTitle: { en: 'Send your wishes', ta: 'வாழ்த்துங்கள்' },
+  wishLine: { en: 'A line or two of birthday wishes. It reaches the family on WhatsApp.', ta: 'ஓரிரு வரிகளில் பிறந்தநாள் வாழ்த்து. வாட்ஸ்அப்பில் குடும்பத்தினரைச் சேரும்.' },
+  wishHint: { en: 'Write a birthday wish…', ta: 'ஒரு பிறந்தநாள் வாழ்த்து எழுதுங்கள்…' },
+  wishSent: { en: 'Your wish is on its way', ta: 'உங்கள் வாழ்த்து சென்றுகொண்டிருக்கிறது' },
+}
+
+/** The words for this invite's occasion. */
+const wordsFor = (invite: Invite) => (isBirthdayTheme(invite.theme) ? BIRTHDAY_COPY : copy)
 
 export function Reveal({ children, delay = 0, y = 28, className, style }: { children: ReactNode; delay?: number; y?: number; className?: string; style?: CSSProperties }) {
   const root = useContext(ScrollRoot)
@@ -389,7 +411,7 @@ function Scratch({ th, label, onDone }: { th: StoryTheme; label: string; onDone:
   )
 }
 
-function Burst({ colors }: { colors: string[] }) {
+export function Burst({ colors }: { colors: string[] }) {
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
       {Array.from({ length: 26 }, (_, i) => {
@@ -418,6 +440,7 @@ function Flip({ value }: { value: number }) {
 }
 
 export function SaveTheDate({ th, invite, lang, still }: { th: StoryTheme; invite: Invite; lang: Lang; still: boolean }) {
+  const copy = wordsFor(invite)
   const [shown, setShown] = useState(still)
   const [burst, setBurst] = useState(false)
   const [cd, setCd] = useState(() => countdown(invite))
@@ -564,6 +587,7 @@ function JewelCard({ th, invite, lang, e, main, i }: { th: StoryTheme; invite: I
 }
 
 export function Events({ th, invite, lang }: { th: StoryTheme; invite: Invite; lang: Lang }) {
+  const copy = wordsFor(invite)
   const root = useContext(ScrollRoot)
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ container: root ?? undefined, target: ref, offset: ['start 80%', 'end 60%'] })
@@ -661,16 +685,17 @@ function Mandapam({ th }: { th: StoryTheme }) {
   )
 }
 
-export function Venue({ th, invite, lang, onMap }: { th: StoryTheme; invite: Invite; lang: Lang; onMap: () => void }) {
+export function Venue({ th, invite, lang, onMap, art }: { th: StoryTheme; invite: Invite; lang: Lang; onMap: () => void; art?: ReactNode }) {
+  const copy = wordsFor(invite)
   return (
     <Section th={th}>
       <Heading th={th}>{copy.venue[lang]}</Heading>
       <Reveal>
-        {th.art.venue ? (
+        {art ?? (th.art.venue ? (
           <img src={th.art.venue} alt="" className="mx-auto aspect-[4/3] w-full rounded-[1em] object-cover" style={{ boxShadow: '0 24px 50px -24px rgba(0,0,0,0.5)' }} />
         ) : (
           <Mandapam th={th} />
-        )}
+        ))}
       </Reveal>
       <Reveal delay={0.1} className="mt-[1.2em] text-center">
         <p className="text-[1.5em] leading-tight" style={{ fontFamily: `${th.serif}, serif`, color: th.ink }}>{invite.venue}</p>
@@ -687,6 +712,7 @@ export function Venue({ th, invite, lang, onMap }: { th: StoryTheme; invite: Inv
 // ─── RSVP ───────────────────────────────────────────────────────────────────
 
 export function Rsvp({ th, invite, lang }: { th: StoryTheme; invite: Invite; lang: Lang }) {
+  const copy = wordsFor(invite)
   const url = rsvpUrl(invite, lang)
   // End on a win: accepting throws a handful of petals before WhatsApp opens.
   const [cheer, setCheer] = useState(0)
@@ -717,6 +743,7 @@ export function Rsvp({ th, invite, lang }: { th: StoryTheme; invite: Invite; lan
  * as a WhatsApp message to the couple's RSVP number.
  */
 export function Wishes({ th, invite, lang }: { th: StoryTheme; invite: Invite; lang: Lang }) {
+  const copy = wordsFor(invite)
   const reduce = useReducedMotion()
   const [text, setText] = useState('')
   const [sent, setSent] = useState(0)
@@ -783,6 +810,7 @@ export function Wishes({ th, invite, lang }: { th: StoryTheme; invite: Invite; l
 // ─── Finale ─────────────────────────────────────────────────────────────────
 
 export function Finale({ th, invite, lang, onShare, onFortune }: { th: StoryTheme; invite: Invite; lang: Lang; onShare?: () => void; onFortune: () => void }) {
+  const copy = wordsFor(invite)
   const root = useContext(ScrollRoot)
   return (
     <section className="relative flex min-h-[90cqh] flex-col items-center justify-center overflow-hidden px-[1.6em] py-[4em] text-center">
@@ -791,7 +819,7 @@ export function Finale({ th, invite, lang, onShare, onFortune }: { th: StoryThem
       </motion.div>
       <Reveal className={`relative ${th.backdrop ? 'rounded-[1.4em] px-[1.1em] py-[1.8em]' : ''}`} style={th.backdrop ? panel(th) : undefined}>
         <p className="text-[0.74em] uppercase tracking-[0.3em]" style={{ color: th.muted }}>{copy.blessing[lang]}</p>
-        <p className="mt-[0.4em] text-[2.6em] leading-tight" style={{ fontFamily: `${th.script}, ${th.ta}, cursive`, color: th.accent }}>{invite[lang][0]} &amp; {invite[lang][1]}</p>
+        <p className="mt-[0.4em] text-[2.6em] leading-tight" style={{ fontFamily: `${th.script}, ${th.ta}, cursive`, color: th.accent }}>{invite[lang][1] ? `${invite[lang][0]} & ${invite[lang][1]}` : invite[lang][0]}</p>
         {invite.parents?.[lang] && <p className="mx-auto mt-[0.8em] max-w-[22em] text-[0.8em] leading-relaxed" style={{ color: th.muted }}>{invite.parents[lang]}</p>}
         <p className="mt-[1em] text-[0.95em] italic" style={{ fontFamily: `${th.serif}, serif`, color: th.ink }}>{copy.presence[lang]}</p>
       </Reveal>
@@ -843,7 +871,7 @@ function FinaleSky({ th }: { th: StoryTheme }) {
           {Array.from({ length: th.finale === 'confetti' ? 30 : 20 }, (_, i) => (
             <span key={i} className="st-fall absolute top-[-6%]" style={{
               left: `${rnd(i) * 100}%`, width: `${0.5 + rnd(i + 1) * 0.5}em`, height: th.finale === 'confetti' ? '0.35em' : `${0.6 + rnd(i + 1) * 0.5}em`,
-              background: th.fx[i % th.fx.length], borderRadius: th.finale === 'confetti' ? 2 : '80% 0 80% 0',
+              background: th.fx[i % th.fx.length], borderRadius: th.finale === 'confetti' ? 2 : PETAL,
               animationDelay: `${rnd(i + 3) * 8}s`, animationDuration: `${7 + rnd(i + 7) * 6}s`,
             }} />
           ))}
@@ -866,12 +894,15 @@ function JasmineFall({ n }: { n: number }) {
   )
 }
 
+/** A falling petal: an egg-shaped lozenge, every corner rounded (no sharp tips). */
+const PETAL = '72% 28% 72% 28% / 64% 36% 64% 36%'
+
 export function Ambient({ th }: { th: StoryTheme }) {
-  if (th.watercolor) {
+  if (th.watercolor && th.flowers !== false) {
     return (
       <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden" aria-hidden="true">
         {Array.from({ length: 9 }, (_, i) => (
-          <span key={i} className="st-fall absolute top-[-4%]" style={{ left: `${rnd(i + 30) * 100}%`, width: 8 + rnd(i) * 6, height: 10 + rnd(i) * 6, background: th.fx[i % th.fx.length], borderRadius: '70% 10% 70% 10%', opacity: 0.7, animationDelay: `${rnd(i + 5) * 12}s`, animationDuration: `${13 + rnd(i + 9) * 8}s` }} />
+          <span key={i} className="st-fall absolute top-[-4%]" style={{ left: `${rnd(i + 30) * 100}%`, width: 8 + rnd(i) * 6, height: 10 + rnd(i) * 6, background: th.fx[i % th.fx.length], borderRadius: PETAL, opacity: 0.7, animationDelay: `${rnd(i + 5) * 12}s`, animationDuration: `${13 + rnd(i + 9) * 8}s` }} />
         ))}
         <Butterfly path={1} delay={14} size="1.8em" />
       </div>
@@ -889,7 +920,7 @@ export function Ambient({ th }: { th: StoryTheme }) {
           left: `${rnd(i + 30) * 100}%`,
           width: rising ? 4 : 9 + rnd(i) * 6, height: rising ? 4 : 9 + rnd(i) * 6,
           background: rising ? '#ffcf6a' : th.fx[i % th.fx.length],
-          borderRadius: rising ? '50%' : '80% 0 80% 0',
+          borderRadius: rising ? '50%' : PETAL,
           boxShadow: rising ? '0 0 6px #ffb347' : undefined,
           opacity: 0.75,
           animationDelay: `${rnd(i + 5) * 12}s`, animationDuration: `${12 + rnd(i + 9) * 8}s`,

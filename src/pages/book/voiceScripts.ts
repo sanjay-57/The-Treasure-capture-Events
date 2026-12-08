@@ -24,8 +24,8 @@ export type ClipId =
 
 export const GUIDE_CLIPS: Record<ClipId, Bi> = {
   welcome: {
-    en: 'Vanakkam, and welcome to The Treasure Capture Events. I am your voice guide. I will explain each step as you go, and you can tap the microphone and speak to me in Tamil or English at any time.',
-    ta: 'வணக்கம்! The Treasure Capture Events-க்கு உங்களை அன்புடன் வரவேற்கிறோம். நான் உங்கள் குரல் வழிகாட்டி. ஒவ்வொரு படியையும் நான் விளக்குவேன். எப்போது வேண்டுமானாலும் மைக்கைத் தொட்டு, தமிழிலோ ஆங்கிலத்திலோ என்னிடம் பேசலாம்.',
+    en: 'Vanakkam, and welcome to The Treasure Captures Events. I am Minnal, your voice guide. I will explain each step as you go, and you can tap the microphone and speak to me in Tamil or English at any time.',
+    ta: 'வணக்கம்! The Treasure Captures Events-க்கு உங்களை அன்புடன் வரவேற்கிறோம். நான் மின்னல், உங்கள் குரல் வழிகாட்டி. ஒவ்வொரு படியையும் நான் விளக்குவேன். எப்போது வேண்டுமானாலும் மைக்கைத் தொட்டு, தமிழிலோ ஆங்கிலத்திலோ என்னிடம் பேசலாம்.',
   },
   'step-district': {
     en: 'Step one of five. Choose the district where your celebration will be held. Tap a district card, or just tell me the name, for example, Madurai. We travel across Tamil Nadu and only charge for distance beyond twenty kilometres.',
@@ -40,8 +40,8 @@ export const GUIDE_CLIPS: Record<ClipId, Bi> = {
     ta: 'மூன்றாம் படி. விழா வீட்டிலா, மண்டபத்திலா? இடத்தின் பெயரையும் முகவரியையும் உள்ளிட்டு, தேதியையும் நேரத்தையும் தேர்ந்தெடுங்கள். தேதி இன்னும் உறுதியாகவில்லை என்றால் அதைச் சொல்லுங்கள்; அழைப்பில் உறுதிசெய்வோம்.',
   },
   'step-package': {
-    en: `Step four. There are three packages. For a family function, Bronze is traditional photography for one four-hour session. Silver adds a portrait hour with close family, candid shots, an A4 album, a calendar and a frame. Gold adds a semi-candid film, the ten by twenty-eight album in a wooden box, and a bigger frame. Weddings and outdoor shoots have their own three. Tap a package, then add or remove anything in the list below. ${PACKAGE_ALBUM_NOTE.en} You can also simply tell the assistant what you want, like, add drone, or, what is in Gold.`,
-    ta: `நான்காம் படி. மூன்று தொகுப்புகள் உள்ளன. குடும்ப விழாவுக்கு, பிரான்ஸ் தொகுப்பில் நான்கு மணி நேர பாரம்பரியப் புகைப்படம். சில்வரில் இதோடு, நெருங்கிய குடும்பத்துடன் ஒரு மணி நேரப் போர்ட்ரெய்ட், கேண்டிட் படங்கள், A4 ஆல்பம், காலண்டர், ஒரு பிரேம். கோல்டில் இன்னும் செமி-கேண்டிட் வீடியோ, மரப்பெட்டியில் பத்துக்கு இருபத்தெட்டு ஆல்பம், பெரிய பிரேம். திருமணத்துக்கும் அவுட்டோர் ஷூட்டுக்கும் தனியாக மூன்று தொகுப்புகள் உள்ளன. ஒரு தொகுப்பைத் தொட்டு, கீழே உள்ள பட்டியலில் எதையும் சேர்க்கலாம், நீக்கலாம். ${PACKAGE_ALBUM_NOTE.ta} ட்ரோன் சேர், அல்லது கோல்டில் என்ன இருக்கு, என்று உதவியாளரிடம் சொன்னாலே போதும்.`,
+    en: `Step four. There are three packages. For a family function, Premium is traditional photography for one four-hour session. Elite adds a portrait hour with close family, candid shots, an A4 album, a calendar and a frame. Luxury adds a semi-candid film, the ten by twenty-eight album in a wooden box, and a bigger frame. Weddings and outdoor shoots have their own three. Tap a package, then add or remove anything in the list below. ${PACKAGE_ALBUM_NOTE.en} You can also simply tell the assistant what you want, like, add drone, or, what is in Luxury.`,
+    ta: `நான்காம் படி. மூன்று தொகுப்புகள் உள்ளன. குடும்ப விழாவுக்கு, பிரீமியம் தொகுப்பில் நான்கு மணி நேர பாரம்பரியப் புகைப்படம். எலைடில் இதோடு, நெருங்கிய குடும்பத்துடன் ஒரு மணி நேரப் போர்ட்ரெய்ட், கேண்டிட் படங்கள், A4 ஆல்பம், காலண்டர், ஒரு பிரேம். லக்சுரிில் இன்னும் செமி-கேண்டிட் வீடியோ, மரப்பெட்டியில் பத்துக்கு இருபத்தெட்டு ஆல்பம், பெரிய பிரேம். திருமணத்துக்கும் அவுட்டோர் ஷூட்டுக்கும் தனியாக மூன்று தொகுப்புகள் உள்ளன. ஒரு தொகுப்பைத் தொட்டு, கீழே உள்ள பட்டியலில் எதையும் சேர்க்கலாம், நீக்கலாம். ${PACKAGE_ALBUM_NOTE.ta} ட்ரோன் சேர், அல்லது லக்சுரிில் என்ன இருக்கு, என்று உதவியாளரிடம் சொன்னாலே போதும்.`,
   },
   'step-details': {
     en: 'Last step. Tell me your name and mobile number, and I will fill them in for you. Say, read my summary, to hear everything you have chosen with the estimated total. When you are ready, say, send my enquiry. No payment is taken online; we will call you within twenty-four hours.',

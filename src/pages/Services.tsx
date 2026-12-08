@@ -8,33 +8,33 @@ import { LeafFeast, type Plate } from '../components/LeafFeast'
 import { FlipCard } from '../components/FlipCard'
 import type { ImgKey } from '../lib/images'
 import { Badge, Button, Chip, Container, Eyebrow, Img, LangImg, SectionHeading } from '../components/ui'
-import { EASE, ImageReveal, Marquee, Parallax, Reveal, RevealText, Stagger, StaggerItem, SweepInView, Tilt } from '../components/motion'
-import { GopuramSkyline, Kolam, KolamCorner, Ornament, TamilOnly, TempleBorder } from '../components/tamil'
+import { EASE, ImageReveal, Marquee, Parallax, Reveal, RevealText, Stagger, StaggerItem, SweepInView } from '../components/motion'
+import { Kolam, KolamCorner, Ornament, TamilOnly, TempleBorder, VaasalKolam } from '../components/tamil'
 import { ApertureImage, DevelopImage, FocusText, FoilText, ThreadRule } from '../components/lens'
 import { LightSweep, useEntry } from '../components/entrances'
-import { COMMON, formatINR, useLang, useT, type Bi } from '../lib/i18n'
+import { COMMON, formatINR, useLang, useT, type Bi, siteCopy } from '../lib/i18n'
 import { ALBUM, DISTRICTS, EVENTS, TRAVEL_FREE_KM, TRAVEL_PER_KM, eventByKey, type EventKey } from '../lib/data'
 import { startingPrice, tierPrice } from '../lib/pricing'
 import { CATALOGUE, CATALOGUE_BY_ID, TIER_META, addable, cartEntries, presetName, tierCart, tierPitch, tierPreset, type FixedTier } from '../lib/catalogue'
 import { usePrices } from '../lib/store'
 import { useDarkHero, useTitle, useSeo } from '../lib/ui'
-import { ClosingCta, FaqList, Numeral, useMedia, type FaqItem } from './content/shared'
+import { CallUsButton, ClosingCta, FaqList, Numeral, useMedia, type FaqItem } from './content/shared'
 
 // ─── Copy ────────────────────────────────────────────────────────────────────
 
 const TITLE = { en: 'Services & pricing', ta: 'சேவைகள் & கட்டணம்' }
 
-const copy = {
+const copy = siteCopy({ scope: 'services', page: 'Services', section: 'Services & pricing', route: '/services' }, {
   heroEyebrow: { en: 'Services & pricing', ta: 'சேவைகள் & கட்டணம்' },
   heroTitle: { en: 'Every ceremony,\nbeautifully kept.', ta: 'விழா எதுவானாலும்,\nநினைவு நிலைக்கும்.' },
   heroLead: {
     en: 'Weddings, first birthdays, manjal neerattu, a quiet kaadhu kuthu at the family temple — eight kinds of celebration, one studio that knows the order of every ritual.',
-    ta: 'திருமணம், முதல் பிறந்தநாள், மஞ்சள் நீராட்டு, குலதெய்வக் கோயிலில் ஒரு காதுகுத்து — எட்டு வகை விழாக்கள்; ஒவ்வொரு சடங்கின் வரிசையையும் அறிந்த ஒரே ஸ்டுடியோ.',
+    ta: 'திருமணம் முதல் காதுகுத்து வரை எட்டு வகை விழாக்கள். ஒவ்வொரு சடங்கின் வரிசையும் எங்களுக்குத் தெரியும்.',
   },
-  seePackages: { en: 'Compare packages', ta: 'தொகுப்புகளை ஒப்பிடுக' },
+  seePackages: { en: 'Compare packages', ta: 'தொகுப்புகள்' },
   factFrom: { en: 'Starting from', ta: 'தொடக்கக் கட்டணம்' },
-  factHours: { en: '~5 hr sessions', ta: 'சுமார் 5 மணி அமர்வுகள்' },
-  factHoursSub: { en: 'All photos as soft copies', ta: 'அனைத்துப் படங்களும் சாஃப்ட் காப்பி' },
+  factHours: { en: '~5 hr sessions', ta: 'சுமார் 5 மணி' },
+  factHoursSub: { en: 'All photos as soft copies', ta: 'எல்லாப் படங்களும் சாஃப்ட் காப்பி' },
   factTravel: { en: `Free within ${TRAVEL_FREE_KM} km`, ta: `${TRAVEL_FREE_KM} கி.மீ வரை இலவசம்` },
   factTravelSub: { en: `₹${TRAVEL_PER_KM}/km beyond`, ta: `அதற்கு மேல் கி.மீக்கு ₹${TRAVEL_PER_KM}` },
   factPay: { en: 'Pay offline', ta: 'நேரடிக் கட்டணம்' },
@@ -44,17 +44,17 @@ const copy = {
   evTitle: { en: 'What we photograph', ta: 'நாங்கள் படம்பிடிப்பவை' },
   evLead: {
     en: 'Every ceremony has its own rhythm. Scroll through the eight we know by heart — each quote starts with two hours of coverage and unlimited edited photos.',
-    ta: 'ஒவ்வொரு விழாவுக்கும் தனி லயம் உண்டு. நாங்கள் மனப்பாடமாக அறிந்த எட்டு விழாக்களைப் பாருங்கள் — ஒவ்வொரு மதிப்பீடும் இரண்டு மணிநேரப் படப்பிடிப்பு, எல்லையற்ற எடிட் செய்த படங்களுடன் தொடங்குகிறது.',
+    ta: 'ஒவ்வொரு விழாவுக்கும் தனி லயம். ஒவ்வொரு மதிப்பீடும் இரண்டு மணி நேரப் படப்பிடிப்பு, அளவில்லா எடிட் படங்களுடன் தொடங்கும்.',
   },
   from: { en: 'From', ta: 'தொடக்கம்' },
-  perHour: { en: 'First package · one 4-hour session', ta: 'முதல் தொகுப்பு · ஒரு 4 மணி நேர அமர்வு' },
-  askUs: { en: 'Ask us', ta: 'எங்களைக் கேளுங்கள்' },
+  perHour: { en: 'First package · one 4-hour session', ta: 'முதல் தொகுப்பு · 4 மணி' },
+  askUs: { en: 'Ask us', ta: 'கேளுங்கள்' },
   includedFree: { en: 'Included', ta: 'அடங்கும்' },
-  contactUs: { en: 'Contact us', ta: 'எங்களைத் தொடர்பு கொள்ளுங்கள்' },
-  galleryOnly: { en: 'By appointment · see the gallery and talk to us', ta: 'முன்பதிவு மூலம் · கேலரியைப் பார்த்து எங்களிடம் பேசுங்கள்' },
+  contactUs: { en: 'Contact us', ta: 'தொடர்புகொள்க' },
+  galleryOnly: { en: 'By appointment · see the gallery and talk to us', ta: 'முன்பதிவில் மட்டும்' },
   enquire: { en: 'Enquire', ta: 'விசாரிக்க' },
   perMonth: { en: '/ month', ta: '/ மாதம்' },
-  plans: { en: 'Monthly plans, under agreement', ta: 'மாதாந்திரத் திட்டங்கள், ஒப்பந்தத்தின் கீழ்' },
+  plans: { en: 'Monthly plans, under agreement', ta: 'மாதத் திட்டங்கள்' },
   option2: { en: 'Option 2 · {x}', ta: 'விருப்பம் 2 · {x}' },
   covered: { en: 'What’s covered', ta: 'படம்பிடிப்பவை' },
   quote: { en: 'Get a quote', ta: 'மதிப்பீடு பெறுக' },
@@ -64,30 +64,30 @@ const copy = {
   pkTitle: { en: 'Three ways to\ntell the story', ta: 'கதை சொல்ல\nமூன்று வழிகள்' },
   pkLead: {
     en: 'Pick a package on top of your event’s base price. You can switch any time before the team meeting.',
-    ta: 'உங்கள் விழாவின் அடிப்படைக் கட்டணத்துடன் ஒரு தொகுப்பைச் சேர்க்கவும். குழு கூட்டத்திற்கு முன் எப்போது வேண்டுமானாலும் மாற்றலாம்.',
+    ta: 'அடிப்படைக் கட்டணத்துடன் ஒரு தொகுப்பைச் சேருங்கள். குழு கூட்டத்திற்கு முன் மாற்றலாம்.',
   },
   included: { en: 'Included', ta: 'அடங்கியது' },
-  onTop: { en: 'for a one-session wedding · travel extra', ta: 'ஒரு அமர்வு திருமணத்திற்கு · பயணம் தனி' },
+  onTop: { en: 'for a one-session wedding · travel extra', ta: 'ஒரு அமர்வு · பயணம் தனி' },
   popular: { en: 'Most chosen', ta: 'அதிகம் தேர்ந்தது' },
-  choose: { en: 'Start with {x}', ta: '{x} உடன் தொடங்கு' },
+  choose: { en: 'Start with {x}', ta: '{x} தேர்வு' },
 
   adEyebrow: { en: 'Add-ons', ta: 'கூடுதல் சேவைகள்' },
   adTitle: { en: 'Little extras,\nbig moments', ta: 'சிறு சேர்க்கைகள்,\nபெரும் தருணங்கள்' },
   adFlip: { en: 'Turn over to see it', ta: 'திருப்பிப் பாருங்கள்' },
   adSample: { en: 'What it looks like', ta: 'இப்படி இருக்கும்' },
-  adLead: { en: 'Add any of these while building your quote. Prices are flat, per event.', ta: 'மதிப்பீடு செய்யும்போதே இவற்றைச் சேர்க்கலாம். ஒவ்வொரு விழாவுக்கும் நிலையான கட்டணம்.' },
+  adLead: { en: 'Add any of these while building your quote. Prices are flat, per event.', ta: 'மதிப்பீட்டிலேயே சேர்க்கலாம். ஒரு விழாவுக்கு நிலையான விலை.' },
   pending: { en: 'price to confirm', ta: 'விலை உறுதி செய்ய' },
 
   prEyebrow: { en: 'How it works', ta: 'செயல்முறை' },
   prTitle: { en: 'From first call\nto the album\nat your door', ta: 'முதல் அழைப்பு முதல்\nவீடு வரும் ஆல்பம் வரை' },
-  prLead: { en: 'Seven calm steps. You can follow every one of them live from your client dashboard.', ta: 'ஏழு அமைதியான படிகள். ஒவ்வொன்றையும் உங்கள் வாடிக்கையாளர் பக்கத்தில் நேரலையாகப் பார்க்கலாம்.' },
+  prLead: { en: 'Seven calm steps. You can follow every one of them live from your client dashboard.', ta: 'ஏழு எளிய படிகள். ஒவ்வொன்றையும் உங்கள் பக்கத்தில் பார்க்கலாம்.' },
   prScroll: { en: 'Scroll', ta: 'உருட்டவும்' },
 
   alEyebrow: { en: 'Album craftsmanship', ta: 'ஆல்பம் கைவினை' },
   alTitle: { en: 'Albums bound to\noutlive us all', ta: 'தலைமுறைகளைத்\nதாண்டும் ஆல்பங்கள்' },
   alLead: {
     en: 'Designed in our Madurai studio, printed on archival papers and hand-bound flat-lay, so every spread opens without a gutter. You choose every material from your dashboard.',
-    ta: 'எங்கள் மதுரை ஸ்டுடியோவில் வடிவமைத்து, நீடித்து நிலைக்கும் தாள்களில் அச்சிட்டு, கையால் தைத்த தட்டையான பக்கங்கள் — நடுவில் மடிப்பின்றி முழுப் படமும் விரியும். ஒவ்வொரு பொருளையும் உங்கள் பக்கத்திலேயே தேர்ந்தெடுக்கலாம்.',
+    ta: 'மதுரையில் வடிவமைத்து, நீடிக்கும் தாளில் அச்சிட்டு, கையால் தைத்தவை. நடுவில் மடிப்பின்றி முழுப் படமும் விரியும்.',
   },
   alCovers: { en: 'Covers', ta: 'அட்டைகள்' },
   alPapers: { en: 'Papers', ta: 'தாள்கள்' },
@@ -97,25 +97,25 @@ const copy = {
   alCap1: { en: 'Flat-lay spreads · no gutter loss', ta: 'தட்டையான பக்கங்கள் · மடிப்பு இழப்பில்லை' },
   alCap2: { en: 'Hand-finished in Madurai', ta: 'மதுரையில் கையால் முடிக்கப்பட்டது' },
 
-  diEyebrow: { en: 'Where we work', ta: 'எங்கள் சேவைப் பகுதிகள்' },
+  diEyebrow: { en: 'Where we work', ta: 'சேவைப் பகுதிகள்' },
   diTitle: { en: 'Eight districts,\none standard', ta: 'எட்டு மாவட்டங்கள்,\nஒரே தரம்' },
   diLead: {
     en: `Local crews in every district mean no long drives on your day and free travel within ${TRAVEL_FREE_KM} km of each base.`,
-    ta: `ஒவ்வொரு மாவட்டத்திலும் உள்ளூர்க் குழு — விழா நாளில் நீண்ட பயணம் இல்லை; ஒவ்வொரு தளத்திலிருந்தும் ${TRAVEL_FREE_KM} கி.மீ வரை பயணம் இலவசம்.`,
+    ta: `ஒவ்வொரு மாவட்டத்திலும் உள்ளூர்க் குழு. ${TRAVEL_FREE_KM} கி.மீ வரை பயணம் இலவசம்.`,
   },
   hq: { en: 'Head studio', ta: 'முதன்மை ஸ்டுடியோ' },
   bookHere: { en: 'Book here', ta: 'இங்கே பதிவு' },
 
   faqEyebrow: { en: 'Questions', ta: 'கேள்விகள்' },
   faqTitle: { en: 'Before you\nbook, ask us', ta: 'பதிவுக்கு முன்\nகேளுங்கள்' },
-  faqLead: { en: 'The questions families ask us most. Anything else — we’re a call away.', ta: 'குடும்பங்கள் அடிக்கடி கேட்கும் கேள்விகள். வேறு ஏதேனும் இருந்தால் — ஒரு அழைப்பு போதும்.' },
-  faqContact: { en: 'Talk to the studio', ta: 'ஸ்டுடியோவுடன் பேசுங்கள்' },
+  faqLead: { en: 'The questions families ask us most. Anything else — we’re a call away.', ta: 'அடிக்கடி கேட்கப்படுபவை. வேறு கேள்விக்கு ஒரு அழைப்பு போதும்.' },
+  faqContact: { en: 'Talk to the studio', ta: 'பேசுங்கள்' },
 
   ctaEyebrow: { en: 'Your date', ta: 'உங்கள் தேதி' },
   ctaTitle: { en: 'Every muhurtham\ndeserves to be remembered.', ta: 'ஒவ்வொரு முகூர்த்தமும்\nநினைவில் நிலைக்க வேண்டும்.' },
-  ctaLead: { en: 'Tell us about your day, and we’ll lovingly hold your date for seven days while your families decide together.', ta: 'உங்கள் விழாவைப் பற்றிச் சொல்லுங்கள் — குடும்பங்கள் கலந்து முடிவெடுக்கும் வரை ஏழு நாட்கள் உங்கள் தேதியை அன்புடன் ஒதுக்கி வைப்போம்.' },
-  ctaSecondary: { en: 'Visit the studio', ta: 'ஸ்டுடியோவுக்கு வாருங்கள்' },
-}
+  ctaLead: { en: 'Tell us about your day, and we’ll lovingly hold your date for seven days while your families decide together.', ta: 'விழாவைப் பற்றிச் சொல்லுங்கள். குடும்பம் முடிவெடுக்கும் வரை ஏழு நாட்கள் தேதியை ஒதுக்குவோம்.' },
+  ctaSecondary: { en: 'Visit the studio', ta: 'நேரில் வாருங்கள்' },
+})
 
 const RITUALS: Bi[] = [
   { en: 'Muhurtham', ta: 'முகூர்த்தம்' },
@@ -144,10 +144,10 @@ const EVENT_DETAIL: Record<EventKey, { line: Bi; covers: Bi[] }> = {
   engagement: {
     line: {
       en: 'Nichayathartham is where two families become one. We capture the thattu exchange, the rings and the first shy portraits.',
-      ta: 'இரு குடும்பங்கள் ஒன்றாகும் நாள் நிச்சயதார்த்தம். தட்டு மாற்றுதல், மோதிரம், முதல் வெட்கப் புன்னகை — அனைத்தையும் பதிவு செய்கிறோம்.',
+      ta: 'இரு குடும்பங்கள் ஒன்றாகும் நாள். தட்டு மாற்றுதல், மோதிரம், முதல் வெட்கப் புன்னகை.',
     },
     covers: [
-      { en: 'Thattu exchange & lagna patrikai', ta: 'தட்டு மாற்றுதல் & லக்னப் பத்திரிகை வாசிப்பு' },
+      { en: 'Thattu exchange & lagna patrikai', ta: 'தட்டு மாற்றுதல் & லக்னப் பத்திரிகை' },
       { en: 'Ring ceremony & couple portraits', ta: 'மோதிரம் மாற்றுதல் & மணமக்கள் படங்கள்' },
       { en: 'Both families, together', ta: 'இரு குடும்பங்களும் ஒன்றாக' },
     ],
@@ -155,10 +155,10 @@ const EVENT_DETAIL: Record<EventKey, { line: Bi; covers: Bi[] }> = {
   reception: {
     line: {
       en: 'Stage lights, long queues of well-wishers and a dance floor that fills late. Every guest who walks up the stage walks away in a frame.',
-      ta: 'மேடை விளக்குகள், வாழ்த்த வரிசையில் நிற்கும் விருந்தினர்கள், இரவில் நிரம்பும் நடன மேடை. மேடைக்கு வரும் ஒவ்வொருவரும் ஒரு படத்தில் இடம்பெறுவர்.',
+      ta: 'மேடை விளக்குகள், வாழ்த்து வரிசை, நடனம். மேடைக்கு வரும் ஒவ்வொருவரும் படத்தில் இருப்பர்.',
     },
     covers: [
-      { en: 'Every guest on stage, sorted by family', ta: 'மேடையில் ஒவ்வொரு விருந்தினரும், குடும்ப வாரியாக' },
+      { en: 'Every guest on stage, sorted by family', ta: 'மேடையில் ஒவ்வொரு விருந்தினரும்' },
       { en: 'Entry, cake and first dance', ta: 'நுழைவு, கேக், முதல் நடனம்' },
       { en: 'Mahal décor & detail shots', ta: 'மண்டப அலங்காரம் & நுணுக்கப் படங்கள்' },
     ],
@@ -166,7 +166,7 @@ const EVENT_DETAIL: Record<EventKey, { line: Bi; covers: Bi[] }> = {
   puberty: {
     line: {
       en: 'Manjal Neerattu Vizha is a tender family day. Our team keeps a respectful distance, with women photographers on request.',
-      ta: 'மஞ்சள் நீராட்டு விழா ஒரு மென்மையான குடும்ப நாள். எங்கள் குழு மரியாதையான இடைவெளியில் இருக்கும்; விரும்பினால் பெண் புகைப்படக் கலைஞர்கள் மட்டும்.',
+      ta: 'மென்மையான குடும்ப நாள். மரியாதையான இடைவெளியில் இருப்போம்; விரும்பினால் பெண் கலைஞர்கள் மட்டும்.',
     },
     covers: [
       { en: 'Manjal neerattu & aarathi', ta: 'மஞ்சள் நீராட்டு & ஆரத்தி' },
@@ -177,7 +177,7 @@ const EVENT_DETAIL: Record<EventKey, { line: Bi; covers: Bi[] }> = {
   earpiercing: {
     line: {
       en: 'Kaadhu Kuthu is quick and emotional — often at the family temple, on the maternal uncle’s lap. We work fast, quiet and close.',
-      ta: 'காதுகுத்து விரைவாக முடியும், உணர்வுமிக்க தருணம் — பெரும்பாலும் குலதெய்வக் கோயிலில், தாய்மாமன் மடியில். நாங்கள் விரைவாக, அமைதியாக, அருகிலிருந்து படம்பிடிக்கிறோம்.',
+      ta: 'குலதெய்வக் கோயிலில், தாய்மாமன் மடியில் ஒரு சில நொடிகள். விரைவாக, அமைதியாகப் படம்பிடிக்கிறோம்.',
     },
     covers: [
       { en: 'Temple or home ceremony', ta: 'கோயில் அல்லது வீட்டு விழா' },
@@ -290,53 +290,53 @@ const STEPS: { icon: IconName; title: Bi; body: Bi; when: Bi }[] = [
   {
     icon: 'send',
     title: { en: 'Enquiry', ta: 'விசாரணை' },
-    body: { en: 'Build an instant quote online or simply call us. We confirm your date within the day.', ta: 'இணையத்தில் உடனடி மதிப்பீடு பெறுங்கள் அல்லது எங்களை அழையுங்கள். அன்றே தேதியை உறுதி செய்கிறோம்.' },
+    body: { en: 'Build an instant quote online or simply call us. We confirm your date within minutes.', ta: 'இணையத்தில் மதிப்பீடு பெறுங்கள் அல்லது அழையுங்கள். சில நிமிடங்களில் தேதி உறுதி.' },
     when: { en: 'Day 0', ta: 'முதல் நாள்' },
   },
   {
     icon: 'users',
     title: { en: 'Team meeting', ta: 'குழு கூட்டம்' },
-    body: { en: 'We plan coverage for your venue, choose lenses and lighting, and assign the crew.', ta: 'உங்கள் இடத்திற்கேற்பப் படப்பிடிப்பைத் திட்டமிட்டு, லென்ஸ், ஒளியமைப்பைத் தேர்ந்து, குழுவை ஒதுக்குகிறோம்.' },
+    body: { en: 'We plan coverage for your venue, choose lenses and lighting, and assign the crew.', ta: 'இடத்திற்கேற்பத் திட்டமிட்டு, குழுவை ஒதுக்குகிறோம்.' },
     when: { en: 'Within 3 days', ta: '3 நாட்களுக்குள்' },
   },
   {
     icon: 'heart',
-    title: { en: 'Couple / family meeting', ta: 'மணமக்கள் / குடும்பச் சந்திப்பு' },
-    body: { en: 'We sit with you — or the elders — to walk through rituals, timings and the must-have shot list.', ta: 'உங்களுடனோ பெரியவர்களுடனோ அமர்ந்து சடங்குகள், நேரம், தவறவிடக் கூடாத படங்களைப் பட்டியலிடுகிறோம்.' },
+    title: { en: 'Couple / family meeting', ta: 'குடும்பச் சந்திப்பு' },
+    body: { en: 'We sit with you — or the elders — to walk through rituals, timings and the must-have shot list.', ta: 'பெரியவர்களுடன் அமர்ந்து சடங்குகள், நேரம், முக்கியப் படங்களைப் பட்டியலிடுகிறோம்.' },
     when: { en: '2–4 weeks before', ta: '2–4 வாரங்களுக்கு முன்' },
   },
   {
     icon: 'camera',
     title: { en: 'Event day', ta: 'விழா நாள்' },
-    body: { en: 'The crew arrives 30 minutes early. Dual-card cameras, backup gear and a quiet presence.', ta: 'குழு 30 நிமிடம் முன்னதாக வரும். இரட்டை மெமரி கார்டு கேமராக்கள், மாற்றுக் கருவிகள், அமைதியான இருப்பு.' },
+    body: { en: 'The crew arrives 30 minutes early. Dual-card cameras, backup gear and a quiet presence.', ta: 'குழு 30 நிமிடம் முன்னதாக வரும், மாற்றுக் கருவிகளுடன்.' },
     when: { en: 'The day', ta: 'அந்த நாள்' },
   },
   {
     icon: 'eye',
     title: { en: 'Online proof selection', ta: 'இணையத்தில் படத் தேர்வு' },
-    body: { en: 'A private, watermarked gallery opens in your dashboard. Heart your favourites for the album.', ta: 'உங்கள் பக்கத்தில் தனிப்பட்ட, நீர்க்குறியிட்ட கேலரி திறக்கும். ஆல்பத்திற்குப் பிடித்த படங்களைத் தேர்ந்தெடுங்கள்.' },
+    body: { en: 'A private, watermarked gallery opens in your dashboard. Heart your favourites for the album.', ta: 'உங்கள் பக்கத்தில் தனி கேலரி திறக்கும். ஆல்பத்துக்குப் படங்களைத் தேர்ந்தெடுங்கள்.' },
     when: { en: 'Within 10 days', ta: '10 நாட்களுக்குள்' },
   },
   {
     icon: 'book',
     title: { en: 'Album design', ta: 'ஆல்பம் வடிவமைப்பு' },
-    body: { en: 'Choose cover, paper, size and typography. We design, you approve — two rounds of changes included.', ta: 'அட்டை, தாள், அளவு, எழுத்துருவைத் தேர்ந்தெடுங்கள். நாங்கள் வடிவமைப்போம், நீங்கள் ஒப்புதல் தருவீர்கள் — இரண்டு முறை திருத்தம் இலவசம்.' },
+    body: { en: 'Choose cover, paper, size and typography. We design, you approve — two rounds of changes included.', ta: 'அட்டை, தாள், அளவைத் தேர்ந்தெடுங்கள். இரண்டு முறை திருத்தம் இலவசம்.' },
     when: { en: '2–3 weeks', ta: '2–3 வாரங்கள்' },
   },
   {
     icon: 'truck',
     title: { en: 'Delivery', ta: 'ஒப்படைப்பு' },
-    body: { en: 'Your hand-bound album and full-resolution files arrive home — with a small thank-you inside.', ta: 'கையால் தைத்த ஆல்பமும் முழுத் தெளிவுப் படங்களும் உங்கள் வீடு வந்து சேரும் — உள்ளே ஒரு சிறு நன்றிக் குறிப்புடன்.' },
+    body: { en: 'Your hand-bound album and full-resolution files arrive home — with a small thank-you inside.', ta: 'ஆல்பமும் முழுத் தெளிவுப் படங்களும் வீடு வந்து சேரும்.' },
     when: { en: '30–45 days', ta: '30–45 நாட்கள்' },
   },
 ]
 
 const COVER_NOTE: Record<string, Bi> = {
-  leather: { en: 'Soft-touch, stitched edges', ta: 'மென்மையான தொடுகை, தைத்த விளிம்புகள்' },
-  velvet: { en: 'Deep pile, embossed title', ta: 'அடர்ந்த வெல்வெட், புடைப்புத் தலைப்பு' },
-  acrylic: { en: 'Your favourite photo under glass-clear acrylic', ta: 'கண்ணாடி போன்ற அக்ரிலிக்கின் கீழ் உங்கள் விருப்பப் படம்' },
-  linen: { en: 'Textured, understated, timeless', ta: 'நெசவு அமைப்பு, எளிமை, காலம் கடந்த அழகு' },
-  silk: { en: 'Woven to order with a zari border', ta: 'சரிகைக் கரையுடன் ஆர்டருக்கேற்ப நெய்யப்படுகிறது' },
+  leather: { en: 'Soft-touch, stitched edges', ta: 'மென்மை, தைத்த ஓரம்' },
+  velvet: { en: 'Deep pile, embossed title', ta: 'புடைப்புத் தலைப்பு' },
+  acrylic: { en: 'Your favourite photo under glass-clear acrylic', ta: 'அக்ரிலிக்கின் கீழ் உங்கள் படம்' },
+  linen: { en: 'Textured, understated, timeless', ta: 'நெசவு, எளிமை' },
+  silk: { en: 'Woven to order with a zari border', ta: 'சரிகைக் கரையுடன்' },
 }
 
 const SIZE_DIM: Record<string, [number, number]> = { '12x36': [36, 12], '12x30': [30, 12], '10x24': [24, 10], '12x12': [24, 12] }
@@ -404,7 +404,7 @@ const FAQ: FaqItem[] = [
 
 export default function Services() {
   useTitle(TITLE)
-  useSeo({ en: 'Wedding photography packages in Madurai: Bronze, Silver and Gold, candid styles, drone, albums and frames, with prices.', ta: 'மதுரையில் திருமணப் புகைப்படத் தொகுப்புகள்: பிரான்ஸ், சில்வர், கோல்ட், கேண்டிட், ட்ரோன், ஆல்பம், பிரேம், விலையுடன்.' })
+  useSeo({ en: 'Wedding photography packages in Madurai: Premium, Elite and Luxury, candid styles, drone, albums and frames, with prices.', ta: 'மதுரையில் திருமணப் புகைப்படத் தொகுப்புகள்: பிரான்ஸ், சில்வர், கோல்ட், கேண்டிட், ட்ரோன், ஆல்பம், பிரேம், விலையுடன்.' })
   useDarkHero()
   return (
     <>
@@ -450,7 +450,7 @@ function Hero() {
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/70 via-transparent to-transparent" />
       <LightSweep />
       <TamilOnly>
-        <GopuramSkyline className="pointer-events-none absolute inset-x-0 bottom-0 -z-10" color="var(--color-ruby)" opacity={0.28} />
+        <VaasalKolam className="pointer-events-none absolute inset-x-0 bottom-0 -z-10" opacity={0.4} />
       </TamilOnly>
 
       <Container wide className="flex min-h-[100svh] flex-col justify-end pb-8 pt-32 md:pb-14 md:pt-44">
@@ -462,8 +462,8 @@ function Hero() {
           <p className="t-lead mt-6 max-w-xl text-white/70 md:mt-7">{t.heroLead}</p>
         </Reveal>
         <Reveal delay={0.6} className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap md:mt-9">
-          <Button magnetic to="/book" size="lg" icon="arrowRight" className="w-full sm:w-auto">{c.getQuote}</Button>
-          <Button magnetic size="lg" variant="glass-dark" className="w-full sm:w-auto" onClick={() => lenis?.scrollTo('#packages', { offset: -40 })}>{t.seePackages}</Button>
+          <Button to="/book" size="lg" icon="arrowRight" className="w-full sm:w-auto">{c.getQuote}</Button>
+          <Button size="lg" variant="glass-dark" className="w-full sm:w-auto" onClick={() => lenis?.scrollTo('#packages', { offset: -40 })}>{t.seePackages}</Button>
         </Reveal>
 
         <Reveal delay={0.75} className="mt-10 md:mt-16">
@@ -555,7 +555,7 @@ function EventsSection() {
                   >
                     <div className="min-w-0">
                       <p className="t-label text-white/50">{String(active + 1).padStart(2, '0')} / {String(EVENTS.length).padStart(2, '0')}</p>
-                      <p className="mt-1 truncate font-display text-2xl text-white">{ev.name[lang]}</p>
+                      <p className={`mt-1 font-display text-2xl text-white ${lang === 'ta' ? 'leading-snug' : 'truncate'}`}>{ev.name[lang]}</p>
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="t-label text-white/50">{t.from}</p>
@@ -628,7 +628,7 @@ function EventRow({ index, active, onActive }: { index: number; active: boolean;
                 <p className="font-medium text-ink">{CATALOGUE_BY_ID[id].name[lang]}</p>
                 <p className="mt-2 font-display text-2xl leading-none text-ink">{formatINR(prices[id])} <span className="text-sm text-ink/45">{t.perMonth}</span></p>
                 <div className="mt-4">
-                  <Button to={`/contact?plan=${id}`} variant="outline" size="sm" icon="arrowRight">{t.enquire}</Button>
+                  <div className="flex flex-wrap gap-2"><Button to={`/contact?plan=${id}`} variant="outline" size="sm" icon="arrowRight">{t.enquire}</Button><CallUsButton variant="outline" size="sm" /></div>
                 </div>
               </li>
             ))}
@@ -665,7 +665,7 @@ function Packages() {
   const t = useT(copy)
   const lang = useLang()
   const prices = usePrices()
-  // Bronze / Silver / Gold are the family-function packages; weddings get their own on the booking flow.
+  // Premium / Elite / Luxury are the family-function packages; weddings get their own on the booking flow.
   const spec = eventByKey('birthday')!.tiers
   return (
     <section id="packages" className="relative isolate overflow-hidden bg-mist py-24 md:py-36">
@@ -686,9 +686,8 @@ function Packages() {
             const variant = tierPreset(spec, tier).variants?.[0]
             return (
               <StaggerItem key={tier} className={hi ? 'lg:-my-4' : ''}>
-                <Tilt className="h-full rounded-[26px] md:rounded-[30px]" max={5}>
                 <div
-                  className={`relative flex h-full flex-col overflow-hidden rounded-[26px] p-6 transition-transform md:rounded-[30px] duration-500 hover:-translate-y-1 md:p-9 ${
+                  className={`relative flex h-full flex-col overflow-hidden rounded-[26px] p-6 transition-transform duration-300 ease-out [backface-visibility:hidden] md:rounded-[30px] md:hover:-translate-y-1 md:p-9 ${
                     hi ? 'glass-ruby-dark text-white shadow-[0_40px_80px_-30px_rgba(104,2,28,0.65)]' : 'glass-strong text-ink hover:ring-ruby-glow'
                   }`}
                 >
@@ -698,9 +697,9 @@ function Packages() {
                     <KolamCorner className="absolute right-3 top-3 rotate-90 opacity-80" />
                   </TamilOnly>
                   <div className="relative flex items-center justify-between gap-3">
-                    <p className={`t-label ${hi ? 'text-white/55' : 'text-ink/45'}`}>{t.pkOne}</p>
+                    <p className={`t-label min-w-0 ${hi ? 'text-white/55' : 'text-ink/45'}`}>{t.pkOne}</p>
                     {hi && (
-                      <span className="relative overflow-hidden rounded-full">
+                      <span className="relative shrink-0 overflow-hidden rounded-full">
                         <Badge tone="ruby">{t.popular}</Badge>
                         <SweepInView delay={1.1} />
                       </span>
@@ -731,30 +730,158 @@ function Packages() {
                   </ul>
 
                   <div className="relative mt-8 md:mt-10">
-                    <Button to="/book" variant={hi ? 'ruby' : 'ink'} full icon="arrowRight">
+                    <Button to={`/book?tier=${tier}`} variant={hi ? 'ruby' : 'ink'} full icon="arrowRight">
                       {t.choose.replace('{x}', name[lang])}
                     </Button>
                   </div>
                 </div>
-                </Tilt>
               </StaggerItem>
             )
           })}
         </Stagger>
         <PackageAlbumNote className="mx-auto mt-8 max-w-3xl md:mt-12" />
+        <ComparePackages spec={spec} />
       </Container>
     </section>
   )
 }
 
+// ─── Compare packages ───────────────────────────────────────────────────────
+
+const cmpCopy = {
+  eyebrow: { en: 'Compare packages', ta: 'தொகுப்புகளை ஒப்பிடுக' },
+  title: { en: 'Premium, Elite and Luxury, line by line', ta: 'பிரீமியம், எலைட், லக்சுரி — வரிவரியாக' },
+  lead: { en: 'Hover or tap a line to see what it means. A tick means it is in that package.', ta: 'ஒரு வரியைத் தொட்டால் விளக்கம் தெரியும். ✓ என்றால் அந்தத் தொகுப்பில் உண்டு.' },
+  what: { en: 'What you get', ta: 'உங்களுக்குக் கிடைப்பவை' },
+  price: { en: 'Price', ta: 'விலை' },
+  included: { en: 'Included', ta: 'உண்டு' },
+  notIncluded: { en: 'Not included (add it in the cart)', ta: 'இல்லை (கூடையில் சேர்க்கலாம்)' },
+  bestFor: { en: 'Best for', ta: 'யாருக்கு' },
+  preview: { en: 'Preview', ta: 'முன்னோட்டம்' },
+  choose: { en: 'Choose', ta: 'தேர்வு' },
+}
+
+/** A one-line "who is this for" per tier, shown as the column's label. */
+const TIER_FOR: Record<FixedTier, Bi> = {
+  basic: { en: 'Simple functions, traditional photos', ta: 'எளிய விழா, பாரம்பரியப் படம்' },
+  standard: { en: 'Most families: photos, candids and an album', ta: 'பெரும்பாலான குடும்பங்கள்: படம், கேண்டிட், ஆல்பம்' },
+  premium: { en: 'The full story: film, big album and frame', ta: 'முழுக் கதை: வீடியோ, பெரிய ஆல்பம், ஃபிரேம்' },
+}
+
+/** Photo shown in a line's tooltip, by what the item is. */
+function previewImg(id: string): ImgKey {
+  if (/album/.test(id)) return 'm_ring_box' as ImgKey
+  if (/video|film|cinematic/.test(id)) return 'm_couple_lights' as ImgKey
+  if (/candid/.test(id)) return 'm_couple_dance' as ImgKey
+  if (/frame|calendar/.test(id)) return 't_temple_frame' as ImgKey
+  if (/drone/.test(id)) return 't_temple_tank' as ImgKey
+  return 'm_couple_bokeh' as ImgKey
+}
+
+/**
+ * The three family-function packages as one table (client review, Dec 2026): each line
+ * labelled, a tooltip with its note and a preview photo, ticks per package and the price.
+ */
+function ComparePackages({ spec }: { spec: ReturnType<typeof eventByKey> extends infer E ? (E extends { tiers: infer T } ? T : never) : never }) {
+  const t = useT(cmpCopy)
+  const lang = useLang()
+  const prices = usePrices()
+  const [tip, setTip] = useState<string | null>(null)
+  const carts = TIERS.map(tier => tierCart(spec, tier))
+  const ids = Array.from(new Set(carts.flatMap(c => cartEntries(c).filter(e => e.item.unit !== 'included').map(e => e.item.id))))
+  return (
+    <div className="mx-auto mt-16 max-w-6xl md:mt-24">
+      <SectionHeading eyebrow={t.eyebrow} title={t.title} lead={t.lead} align="center" size="t-2" />
+      <div className="mt-10 overflow-x-auto rounded-[24px] glass-strong" data-lenis-prevent-wheel>
+        <table className="w-full min-w-[640px] border-collapse text-left text-[14.5px]">
+          <thead>
+            <tr className="border-b border-ink/10">
+              <th scope="col" className="p-4 align-bottom text-[12px] font-semibold uppercase tracking-[0.14em] text-ink/45 md:p-5">{t.what}</th>
+              {TIERS.map(tier => (
+                <th key={tier} scope="col" className={`p-4 align-bottom md:p-5 ${TIER_META[tier].popular ? 'bg-ruby/[0.05]' : ''}`}>
+                  <span className="block font-display text-xl text-ink">{presetName(spec, tier)[lang]}</span>
+                  <span className="mt-1 block text-[12px] font-normal leading-snug text-ink/50">{t.bestFor}: {TIER_FOR[tier][lang]}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {ids.map(id => {
+              const item = CATALOGUE_BY_ID[id]
+              const open = tip === id
+              return (
+                <tr key={id} className="border-b border-ink/[0.06] last:border-0">
+                  <th scope="row" className="relative p-4 font-medium text-ink md:px-5">
+                    <button
+                      type="button"
+                      onClick={() => setTip(open ? null : id)}
+                      onPointerEnter={e => e.pointerType === 'mouse' && setTip(id)}
+                      onPointerLeave={e => e.pointerType === 'mouse' && setTip(null)}
+                      onFocus={() => setTip(id)}
+                      onBlur={() => setTip(null)}
+                      aria-expanded={open}
+                      className="inline-flex cursor-help items-center gap-1.5 text-left underline decoration-ink/20 decoration-dotted underline-offset-4"
+                    >
+                      {item.name[lang]}
+                      <Icon name="info" size={13} className="shrink-0 text-ink/35" />
+                    </button>
+                    <AnimatePresence>
+                      {open && (
+                        <motion.div
+                          role="tooltip"
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.16 }}
+                          className="theme-fixed absolute left-4 top-[calc(100%-6px)] z-30 w-[260px] overflow-hidden rounded-2xl bg-[#1c1a18] text-white shadow-2xl"
+                        >
+                          <Img k={previewImg(id)} w={520} ratio={16 / 9} sizes="260px" className="w-full" />
+                          <div className="p-3">
+                            <p className="text-[13px] font-semibold">{item.name[lang]}</p>
+                            {item.note && <p className="mt-1 text-[12.5px] leading-snug text-white/70">{item.note[lang]}</p>}
+                            <p className="mt-1.5 text-[11px] uppercase tracking-[0.14em] text-white/40">{t.preview}</p>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </th>
+                  {carts.map((c, i) => {
+                    const qty = c.items[id] ?? 0
+                    return (
+                      <td key={TIERS[i]} className={`p-4 md:px-5 ${TIER_META[TIERS[i]].popular ? 'bg-ruby/[0.05]' : ''}`}>
+                        {qty > 0
+                          ? <span title={t.included} className="inline-flex items-center gap-1.5 font-medium text-ruby"><Icon name="check" size={16} strokeWidth={2.6} />{qty > 1 ? `× ${qty}` : ''}<span className="sr-only">{t.included}</span></span>
+                          : <span title={t.notIncluded} className="text-ink/25">—<span className="sr-only">{t.notIncluded}</span></span>}
+                      </td>
+                    )
+                  })}
+                </tr>
+              )
+            })}
+            <tr className="border-t border-ink/10">
+              <th scope="row" className="p-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-ink/45 md:px-5">{t.price}</th>
+              {TIERS.map(tier => (
+                <td key={tier} className={`p-4 md:px-5 ${TIER_META[tier].popular ? 'bg-ruby/[0.05]' : ''}`}>
+                  <p className="font-display text-2xl text-ink">{formatINR(tierPrice('birthday', tier, prices))}</p>
+                  <Link to={`/book?tier=${tier}`} className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-ruby hover:underline">{t.choose} {presetName(spec, tier)[lang]}<Icon name="arrowRight" size={13} /></Link>
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
 // ─── The package, served on a leaf ──────────────────────────────────────────
 
-const feastCopy = {
+const feastCopy = siteCopy({ scope: 'servicesFeast', page: 'Services', section: 'Leaf feast (add-ons)', route: '/services' }, {
   eyebrow: { en: 'Served on a leaf', ta: 'இலையில் பரிமாறல்' },
-  title: { en: 'Everything in your package,\nserved like a wedding lunch', ta: 'உங்கள் பேக்கேஜில் உள்ளதெல்லாம்,\nகல்யாணச் சாப்பாடு போலப் பரிமாறி' },
+  title: { en: 'Everything in your package,\nserved like a wedding lunch', ta: 'உங்கள் தொகுப்பு,\nகல்யாண இலையில்' },
   serve: { en: 'On the {x} leaf', ta: '{x} இலையில்' },
   again: { en: 'Serve again', ta: 'மீண்டும் பரிமாறு' },
-}
+})
 
 /** An icon for a catalogue item, by what its id says it is. */
 function dishIcon(id: string): IconName {
@@ -962,7 +1089,7 @@ function Process() {
 function StepCard({ i, step, compact = false }: { i: number; step: (typeof STEPS)[number]; compact?: boolean }) {
   const lang = useLang()
   return (
-    <div className={`glass-dark relative flex shrink-0 flex-col rounded-[28px] ${compact ? 'p-5 sm:p-6' : 'h-[min(62svh,520px)] w-[340px] p-8 xl:w-[380px]'}`}>
+    <div className={`glass-dark relative flex shrink-0 flex-col rounded-[28px] ${compact ? 'p-5 sm:p-6' : `${lang === 'ta' ? 'min-h-[min(62svh,520px)]' : 'h-[min(62svh,520px)]'} w-[340px] p-8 xl:w-[380px]`}`}>
       <div className="flex items-start justify-between">
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-white">
           <Icon name={step.icon} size={22} />
@@ -1088,7 +1215,7 @@ function AlbumCraft() {
             <Reveal>
               <p className="mt-6 flex items-start gap-2.5 text-[13.5px] text-ink/50">
                 <Icon name="info" size={16} className="mt-0.5 shrink-0 text-ruby" />
-                {t.alSheets.replace('{a}', formatINR(prices.album_25)).replace('{b}', formatINR(prices.album_35)).replace('{c}', formatINR(prices.album_45))} · {t.alCap1}
+                {t.alSheets.replace('{a}', formatINR(prices.album_25)).replace('{b}', formatINR(prices.album_35)).replace('{c}', formatINR(prices.album_45))}{lang === 'ta' ? null : ` · ${t.alCap1}`}
               </p>
             </Reveal>
           </div>
@@ -1124,7 +1251,7 @@ function Districts() {
                   <Img k={d.img} w={700} sizes="(min-width:1024px) 25vw, 50vw" dark className="absolute inset-0 h-full w-full" imgClassName="transition-transform duration-[1.4s] ease-out group-hover:scale-[1.06]" />
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
                   {hq && (
-                    <span className="glass-ruby absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-semibold md:left-4 md:top-4">{t.hq}</span>
+                    <span className="glass-ruby absolute left-3 top-3 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold md:left-4 md:top-4">{t.hq}</span>
                   )}
                   <div className="absolute inset-x-2.5 bottom-2.5 rounded-[18px] p-3 md:inset-x-3 md:bottom-3 md:p-4 glass-dark">
                     <p className="font-display text-lg leading-tight text-white md:text-2xl">{d.name[lang]}</p>

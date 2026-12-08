@@ -247,7 +247,7 @@ export function VignetteDetails({ def, invite, lang, art, share, motion, onRepla
               {onReplay && <button type="button" onClick={onReplay} className={pill} style={{ borderColor: p.line }}><Icon name="play" size={14} /> {copy.replay[lang]}</button>}
             </div>
           </div>
-          <p className="mt-10 text-[11px]" style={{ color: p.muted }}>The Treasure Capture Events · Madurai</p>
+          <p className="mt-10 text-[11px]" style={{ color: p.muted }}>The Treasure Captures Events · Madurai</p>
         </div>
       </section>
 
@@ -302,7 +302,7 @@ export function VignetteStill({ def, invite, lang, art, size }: { def: VignetteD
           {venue && <Qr text={directionsUrl(invite)} size={76} color={p.stage} background="#ffffff" label={copy.scan[lang]} className="rounded-lg" />}
           <div className="text-left text-[11px] leading-snug" style={{ color: p.overlayMuted }}>
             {venue && <p>{copy.scan[lang]}</p>}
-            <p>The Treasure Capture Events</p>
+            <p>The Treasure Captures Events</p>
           </div>
         </div>
       </div>

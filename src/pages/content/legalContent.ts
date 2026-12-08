@@ -1,7 +1,7 @@
 import type { Bi } from '../../lib/i18n'
 
 /*
- * Terms & Privacy copy for The Treasure Capture Events. Kept as data so the two
+ * Terms & Privacy copy for The Treasure Captures Events. Kept as data so the two
  * languages sit side by side and the layout in Legal.tsx stays generic.
  */
 
@@ -38,8 +38,8 @@ export const TERMS: LegalDoc = {
       blocks: [
         {
           p: {
-            en: 'These terms govern every booking made with The Treasure Capture Events (“the studio”, “we”, “us”), a photography and album studio headquartered at 14, West Masi Street, Madurai 625001, Tamil Nadu. By confirming a booking — online, on WhatsApp, by phone or at the studio — you (“the client”) agree to these terms.',
-            ta: 'மதுரை 625001, மேற்கு மாசி வீதி, எண் 14-இல் தலைமையகம் கொண்ட புகைப்பட & ஆல்பம் ஸ்டுடியோவான The Treasure Capture Events (“ஸ்டுடியோ”, “நாங்கள்”) உடன் செய்யப்படும் ஒவ்வொரு பதிவுக்கும் இவ்விதிமுறைகள் பொருந்தும். இணையம், வாட்ஸ்அப், தொலைபேசி அல்லது ஸ்டுடியோவில் நேரில் — எவ்வழியில் பதிவை உறுதி செய்தாலும், நீங்கள் (“வாடிக்கையாளர்”) இவ்விதிமுறைகளை ஏற்றுக்கொள்கிறீர்கள்.',
+            en: 'These terms govern every booking made with The Treasure Captures Events (“the studio”, “we”, “us”), a photography and album studio headquartered at 14, West Masi Street, Madurai 625001, Tamil Nadu. By confirming a booking — online, on WhatsApp, by phone or at the studio — you (“the client”) agree to these terms.',
+            ta: 'மதுரை 625001, மேற்கு மாசி வீதி, எண் 14-இல் தலைமையகம் கொண்ட புகைப்பட & ஆல்பம் ஸ்டுடியோவான The Treasure Captures Events (“ஸ்டுடியோ”, “நாங்கள்”) உடன் செய்யப்படும் ஒவ்வொரு பதிவுக்கும் இவ்விதிமுறைகள் பொருந்தும். இணையம், வாட்ஸ்அப், தொலைபேசி அல்லது ஸ்டுடியோவில் நேரில் — எவ்வழியில் பதிவை உறுதி செய்தாலும், நீங்கள் (“வாடிக்கையாளர்”) இவ்விதிமுறைகளை ஏற்றுக்கொள்கிறீர்கள்.',
           },
         },
         {
@@ -343,8 +343,8 @@ export const PRIVACY: LegalDoc = {
       blocks: [
         {
           p: {
-            en: 'The Treasure Capture Events, 14, West Masi Street, Madurai 625001, is responsible for the personal data described in this policy — the “Data Fiduciary” under India’s Digital Personal Data Protection Act, 2023. This policy explains what we collect when you use this website, book an event or work with us, and the choices you have.',
-            ta: 'மதுரை 625001, மேற்கு மாசி வீதி, எண் 14-இல் உள்ள The Treasure Capture Events, இக்கொள்கையில் விவரிக்கப்பட்ட தனிப்பட்ட தரவுகளுக்குப் பொறுப்பாகும் — இந்திய டிஜிட்டல் தனிப்பட்ட தரவுப் பாதுகாப்புச் சட்டம், 2023-இன்படி “தரவு நம்பிக்கையாளர்”. இந்த இணையதளத்தைப் பயன்படுத்தும்போதும், விழாவைப் பதிவு செய்யும்போதும், எங்களுடன் பணியாற்றும்போதும் நாங்கள் சேகரிப்பவை எவை, உங்களுக்குள்ள தேர்வுகள் எவை என்பதை இக்கொள்கை விளக்குகிறது.',
+            en: 'The Treasure Captures Events, 14, West Masi Street, Madurai 625001, is responsible for the personal data described in this policy — the “Data Fiduciary” under India’s Digital Personal Data Protection Act, 2023. This policy explains what we collect when you use this website, book an event or work with us, and the choices you have.',
+            ta: 'மதுரை 625001, மேற்கு மாசி வீதி, எண் 14-இல் உள்ள The Treasure Captures Events, இக்கொள்கையில் விவரிக்கப்பட்ட தனிப்பட்ட தரவுகளுக்குப் பொறுப்பாகும் — இந்திய டிஜிட்டல் தனிப்பட்ட தரவுப் பாதுகாப்புச் சட்டம், 2023-இன்படி “தரவு நம்பிக்கையாளர்”. இந்த இணையதளத்தைப் பயன்படுத்தும்போதும், விழாவைப் பதிவு செய்யும்போதும், எங்களுடன் பணியாற்றும்போதும் நாங்கள் சேகரிப்பவை எவை, உங்களுக்குள்ள தேர்வுகள் எவை என்பதை இக்கொள்கை விளக்குகிறது.',
           },
         },
       ],

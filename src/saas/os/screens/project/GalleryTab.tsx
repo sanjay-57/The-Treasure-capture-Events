@@ -95,7 +95,7 @@ export default function GalleryTab({ p }: { p: Project }) {
       {tab === 'share' && <ShareTab event={ev} studio={studio} link={link} />}
       {tab === 'progress' && <ProgressTab event={ev} />}
       {tab === 'selection' && <SelectionTab event={ev} />}
-      {tab === 'settings' && <SettingsTab event={raw} />}
+      {tab === 'settings' && <SettingsTab event={raw} inProject />}
     </div>
   )
 }

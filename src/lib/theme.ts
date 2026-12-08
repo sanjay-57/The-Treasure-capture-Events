@@ -2,28 +2,27 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { useLocation } from 'react-router'
 
 /**
- * Light / dark theme. Follows the device setting until the visitor picks one;
- * the pick is remembered on this device. The colours themselves live in
- * src/index.css (the --c-* variables under :root[data-theme='dark']).
+ * Light / dark theme. Light by default, whatever the device uses (the client's call,
+ * Dec 2026); dark only when the visitor puts out the vilakku. The pick is remembered
+ * on this device. The colours themselves live in src/index.css (the --c-* variables
+ * under :root[data-theme='dark']).
  *
  * Pages that carry their own design stay as designed and never go dark:
  * e-invitations and the photographers' white-label customer pages.
  */
-export type ThemePref = 'system' | 'light' | 'dark'
+export type ThemePref = 'light' | 'dark'
 
 const KEY = 'ttc-theme'
 /** Keep in step with the inline script in index.html. */
 const OWN_DESIGN = /^\/(i|s|p|poses)\/[^/]+|^\/gallery\/[^/]+/
 
 const hasDom = typeof window !== 'undefined'
-const media = hasDom && typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null
 
 function readPref(): ThemePref {
   try {
-    const v = hasDom ? window.localStorage.getItem(KEY) : null
-    return v === 'light' || v === 'dark' ? v : 'system'
+    return hasDom && window.localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light'
   } catch {
-    return 'system'
+    return 'light'
   }
 }
 
@@ -31,23 +30,19 @@ let pref: ThemePref = readPref()
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach(l => l())
 
-const systemDark = () => !!media?.matches
-const isDark = () => (pref === 'system' ? systemDark() : pref === 'dark')
+const isDark = () => pref === 'dark'
 
 function subscribe(l: () => void) {
   listeners.add(l)
-  media?.addEventListener('change', l)
   return () => {
     listeners.delete(l)
-    media?.removeEventListener('change', l)
   }
 }
 
-/** Picking the same theme the device already uses goes back to following the device. */
-export function setTheme(next: 'light' | 'dark') {
-  pref = next === (systemDark() ? 'dark' : 'light') ? 'system' : next
+export function setTheme(next: ThemePref) {
+  pref = next
   try {
-    if (pref === 'system') window.localStorage.removeItem(KEY)
+    if (pref === 'light') window.localStorage.removeItem(KEY)
     else window.localStorage.setItem(KEY, pref)
   } catch {
     // Private mode: the choice lasts for this visit only.

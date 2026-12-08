@@ -3,27 +3,27 @@ import { motion } from 'motion/react'
 import { Icon, type IconName } from '../components/Icon'
 import { Container, Eyebrow, LangImg } from '../components/ui'
 import { EASE, Parallax, Reveal, RevealText } from '../components/motion'
-import { GopuramSkyline, Kolam, TamilOnly } from '../components/tamil'
-import { useLang, useT } from '../lib/i18n'
+import { Kolam, TamilOnly, VaasalKolam } from '../components/tamil'
+import { useLang, useT, siteCopy } from '../lib/i18n'
 import { useDarkHero, useTitle } from '../lib/ui'
 
 const TITLE = { en: 'Page not found', ta: 'பக்கம் கிடைக்கவில்லை' }
 
-const copy = {
-  eyebrow: { en: 'Error 404 · Out of frame', ta: 'பிழை 404 · சட்டகத்திற்கு வெளியே' },
+const copy = siteCopy({ scope: 'notFound', page: 'Page not found', section: '404 page', route: '/page-not-found' }, {
+  eyebrow: { en: 'Error 404 · Out of frame', ta: 'பிழை 404' },
   title: { en: 'This frame didn’t\nmake the album.', ta: 'இந்தப் படம்\nஆல்பத்தில் இல்லை.' },
   lead: {
     en: 'The page you’re looking for has wandered off — like that one cousin who always disappears right before the group photo.',
-    ta: 'குழுப் புகைப்படம் எடுக்கும் நேரத்தில் எப்போதும் காணாமல் போகும் அந்த ஒரு உறவினர் போல, நீங்கள் தேடிய பக்கமும் எங்கோ சென்றுவிட்டது.',
+    ta: 'குழுப் படத்தின்போது காணாமல் போகும் உறவினர் போல, இந்தப் பக்கமும் எங்கோ போய்விட்டது.',
   },
   tried: { en: 'You tried', ta: 'நீங்கள் தேடியது' },
-  home: { en: 'Back home', ta: 'முகப்புக்குத் திரும்ப' },
-  homeSub: { en: 'Start from the beginning', ta: 'முதலிலிருந்து தொடங்குங்கள்' },
+  home: { en: 'Back home', ta: 'முகப்பு' },
+  homeSub: { en: 'Start from the beginning', ta: 'முதலிலிருந்து' },
   gallery: { en: 'The gallery', ta: 'காட்சியகம்' },
-  gallerySub: { en: 'Frames that did make it', ta: 'ஆல்பத்தில் இடம்பெற்ற படங்கள்' },
+  gallerySub: { en: 'Frames that did make it', ta: 'எங்கள் படங்கள்' },
   book: { en: 'Book a date', ta: 'தேதி பதிவு' },
-  bookSub: { en: 'Instant quote in a minute', ta: 'ஒரு நிமிடத்தில் மதிப்பீடு' },
-}
+  bookSub: { en: 'Instant quote in a minute', ta: 'உடனே விலை' },
+})
 
 export default function NotFound() {
   useTitle(TITLE)
@@ -46,7 +46,7 @@ export default function NotFound() {
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/60 to-ink/40" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/75 via-ink/30 to-transparent" />
       <TamilOnly>
-        <GopuramSkyline className="pointer-events-none absolute inset-x-0 bottom-0 -z-10" color="var(--color-ruby)" opacity={0.3} />
+        <VaasalKolam className="pointer-events-none absolute inset-x-0 bottom-0 -z-10" opacity={0.4} />
       </TamilOnly>
 
       {/* Giant outlined 404 */}

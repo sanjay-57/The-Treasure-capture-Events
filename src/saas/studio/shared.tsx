@@ -1,7 +1,8 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Icon } from '../../components/Icon'
 import { Segmented } from '../../components/ui'
-import { FormSelect, TextInput } from '../../pages/admin/kit'
+import { CopyButton, FormSelect, TextInput } from '../../pages/admin/kit'
+import { useStore } from '../../lib/store'
 import { useLang, useT, type Bi } from '../../lib/i18n'
 import { requestLang, toast } from '../../lib/ui'
 import { StudioMark, accentInk } from '../theme'
@@ -11,6 +12,40 @@ import type { EventStatus, Studio, StudioEvent } from '../types'
 
 /** TTC's own WhatsApp for studio support and payments. Placeholder number until TTC gives the real one. */
 export const TTC_SUPPORT_WA = '+91 90000 00000'
+
+const payCopy = {
+  title: { en: 'Pay to', ta: 'செலுத்த வேண்டியது' },
+  upi: { en: 'UPI ID', ta: 'UPI முகவரி' },
+  name: { en: 'Account name', ta: 'கணக்குப் பெயர்' },
+  acc: { en: 'Account number', ta: 'கணக்கு எண்' },
+  ifsc: { en: 'IFSC', ta: 'IFSC' },
+  copy: { en: 'Copy', ta: 'நகலெடு' },
+}
+
+/** TTC's UPI ID and bank details (the ones set in admin Settings), for a studio paying its plan. */
+export function PayToTTC({ className = '' }: { className?: string }) {
+  const t = useT(payCopy)
+  const lang = useLang()
+  const bank = useStore(s => s.cms.bank)
+  const rows: [string, string, boolean][] = [[t.upi, bank.upi, true], [t.name, bank.name, false], [t.acc, bank.acc, true], [t.ifsc, bank.ifsc, true]]
+  return (
+    <div className={`rounded-2xl border border-ink/[0.08] bg-white px-4 py-2 text-left ${className}`}>
+      <p className="t-label pt-1.5 text-ink/45">{t.title}</p>
+      <dl className="divide-y divide-ink/[0.06]">
+        {rows.filter(([, v]) => v).map(([label, value, mono]) => (
+          <div key={label} className="flex items-center justify-between gap-3 py-2">
+            <div className="min-w-0">
+              <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/40">{label}</dt>
+              <dd className={`mt-0.5 break-all text-[14px] font-medium text-ink ${mono ? 'font-mono' : ''}`}>{value}</dd>
+            </div>
+            <CopyButton text={mono ? value.replace(/\s/g, '') : value} label={`${t.copy} ${label}`} />
+          </div>
+        ))}
+      </dl>
+      {(lang === 'ta' ? bank.branchTa : bank.branchEn) && <p className="pb-1.5 text-[12px] text-ink/45">{lang === 'ta' ? bank.branchTa : bank.branchEn}</p>}
+    </div>
+  )
+}
 
 export const STATUS_LABEL: Record<EventStatus, Bi> = {
   draft: { en: 'Draft', ta: 'வரைவு' },

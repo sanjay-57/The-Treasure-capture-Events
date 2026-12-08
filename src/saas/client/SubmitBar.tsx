@@ -15,6 +15,13 @@ import { AccentButton, AnimatedCount, ProofImg, QuotaRing } from './ui'
 export function SaveIndicator({ state }: { state: SyncState }) {
   const t = useT(submitCopy)
   if (state === 'idle') return null
+  if (state === 'offline')
+    return (
+      <span role="status" aria-live="polite" title={t.notSavedHint} className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11.5px] font-medium text-amber-900">
+        <Icon name="info" size={12} />
+        {t.notSaved}
+      </span>
+    )
   const label = state === 'saving' ? t.saving : state === 'error' ? t.offline : t.saved
   return (
     <span role="status" aria-live="polite" className="inline-flex items-center gap-1 text-[11.5px] text-ink/45">

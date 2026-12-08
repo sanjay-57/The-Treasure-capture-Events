@@ -6,7 +6,8 @@ import { Button, Eyebrow, LangImg } from '../../components/ui'
 import { EASE, Reveal } from '../../components/motion'
 import { KolamCorner } from '../../components/tamil'
 import { formatDate, useLang, useT, type Bi, type Lang } from '../../lib/i18n'
-import { IMG, type ImgKey } from '../../lib/images'
+import { IMG, type ImgKey, type PhotoRef } from '../../lib/images'
+import { orderPhotoQuota } from '../../lib/orderGallery'
 import { ALBUM, DEFAULT_ALBUM, PROOF_CATEGORY, PROOF_EXTRAS, PROOF_SETS, STATUS_ORDER, statusName, type AlbumSpec, type GalleryCover, type OrderStatus, type ProofCategory } from '../../lib/data'
 import { albumSheets } from '../../lib/catalogue'
 import type { Order } from '../../lib/store'
@@ -36,8 +37,8 @@ export const firstName = (name: string) => name.split(/\s*&\s*|\s+/)[0] || name
 /** Album sheets bundled into each package; anything above is charged per sheet. */
 /** Album sheets the order's cart includes (0 when soft copies only). */
 export const includedSheets = (o: Order) => albumSheets(o.cart)
-/** How many proofs the album is designed around; soft-copy-only orders still pick a highlight set. */
-export const photoQuota = (o: Order) => albumSheets(o.cart) || 24
+/** Photos to choose: the number admin set on the order, else one per album sheet (24 for soft copies only). */
+export const photoQuota = (o: Order) => orderPhotoQuota(o)
 
 // ─── Album defaults ──────────────────────────────────────────────────────────
 
@@ -53,10 +54,13 @@ export function albumDefaults(order: Order): AlbumSpec {
 export const savedAlbum = (a?: AlbumSpec & { submittedAt?: string }): AlbumSpec | null =>
   a ? { cover: a.cover, color: a.color, paper: a.paper, size: a.size, font: a.font, sheets: a.sheets, title: a.title, subtitle: a.subtitle, layout: a.layout } : null
 
-/** Client's own picks first, padded with proofs so a preview is never empty. */
-export function albumPhotos(order: Order, lang: Lang, min = 6, max = 18): ImgKey[] {
-  const own = order.selection.filter(isProof)
-  const pad = (lang === 'ta' ? PROOF_SETS.traditional : PROOF_SETS.modern).filter(p => !own.includes(p))
+/**
+ * Client's own picks first, padded with proofs so a preview is never empty. `real` is the
+ * order's gallery (S4): its chosen photos, padded with its other photos, never stock frames.
+ */
+export function albumPhotos(order: Order, lang: Lang, min = 6, max = 18, real?: { chosen: string[]; rest: string[] }): PhotoRef[] {
+  const own: PhotoRef[] = real ? real.chosen : order.selection.filter(isProof)
+  const pad: PhotoRef[] = real ? real.rest : (lang === 'ta' ? PROOF_SETS.traditional : PROOF_SETS.modern).filter(p => !own.includes(p))
   return [...own, ...pad].slice(0, Math.max(min, Math.min(own.length, max)))
 }
 
@@ -200,7 +204,7 @@ export function StageBar({ order, dark = false, className = '' }: { order: Order
 }
 
 const lockedCopy = {
-  locked: { en: 'Not open yet', ta: 'இன்னும் திறக்கப்படவில்லை' },
+  locked: { en: 'Not open yet', ta: 'இன்னும் திறக்கவில்லை' },
   opens: { en: 'Opens at', ta: 'திறக்கும் நிலை' },
   youAre: { en: 'You are at', ta: 'தற்போதைய நிலை' },
   track: { en: 'See your progress', ta: 'முன்னேற்றத்தைப் பார்க்க' },
@@ -285,13 +289,13 @@ export function Fact({ icon, label, value, sub }: { icon: IconName; label: strin
 export type SectionKey = 'overview' | 'poses' | 'track' | 'photos' | 'album' | 'billing' | 'invite' | 'review'
 
 export const SECTIONS: { key: SectionKey; to: string; icon: IconName; label: Bi; desc: Bi }[] = [
-  { key: 'overview', to: '/dashboard', icon: 'dashboard', label: { en: 'Overview', ta: 'மேலோட்டம்' }, desc: { en: 'Everything at a glance', ta: 'அனைத்தும் ஒரே பார்வையில்' } },
+  { key: 'overview', to: '/dashboard', icon: 'dashboard', label: { en: 'Overview', ta: 'முகப்பு' }, desc: { en: 'Everything at a glance', ta: 'அனைத்தும் ஒரே பார்வையில்' } },
   { key: 'poses', to: '/dashboard/poses', icon: 'camera', label: { en: 'Poses', ta: 'போஸ்கள்' }, desc: { en: 'Pick the poses you love', ta: 'பிடித்த போஸ்களைத் தேர்வு' } },
-  { key: 'track', to: '/dashboard/track', icon: 'clock', label: { en: 'Track', ta: 'நிலை' }, desc: { en: 'Every stage, as it happens', ta: 'ஒவ்வொரு கட்டமும் உடனுக்குடன்' } },
-  { key: 'photos', to: '/dashboard/photos', icon: 'heart', label: { en: 'Photos', ta: 'படங்கள்' }, desc: { en: 'Choose favourites for the album', ta: 'ஆல்பத்திற்குப் பிடித்தவற்றைத் தேர்வு' } },
+  { key: 'track', to: '/dashboard/track', icon: 'clock', label: { en: 'Track', ta: 'நிலை' }, desc: { en: 'Every stage, as it happens', ta: 'ஒவ்வொரு கட்டமும் உடனே' } },
+  { key: 'photos', to: '/dashboard/photos', icon: 'heart', label: { en: 'Photos', ta: 'படங்கள்' }, desc: { en: 'Choose favourites for the album', ta: 'ஆல்பத்துக்குப் பிடித்தவை' } },
   { key: 'album', to: '/dashboard/album', icon: 'book', label: { en: 'Album', ta: 'ஆல்பம்' }, desc: { en: 'Cover, paper, size & type', ta: 'அட்டை, தாள், அளவு, எழுத்துரு' } },
   { key: 'billing', to: '/dashboard/billing', icon: 'receipt', label: { en: 'Billing', ta: 'கட்டணம்' }, desc: { en: 'Invoice & offline payments', ta: 'ரசீது & நேரடிக் கட்டணம்' } },
-  { key: 'invite', to: '/dashboard/invite', icon: 'mail', label: { en: 'E-invite', ta: 'அழைப்பிதழ்' }, desc: { en: 'Make and share your wedding invite', ta: 'திருமண அழைப்பிதழை உருவாக்கிப் பகிருங்கள்' } },
+  { key: 'invite', to: '/dashboard/invite', icon: 'mail', label: { en: 'E-invite', ta: 'அழைப்பிதழ்' }, desc: { en: 'Make and share your e-invite', ta: 'அழைப்பிதழ் செய்து பகிர' } },
   { key: 'review', to: '/dashboard/review', icon: 'star', label: { en: 'Review', ta: 'கருத்து' }, desc: { en: 'Tell others about us', ta: 'மற்றவர்களுக்குச் சொல்லுங்கள்' } },
 ]
 

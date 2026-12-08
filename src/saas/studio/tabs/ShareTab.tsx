@@ -25,6 +25,7 @@ const copy = {
   waB: { en: 'Message in the client’s language', ta: 'வாடிக்கையாளர் மொழியில் செய்தி' },
   copyMsg: { en: 'Copy message', ta: 'செய்தியை நகலெடு' },
   noPhone: { en: 'Add the client’s WhatsApp number in Settings.', ta: 'அமைப்புகளில் வாடிக்கையாளர் WhatsApp எண்ணைச் சேர்க்கவும்.' },
+  quotaDefault: { en: 'The number of photos to pick is still your studio default ({n}). Set it for this customer under Quota & deadline; until then the message asks for their favourites without a number.', ta: 'தேர்வு செய்ய வேண்டிய படங்களின் எண்ணிக்கை இன்னும் உங்கள் ஸ்டுடியோ இயல்புநிலை ({n}). எண்ணிக்கை & காலக்கெடு பகுதியில் இந்த வாடிக்கையாளருக்கு அமையுங்கள்; அதுவரை செய்தியில் எண் இருக்காது.' },
   closedNote: { en: 'The client can still view the gallery but cannot change their selection.', ta: 'வாடிக்கையாளர் காட்சியகத்தைப் பார்க்கலாம், ஆனால் தேர்வை மாற்ற முடியாது.' },
 }
 
@@ -33,7 +34,8 @@ function message(ev: StudioEvent, studio: Studio, link: string): string {
   if (ev.lang === 'ta') {
     return [
       `வணக்கம் ${ev.clientNames}!`,
-      `உங்கள் "${ev.title}" படங்கள் தயார். ஆல்பத்திற்கு ${ev.quota} படங்களைத் தேர்வு செய்யுங்கள்:`,
+      // A quota nobody chose for this customer (the studio default) is not promised in the message.
+      ev.quotaFromDefault ? `உங்கள் "${ev.title}" படங்கள் தயார். ஆல்பத்திற்குப் பிடித்தவற்றைத் தேர்வு செய்யுங்கள்:` : `உங்கள் "${ev.title}" படங்கள் தயார். ஆல்பத்திற்கு ${ev.quota} படங்களைத் தேர்வு செய்யுங்கள்:`,
       link,
       ev.pin ? `PIN: ${ev.pin}` : '',
       `${due}-க்குள் சமர்ப்பிக்கவும்.`,
@@ -42,7 +44,7 @@ function message(ev: StudioEvent, studio: Studio, link: string): string {
   }
   return [
     `Hi ${ev.clientNames}!`,
-    `Your photos from "${ev.title}" are ready. Please pick ${ev.quota} for the album:`,
+    ev.quotaFromDefault ? `Your photos from "${ev.title}" are ready. Please pick your favourites for the album:` : `Your photos from "${ev.title}" are ready. Please pick ${ev.quota} for the album:`,
     link,
     ev.pin ? `PIN: ${ev.pin}` : '',
     `Please submit by ${due}.`,
@@ -77,6 +79,7 @@ export function ShareTab({ event: ev, studio, link: linkOverride }: { event: Stu
           )}
         </div>
       )}
+      {ev.quotaFromDefault && ev.status !== 'archived' && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-[13.5px] text-amber-950">{t.quotaDefault.replace('{n}', String(ev.quota))}</p>}
       {(ev.status === 'closed' || ev.status === 'submitted') && <p className="rounded-2xl bg-fg/[0.05] px-4 py-3 text-[13.5px] text-ink/70">{t.closedNote}</p>}
 
       <div className={`grid gap-6 lg:grid-cols-[1fr_280px] ${notYetOpen ? 'pointer-events-none opacity-45' : ''}`} aria-disabled={notYetOpen}>

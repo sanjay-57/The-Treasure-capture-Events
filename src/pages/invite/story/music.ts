@@ -2,6 +2,8 @@
  * Background music for the story invite, made in the browser: a tanpura drone
  * (Pa, Sa, Sa, low Sa, round and round) under a veena-like pluck that wanders
  * through raga Mohanam (S R2 G3 P D2) in short phrases, ending each on Sa or Pa.
+ * Birthday designs can play `birthday` instead: "Happy Birthday to You" (public
+ * domain) on a music box, round and round with a breath between verses.
  * Nothing is downloaded or licensed. Browsers only allow sound after a tap, so
  * `start()` must be called from one (the opener's tap does this).
  * Kept free of React.
@@ -13,6 +15,19 @@ const BEAT = 60 / 74
 
 const hz = (semis: number, base = SA) => base * Math.pow(2, semis / 12)
 
+/** "Happy Birthday to You" as [semitones from C5, beats] in 3/4; the last entry is the breath before it comes round again. */
+const C5 = 523.25
+const HAPPY: [number | null, number][] = [
+  [-5, 0.75], [-5, 0.25], [-3, 1], [-5, 1], [0, 1], [-1, 2],
+  [-5, 0.75], [-5, 0.25], [-3, 1], [-5, 1], [2, 1], [0, 2],
+  [-5, 0.75], [-5, 0.25], [7, 1], [4, 1], [0, 1], [-1, 1], [-3, 2],
+  [5, 0.75], [5, 0.25], [4, 1], [0, 1], [2, 1], [0, 2],
+  [null, 4],
+]
+const BOX_BEAT = 0.44
+
+export type Tune = 'raga' | 'birthday'
+
 export class RagaMusic {
   private ctx: AudioContext | null = null
   private master: GainNode | null = null
@@ -23,7 +38,14 @@ export class RagaMusic {
   private nextNote = 0
   private idx = 5
   private phrase = 0
+  private step = 0
   playing = false
+
+  private tune: Tune
+
+  constructor(tune: Tune = 'raga') {
+    this.tune = tune
+  }
 
   start() {
     if (this.playing) return
@@ -83,6 +105,15 @@ export class RagaMusic {
     const ctx = this.ctx
     if (!ctx) return
     const ahead = ctx.currentTime + 0.35
+    if (this.tune === 'birthday') {
+      while (this.nextNote < ahead) {
+        const [semis, beats] = HAPPY[this.step % HAPPY.length]
+        if (semis !== null) this.chime(C5 * Math.pow(2, semis / 12), this.nextNote)
+        this.nextNote += beats * BOX_BEAT
+        this.step++
+      }
+      return
+    }
     while (this.nextDrone < ahead) {
       const string = [7 - 12, 0, 0, -12][this.droneStep % 4]
       this.drone(hz(string), this.nextDrone)
@@ -130,6 +161,27 @@ export class RagaMusic {
     this.pluck(hz(semis), t, Math.random() < 0.35)
     const lens = [1, 0.5, 0.5, 1, 1.5, 1, 2]
     return BEAT * lens[Math.floor(Math.random() * lens.length)]
+  }
+
+  /** A music-box tine: a bright strike that rings off quickly, with a faint octave above. */
+  private chime(f: number, t: number) {
+    const ctx = this.ctx!
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0, t)
+    g.gain.linearRampToValueAtTime(0.14, t + 0.004)
+    g.gain.exponentialRampToValueAtTime(0.0006, t + 1.4)
+    for (const [mult, level] of [[1, 1], [2, 0.28], [4.2, 0.08]] as const) {
+      const o = ctx.createOscillator()
+      const og = ctx.createGain()
+      o.type = 'sine'
+      o.frequency.setValueAtTime(f * mult, t)
+      og.gain.value = level
+      o.connect(og).connect(g)
+      o.start(t)
+      o.stop(t + 1.5)
+    }
+    g.connect(this.master!)
+    g.connect(this.wet!)
   }
 
   /** A plucked string, sometimes sliding up into the note (a small gamaka). */

@@ -2,6 +2,8 @@ import { COLLECTIONS, type Change, type Coll, type Snapshot } from '../../../src
 import type { Grants } from '../auth/grants'
 import type { Doc, Docs } from '../docs'
 import { phone10 } from '../util'
+import { deriveStatus, linksLive } from '../../../src/saas/usage'
+import { HOUSE_STUDIO_ID } from '../../../src/saas/house'
 
 type D = Record<string, any>
 
@@ -23,7 +25,12 @@ const omit = (d: D, keys: string[]) => Object.fromEntries(Object.entries(d).filt
  */
 export class Scope {
   private memo = new Map<string, any>()
-  constructor(public g: Grants, private docs: Docs) {}
+  /**
+   * `acting` is set for POST /api/act: writes then also need a running subscription
+   * (studio) or a live link with the feature switched on (customer). Reads stay as they are,
+   * so a paused studio still sees its own data behind the renew screen.
+   */
+  constructor(public g: Grants, private docs: Docs, private acting = false) {}
 
   get admin() {
     return !!this.g.admin
@@ -39,8 +46,20 @@ export class Scope {
     return this.memo.get(k)
   }
 
-  ownsStudio(id: unknown) {
+  /** The session's own studio, whatever its subscription state (profile, plan choice). */
+  isStudio(id: unknown) {
     return !!this.g.studioId && this.g.studioId === id
+  }
+  /** The session's own studio; when acting, its paid term must also be running. */
+  ownsStudio(id: unknown) {
+    return this.isStudio(id) && (!this.acting || this.studioActive(id))
+  }
+  /** The project whose gallery this event is, if any. */
+  linkedProject(eventId: string, studioId: string): D | undefined {
+    return this.cached('lp:' + eventId, () => this.docs.by('projects', 'owner', studioId).map(d => d.doc).find(p => p.galleryEventId === eventId))
+  }
+  exists(coll: Coll, id: unknown) {
+    return typeof id === 'string' && !!this.doc(coll, id)
   }
   ownsOrder(id: unknown, doc?: D) {
     if (typeof id !== 'string') return false
@@ -52,13 +71,44 @@ export class Scope {
     const e = doc ?? this.doc('events', id as string)
     return !!e && this.ownsStudio(e.studioId)
   }
-  /** Customer side of a gallery: opened with its PIN, linked to a project opened with its PIN, or made for the customer's verified phone. */
+  /** The studio is paid and running: its own writes are allowed. */
+  studioActive(id: unknown) {
+    const s = this.doc('studios', id as string)
+    return !!s && deriveStatus(s as any) === 'active'
+  }
+  /** The studio's customer links still open (paid, or inside the grace days after a lapse). */
+  studioLinksLive(id: unknown) {
+    const s = this.doc('studios', id as string)
+    return !!s && linksLive(s as any)
+  }
+  /**
+   * Customer side of a gallery: opened with its PIN, linked to a project (same studio) opened
+   * with its PIN, or made for the customer's verified phone. Closed once the studio's links lapse.
+   */
   gateEvent(id: unknown, doc?: D) {
     if (typeof id !== 'string') return false
-    if (this.g.gates.events.includes(id)) return true
-    if (this.gatedProjects().some(p => p.galleryEventId === id)) return true
     const e = doc ?? this.doc('events', id)
-    return !!e && !!this.g.customer && phone10(e.clientPhone) === this.g.customer
+    if (!e || !this.studioLinksLive(e.studioId)) return false
+    // A cancelled project closes its gallery for every customer path, the verified phone too.
+    if (this.linkedProject(id, e.studioId)?.status === 'cancelled') return false
+    const opened =
+      this.g.gates.events.includes(id) ||
+      // Only a project of the same studio can lend its PIN to a gallery.
+      this.gatedProjects().some(p => p.galleryEventId === id && p.studioId === e.studioId) ||
+      (!!this.g.customer && phone10(e.clientPhone) === this.g.customer) ||
+      this.ownsOrderGallery(id, e)
+    if (!opened || !this.acting) return opened
+    // Writes also need the studio to have left the gallery switched on for this customer.
+    return this.linkedProject(id, e.studioId)?.features?.gallery !== false && this.orderGalleryOn(id, e)
+  }
+  /** S4: the gallery of one of this customer's own TTC orders (house studio only). */
+  ownsOrderGallery(id: string, e: D) {
+    return e.studioId === HOUSE_STUDIO_ID && this.customerOrders().some(o => o.doc.galleryEventId === id)
+  }
+  /** A TTC order whose gallery this is has not switched the gallery off. */
+  private orderGalleryOn(id: string, e: D) {
+    if (e.studioId !== HOUSE_STUDIO_ID) return true
+    return this.cached('og:' + id, () => this.docs.by('orders', 'parent', id).every(o => o.doc.features?.gallery !== false))
   }
   seesEvent(id: unknown, doc?: D) {
     return this.admin || this.ownsEvent(id, doc) || this.gateEvent(id, doc)
@@ -68,7 +118,9 @@ export class Scope {
     return !!p && this.ownsStudio(p.studioId)
   }
   gateProject(id: unknown) {
-    return typeof id === 'string' && this.g.gates.projects.includes(id)
+    if (typeof id !== 'string' || !this.g.gates.projects.includes(id)) return false
+    const p = this.doc('projects', id)
+    return !!p && p.status !== 'cancelled' && this.studioLinksLive(p.studioId)
   }
   ownsDrive(id: unknown, doc?: D) {
     const d = doc ?? this.doc('drives', id as string)
@@ -76,6 +128,9 @@ export class Scope {
   }
   event(id: unknown) {
     return this.doc('events', id as string)
+  }
+  order(id: unknown) {
+    return this.doc('orders', id as string)
   }
   project(id: unknown) {
     return this.doc('projects', id as string)
@@ -88,7 +143,15 @@ export class Scope {
     return this.cached('gp', () => this.g.gates.projects.map(id => this.doc('projects', id)).filter(Boolean) as D[])
   }
   private customerEvents(): D[] {
-    return this.cached('ce', () => (this.g.customer ? this.docs.by('events', 'parent', this.g.customer).map(d => d.doc) : []))
+    return this.cached('ce', () => {
+      const out = this.g.customer ? this.docs.by('events', 'parent', this.g.customer).map(d => d.doc) : []
+      // S4: the galleries of the customer's own orders, whatever phone the gallery was made for.
+      for (const o of this.customerOrders()) {
+        const e = o.doc.galleryEventId ? this.doc('events', o.doc.galleryEventId) : undefined
+        if (e && e.studioId === HOUSE_STUDIO_ID && !out.some(x => x.id === e.id)) out.push(e)
+      }
+      return out
+    })
   }
   /** Studios whose brand this session sees through a customer link. */
   private brandStudios(): Set<string> {
@@ -129,20 +192,27 @@ export class Scope {
       case 'cms':
       case 'plans':
         return doc
-      case 'orders':
+      case 'orders': {
         if (!this.ownsOrder(id, doc)) return undefined
         // Which ritual sets were included is the studio's call; the customer only rates poses.
-        return doc.poses ? { ...doc, poses: omit(doc.poses, ['faiths']) } : doc
+        const seen = doc.poses ? { ...doc, poses: omit(doc.poses, ['faiths']) } : doc
+        // The admin's order history and the reason for a cancel or loss stay with the studio.
+        if (!seen.log && !seen.closed) return seen
+        return { ...omit(seen, ['log', 'closed']), ...(seen.closed ? { closed: pick(seen.closed, ['kind', 'at']) } : {}) }
+      }
       case 'workers':
         return this.customerWorkers().has(id) ? pick(doc, WORKER_PUBLIC) : undefined
       case 'leads':
       case 'outbox':
         return undefined
       case 'studios':
-        if (this.ownsStudio(id)) return doc
+        // TTC's own notes on the account stay with TTC.
+        if (this.ownsStudio(id)) return omit(doc, ['notes'])
         return this.brandStudios().has(id) ? pick(doc, BRAND) : undefined
       case 'events':
         if (this.ownsEvent(id, doc)) return doc
+        // The customer's own order gallery keeps its PIN, so they can share it with family.
+        if (this.ownsOrderGallery(id, doc)) return doc
         return this.gateEvent(id, doc) ? maskPin(doc) : undefined
       case 'proofs':
         return this.seesEvent(doc.eventId) ? doc : undefined
@@ -161,7 +231,7 @@ export class Scope {
         if (this.ownsStudio(doc.studioId)) return doc
         return this.gateProject(id) ? maskPin(doc) : undefined
       case 'settings':
-        return this.ownsStudio(id) || this.gatedProjects().some(p => p.studioId === id) ? doc : undefined
+        return this.ownsStudio(id) || this.gatedProjects().some(p => p.studioId === id && this.gateProject(p.id)) ? doc : undefined
     }
   }
 
@@ -220,7 +290,7 @@ export class Scope {
       put('projects', [{ id: p.id, doc: p }])
       put('settings', this.docs.by('settings', 'owner', p.studioId))
       const e = p.galleryEventId && this.doc('events', p.galleryEventId)
-      if (e) events.set(e.id, e)
+      if (e && e.studioId === p.studioId) events.set(e.id, e)
     }
     for (const id of this.g.gates.events) {
       const e = this.doc('events', id)

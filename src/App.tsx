@@ -4,6 +4,7 @@ import { ReactLenis } from 'lenis/react'
 import { MotionConfig } from 'motion/react'
 import { LangSync, RequireAdmin, RequireClient, SiteLayout, Toaster } from './components/layout/Shell'
 import { LanguageCurtain } from './components/layout/LanguageCurtain'
+import { BrandIntro } from './components/layout/BrandIntro'
 
 import Home from './pages/Home'
 import Gallery from './pages/Gallery'
@@ -78,6 +79,7 @@ const StudioAccount = lazy(() => import('./saas/studio/Account'))
 const StudioDrives = lazy(() => import('./saas/drives/Drives'))
 const StudioDriveSearch = lazy(() => import('./saas/drives/Search'))
 const StudioDriveDetail = lazy(() => import('./saas/drives/DriveDetail'))
+const StudioDriveEvents = lazy(() => import('./saas/drives/EventsView'))
 const OsDashboard = lazy(() => import('./saas/os/screens/Dashboard'))
 const OsProjects = lazy(() => import('./saas/os/screens/Projects'))
 const OsProjectEditor = lazy(() => import('./saas/os/screens/ProjectEditor'))
@@ -163,6 +165,7 @@ export default function App() {
             <Route path="events/:id" element={<Lazy><StudioEventDetail /></Lazy>} />
             <Route path="drives" element={<Lazy><StudioDrives /></Lazy>} />
             <Route path="drives/search" element={<Lazy><StudioDriveSearch /></Lazy>} />
+            <Route path="drives/events" element={<Lazy><StudioDriveEvents /></Lazy>} />
             <Route path="drives/:id" element={<Lazy><StudioDriveDetail /></Lazy>} />
             <Route path="account" element={<Lazy><StudioAccount /></Lazy>} />
             <Route path="profile" element={<Lazy><OsProfile /></Lazy>} />
@@ -192,6 +195,7 @@ export default function App() {
           </Route>
         </Routes>
         <LanguageCurtain />
+        <BrandIntro />
         <Toaster />
       </MotionConfig>
     </ReactLenis>

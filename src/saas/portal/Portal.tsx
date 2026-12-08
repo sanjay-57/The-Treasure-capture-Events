@@ -5,13 +5,16 @@ import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from '
 import { Icon, type IconName } from '../../components/Icon'
 import { Modal } from '../../components/ui'
 import { useLang, useT, type Bi } from '../../lib/i18n'
+import { pinCopy, pinMessage } from '../client/copy'
+import { GateFrame, WaButton } from '../client/Gate'
+import { waLink } from '../client/logic'
 import { AccentButton, LangToggle, Notice } from '../client/ui'
 import { useOsStore } from '../os/store'
 import type { Project } from '../os/types'
 import { useStudioStore } from '../store'
 import { StudioMark, StudioTheme, useBrandHead } from '../theme'
 import type { Studio } from '../types'
-import { linksLive } from '../usage'
+import { linkOpen } from '../usage'
 import { bannerKey, PIN_RE, pinKey } from './helpers'
 import { PortalProvider, usePortal } from './ui'
 import Dashboard from './sections/Dashboard'
@@ -105,28 +108,25 @@ export default function Portal() {
       </StudioTheme>
     )
 
-  if (!linksLive(studio))
+  // Same branded frame as the gallery's notices: studio name and logo, language switch, WhatsApp (the phone
+  // number is not sent to customer devices on the LAN server).
+  if (!linkOpen(studio, project))
     return (
-      <StudioTheme studio={studio} className="min-h-svh bg-[#faf9f7] text-ink">
-        <div className="flex justify-center pt-12">
-          <StudioMark studio={studio} size={48} />
-        </div>
-        <Notice icon="clock" title={t.paused} body={t.pausedBody}>
-          <a href={`tel:${(studio.phone || studio.whatsapp || '').replace(/\s/g, '')}`} className="inline-flex h-11 items-center gap-2 rounded-full border border-ink/15 px-5 text-[14px] font-semibold">
-            <Icon name="phone" size={16} />
-            {t.contactStudio}
-          </a>
-        </Notice>
+      <StudioTheme studio={studio}>
+        <GateFrame studio={studio}>
+          <Notice icon="pause" title={t.paused} body={t.pausedBody}>
+            <WaButton href={waLink(studio.whatsapp, project.name)}>{t.contactStudio}</WaButton>
+          </Notice>
+        </GateFrame>
       </StudioTheme>
     )
 
   if (project.features?.portal === false)
     return (
-      <StudioTheme studio={studio} className="min-h-svh bg-[#faf9f7] text-ink">
-        <div className="flex justify-center pt-12">
-          <StudioMark studio={studio} size={48} />
-        </div>
-        <Notice icon="lock" title={t.offTitle} body={t.offBody} />
+      <StudioTheme studio={studio}>
+        <GateFrame studio={studio}>
+          <Notice icon="lock" title={t.offTitle} body={t.offBody} />
+        </GateFrame>
       </StudioTheme>
     )
 
@@ -187,14 +187,17 @@ function SignupBanner() {
 
 function PinGate({ project, studio, onOk }: { project: Project; studio: Studio; onOk: () => void }) {
   const t = useT(copy)
+  const pc = useT(pinCopy)
   const [pin, setPin] = useState('')
-  const [error, setError] = useState(false)
+  const [problem, setProblem] = useState('')
+  const error = !!problem
 
   const check = (value: string) => {
-    void checkPin(project.code, value, project.pin).then(ok => {
-      if (ok) return onOk()
-      setError(true)
-      setPin('')
+    void checkPin(project.code, value, project.pin).then(r => {
+      if (r.ok) return onOk()
+      setProblem(r.why === 'wrong' ? t.wrongPin : pinMessage(r, pc))
+      // A network problem keeps the PIN so the button can try it again.
+      if (r.why === 'wrong') setPin('')
     })
   }
   const submit = (e: FormEvent) => {
@@ -228,14 +231,14 @@ function PinGate({ project, studio, onOk }: { project: Project; studio: Studio; 
           onChange={e => {
             const v = e.target.value.replace(/\D/g, '').slice(0, 4)
             setPin(v)
-            setError(false)
+            setProblem('')
             if (v.length === 4) check(v)
           }}
           className={`mt-3 h-16 w-full rounded-2xl border bg-white text-center font-mono text-[28px] tracking-[0.6em] outline-none transition focus:ring-4 focus:ring-[var(--accent-ring)] ${error ? 'border-red-400' : 'border-ink/12 focus:border-[var(--accent)]'}`}
           placeholder="••••"
         />
         <p id="portal-pin-err" role="alert" className="mt-2 min-h-5 text-[13px] text-red-600">
-          {error ? t.wrongPin : ''}
+          {problem}
         </p>
         <AccentButton type="submit" disabled={!PIN_RE.test(pin)} className="mt-3 w-full" icon="arrowRight">
           {t.open}

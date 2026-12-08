@@ -225,14 +225,14 @@ export function Lightbox({ items, index, onIndex, onClose, shareUrl }: { items: 
                   </div>
                 </motion.div>
               </AnimatePresence>
-              <div className="flex shrink-0 gap-2 md:flex-wrap">
+              <div className="flex shrink-0 flex-col gap-2 sm:flex-row md:flex-wrap">
                 {item.story && (
-                  <Link to={`/gallery/${item.story.slug}`} onClick={onClose} className="inline-flex h-11 md:h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-full text-center leading-tight border border-white/20 px-4 md:flex-none text-[13px] font-medium transition hover:border-white/50">
-                    {copy.story[lang]} <Icon name="arrowRight" size={15} />
+                  <Link to={`/gallery/${item.story.slug}`} onClick={onClose} className="inline-flex h-11 md:h-10 min-w-0 sm:flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md text-center leading-tight border border-white/30 px-4 md:flex-none text-[13px] font-medium transition-colors duration-200 hover:border-white/70 active:translate-y-px">
+                    {copy.story[lang]} <Icon name="arrowRight" size={15} className="shrink-0" />
                   </Link>
                 )}
-                <Link to={item.bookHref ?? '/book'} onClick={onClose} className="inline-flex h-11 md:h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-full text-center leading-tight bg-ruby px-4 md:flex-none text-[13px] font-semibold transition hover:bg-ruby-bright">
-                  {item.contactOnly ? copy.contact[lang] : copy.book[lang]} <Icon name="arrowUpRight" size={15} />
+                <Link to={item.bookHref ?? '/book'} onClick={onClose} className="inline-flex h-11 md:h-10 min-w-0 sm:flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md text-center leading-tight btn-ruby px-4 md:flex-none text-[13px] font-semibold transition-colors duration-200 active:translate-y-px">
+                  {item.contactOnly ? copy.contact[lang] : copy.book[lang]} <Icon name="arrowUpRight" size={15} className="shrink-0" />
                 </Link>
               </div>
             </div>

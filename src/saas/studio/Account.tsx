@@ -5,10 +5,10 @@ import { MODE_LABEL, PageHeader, Panel, Progress, TextInput, waHref } from '../.
 import { formatDate, formatINR, useLang, useT } from '../../lib/i18n'
 import { toast, useTitle } from '../../lib/ui'
 import { PRODUCT } from '../brand'
-import { useCurrentStudio, useStudioStore } from '../store'
+import { brandLogo, useCurrentStudio, useStudioStore } from '../store'
 import { planTotal } from '../types'
-import { daysLeft, formatBytes, planOf, storageBytes } from '../usage'
-import { BrandingForm, Stat, TTC_SUPPORT_WA, brandingOf, type BrandingDraft } from './shared'
+import { daysLeft, formatBytes, planOf, storageBytes, storageCapBytes } from '../usage'
+import { BrandingForm, PayToTTC, Stat, TTC_SUPPORT_WA, brandingOf, type BrandingDraft } from './shared'
 import { termsOf } from '../scope'
 
 const copy = {
@@ -58,12 +58,14 @@ export default function Account() {
 
   const plan = planOf(plans, studio.sub.plan)
   const bytes = storageBytes(studio.id, events, proofs)
+  const cap = storageCapBytes(plans, studio.sub.plan)
   const left = daysLeft(studio)
   const mine = useMemo(() => termsOf(terms, studio.id).sort((a, b) => b.paidAt.localeCompare(a.paidAt)), [terms, studio.id])
 
   const save = () => {
     if (!draft.name.trim()) return toast(t.needName, 'ruby')
-    updateStudio(studio.id, { ...draft, name: draft.name.trim(), ownerName: extra.ownerName.trim(), city: extra.city.trim(), email: extra.email.trim() || undefined })
+    const name = draft.name.trim()
+    updateStudio(studio.id, { ...draft, name, logoUrl: brandLogo(studio, { ...draft, name }), ownerName: extra.ownerName.trim(), city: extra.city.trim(), email: extra.email.trim() || undefined })
     toast(t.saved)
   }
 
@@ -80,7 +82,7 @@ export default function Account() {
               <Stat label={t.daysLeft} value={String(left)} hint={t.daysHint} />
               <Progress value={Math.min(1, left / (plan.months * 30.4))} className="mt-2" />
             </div>
-            <Stat label={t.storage} value={formatBytes(bytes)} hint={t.storageHint} />
+            <Stat label={t.storage} value={cap ? `${formatBytes(bytes)} / ${formatBytes(cap)}` : formatBytes(bytes)} hint={t.storageHint} />
           </div>
           <p className="t-label mb-1 mt-6 text-ink/45">{t.next}</p>
           <p className="mb-3 text-[12.5px] text-ink/50">{t.pick}</p>
@@ -93,7 +95,8 @@ export default function Account() {
               </button>
             ))}
           </div>
-          <div className="mt-5 flex flex-col gap-4 rounded-2xl bg-fg/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <PayToTTC className="mt-5" />
+          <div className="mt-3 flex flex-col gap-4 rounded-2xl bg-fg/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-xl text-[12.5px] leading-relaxed text-ink/55">{t.howPay}</p>
             <a href={waHref(TTC_SUPPORT_WA, payMsg)} target="_blank" rel="noreferrer" className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-3">
               <Icon name="whatsapp" size={17} />{t.renew}
@@ -115,7 +118,7 @@ export default function Account() {
                     <tr key={x.id}>
                       <td className="py-2.5 text-ink">{planOf(plans, x.plan).name} <span className="text-ink/45">· {MODE_LABEL[x.mode][lang]}</span></td>
                       <td className="py-2.5 text-ink/70">{formatDate(x.from, lang)} → {formatDate(x.to, lang)}</td>
-                      <td className="py-2.5 text-right font-medium tabular-nums text-ink">{formatINR(x.amount)}</td>
+                      <td className={`py-2.5 text-right font-medium tabular-nums ${x.voidedAt ? 'text-ink/40 line-through' : 'text-ink'}`}>{formatINR(x.amount)}</td>
                     </tr>
                   ))}
                 </tbody>

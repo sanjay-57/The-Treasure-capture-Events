@@ -3,9 +3,9 @@ import { Navigate, useLocation } from 'react-router'
 import { create } from 'zustand'
 import { Button, Eyebrow, ListenButton } from '../../components/ui'
 import type { IconName } from '../../components/Icon'
-import { Magnetic, RevealText, Reveal } from '../../components/motion'
+import { RevealText, Reveal } from '../../components/motion'
 import { useLang, useT, formatINR, type Bi } from '../../lib/i18n'
-import { usePrices, useStore, type BookingDraft } from '../../lib/store'
+import { isBookable, usePrices, useStore, type BookingDraft } from '../../lib/store'
 import { computeQuote, type Quote } from '../../lib/pricing'
 import type { PriceMap } from '../../lib/catalogue'
 import { LEAD_DAYS } from '../../lib/muhurtham'
@@ -22,7 +22,7 @@ export const STEP_LABELS: Bi[] = [
   { en: 'Event', ta: 'நிகழ்வு' },
   { en: 'Venue & date', ta: 'இடம் & தேதி' },
   { en: 'Package', ta: 'தொகுப்பு' },
-  { en: 'Your details', ta: 'உங்கள் விவரம்' },
+  { en: 'Your details', ta: 'விவரங்கள்' },
 ]
 
 export const normalizePath = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p)
@@ -34,7 +34,8 @@ export function stepIndexOf(pathname: string): number {
 /** Index of the earliest step whose required inputs are missing (5 = all complete). */
 export function firstIncomplete(d: BookingDraft): number {
   if (!d.district) return 0
-  if (!d.eventType) return 1
+  // A contact-only event (baby shoot) is not bookable: back to the event step.
+  if (!d.eventType || !isBookable(d.eventType)) return 1
   if (!d.venueAddress.trim() || !d.date || d.date < earliestEventISO()) return 2
   return 5
 }
@@ -118,7 +119,7 @@ export function useTypingInField(): boolean {
 
 export const MIC_BLOCKED: Bi = {
   en: 'The microphone is blocked for this site. Allow it in your browser’s site settings (the icon beside the address bar), then tap the mic again, or type instead.',
-  ta: 'இந்தத் தளத்திற்கு மைக் அனுமதி இல்லை. உலாவியின் தள அமைப்புகளில் (முகவரிப் பட்டைக்கு அருகிலுள்ள குறி) அனுமதி தந்து மீண்டும் மைக்கைத் தொடுங்கள், அல்லது தட்டச்சு செய்யுங்கள்.',
+  ta: 'மைக் அனுமதி இல்லை. உலாவி அமைப்பில் அனுமதி தந்து மீண்டும் தொடுங்கள், அல்லது தட்டச்சு செய்யுங்கள்.',
 }
 
 /**
@@ -180,11 +181,9 @@ export function StepNav({ back, onNext, nextLabel, disabled, hint }: { back?: st
         <span />
       )}
       <div className="hidden flex-col items-stretch gap-2 sm:items-end md:flex">
-        <Magnetic className={disabled ? 'pointer-events-none' : ''}>
-          <Button onClick={onNext} disabled={disabled} size="lg" icon="arrowRight" className="w-full sm:w-auto">
-            {nextLabel}
-          </Button>
-        </Magnetic>
+        <Button onClick={onNext} disabled={disabled} size="lg" icon="arrowRight" className="w-full sm:w-auto">
+          {nextLabel}
+        </Button>
         {hint && <p className="text-center text-xs text-ink/45 sm:text-right">{hint}</p>}
       </div>
     </div>

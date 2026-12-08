@@ -6,12 +6,16 @@ import { useT } from '../../lib/i18n'
 import { toast } from '../../lib/ui'
 import { uid, useStudioStore } from '../store'
 import { formatBytes } from '../usage'
-import { clearScanNote, needsMeta, newMarkerId, Pass2, pickFsa, runPass1, sourceFromFiles, supportsFsa, writeMarker, type Pass1Result, type Pass2Progress, type Source, type WalkProgress } from '../scan'
+import {
+  clearScanNote, needsMeta, newMarkerId, Pass2, pickFsa, runPass1, sourceFromFiles, supportsFsa, VERIFY_KINDS, verifyCsv, verifyReport, writeMarker,
+  type Pass1Result, type Pass2Progress, type Source, type StoredAsset, type VerifyItem, type WalkProgress,
+} from '../scan'
 import type { Drive } from '../types'
 import { DRV } from './copy'
-import { invalidateAssets, nf, parseCapacity } from './data'
+import { acceptFingerprints, downloadText, invalidateAssets, nf, parseCapacity } from './data'
+import { catalogueOnServer, readStamp, requestPersist, serverSink, writeStamp } from './catalogue'
 
-type Step = 'pick' | 'identify' | 'walk' | 'meta' | 'done' | 'error'
+type Step = 'pick' | 'identify' | 'walk' | 'confirm' | 'meta' | 'done' | 'error'
 
 /**
  * Add / rescan / verify a drive: pick folder → say which drive it is →
@@ -34,11 +38,16 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
   const [target, setTarget] = useState<Drive | null>(null)
   const [fps, setFps] = useState(true)
   const [p2, setP2] = useState<Pass2Progress | null>(null)
+  // Verify: what pass 2 found, kept for the list on the done step.
+  const [checked, setChecked] = useState<{ mismatchedPaths: string[]; unreadablePaths: string[]; changed: StoredAsset[] } | null>(null)
   const [paused, setPaused] = useState(false)
   const [cancelled, setCancelled] = useState(false)
   const abort = useRef<AbortController | null>(null)
   const pass2 = useRef<Pass2 | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const sink = useRef<ReturnType<typeof serverSink> | null>(null)
+  const [removal, setRemoval] = useState<{ removed: number; total: number } | null>(null)
+  const answer = useRef<((remove: boolean) => void) | null>(null)
 
   useEffect(() => setFsa(supportsFsa()), [])
   useEffect(() => {
@@ -47,9 +56,11 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
     setSrc(null)
     setP1(null)
     setP2(null)
+    setChecked(null)
     setTarget(null)
     setPaused(false)
     setCancelled(false)
+    setRemoval(null)
     setChoice(driveId ?? 'new')
     setForm({ label: '', kept: '', capacity: '' })
   }, [open, driveId])
@@ -60,6 +71,9 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
   }, [])
 
   const close = () => {
+    // Closing at the "remove?" question keeps the files.
+    answer.current?.(false)
+    answer.current = null
     abort.current?.abort()
     pass2.current?.stop()
     onClose()
@@ -94,6 +108,7 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
 
   const start = async () => {
     if (!src) return
+    requestPersist()
     // Resolve the drive record.
     let drive: Drive
     if (choice === 'new') {
@@ -111,19 +126,36 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
     }
     if (!drive) return
     setTarget(drive)
-    if (src.reader === 'fsa' && !src.marker) {
-      const ok = await writeMarker(src, { markerId: drive.markerId, studioId, label: drive.label, createdAt: new Date().toISOString() })
-      if (!ok) toast(t.markerFailed)
+    // The drive is here: that is what "last seen" records, even if the scan is stopped.
+    updateDrive(drive.id, { lastSeenAt: new Date().toISOString() })
+    // Write the marker on a new drive, and rewrite it when the drive was renamed since.
+    if (src.reader === 'fsa' && (!src.marker || (src.marker.markerId === drive.markerId && src.marker.label !== drive.label))) {
+      const ok = await writeMarker(src, { markerId: drive.markerId, studioId, label: drive.label, createdAt: src.marker?.createdAt || new Date().toISOString() })
+      if (!ok && !src.marker) toast(t.markerFailed)
     }
     setStep('walk')
     const ac = new AbortController()
     abort.current = ac
+    sink.current = catalogueOnServer() ? serverSink(drive.id) : null
     try {
-      const r = await runPass1(src, drive.id, { signal: ac.signal, onProgress: setWalkP, scanId: uid('sc') })
+      const r = await runPass1(src, drive.id, {
+        signal: ac.signal,
+        onProgress: setWalkP,
+        scanId: uid('sc'),
+        sink: sink.current ?? undefined,
+        confirmRemove: (removed, total) =>
+          new Promise<boolean>(resolve => {
+            answer.current = resolve
+            setRemoval({ removed, total })
+            setStep('confirm')
+          }),
+      })
+      answer.current = null
       abort.current = null
       invalidateAssets(drive.id)
       const cur = useStudioStore.getState().drives.find(d => d.id === drive.id)
-      updateDrive(drive.id, { ...r.counts, lastScanAt: r.scan.at, status: cur?.status === 'retired' ? 'retired' : 'ok' })
+      updateDrive(drive.id, { ...r.counts, lastScanAt: r.scan.at, lastSeenAt: r.scan.at, status: cur?.status === 'retired' ? 'retired' : 'ok' })
+      if (sink.current) writeStamp(drive.id, { at: r.scan.at, dirty: sink.current.failed })
       if (!verify) recordScan(r.scan)
       setP1(r)
       const pending = r.assets.filter(a => needsMeta(a, verify)).length
@@ -131,6 +163,8 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
       else finish(drive.id, r)
     } catch (e) {
       abort.current = null
+      // Rows read before the stop are in this browser; if the server missed some, send them all next time.
+      if (sink.current?.failed) writeStamp(drive.id, { ...readStamp(drive.id), dirty: true })
       if ((e as DOMException)?.name === 'AbortError') return
       setStep('error')
     }
@@ -138,6 +172,12 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
 
   const finish = (id: string, r: Pass1Result | null, mismatched = 0) => {
     clearScanNote(id)
+    if (sink.current) {
+      // Camera details went up after pass 1: a newer lastScanAt makes other laptops read the rows again.
+      const at = new Date().toISOString()
+      updateDrive(id, { lastScanAt: at })
+      writeStamp(id, { at, dirty: sink.current.failed })
+    }
     if (verify && r) recordScan({ ...r.scan, changed: r.scan.changed + mismatched })
     invalidateAssets(id)
     setStep('done')
@@ -147,12 +187,19 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
   const runMeta = async () => {
     if (!p1 || !target) return
     const queue = p1.assets.filter(a => needsMeta(a, verify))
-    const job = new Pass2(queue, p1.files, { verify, fingerprints: fps, onProgress: setP2 })
+    const job = new Pass2(queue, p1.files, { verify, fingerprints: fps, onProgress: setP2, sink: sink.current ?? undefined })
     pass2.current = job
     setP2({ ...job.progress })
-    await job.run()
+    const out = await job.run()
     pass2.current = null
+    if (verify) setChecked({ mismatchedPaths: job.mismatchedPaths, unreadablePaths: job.unreadablePaths, changed: out.filter(a => a.fpNow) })
     finish(target.id, p1, job.progress.mismatched)
+  }
+
+  const reply = (remove: boolean) => {
+    setStep('walk')
+    answer.current?.(remove)
+    answer.current = null
   }
 
   const stepTitle = verify ? t.verifyTitle : t.scanTitle
@@ -180,7 +227,9 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
               multiple
               className="hidden"
               onChange={e => {
-                gotSource(e.target.files ? sourceFromFiles(e.target.files) : null)
+                const list = e.target.files
+                // sourceFromFiles copies the list before the input is cleared; it reads the drive marker too.
+                if (list) sourceFromFiles(list).then(gotSource, () => toast(t.scanFailed, 'ruby'))
                 e.target.value = ''
               }}
             />
@@ -239,11 +288,24 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
             <p className="text-[14px] text-ink/60">{t.walking}</p>
             <Progress value={0.15 + 0.7 * (1 - 1 / (1 + walkP.files / 4000))} />
             <p className="text-[13px] tabular-nums text-ink">
-              {nf(walkP.files)} {t.files} · {formatBytes(walkP.bytes)}
+              {t.nFiles(walkP.files)} · {formatBytes(walkP.bytes)}
             </p>
             <p className="truncate text-[12px] text-ink/40">{walkP.dir || '/'}</p>
             <div className="flex justify-end pt-2">
               <Button variant="ghost" onClick={close}>{t.stop}</Button>
+            </div>
+          </div>
+        )}
+
+        {step === 'confirm' && removal && (
+          <div className="mt-3 space-y-4">
+            <p className="text-[15px] font-semibold text-ruby">
+              {t.removeTitle(removal.removed, removal.total)} ({Math.round((removal.removed / removal.total) * 100)}%)
+            </p>
+            <p className="text-[14px] leading-relaxed text-ink/60">{t.removeBody}</p>
+            <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+              <Button variant="ghost" onClick={() => reply(true)}>{t.removeOk}</Button>
+              <Button variant="ink" onClick={() => reply(false)}>{t.removeKeep}</Button>
             </div>
           </div>
         )}
@@ -292,8 +354,8 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
         {step === 'done' && (
           <div className="mt-3 space-y-4">
             <p className="text-[14px] font-semibold text-ink">{t.doneTitle}</p>
-            {p1 && <Summary p1={p1} />}
-            {verify && p2 && <p className={`text-[14px] ${p2.mismatched ? 'font-medium text-ruby' : 'text-ink/60'}`}>{p2.mismatched ? t.mismatched(p2.mismatched) : t.allGood}</p>}
+            {p1 && <Summary p1={p1} behind={!!sink.current?.failed} />}
+            {verify && p1 && target && <VerifyList items={verifyReport(p1, checked, p1.assets)} drive={target} changed={checked?.changed ?? []} />}
             <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
               <Button variant="ghost" onClick={close}>{t.close}</Button>
               {target && !driveId && <Button variant="ink" to={`/studio/drives/${target.id}`} onClick={onClose}>{t.viewDrive}</Button>}
@@ -314,6 +376,58 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
   )
 }
 
+/** Verify (D5): every file that differs from the last scan, by kind, with a CSV and "accept the new versions". */
+function VerifyList({ items, drive, changed }: { items: VerifyItem[]; drive: Drive; changed: StoredAsset[] }) {
+  const t = useT(DRV)
+  const [limit, setLimit] = useState(50)
+  const [accepted, setAccepted] = useState(false)
+  if (!items.length) return <p className="text-[14px] text-ink/60">{t.allGood}</p>
+  const accept = async () => {
+    const n = await acceptFingerprints(drive.id, changed).catch(() => 0)
+    setAccepted(true)
+    if (n) toast(t.accepted(n))
+  }
+  const csv = () => {
+    const slug = drive.label.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'drive'
+    downloadText(`${slug}-verify-${new Date().toISOString().slice(0, 10)}.csv`, verifyCsv(items, drive))
+  }
+  return (
+    <div className="space-y-3">
+      <p className="text-[14px] font-medium text-ruby">{t.verifyList(items.length)}</p>
+      <div className="max-h-64 overflow-y-auto rounded-2xl border hairline" data-lenis-prevent>
+        {VERIFY_KINDS.map(k => {
+          const list = items.filter(i => i.kind === k)
+          if (!list.length) return null
+          return (
+            <div key={k} className="border-b hairline px-4 py-2.5 last:border-b-0">
+              <p className="text-[12.5px] font-semibold text-ink">
+                {t[`vk_${k}`]} · {nf(list.length)}
+              </p>
+              <ul className="mt-1 space-y-0.5">
+                {list.slice(0, limit).map(i => (
+                  <li key={i.path} className="break-all text-[12.5px] text-ink/60">
+                    /{i.path} <span className="text-ink/35">· {formatBytes(i.bytes)}</span>
+                  </li>
+                ))}
+              </ul>
+              {list.length > limit && (
+                <button type="button" onClick={() => setLimit(l => l + 200)} className="mt-1 cursor-pointer text-[12.5px] font-medium text-ruby">
+                  {t.showMore(list.length - limit)}
+                </button>
+              )}
+            </div>
+          )
+        })}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" iconLeft="download" onClick={csv}>{t.verifyCsv}</Button>
+        {changed.length > 0 && !accepted && <Button variant="ghost" size="sm" onClick={accept}>{t.acceptFp(changed.length)}</Button>}
+      </div>
+      {changed.length > 0 && !accepted && <p className="text-[12px] leading-relaxed text-ink/50">{t.acceptHint}</p>}
+    </div>
+  )
+}
+
 function Choice({ active, onClick, title, sub }: { active: boolean; onClick: () => void; title: string; sub?: string }) {
   return (
     <button type="button" onClick={onClick} className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${active ? 'border-ink bg-fg/[0.03]' : 'border-ink/10 hover:border-ink/30'}`}>
@@ -326,16 +440,32 @@ function Choice({ active, onClick, title, sub }: { active: boolean; onClick: () 
   )
 }
 
-function Summary({ p1 }: { p1: Pass1Result }) {
+function Summary({ p1, behind }: { p1: Pass1Result; behind?: boolean }) {
   const t = useT(DRV)
   const s = p1.scan
+  const notes = [
+    p1.scope && t.scopeNote(p1.scope),
+    s.moved ? t.movedNote(s.moved) : '',
+    p1.unreadable.length ? t.unreadableNote(p1.unreadable.length) : '',
+    p1.declined ? t.declinedNote(p1.declined) : '',
+    behind ? t.serverBehind : '',
+  ].filter(Boolean)
   return (
-    <div className="grid grid-cols-2 gap-2 rounded-2xl bg-mist p-4 text-[13px] sm:grid-cols-4">
-      <Stat v={nf(p1.counts.fileCount)} l={t.files} />
-      <Stat v={`+${nf(s.added)}`} l={t.added} />
-      <Stat v={`−${nf(s.removed)}`} l={t.removed} />
-      <Stat v={nf(s.changed)} l={t.changed} />
-    </div>
+    <>
+      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-mist p-4 text-[13px] sm:grid-cols-4">
+        <Stat v={nf(p1.counts.fileCount)} l={t.files} />
+        <Stat v={`+${nf(s.added)}`} l={t.added} />
+        <Stat v={`−${nf(s.removed)}`} l={t.removed} />
+        <Stat v={nf(s.changed)} l={t.changed} />
+      </div>
+      {notes.length > 0 && (
+        <ul className="space-y-1 text-[13px] leading-relaxed text-ink/60">
+          {notes.map(x => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
+      )}
+    </>
   )
 }
 

@@ -311,14 +311,14 @@ export function MaduraiInvitation({ invite, lang, art, still = false, size, shar
             {share && <button type="button" onClick={() => setSheet("share")} aria-label={copy.share[lang]} title={copy.share[lang]} className={round} style={{ borderColor: INK.line }}><Icon name="share" size={17} /></button>}
           </div>
         )}
-        {!still && <p className="relative z-[1] mt-4 text-[11px]" style={{ color: INK.muted }}>The Treasure Capture Events · Madurai</p>}
+        {!still && <p className="relative z-[1] mt-4 text-[11px]" style={{ color: INK.muted }}>The Treasure Captures Events · Madurai</p>}
       </main>
       {still && (
         <div className="absolute inset-x-0 bottom-[58px] z-[2] flex items-center justify-center gap-3">
           <Qr text={directionsUrl(invite)} size={78} color={INK.charcoal} background="#ffffff" label={copy.scan[lang]} className="rounded-lg" />
           <div className="text-left text-[11px]" style={{ color: INK.muted }}>
             <p style={{ color: INK.charcoal }}>{copy.scan[lang]}</p>
-            <p className="mt-1">The Treasure Capture Events</p>
+            <p className="mt-1">The Treasure Captures Events</p>
           </div>
         </div>
       )}

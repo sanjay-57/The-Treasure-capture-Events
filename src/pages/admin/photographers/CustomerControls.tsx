@@ -5,7 +5,6 @@ import { useOsStore } from '../../../saas/os/store'
 import type { Project, WorkStage } from '../../../saas/os/types'
 import { WorkStepper } from '../../../saas/os/WorkStepper'
 import { DEFAULT_FEATURES, type FeatureFlags, type PickerVersion } from '../../../saas/types'
-import { useProofingVersion } from '../../dashboard/proofing'
 import { FormSelect, Panel, Switch, TextInput } from '../kit'
 
 const copy = {
@@ -24,7 +23,7 @@ const copy = {
   inherit: { en: 'Studio default', ta: 'ஸ்டுடியோ இயல்புநிலை' },
   normal: { en: 'Grid with hearts', ta: 'இதயக் குறியுடன் கட்டம்' },
   swipe: { en: 'Grid plus swipe light table', ta: 'கட்டம் + ஸ்வைப் லைட் டேபிள்' },
-  pickerOrderNote: { en: 'Demo: one switch for every client dashboard in this browser until the backend stores it per order.', ta: 'டெமோ: பின்தளம் வரும் வரை இந்த உலாவியின் அனைத்து டாஷ்போர்டுகளுக்கும் ஒரே அமைப்பு.' },
+  pickerOrderNote: { en: 'Saved on this order, for every device the customer uses.', ta: 'இந்த ஆர்டரில் சேமிக்கப்படும்; வாடிக்கையாளரின் எல்லாச் சாதனங்களுக்கும்.' },
   stage: { en: 'Work progress', ta: 'வேலை முன்னேற்றம்' },
 } satisfies Record<string, Bi>
 
@@ -127,17 +126,15 @@ export function ProjectControls({ project, studioPicker }: { project: Project; s
   )
 }
 
-/** Adapter: TTC's own order. Picker writes the dashboard proofing version; no stage (orders have status). */
+/** Adapter: TTC's own order. The picker is saved on the order (A3); no stage (orders have status). */
 export function OrderControls({ order }: { order: Order }) {
   const t = useT(copy)
-  const version = useProofingVersion(s => s.version)
-  const setVersion = useProofingVersion(s => s.setVersion)
   const apply = (p: ControlsPatch) => {
-    const { setOrderTheme, setOrderReligion, setOrderFeatures } = useStore.getState()
+    const { setOrderTheme, setOrderReligion, setOrderFeatures, setOrderPicker } = useStore.getState()
     if (p.theme !== undefined) setOrderTheme(order.id, p.theme)
     if (p.religion !== undefined) setOrderReligion(order.id, p.religion ?? undefined)
     if (p.features) setOrderFeatures(order.id, p.features)
-    if (p.picker) setVersion(p.picker === 'swipe' ? 2 : 1)
+    if (p.picker) setOrderPicker(order.id, p.picker)
   }
   return (
     <CustomerControls
@@ -145,7 +142,7 @@ export function OrderControls({ order }: { order: Order }) {
         theme: order.theme ?? '',
         religion: order.religion,
         features: { ...DEFAULT_FEATURES, ...order.features },
-        picker: version === 2 ? 'swipe' : 'normal',
+        picker: order.picker ?? 'normal',
         featureKeys: ['gallery', 'poses', 'invite'],
         pickerNote: t.pickerOrderNote,
       }}

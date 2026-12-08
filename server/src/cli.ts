@@ -1,5 +1,5 @@
 /**
- * npm --prefix server run admin -- password [name]   new random password for an admin (default: admin)
+ * npm --prefix server run admin -- password [name] [value]   new password for an admin (default: admin, random)
  * npm --prefix server run admin -- seed demo|empty    wipe all records and reload (accounts stay)
  * Stop the server first.
  */
@@ -11,13 +11,13 @@ import { hashPassword } from './auth/password'
 import { seed, type SeedMode } from './seed'
 import { id, now, token } from './util'
 
-const [cmd, arg] = process.argv.slice(2)
+const [cmd, arg, value] = process.argv.slice(2)
 const cfg = loadConfig()
 const db = openDb(cfg.dataDir)
 
 if (cmd === 'password') {
   const name = arg || cfg.adminName
-  const password = token(9)
+  const password = value || token(9)
   const hash = hashPassword(password)
   const row = db.prepare('SELECT id FROM admins WHERE name = ?').get(name) as { id: string } | undefined
   if (row) db.prepare('UPDATE admins SET password_hash = ?, disabled = 0 WHERE id = ?').run(hash, row.id)

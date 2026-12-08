@@ -15,7 +15,7 @@ const copy = {
   start: { en: 'Sign in or sign up', ta: 'உள்நுழை அல்லது பதிவு செய்' },
   how: { en: 'How it works', ta: 'எப்படி செயல்படுகிறது' },
   sees: { en: 'What your customer sees', ta: 'உங்கள் வாடிக்கையாளர் பார்ப்பது' },
-  seesLead: { en: 'Every customer page carries your logo and name only. The Treasure Capture Events does not appear on it.', ta: 'ஒவ்வொரு வாடிக்கையாளர் பக்கத்திலும் உங்கள் லோகோவும் பெயரும் மட்டுமே. The Treasure Capture Events அதில் இருக்காது.' },
+  seesLead: { en: 'Every customer page carries your logo and name only. The Treasure Captures Events does not appear on it.', ta: 'ஒவ்வொரு வாடிக்கையாளர் பக்கத்திலும் உங்கள் லோகோவும் பெயரும் மட்டுமே. The Treasure Captures Events அதில் இருக்காது.' },
   link: { en: 'Customer link', ta: 'வாடிக்கையாளர் இணைப்பு' },
   inStudio: { en: 'In your studio panel', ta: 'உங்கள் ஸ்டுடியோ பலகத்தில்' },
   limits: { en: 'Good to know', ta: 'அறிந்து கொள்ள' },

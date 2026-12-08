@@ -269,6 +269,12 @@ export function setImageOverrides(next: Partial<Record<ImgKey, string>> | undefi
 }
 export const imageOverride = (key: ImgKey): string | undefined => OVERRIDES[key]
 
+/** A stock photo key, or the URL of a real photo (an order's uploaded proofs, S4). */
+export type PhotoRef = ImgKey | (string & {})
+export const isImgKey = (ref: string): ref is ImgKey => Object.prototype.hasOwnProperty.call(IMG, ref)
+/** Image URL for either kind: stock keys go through photoUrl, real photos are used as they are. */
+export const photoSrc = (ref: PhotoRef, w: number, h?: number) => (isImgKey(ref) ? photoUrl(ref, w, h) : ref)
+
 export function photoUrl(key: ImgKey, w: number, h?: number, q = 72): string {
   const o = OVERRIDES[key]
   if (o) return o

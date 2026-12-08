@@ -246,7 +246,7 @@ export function V2ReadingSurface({
             <p className="font-semibold" style={{ color: palette.ink }}>
               {copy.scan[lang]}
             </p>
-            <p style={{ color: palette.muted }}>The Treasure Capture Events</p>
+            <p style={{ color: palette.muted }}>The Treasure Captures Events</p>
           </div>
         </div>
       ) : (

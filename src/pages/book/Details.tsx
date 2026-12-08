@@ -4,18 +4,20 @@ import { AnimatePresence, motion } from "motion/react"
 import { useLenis } from "lenis/react"
 import { Button, Field } from "../../components/ui"
 import { Icon, type IconName } from "../../components/Icon"
-import { Magnetic, Reveal, Stagger, StaggerItem, EASE } from "../../components/motion"
+import { Reveal, Stagger, StaggerItem, EASE } from "../../components/motion"
 import { KolamCorner, Ornament } from "../../components/tamil"
 import { WaxSeal } from "../../components/WaxSeal"
 import {
   formatDate,
   formatINR,
   useLang,
+  siteCopy,
   useT,
   type Bi,
   type Lang,
 } from "../../lib/i18n"
 import { toast, useTitle } from "../../lib/ui"
+import { isLan } from "../../api/mode"
 import { useStore, type BookingDraft, type Order } from "../../lib/store"
 import { MandatoryEnquiryInvite } from "../invite/cinematic"
 import { CROWDS, VENUES, districtName, eventByKey } from "../../lib/data"
@@ -33,11 +35,11 @@ import {
   useDockAction,
 } from "./shared"
 
-const copy = {
+const copy = siteCopy({ scope: 'bookDetails', page: 'Booking', section: 'Step 5 · Your details', route: '/book/details' }, {
   title: { en: "Almost there.", ta: "இன்னும் ஒரு படி." },
   lead: {
     en: "Tell us who to call, review everything once, and send your enquiry. No payment is taken online.",
-    ta: "யாரை அழைக்க வேண்டும் என்று சொல்லுங்கள், அனைத்தையும் ஒருமுறை சரிபாருங்கள், பிறகு விசாரணையை அனுப்புங்கள். இணையத்தில் எந்தக் கட்டணமும் வசூலிக்கப்படாது.",
+    ta: "தொடர்பு விவரம் தந்து, சரிபார்த்து அனுப்புங்கள். இணையத்தில் கட்டணம் இல்லை.",
   },
   you: { en: "Your details", ta: "உங்கள் விவரங்கள்" },
   name: { en: "Full name", ta: "முழுப் பெயர்" },
@@ -46,20 +48,20 @@ const copy = {
   mobilePh: { en: "Mobile number", ta: "கைபேசி எண்" },
   mobileHint: {
     en: "We will WhatsApp your confirmation here.",
-    ta: "உறுதிப்படுத்தலை இந்த எண்ணுக்கு WhatsApp-இல் அனுப்புவோம்.",
+    ta: "உறுதிப்படுத்தல் இந்த எண்ணுக்கு WhatsApp-இல் வரும்.",
   },
   email: { en: "Email", ta: "மின்னஞ்சல்" },
-  optional: { en: "optional", ta: "விருப்பத்திற்கு" },
+  optional: { en: "optional", ta: "விரும்பினால்" },
   emailPh: { en: "Email address", ta: "மின்னஞ்சல் முகவரி" },
   notes: { en: "Anything we should know?", ta: "நாங்கள் தெரிந்துகொள்ள வேண்டியவை?" },
   notesPh: {
     en: "Rituals, family traditions, must-have shots, timings…",
-    ta: "சடங்குகள், குடும்ப மரபுகள், கட்டாயம் வேண்டிய படங்கள், நேரங்கள்…",
+    ta: "சடங்குகள், மரபுகள், முக்கியப் படங்கள்…",
   },
   errName: { en: "Please enter your name.", ta: "உங்கள் பெயரை உள்ளிடுங்கள்." },
   errMobile: {
     en: "Enter a valid 10-digit Indian mobile number.",
-    ta: "சரியான 10 இலக்க இந்திய கைபேசி எண்ணை உள்ளிடுங்கள்.",
+    ta: "சரியான 10 இலக்க கைபேசி எண் தேவை.",
   },
   errEmail: {
     en: "That email doesn’t look right.",
@@ -72,7 +74,7 @@ const copy = {
   review: { en: "Review your celebration", ta: "உங்கள் விழாவைச் சரிபாருங்கள்" },
   reviewNote: {
     en: "Tap edit on any line to change it — your choices are kept.",
-    ta: "மாற்ற, எந்த வரியிலும் “திருத்து” என்பதைத் தொடுங்கள் — உங்கள் தேர்வுகள் சேமிக்கப்பட்டிருக்கும்.",
+    ta: "“திருத்து” தொட்டு மாற்றலாம்; தேர்வுகள் சேமிக்கப்படும்.",
   },
   district: { en: "District", ta: "மாவட்டம்" },
   event: { en: "Event", ta: "நிகழ்வு" },
@@ -81,53 +83,76 @@ const copy = {
   pkg: { en: "Package", ta: "தொகுப்பு" },
   edit: { en: "Edit", ta: "திருத்து" },
   tentative: { en: "Tentative", ta: "தற்காலிகம்" },
-  timeTbc: { en: "time to be confirmed", ta: "நேரம் பின்னர் உறுதிசெய்யப்படும்" },
+  timeTbc: { en: "time to be confirmed", ta: "நேரம் பின்னர்" },
   tracked: {
     en: "Enquiry received. Your quote is on its way on WhatsApp — track every step here.",
-    ta: "விண்ணப்பம் பெறப்பட்டது. மதிப்பீடு WhatsApp-இல் வருகிறது — ஒவ்வொரு படியையும் இங்கே கண்காணியுங்கள்.",
+    ta: "விசாரணை கிடைத்தது. மதிப்பீடு WhatsApp-இல் வரும்; நிலையை இங்கே பாருங்கள்.",
   },
-  noExtras: { en: "No extras", ta: "கூடுதல் சேவைகள் இல்லை" },
+  noExtras: { en: "No extras", ta: "கூடுதல் இல்லை" },
   km: { en: "km", ta: "கி.மீ" },
   quote: { en: "Quote", ta: "மதிப்பீடு" },
   total: { en: "Estimated total", ta: "மதிப்பிடப்பட்ட மொத்தம்" },
   free: { en: "Free", ta: "இலவசம்" },
   gst: {
     en: "Indicative, before GST. Confirmed on your call.",
-    ta: "தோராயமான தொகை, GST தவிர. அழைப்பில் உறுதிசெய்யப்படும்.",
+    ta: "தோராயம், GST தவிர. அழைப்பில் உறுதிசெய்வோம்.",
   },
   send: { en: "Send enquiry", ta: "விசாரணையை அனுப்பு" },
   sendShort: { en: "Send", ta: "அனுப்பு" },
   sending: { en: "Sending…", ta: "அனுப்புகிறது…" },
-  sealing: { en: "Sealed, sending…", ta: "முத்திரையிட்டு அனுப்புகிறது…" },
+  sealing: { en: "Sealed, sending…", ta: "அனுப்புகிறது…" },
   what: { en: "What happens when you send", ta: "அனுப்பியவுடன் என்ன நடக்கும்" },
   w1: {
     en: "Your customer profile and a draft invoice are created — nothing is charged.",
-    ta: "உங்கள் வாடிக்கையாளர் விவரமும் வரைவு ரசீதும் உருவாகும் — எந்தக் கட்டணமும் வசூலிக்கப்படாது.",
+    ta: "உங்கள் விவரமும் வரைவு ரசீதும் உருவாகும் — கட்டணம் இல்லை.",
   },
   w2: {
     en: "A WhatsApp confirmation with your booking reference arrives instantly.",
-    ta: "உங்கள் பதிவு எண்ணுடன் WhatsApp உறுதிப்படுத்தல் உடனே வரும்.",
+    ta: "பதிவு எண்ணுடன் WhatsApp உறுதிப்படுத்தல் உடனே வரும்.",
   },
   w3: {
-    en: "We call within 24 hours to confirm the date. Pay offline only after that.",
-    ta: "24 மணி நேரத்திற்குள் அழைத்துத் தேதியை உறுதிசெய்வோம். அதன் பிறகே நேரடியாகக் கட்டணம் செலுத்தலாம்.",
+    en: "We call within minutes to confirm the date. Pay offline only after that.",
+    ta: "சில நிமிடங்களில் அழைத்துத் தேதியை உறுதிசெய்வோம்; அதன் பிறகே கட்டணம்.",
   },
   agree1: { en: "I agree to the ", ta: "" },
   terms: { en: "Terms & Conditions", ta: "விதிமுறைகளை" },
   agree2: {
     en: " and understand payment is made offline after confirmation.",
-    ta: " ஏற்கிறேன்; உறுதிப்படுத்தலுக்குப் பின் கட்டணம் நேரடியாகச் செலுத்தப்படும் என்பதைப் புரிந்துகொள்கிறேன்.",
+    ta: " ஏற்கிறேன்; உறுதிப்படுத்தலுக்குப் பின் நேரடியாகக் கட்டணம் செலுத்துவேன்.",
   },
   failed: {
     en: "Something is missing — please check the form.",
     ta: "ஏதோ விடுபட்டுள்ளது — படிவத்தைச் சரிபாருங்கள்.",
   },
+  notSent: {
+    en: "Your enquiry was not sent. Your details are still here — please try again.",
+    ta: "விசாரணை அனுப்பப்படவில்லை. உங்கள் விவரங்கள் அப்படியே உள்ளன — மீண்டும் முயலுங்கள்.",
+  },
   back: { en: "Back", ta: "பின் செல்" },
   demo: {
     en: "Front-end demo: billing and WhatsApp calls are simulated.",
-    ta: "முன்னோட்டம்: கட்டண, WhatsApp அழைப்புகள் மாதிரியாக இயங்குகின்றன.",
+    ta: "முன்னோட்டம்: கட்டணமும் WhatsApp-உம் மாதிரி மட்டுமே.",
   },
+})
+
+/** Couple events ask for both names, labelled for the event; `en`/`ta` are the field labels, `say` how the voice guide names them. */
+type PairName = { label: Bi; err: Bi; say: string }
+const PAIR: Record<"wedding" | "engagement" | "couple", [PairName, PairName]> = {
+  wedding: [
+    { label: { en: "Bride’s name", ta: "மணமகள் பெயர்" }, err: { en: "Please enter the bride’s name.", ta: "மணமகள் பெயரை உள்ளிடுங்கள்." }, say: "the bride’s name" },
+    { label: { en: "Groom’s name", ta: "மணமகன் பெயர்" }, err: { en: "Please enter the groom’s name.", ta: "மணமகன் பெயரை உள்ளிடுங்கள்." }, say: "the groom’s name" },
+  ],
+  engagement: [
+    { label: { en: "Bride-to-be’s name", ta: "வருங்கால மணமகள் பெயர்" }, err: { en: "Please enter the bride-to-be’s name.", ta: "வருங்கால மணமகள் பெயரை உள்ளிடுங்கள்." }, say: "the bride-to-be’s name" },
+    { label: { en: "Groom-to-be’s name", ta: "வருங்கால மணமகன் பெயர்" }, err: { en: "Please enter the groom-to-be’s name.", ta: "வருங்கால மணமகன் பெயரை உள்ளிடுங்கள்." }, say: "the groom-to-be’s name" },
+  ],
+  couple: [
+    { label: { en: "Your name", ta: "உங்கள் பெயர்" }, err: { en: "Please enter your name.", ta: "உங்கள் பெயரை உள்ளிடுங்கள்." }, say: "your name" },
+    { label: { en: "Your partner’s name", ta: "உங்கள் துணையின் பெயர்" }, err: { en: "Please enter your partner’s name.", ta: "உங்கள் துணையின் பெயரை உள்ளிடுங்கள்." }, say: "your partner’s name" },
+  ],
 }
+const pairFor = (eventType: string) =>
+  PAIR[eventType === "wedding" || eventType === "reception" ? "wedding" : eventType === "engagement" ? "engagement" : "couple"]
 
 const isMobile = (s: string) => {
   let d = s.replace(/\D/g, "")
@@ -143,6 +168,7 @@ const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim())
  */
 const FIELD_ATTRS: Record<string, Record<string, string>> = {
   name: { autocomplete: "name", enterkeyhint: "next", autocapitalize: "words" },
+  partner: { autocomplete: "off", enterkeyhint: "next", autocapitalize: "words" },
   contact: { autocomplete: "tel-national", enterkeyhint: "next" },
   email: {
     autocomplete: "email",
@@ -153,7 +179,6 @@ const FIELD_ATTRS: Record<string, Record<string, string>> = {
 }
 
 export default function Details() {
-  const t = useT(copy)
   const navigate = useNavigate()
   // Sending clears the booking draft, which would make the step guard bounce to step 1;
   // the order lives here, outside the guard, so the invitation offer still shows.
@@ -163,10 +188,7 @@ export default function Details() {
     return (
       <MandatoryEnquiryInvite
         order={registeredOrder}
-        onProceed={() => {
-          toast(t.tracked)
-          navigate("/dashboard/track", { replace: true })
-        }}
+        onProceed={() => navigate(`/book/confirmed/${registeredOrder.id}`, { replace: true })}
       />
     )
   }
@@ -183,8 +205,13 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
   const updateDraft = useStore((s) => s.updateDraft)
   const submitEnquiry = useStore((s) => s.submitEnquiry)
   const navigate = useNavigate()
+  // Couple events (wedding, engagement, reception, pre-wedding) ask for both names; every other event keeps the single "Full name".
+  // The order is filed as "First & Second" either way (draftClientName), so admin and server see the same shape as a wedding.
+  const wedding = !!eventByKey(draft.eventType)?.couple
+  const [first, second] = pairFor(draft.eventType)
   const [touched, setTouched] = useState({
     name: false,
+    partner: false,
     contact: false,
     email: false,
     terms: false,
@@ -215,22 +242,42 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
   useRegisterVoicePage({
     id: "details",
     context: () =>
-      `Form fields — name: "${draft.name}", mobile: "${draft.contact}", email: "${draft.email}", notes: "${draft.notes}", terms accepted: ${agree}. ` +
+      `Form fields — ${wedding ? `${first.say}: "${draft.name}", ${second.say}: "${draft.partner ?? ""}"` : `name: "${draft.name}"`}, mobile: "${draft.contact}", email: "${draft.email}", notes: "${draft.notes}", terms accepted: ${agree}. ` +
       spokenSummary(draft, "en"),
     examples: VOICE_EXAMPLES,
     actions: [
       {
         name: "set_name",
-        description: "Fill in the visitor’s full name.",
-        params: { name: "full name in English letters" },
+        description: wedding
+          ? `Fill in ${first.say}.`
+          : "Fill in the visitor’s full name.",
+        params: { name: wedding ? `${first.say} in English letters` : "full name in English letters" },
         run: (a) => {
           const name = String(a.name ?? "").trim()
           if (!name) return
           updateDraft({ name })
           setTouched((s) => ({ ...s, name: true }))
-          return { en: `Name set to ${name}.`, ta: `பெயர்: ${name}.` }
+          return wedding
+            ? { en: `${first.label.en} set to ${name}.`, ta: `${first.label.ta}: ${name}.` }
+            : { en: `Name set to ${name}.`, ta: `பெயர்: ${name}.` }
         },
       },
+      ...(wedding
+        ? [
+            {
+              name: "set_groom_name",
+              description: `Fill in ${second.say}.`,
+              params: { name: `${second.say} in English letters` },
+              run: (a: Record<string, unknown>) => {
+                const partner = String(a.name ?? "").trim()
+                if (!partner) return
+                updateDraft({ partner })
+                setTouched((s) => ({ ...s, partner: true }))
+                return { en: `${second.label.en} set to ${partner}.`, ta: `${second.label.ta}: ${partner}.` }
+              },
+            },
+          ]
+        : []),
       {
         name: "set_mobile",
         description: "Fill in the mobile number.",
@@ -309,16 +356,19 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
         run: () => {
           const d = useStore.getState().draft
           const needName = d.name.trim().length < 2
+          const needPartner = wedding && (d.partner ?? "").trim().length < 2
           const needMobile = !isMobile(d.contact)
-          if (needName || needMobile) {
+          if (needName || needPartner || needMobile) {
             const en = [
-              needName && "your name",
+              needName && (wedding ? first.say : "your name"),
+              needPartner && second.say,
               needMobile && "a 10-digit mobile number",
             ]
               .filter(Boolean)
               .join(" and ")
             const ta = [
-              needName && "உங்கள் பெயர்",
+              needName && (wedding ? first.label.ta : "உங்கள் பெயர்"),
+              needPartner && second.label.ta,
               needMobile && "10 இலக்க கைபேசி எண்",
             ]
               .filter(Boolean)
@@ -341,21 +391,22 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
   })
 
   const errors = {
-    name: draft.name.trim().length < 2 ? t.errName : "",
+    name: draft.name.trim().length < 2 ? (wedding ? first.err[lang] : t.errName) : "",
+    partner: wedding && (draft.partner ?? "").trim().length < 2 ? second.err[lang] : "",
     contact: !isMobile(draft.contact) ? t.errMobile : "",
     email: draft.email.trim() && !isEmail(draft.email) ? t.errEmail : "",
     terms: !agree ? t.errTerms : "",
   }
   const valid =
-    !errors.name && !errors.contact && !errors.email && !errors.terms
+    !errors.name && !errors.partner && !errors.contact && !errors.email && !errors.terms
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (sending) return
-    setTouched({ name: true, contact: true, email: true, terms: true })
+    setTouched({ name: true, partner: true, contact: true, email: true, terms: true })
     if (!valid) {
       toast(t.failed)
-      const first = (["name", "contact", "email", "terms"] as const).find(
+      const first = (["name", "partner", "contact", "email", "terms"] as const).find(
         (k) => errors[k],
       )
       // Bring the first problem to the middle of the screen (clear of the nav and the dock), then focus it.
@@ -372,9 +423,15 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
     setSending(true)
     // POST /enquiries — the store mock creates the order, customer + draft invoice and the WhatsApp ack.
     window.setTimeout(async () => {
-      updateDraft({ name: draft.name.trim(), email: draft.email.trim() })
+      updateDraft({ name: draft.name.trim(), partner: wedding ? (draft.partner ?? "").trim() : undefined, email: draft.email.trim() })
       onSending(true)
-      const id = await submitEnquiry()
+      let id: string | null | undefined
+      let offline = false
+      try {
+        id = await submitEnquiry()
+      } catch {
+        offline = true
+      }
       if (id) {
         const order = useStore.getState().orders.find((o) => o.id === id)
         if (order) {
@@ -387,7 +444,8 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
       } else {
         setSending(false)
         onSending(false)
-        toast(t.failed)
+        // On the LAN server a refusal or a lost connection is already explained by the API layer; never blame the form for it.
+        toast(offline || isLan() ? t.notSent : t.failed)
       }
     }, 600)
   }
@@ -409,17 +467,35 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
                 onBlur={() => setTouched((s) => ({ ...s, name: true }))}
               >
                 <Field
-                  label={t.name}
+                  label={wedding ? first.label[lang] : t.name}
                   name="name"
                   value={draft.name}
                   onChange={(v) => updateDraft({ name: v })}
-                  placeholder={t.namePh}
+                  placeholder={wedding ? first.label[lang] : t.namePh}
                   icon="users"
                   required
-                  maxLength={80}
+                  maxLength={wedding ? 40 : 80}
                   error={touched.name ? errors.name : ""}
                 />
               </div>
+              {wedding && (
+                <div
+                  data-field="partner"
+                  onBlur={() => setTouched((s) => ({ ...s, partner: true }))}
+                >
+                  <Field
+                    label={second.label[lang]}
+                    name="partner"
+                    value={draft.partner ?? ""}
+                    onChange={(v) => updateDraft({ partner: v })}
+                    placeholder={second.label[lang]}
+                    icon="users"
+                    required
+                    maxLength={40}
+                    error={touched.partner ? errors.partner : ""}
+                  />
+                </div>
+              )}
               <div
                 data-field="contact"
                 onBlur={() => setTouched((s) => ({ ...s, contact: true }))}
@@ -443,7 +519,7 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
               </div>
               <div
                 data-field="email"
-                className="sm:col-span-2"
+                className={wedding ? "" : "sm:col-span-2"}
                 onBlur={() => setTouched((s) => ({ ...s, email: true }))}
               >
                 <Field
@@ -573,7 +649,6 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
           </Button>
           <div className="flex flex-col items-stretch gap-2 sm:items-end">
             <div className="hidden md:contents">
-              <Magnetic className={sending ? "pointer-events-none" : ""}>
               <Button
                 type="submit"
                 size="lg"
@@ -590,7 +665,6 @@ function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => 
                   t.send
                 )}
               </Button>
-              </Magnetic>
             </div>
             <p className="text-center text-[11px] text-ink/40 sm:text-right">
               {t.demo}

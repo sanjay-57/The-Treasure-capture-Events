@@ -74,7 +74,7 @@ function seedProjects(): Project[] {
     theme: 'Chettinad traditional', religion: 'hindu', features: { ...DEFAULT_FEATURES }, stage: 'selection_sent',
     poses: {
       faiths: ['hindu'], eventKey: 'wedding',
-      ids: ['wed-first-look', 'wed-forehead', 'wed-walk', 'wed-backhug', 'wed-royal', 'wed-family', 'wed-girls', 'wed-thaali', 'wed-maalai', 'wed-agni', 'wed-metti', 'wed-oonjal'],
+      ids: ['wed-first-look', 'wed-forehead', 'wed-walk', 'wed-backhug', 'wed-royal', 'wed-family', 'wed-bride-entry', 'wed-thaali', 'wed-maalai', 'wed-agni', 'wed-metti', 'wed-oonjal'],
       sentAt: day(-25), picks: { 'wed-first-look': 'yes', 'wed-forehead': 'yes', 'wed-walk': 'no', 'wed-backhug': 'yes' },
     },
     createdAt: day(-96), updatedAt: day(-2),
@@ -191,6 +191,7 @@ function newGallery(studio: Studio, p: Pick<Project, 'clientNames' | 'type' | 'p
     clientNames: p.clientNames,
     clientPhone: p.phone,
     quota: studio.defaultQuota,
+    quotaFromDefault: true,
     deadline: end.toISOString(),
     lang: studio.lang,
     chapters: DEFAULT_CHAPTERS.map(c => ({ ...c })),
@@ -291,7 +292,8 @@ export const useOsStore = create<OsState>()(
             else delete picks[poseId]
             return { poses: { ...p.poses, picks } }
           }),
-        submitPoses: (pid, picks) => patch(pid, p => (p.poses ? { poses: { ...p.poses, picks: picks ?? p.poses.picks, submittedAt: now() } } : {})),
+        // Once sent, the list stays as sent until the studio reopens it.
+        submitPoses: (pid, picks) => patch(pid, p => (p.poses && !p.poses.submittedAt ? { poses: { ...p.poses, picks: picks ?? p.poses.picks, submittedAt: now() } } : {})),
         reopenPoses: pid => patch(pid, p => (p.poses ? { poses: { ...p.poses, submittedAt: undefined } } : {})),
 
         resetOsDemo: () => set({ projects: seedProjects(), settings: {} }),

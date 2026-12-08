@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon } from '../../components/Icon'
 import { toast } from '../../lib/ui'
-import { shareText, whatsappShareUrl, type Invite } from '../../lib/invite'
+import { inviteTitle, shareText, whatsappShareUrl, type Invite } from '../../lib/invite'
 import { downloadInviteImage } from './inviteImage'
 import { loadPhoto, photoQrImage, type PhotoQrKind } from './photoQr'
 
@@ -66,7 +66,7 @@ export function ShareSheet({ invite, url, lang, art, tone = 'dark', palette, ext
     }
   }
   const native = async () => {
-    try { await navigator.share({ title: `${invite.en[0]} & ${invite.en[1]}`, text: shareText(invite, lang), url }) } catch { /* dismissed */ }
+    try { await navigator.share({ title: inviteTitle(invite, lang), text: shareText(invite, lang), url }) } catch { /* dismissed */ }
   }
   const image = async () => {
     if (busy) return
@@ -75,8 +75,8 @@ export function ShareSheet({ invite, url, lang, art, tone = 'dark', palette, ext
   }
 
   const dark = tone === 'dark'
-  const btn = `flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[13px] font-medium transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${palette ? 'border hover:opacity-80' : dark ? 'border border-white/15 text-white/80 hover:border-white/35' : 'border border-ink/12 bg-white text-ink/80 hover:border-ink/30'}`
-  const primary = `flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[13px] font-semibold transition cursor-pointer ${palette ? '' : dark ? 'bg-[#d9b26a] text-[#0b0d14]' : 'bg-ruby text-white shadow-ruby'} ${disabled ? 'pointer-events-none opacity-40' : ''}`
+  const btn = `flex min-h-11 max-w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-[13px] font-medium transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${palette ? 'border hover:opacity-80' : dark ? 'border border-white/15 text-white/80 hover:border-white/35' : 'border border-ink/12 bg-white text-ink/80 hover:border-ink/30'}`
+  const primary = `flex min-h-11 max-w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-[13px] font-semibold transition cursor-pointer ${palette ? '' : dark ? 'bg-[#d9b26a] text-[#0b0d14]' : 'btn-ruby'} ${disabled ? 'pointer-events-none opacity-40' : ''}`
   const btnStyle = palette && { borderColor: palette.line, color: palette.ink }
   const primaryStyle = palette && { background: palette.accent, color: palette.onAccent }
 

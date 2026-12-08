@@ -193,7 +193,7 @@ export function TempleHallway(props: CinematicSceneProps) {
     const icsContent = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//The Treasure Capture Events//Wedding Invite//EN",
+      "PRODID:-//The Treasure Captures Events//Wedding Invite//EN",
       "BEGIN:VEVENT",
       `UID:${day}-${invite.en.join("-").replace(/\W+/g, "")}@thetreasurecapture`,
       `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,

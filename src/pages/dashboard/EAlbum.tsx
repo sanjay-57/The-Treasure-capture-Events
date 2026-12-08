@@ -8,14 +8,15 @@ import { useLang, useT } from '../../lib/i18n'
 import { useMyOrder } from '../../lib/store'
 import { FAMILY_ALBUM_MAX, familyAlbumUrl } from '../../lib/familyAlbum'
 import { useTitle } from '../../lib/ui'
-import { LockedPanel, PageIntro, TamilCorners, albumDefaults, albumPhotos, albumUnlocked, savedAlbum } from './shared'
+import { LockedPanel, PageIntro, TamilCorners, albumDefaults, albumUnlocked, savedAlbum } from './shared'
+import { useOrderAlbumPhotos } from './orderGallery'
 
 const copy = {
   eyebrow: { en: 'E-album', ta: 'இ-ஆல்பம்' },
-  title: { en: 'Watch your album come alive.', ta: 'உங்கள் ஆல்பம் உயிர் பெறுவதைப் பாருங்கள்.' },
+  title: { en: 'Watch your album come alive.', ta: 'உங்கள் ஆல்பம் உயிர் பெறுகிறது.' },
   lead: {
     en: 'Your chosen photos, laid out as a wedding album you can turn page by page — the cover lifts, the camera moves into every photo, and each leaf flips on its own.',
-    ta: 'நீங்கள் தேர்ந்த படங்கள் பக்கம் பக்கமாகப் புரட்டும் திருமண ஆல்பமாக — அட்டை திறக்கும், ஒவ்வொரு படத்தையும் நெருங்கிக் காட்டும், பக்கங்கள் தாமே புரளும்.',
+    ta: 'நீங்கள் தேர்ந்த படங்கள், பக்கம் தானே புரளும் ஆல்பமாக.',
   },
   play: { en: 'Play the e-album', ta: 'இ-ஆல்பத்தை இயக்கு' },
   photos: { en: 'photos', ta: 'படங்கள்' },
@@ -23,28 +24,33 @@ const copy = {
   sample: { en: 'Sample layouts', ta: 'மாதிரி அமைப்புகள்' },
   sampleNote: {
     en: 'The pages here follow the sample layouts from the album studio. The real design from our album makers will replace them, and this player will show that too.',
-    ta: 'இங்குள்ள பக்கங்கள் ஆல்பம் ஸ்டுடியோவின் மாதிரி அமைப்புகளைப் பின்பற்றுகின்றன. ஆல்பம் தயாரிப்பாளர்களின் உண்மையான வடிவமைப்பு வந்ததும் இங்கே அதுவே காட்டப்படும்.',
+    ta: 'இவை மாதிரி அமைப்புகள்; உண்மையான வடிவமைப்பு வந்ததும் இங்கே தெரியும்.',
   },
-  designNote: { en: 'Change the cover, paper or layout in the album studio and the e-album follows.', ta: 'ஆல்பம் ஸ்டுடியோவில் அட்டை, தாள் அல்லது அமைப்பை மாற்றினால் இ-ஆல்பமும் மாறும்.' },
+  designNote: { en: 'Change the cover, paper or layout in the album studio and the e-album follows.', ta: 'ஆல்பம் ஸ்டுடியோவில் மாற்றினால் இ-ஆல்பமும் மாறும்.' },
   studio: { en: 'Open album studio', ta: 'ஆல்பம் ஸ்டுடியோ' },
   share: { en: 'Share with family', ta: 'குடும்பத்துடன் பகிர' },
   shareNote: {
     en: 'Send this link to parents and relatives. They can watch the e-album on any phone, no login needed. It updates when you send a new link after changing the album.',
-    ta: 'இந்த இணைப்பைப் பெற்றோர், உறவினர்களுக்கு அனுப்புங்கள். எந்த ஃபோனிலும் உள்நுழையாமலே இ-ஆல்பத்தைப் பார்க்கலாம். ஆல்பத்தை மாற்றிய பின் புதிய இணைப்பை அனுப்புங்கள்.',
+    ta: 'உறவினர்களுக்கு அனுப்புங்கள்; உள்நுழையாமலே எந்த ஃபோனிலும் பார்க்கலாம். ஆல்பத்தை மாற்றினால் புதிய இணைப்பை அனுப்புங்கள்.',
   },
+  shareNotePin: {
+    en: 'Send this link and the PIN to parents and relatives. They can watch the e-album on any phone with the PIN. It updates when you send a new link after changing the album.',
+    ta: 'இணைப்பையும் PIN-ஐயும் உறவினர்களுக்கு அனுப்புங்கள்; PIN-உடன் எந்த ஃபோனிலும் பார்க்கலாம். ஆல்பத்தை மாற்றினால் புதிய இணைப்பை அனுப்புங்கள்.',
+  },
+  privacyPin: { en: 'Only people with the link and the PIN can watch. Share both only with family.', ta: 'இணைப்பும் PIN-உம் உள்ளவர்கள் மட்டுமே பார்க்க முடியும்; குடும்பத்துடன் மட்டும் பகிருங்கள்.' },
   privacy: {
     en: 'Anyone with the link can watch, and it cannot be switched off yet. Share it only with family.',
-    ta: 'இணைப்பு உள்ள எவரும் பார்க்கலாம்; இப்போதைக்கு அதை நிறுத்த முடியாது. குடும்பத்தினருடன் மட்டும் பகிருங்கள்.',
+    ta: 'இணைப்பு உள்ள எவரும் பார்க்கலாம்; குடும்பத்துடன் மட்டும் பகிருங்கள்.',
   },
   copy: { en: 'Copy link', ta: 'இணைப்பை நகலெடு' },
   copied: { en: 'Copied', ta: 'நகலெடுக்கப்பட்டது' },
   whatsapp: { en: 'Send on WhatsApp', ta: 'வாட்ஸ்அப்பில் அனுப்பு' },
   more: { en: 'More ways', ta: 'மற்ற வழிகள்' },
   message: { en: 'Watch our wedding album', ta: 'எங்கள் திருமண ஆல்பத்தைப் பாருங்கள்' },
-  lockedTitle: { en: 'Choose your photos first', ta: 'முதலில் படங்களைத் தேர்ந்தெடுங்கள்' },
+  lockedTitle: { en: 'Choose your photos first', ta: 'முதலில் படங்களைத் தேருங்கள்' },
   lockedBody: {
     en: 'The e-album plays your own selection — it opens as soon as you submit your photo picks.',
-    ta: 'இ-ஆல்பம் உங்கள் தேர்வையே காட்டும் — படத் தேர்வைச் சமர்ப்பித்தவுடன் திறக்கும்.',
+    ta: 'படத் தேர்வைச் சமர்ப்பித்ததும் இ-ஆல்பம் திறக்கும்.',
   },
 }
 
@@ -58,8 +64,13 @@ export default function EAlbum() {
   const unlocked = !!order && albumUnlocked(order)
 
   const spec = useMemo(() => (order ? savedAlbum(order.album) ?? albumDefaults(order) : null), [order])
-  const photos = useMemo(() => (order ? albumPhotos(order, lang, 6, FAMILY_ALBUM_MAX) : []), [order, lang])
-  const link = useMemo(() => (spec && typeof window !== 'undefined' ? familyAlbumUrl(window.location.origin, { spec, photos }) : ''), [spec, photos])
+  // S4: the order's gallery photos when it has one; the family link then carries proof ids and opens with the gallery PIN.
+  const { photos, gallery, proofIds } = useOrderAlbumPhotos(order, lang, 6, FAMILY_ALBUM_MAX)
+  const link = useMemo(
+    () => (spec && typeof window !== 'undefined' ? familyAlbumUrl(window.location.origin, gallery && proofIds ? { spec, photos: proofIds, gallery: gallery.event.code } : { spec, photos }) : ''),
+    [spec, photos, gallery, proofIds],
+  )
+  const pin = gallery?.event.pin && /^\d+$/.test(gallery.event.pin) ? gallery.event.pin : undefined
 
   // Arriving on this page is the ask to watch; the poster stays behind for a replay.
   useEffect(() => {
@@ -77,7 +88,7 @@ export default function EAlbum() {
     )
   }
 
-  const message = `${t.message}${spec.title ? ` · ${spec.title}` : ''}\n${link}`
+  const message = `${t.message}${spec.title ? ` · ${spec.title}` : ''}\n${link}${pin ? `\nPIN: ${pin}` : ''}`
   const copyLink = () => {
     navigator.clipboard?.writeText(link).then(() => {
       setCopied(true)
@@ -125,7 +136,12 @@ export default function EAlbum() {
           <Card className="relative h-full p-6 md:p-7">
             <TamilCorners />
             <p className="t-label text-ink/50">{t.share}</p>
-            <p className="mt-3 text-[14.5px] leading-relaxed text-ink/65">{t.shareNote}</p>
+            <p className="mt-3 text-[14.5px] leading-relaxed text-ink/65">{gallery ? t.shareNotePin : t.shareNote}</p>
+            {pin && (
+              <p className="mt-2 text-[13.5px] text-ink/60">
+                PIN <span className="font-mono font-semibold tracking-[0.2em] text-ink">{pin}</span>
+              </p>
+            )}
             <div className="mt-5 flex flex-wrap gap-2">
               <Button href={`https://wa.me/?text=${encodeURIComponent(message)}`} iconLeft="whatsapp" size="sm">
                 {t.whatsapp}
@@ -141,7 +157,7 @@ export default function EAlbum() {
             </div>
             <div className="mt-4 flex items-start gap-2 text-[13px] leading-relaxed text-ink/50">
               <Icon name="lock" size={14} className="mt-[3px] shrink-0" />
-              <span>{t.privacy}</span>
+              <span>{gallery ? t.privacyPin : t.privacy}</span>
             </div>
           </Card>
         </Reveal>

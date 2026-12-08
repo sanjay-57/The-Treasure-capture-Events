@@ -29,6 +29,14 @@ describe('family album link', () => {
     expect(a.spec).toMatchObject({ cover: DEFAULT_ALBUM.cover, color: DEFAULT_ALBUM.color, sheets: DEFAULT_ALBUM.sheets, title: '', layout: 'classic' })
   })
 
+  it("S4: an order's gallery travels as its code and proof ids, never as image URLs", () => {
+    const a = { spec, photos: ['pf_ab12cd34', 'pf_9x8y7z6w'], gallery: 'k3m9q2xw' }
+    expect(decodeFamilyAlbum(encodeFamilyAlbum(a))).toEqual(a)
+    // A bad code or ids that are not ids are refused or dropped.
+    expect(decodeFamilyAlbum(btoa(JSON.stringify({ v: 1, g: '../x', ph: ['pf_1'] })))).toBeNull()
+    expect(decodeFamilyAlbum(btoa(JSON.stringify({ v: 1, g: 'k3m9q2xw', ph: ['/media/x.jpg', 'pf_1'] })))!.photos).toEqual(['pf_1'])
+  })
+
   it('caps the photo count so the link stays short', () => {
     const many = Array.from({ length: 100 }, (_, i) => photos[i % photos.length])
     expect(decodeFamilyAlbum(encodeFamilyAlbum({ spec, photos: many }))!.photos).toHaveLength(FAMILY_ALBUM_MAX)
