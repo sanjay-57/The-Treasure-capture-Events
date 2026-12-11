@@ -19,6 +19,7 @@ const LINKS = [
   { to: '/services', label: COMMON.services },
   // `wide`: only on the widest desktop bar; always in the phone menu.
   { to: '/invitations', label: COMMON.invitations, wide: true },
+  { to: '/poses', label: COMMON.poses, wide: true },
   { to: '/about', label: COMMON.about },
   { to: '/contact', label: COMMON.contact },
 ]

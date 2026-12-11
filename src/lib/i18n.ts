@@ -127,6 +127,7 @@ export const COMMON = {
   services: { en: 'Services', ta: 'சேவைகள்' },
   about: { en: 'Studio', ta: 'ஸ்டுடியோ' },
   invitations: { en: 'Invitations', ta: 'அழைப்பிதழ்' },
+  poses: { en: 'Pose ideas', ta: 'போஸ் யோசனைகள்' },
   contact: { en: 'Contact', ta: 'தொடர்பு' },
   book: { en: 'Reserve your day', ta: 'சுபதினம் பதிவு' },
   getQuote: { en: 'Begin your story with us', ta: 'உங்கள் கதையைத் தொடங்குங்கள்' },

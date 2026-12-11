@@ -743,16 +743,95 @@ export const poseFitsEvent = (p: PoseDef, event: EventKey) => !p.events.length |
  */
 export function posesFor(event: EventKey, faiths: Faith[], own = false): PoseDef[] {
   const list = (own ? studioPoses() : POSES).filter(p => poseFitsEvent(p, event) && (!p.faith || faiths.includes(p.faith)))
-  return [...list.filter(p => !isGroupPose(p)), ...list.filter(isGroupPose)]
+  const byFeatured = (a: PoseDef, b: PoseDef) => Number(isFeatured(b)) - Number(isFeatured(a))
+  return [...list.filter(p => !isGroupPose(p)).sort(byFeatured), ...list.filter(isGroupPose).sort(byFeatured)]
 }
 
 /** Ritual sets that have at least one pose for this event. */
 export const faithsFor = (event: EventKey, own = false): Faith[] =>
   FAITHS.map(f => f.key).filter(k => (own ? studioPoses() : POSES).some(p => p.faith === k && poseFitsEvent(p, event)))
 
-/** Image URL for a pose card (may be `idb:` for a studio pose in the demo). */
 /**
- * The studio's own photo for a pose, or undefined. The AI-drawn sketches in public/poses are no
- * longer shown (client review, Dec 2026): the studio adds real photos in Admin → Poses → Add a pose.
+ * The picture for a pose card: the studio's own photo first (may be `idb:` for a studio
+ * pose in the demo), then the AI pose photo. Poses with neither show a placeholder.
  */
-export const poseSrc = (pose: PoseDef): string | undefined => pose.image
+export const poseSrc = (pose: PoseDef): string | undefined => pose.image ?? POSE_ART[pose.id]
+
+// ─── Featured poses: price and shooting time; pose photos ────────────────────
+
+/*
+ * 24 poses get a place in the client's pose menu. Each carries the minutes it takes
+ * to shoot and a price: 0 is included in every package, more is a "signature"
+ * pose that is added to the client's bill when they send their picks. The
+ * studio can change both in Admin → Poses (cms.posePricing).
+ */
+export interface PosePricing {
+  /** Rupees added to the bill; 0 = included. */
+  price: number
+  /** Minutes the crew needs to set it up and shoot it. */
+  minutes: number
+}
+
+export const FEATURED: Record<string, PosePricing> = {
+  'wed-first-look': { price: 2000, minutes: 15 },
+  'wed-forehead': { price: 0, minutes: 5 },
+  'wed-backhug': { price: 0, minutes: 5 },
+  'wed-royal': { price: 1500, minutes: 10 },
+  'wed-family': { price: 0, minutes: 10 },
+  'wed-thaali': { price: 0, minutes: 5 },
+  'wed-maalai': { price: 0, minutes: 5 },
+  'wed-akshathai': { price: 0, minutes: 5 },
+  'wed-veil': { price: 0, minutes: 5 },
+  'wed-ring': { price: 0, minutes: 5 },
+  'wed-nikah': { price: 0, minutes: 5 },
+  'wed-aarsi': { price: 0, minutes: 10 },
+  'eng-ring-on': { price: 0, minutes: 5 },
+  'eng-thamboolam': { price: 0, minutes: 5 },
+  'rec-entry': { price: 3500, minutes: 15 },
+  'rec-twirl': { price: 0, minutes: 5 },
+  'pub-manjal': { price: 0, minutes: 10 },
+  'pub-petals': { price: 1500, minutes: 10 },
+  'bs-bangles': { price: 0, minutes: 10 },
+  'bs-heart': { price: 0, minutes: 5 },
+  'nam-cradle': { price: 0, minutes: 5 },
+  'ear-lap': { price: 0, minutes: 5 },
+  'bday-candles': { price: 0, minutes: 5 },
+  'pre-sunset': { price: 2000, minutes: 20 },
+}
+
+/** Minutes for a pose that is not featured. */
+export const DEFAULT_POSE_MINUTES = 5
+
+/**
+ * AI pose photos (Gemini) for the couple poses, Dec 2026. Made from the prompts in
+ * scripts/pose-ai.mjs, cleaned and sized by scripts/pose-photos.mjs into
+ * public/poses/photos/<id>.webp. Add an id here once its photo is in that folder.
+ */
+const POSE_PHOTOS = [
+  'eng-rings', 'eng-ring-on', 'eng-shoulder', 'eng-laugh',
+  'rec-twirl', 'rec-cake', 'rec-dip',
+  'pre-sunset', 'pre-piggyback', 'pre-umbrella', 'pre-run', 'pre-bench', 'pre-temple', 'pre-church', 'pre-arches',
+  'out-field', 'out-tree',
+]
+
+export const POSE_ART: Record<string, string> = Object.fromEntries(POSE_PHOTOS.map(id => [id, `/poses/photos/${id}.webp`]))
+
+/** Share of the booked hours normally set aside for posed shots; the rest is the ceremony itself. */
+export const POSE_TIME_SHARE = 0.25
+
+let PRICING: Record<string, Partial<PosePricing>> = {}
+
+/** The studio's price and minute edits (cms.posePricing), handed over by the store like setCustomPoses. */
+export function setPosePricing(map: Record<string, Partial<PosePricing>> | undefined) {
+  PRICING = map ?? {}
+}
+
+export const isFeatured = (p: Pick<PoseDef, 'id'>) => p.id in FEATURED
+
+/** Rupees this pose adds to the bill (0 = included). */
+export const posePrice = (p: Pick<PoseDef, 'id'>): number => Math.max(0, Math.round(PRICING[p.id]?.price ?? FEATURED[p.id]?.price ?? 0))
+
+export const poseMinutes = (p: Pick<PoseDef, 'id'>): number => Math.max(1, Math.round(PRICING[p.id]?.minutes ?? FEATURED[p.id]?.minutes ?? DEFAULT_POSE_MINUTES))
+
+/** Minutes normally set aside for posed shots in a booking of this many hours. */
+export const poseTimeBudget = (hours: number): number => Math.max(30, Math.round((hours * 60 * POSE_TIME_SHARE) / 5) * 5)

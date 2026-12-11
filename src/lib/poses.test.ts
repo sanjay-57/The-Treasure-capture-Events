@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { POSES, isGroupPose, poseById, posesFor, setCustomPoses, studioPoses, type PoseDef } from './poses'
+import { POSES, POSE_ART, isGroupPose, poseById, posesFor, setCustomPoses, studioPoses, type PoseDef } from './poses'
 
 const mine = (over: Partial<PoseDef> = {}): PoseDef => ({
   id: 'my-a',
@@ -35,9 +35,11 @@ describe('pose library', () => {
     expect(list.slice(firstGroup).every(isGroupPose)).toBe(true)
   })
 
-  it('every built-in pose has a picture', async () => {
+  it('every pose photo is a built-in pose and its file exists', async () => {
     const { existsSync } = await import('node:fs')
-    const missing = POSES.filter(p => !existsSync(new URL(`../../public/poses/${p.id}.webp`, import.meta.url)))
-    expect(missing.map(p => p.id)).toEqual([])
+    const ids = new Set(POSES.map(p => p.id))
+    expect(Object.keys(POSE_ART).filter(id => !ids.has(id))).toEqual([])
+    const missing = Object.values(POSE_ART).filter(src => !existsSync(new URL(`../../public${src}`, import.meta.url)))
+    expect(missing).toEqual([])
   })
 })

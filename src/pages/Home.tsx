@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { HomeQuickBar } from '../components/HomeQuickBar'
 import { FaithScroll } from '../components/FaithScroll'
 import { Link, useNavigate } from 'react-router'
@@ -62,7 +62,24 @@ const copy = siteCopy({ scope: 'home', page: 'Home', section: 'Hero & sections',
     ta: 'எங்கள் குழு இந்த மண்ணைச் சேர்ந்தது. அர்ச்சகர் எதிர்பார்க்கும் இடத்தில் நிற்போம்; குடும்பத்தை ஒருபோதும் மறைக்கமாட்டோம்.',
   },
   traditionCta: { en: 'Our services', ta: 'எங்கள் சேவைகள்' },
+  inviteEyebrow: { en: 'E-invitations · free to make', ta: 'மின் அழைப்பிதழ் · இலவசம்' },
+  inviteTitle: { en: 'Invite them the way\nthe day deserves', ta: 'அந்த நாளுக்கேற்ற\nஅழைப்பிதழ்' },
+  inviteLead: {
+    en: 'Temple doors swing open, the names write themselves, and your guests get the date, the map and a WhatsApp reply in one link. Make yours in five minutes, no booking needed.',
+    ta: 'கோயில் கதவுகள் திறக்கும், பெயர்கள் தானே எழுதப்படும். தேதி, வரைபடம், WhatsApp பதில் எல்லாம் ஒரே இணைப்பில். முன்பதிவு தேவையில்லை, ஐந்து நிமிடத்தில் உருவாக்குங்கள்.',
+  },
+  inviteMake: { en: 'Make your invitation', ta: 'அழைப்பிதழ் உருவாக்க' },
+  inviteAll: { en: 'See all designs', ta: 'எல்லா வடிவங்களும்' },
 })
+
+const INVITE_PERKS = [
+  { icon: 'globe', en: 'In Tamil and English', ta: 'தமிழிலும் ஆங்கிலத்திலும்' },
+  { icon: 'mapPin', en: 'Date, map and WhatsApp reply in one link', ta: 'தேதி, வரைபடம், WhatsApp பதில் ஒரே இணைப்பில்' },
+  { icon: 'sparkle', en: 'Free designs, plus temple, palace and 3D openings', ta: 'இலவச வடிவங்கள், கோயில், அரண்மனை, 3D திறப்புகளுடன்' },
+] as const
+
+/** The invitation designs load only when this section is reached (they are a large chunk). */
+const HomeInvites = lazy(() => import('../components/HomeInvites'))
 
 const PROCESS = [
   { icon: 'calendar', en: ['Your auspicious day', 'Share your muhurtham date and hometown — we will hold it dear.'], ta: ['உங்கள் சுபதினம்', 'முகூர்த்த தேதியும் ஊரும் சொல்லுங்கள்.'] },
@@ -127,6 +144,8 @@ export default function Home() {
       <Events />
       <Stats />
       <Process />
+      <div data-doodle="envelope" aria-hidden="true" />
+      <Invitations />
       <FilmStrip frames={ROLL_B} reverse />
       <GalleryMosaic />
       <Tradition />
@@ -539,6 +558,47 @@ function Process() {
               </Reveal>
             ))}
           </ol>
+        </div>
+      </Container>
+    </section>
+  )
+}
+
+function Invitations() {
+  const lang = useLang()
+  const t = useT(copy)
+  const ref = useRef<HTMLElement>(null)
+  const [near, setNear] = useState(false)
+  // Start loading the designs a screen before the section comes into view.
+  useEffect(() => {
+    const el = ref.current
+    if (!el || near) return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setNear(true) }, { rootMargin: '100% 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [near])
+  return (
+    <section ref={ref} className="relative isolate overflow-hidden bg-ink py-20 text-white md:py-32">
+      <div className="ambient-dark absolute inset-0 -z-10" />
+      <Container wide className="grid items-center gap-14 md:grid-cols-[1.1fr_0.9fr]">
+        <div>
+          <SectionHeading eyebrow={t.inviteEyebrow} title={t.inviteTitle} dark size="t-2" />
+          <Reveal delay={0.2}><p className="t-lead mt-6 max-w-xl text-white/70">{t.inviteLead}</p></Reveal>
+          <Stagger className="mt-8 space-y-3.5" gap={0.08}>
+            {INVITE_PERKS.map(p => (
+              <StaggerItem key={p.icon} className="flex items-center gap-3 text-[15px] text-white/85">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-gold-bright"><Icon name={p.icon} size={16} /></span>
+                {p[lang]}
+              </StaggerItem>
+            ))}
+          </Stagger>
+          <Reveal delay={0.3} className="mt-10 flex flex-wrap items-center gap-3">
+            <Button to="/invitations#make" size="lg" icon="arrowRight">{t.inviteMake}</Button>
+            <Button to="/invitations" variant="outline-light" size="md">{t.inviteAll}</Button>
+          </Reveal>
+        </div>
+        <div className="flex min-h-[300px] items-center justify-center md:min-h-[420px]">
+          {near && <Suspense fallback={null}><HomeInvites /></Suspense>}
         </div>
       </Container>
     </section>

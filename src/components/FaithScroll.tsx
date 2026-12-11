@@ -47,7 +47,12 @@ function Panel({ f, i, progress, reduce }: { f: Faith; i: number; progress: Moti
   const a = i / n
   const b = (i + 1) / n
   // Each panel fades in over the previous one; the first starts visible, the last stays.
-  const opacity = useTransform(progress, [a - 0.08, a + 0.04, b - 0.04, b + 0.08], [i === 0 ? 1 : 0, 1, 1, i === n - 1 ? 1 : 0])
+  // Offsets must stay inside 0–1 and rise, or the browser rejects the scroll-linked animation.
+  const first = i === 0
+  const last = i === n - 1
+  const input = first ? [0, b - 0.04, b + 0.08] : last ? [a - 0.08, a + 0.04, 1] : [a - 0.08, a + 0.04, b - 0.04, b + 0.08]
+  const output = first ? [1, 1, 0] : last ? [0, 1, 1] : [0, 1, 1, 0]
+  const opacity = useTransform(progress, input, output)
   const scale = useTransform(progress, [a, b], [1.08, 1])
   return (
     <motion.div className="absolute inset-0" style={{ opacity: reduce ? (i === 0 ? 1 : 0) : opacity }}>

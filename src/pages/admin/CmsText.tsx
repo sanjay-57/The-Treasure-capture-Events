@@ -252,6 +252,7 @@ function placeOf(path: string): { route: string; label: string } | null {
     About: { route: '/about', label: 'About' },
     Contact: { route: '/contact', label: 'Contact' },
     Invitations: { route: '/invitations', label: 'Invitations' },
+    Poses: { route: '/poses', label: 'Pose ideas' },
     Landing: { route: LANDING, label: 'District pages' },
     landing: { route: LANDING, label: 'District pages' },
     data: { route: '/book', label: 'Booking & districts' },

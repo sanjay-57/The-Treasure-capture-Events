@@ -35,6 +35,7 @@ export const ROUTES: Record<string, Route> = {
       { sketch: 'lamp', say: { en: 'Every ceremony we cover, from naming day to wedding.', ta: 'பெயர் சூட்டு முதல் திருமணம் வரை, நாங்கள் படம் பிடிக்கும் விழாக்கள்.' } },
       { sketch: 'sparkle', say: { en: "A few numbers we're proud of.", ta: 'நாங்கள் பெருமைப்படும் சில எண்கள்.' } },
       { sketch: 'album', say: { en: 'How it works, from first hello to your album.', ta: 'முதல் வணக்கம் முதல் உங்கள் ஆல்பம் வரை, எப்படி நடக்கிறது என்று பாருங்கள்.' } },
+      { sketch: 'envelope', say: { en: 'Free e-invitations. Make yours in five minutes.', ta: 'இலவச மின் அழைப்பிதழ். ஐந்து நிமிடத்தில் உருவாக்குங்கள்.' } },
       { sketch: 'film', say: { en: 'A peek at the gallery. Tap any frame to open it.', ta: 'காட்சியகத்தின் ஒரு பார்வை. எந்தப் படத்தையும் தொட்டுத் திறங்கள்.' } },
       { sketch: 'knot', say: { en: 'We know every ritual, so we never miss the moment.', ta: 'ஒவ்வொரு சடங்கும் எங்களுக்குத் தெரியும், அதனால் எந்தத் தருணமும் தவறாது.' } },
       { sketch: 'heart', say: { en: 'Kind words from families. Ready? Tap me to book.', ta: 'குடும்பங்களின் அன்பான வார்த்தைகள். தயாரா? முன்பதிவுக்கு என்னைத் தொடுங்கள்.' } },
@@ -87,6 +88,15 @@ export const ROUTES: Record<string, Route> = {
       { sketch: 'sparkle', say: { en: 'Free to share. Pay only for the premium designs.', ta: 'பகிர இலவசம். பிரீமியம் வடிவங்களுக்கு மட்டும் கட்டணம்.' } },
       { sketch: 'rings', say: { en: 'Pick a design, fill in your day, share the link.', ta: 'வடிவத்தைத் தேர்ந்து, விவரங்களை நிரப்பி, இணைப்பைப் பகிருங்கள்.' } },
       { sketch: 'heart', say: { en: 'Want the day photographed too? Tap me.', ta: 'திருமணத்தைப் படம் பிடிக்கவும் வேண்டுமா? என்னைத் தொடுங்கள்.' } },
+    ],
+  },
+  '/poses': {
+    intro: { en: "Couple poses we plan, in pictures. Let's find yours.", ta: 'நாங்கள் திட்டமிடும் தம்பதி போஸ்கள், படங்களாக. உங்களுடையதைத் தேடுவோம்.' },
+    stops: [
+      { sketch: 'camera', say: { en: 'Browse now, pick after booking, and we bring your list.', ta: 'இப்போது பாருங்கள், முன்பதிவுக்குப் பின் தேர்ந்தெடுங்கள், பட்டியலுடன் வருவோம்.' } },
+      { sketch: 'sparkle', say: { en: 'Signature poses take a little longer, so they cost a little extra.', ta: 'சிறப்பு போஸ்களுக்குக் கொஞ்சம் கூடுதல் நேரம், அதனால் சிறு கட்டணம்.' } },
+      { sketch: 'frame', say: { en: 'Pick your occasion, then tap a pose to see the steps.', ta: 'நிகழ்வைத் தேர்ந்து, வழிமுறைகளைப் பார்க்க ஒரு போஸைத் தொடுங்கள்.' } },
+      { sketch: 'heart', say: { en: 'Found a few you love? Tap me to book.', ta: 'பிடித்தவை கிடைத்ததா? முன்பதிவுக்கு என்னைத் தொடுங்கள்.' } },
     ],
   },
   '/contact': {

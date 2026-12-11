@@ -12,7 +12,7 @@ import {
 } from './catalogue'
 import { computeQuote, retotal, type Adjustment, type Quote } from './pricing'
 import type { GalleryCat } from './gallery'
-import { setCustomPoses, type Faith, type PoseDef } from './poses'
+import { poseById, poseMinutes, posePrice, setCustomPoses, setPosePricing, type Faith, type PoseDef, type PosePricing } from './poses'
 import type { FeatureFlags } from '../saas/types'
 import type { PickerVersion } from '../saas/types'
 import { useStudioStore } from '../saas/store'
@@ -321,6 +321,8 @@ export interface CmsState {
   images?: Partial<Record<ImgKey, string>>
   /** Poses the studio added to its own library (admin → Pose library). */
   poses?: PoseDef[]
+  /** Studio edits to a featured pose's price and shooting minutes, by pose id (see FEATURED in poses.ts). */
+  posePricing?: Record<string, Partial<PosePricing>>
   /** Admin edits to public-site text, keyed `${scope}.${key}` (see siteCopy in i18n). Absent means the default. */
   text?: Record<string, Partial<Record<Lang, string>>>
 }
@@ -448,6 +450,8 @@ interface Actions {
   savePose: (pose: PoseDef) => void
   /** Takes a studio pose out of the library (or puts it back). Guides already sent keep it. */
   hidePose: (id: string, hidden: boolean) => void
+  /** Sets a pose's price and minutes; null goes back to the defaults. Only picks sent later use the new price. */
+  savePosePricing: (id: string, pricing: Partial<PosePricing> | null) => void
   /** Replace one site photo with the studio's own URL; null restores the stock photo. */
   setSiteImage: (key: ImgKey, url: string | null) => void
   sendMessage: (msg: Omit<OutboxMessage, 'id' | 'at' | 'channel'>) => void
@@ -681,6 +685,21 @@ function initialData(): State {
 }
 
 /** WhatsApp body that tells the client their pose guide is ready (or updated). */
+/** Adjustment ids for signature poses: `pose:<poseId>`, so a re-send replaces them instead of adding twice. */
+export const POSE_ADJ = 'pose:'
+export const isPoseAdjustment = (a: Adjustment) => a.id.startsWith(POSE_ADJ)
+
+/** Bill lines for the signature poses among these pose ids, at today's prices. */
+export function poseCharges(o: Pick<Order, 'adjustments'>, ids: string[]): Adjustment[] {
+  return ids.flatMap(id => {
+    const p = poseById(id)
+    const amount = p ? posePrice(p) : 0
+    if (!p || !amount) return []
+    const was = o.adjustments.find(a => a.id === POSE_ADJ + id)
+    return [{ id: POSE_ADJ + id, label: `Signature pose · ${p.title.en}`, amount, at: was && was.amount === amount ? was.at : now() }]
+  })
+}
+
 export function posesMessage(order: Order, count: number, resend: boolean): string {
   const first = order.client.name.split(/[ &]/)[0]
   return `வணக்கம் ${first}! ${resend ? 'We have updated your pose guide' : 'Your pose guide is ready'} — ${count} poses picked for your ${eventByKey(order.eventType)?.name.en ?? 'event'}.\nTap “I like it” or “Not for me” on each, then send it back to us.\n→ treasurecaptureevents.in/dashboard/poses\nRef: ${order.id}`
@@ -1013,6 +1032,8 @@ export const useStore = create<State & Actions>()(
           const resend = !!o.poses
           const picks = Object.fromEntries(Object.entries(o.poses?.picks ?? {}).filter(([id]) => ids.includes(id)))
           patchOrder(orderId, x => ({ ...x, poses: { faiths, ids, sentAt: now(), picks, submittedAt: undefined } }))
+          const dropped = o.adjustments.filter(a => isPoseAdjustment(a) && !ids.includes(a.id.slice(POSE_ADJ.length)))
+          if (dropped.length) rebill(orderId, x => ({ ...x, adjustments: x.adjustments.filter(a => !dropped.includes(a)) }), `Signature poses removed from the guide (${dropped.length})`)
           pushMessage({ audience: 'client', to: o.client.contact, toName: o.client.name, template: resend ? 'poses_updated' : 'poses_ready', orderId, body: posesMessage(o, ids.length, resend) })
         },
         ratePose: (orderId, poseId, verdict) =>
@@ -1027,11 +1048,25 @@ export const useStore = create<State & Actions>()(
           const o = get().orders.find(x => x.id === orderId)
           if (!o?.poses || o.poses.submittedAt) return
           patchOrder(orderId, x => (x.poses ? { ...x, poses: { ...x.poses, submittedAt: now() } } : x))
-          const list = likedTitles.map((x, i) => `${i + 1}. ${x}`).join('\n')
+          // The plan is the record; titles the caller sends only fill in for poses the library no longer has.
+          const plan = o.poses
+          const liked = plan.ids.filter(id => plan.picks[id] === 'yes')
+          const known = liked.map(poseById).filter((p): p is PoseDef => !!p)
+          const charges = poseCharges(o, liked)
+          const before = o.adjustments.filter(isPoseAdjustment)
+          const same = before.length === charges.length && charges.every(c => before.some(a => a.id === c.id && a.amount === c.amount))
+          if (!same) {
+            const total = charges.reduce((n, c) => n + c.amount, 0)
+            rebill(orderId, x => ({ ...x, adjustments: [...x.adjustments.filter(a => !isPoseAdjustment(a)), ...charges] }), charges.length ? `Signature poses: ${charges.length} (+₹${total.toLocaleString('en-IN')})` : 'Signature poses removed')
+          }
+          const lines = known.length
+            ? known.map((p, i) => `${i + 1}. ${p.title.en} · ${poseMinutes(p)} min${posePrice(p) ? ' ★' : ''}`)
+            : likedTitles.map((x, i) => `${i + 1}. ${x}`)
+          const minutes = known.reduce((n, p) => n + poseMinutes(p), 0)
           for (const w of get().workers.filter(x => o.workerIds.includes(x.id))) {
             pushMessage({
               audience: 'worker', to: w.phone, toName: w.name.en, template: 'shot_list', orderId,
-              body: `Shot list ready · ${o.client.name}\n${likedTitles.length} poses chosen for ${o.date || 'TBC'}:\n${list}\nNotes & pictures: treasurecaptureevents.in/admin/poses/${o.id}\nRef: ${o.id}`,
+              body: `Shot list ready · ${o.client.name}\n${lines.length} poses chosen for ${o.date || 'TBC'}${minutes ? ` (about ${minutes} min)` : ''}:\n${lines.join('\n')}${charges.length ? '\n★ = signature pose, set up the props' : ''}\nNotes & pictures: treasurecaptureevents.in/admin/poses/${o.id}\nRef: ${o.id}`,
             })
           }
         },
@@ -1105,6 +1140,16 @@ export const useStore = create<State & Actions>()(
             return { cms: { ...s.cms, poses: list.some(p => p.id === pose.id) ? list.map(p => (p.id === pose.id ? clean : p)) : [...list, clean] } }
           }),
         hidePose: (id, hidden) => set(s => ({ cms: { ...s.cms, poses: (s.cms.poses ?? []).map(p => (p.id === id ? { ...p, hidden } : p)) } })),
+        savePosePricing: (id, pricing) =>
+          set(s => {
+            const map = { ...(s.cms.posePricing ?? {}) }
+            const clean: Partial<PosePricing> = {}
+            if (pricing && Number.isFinite(pricing.price)) clean.price = Math.max(0, Math.round(pricing.price!))
+            if (pricing && Number.isFinite(pricing.minutes)) clean.minutes = Math.max(1, Math.round(pricing.minutes!))
+            if (Object.keys(clean).length) map[id] = clean
+            else delete map[id]
+            return { cms: { ...s.cms, posePricing: map } }
+          }),
         setSiteImage: (key, url) =>
           set(s => {
             const images = { ...(s.cms.images ?? {}) }
@@ -1199,6 +1244,8 @@ export { DEFAULT_ALBUM }
 setImageOverrides(useStore.getState().cms.images)
 useStore.subscribe(s => setImageOverrides(s.cms.images))
 setCustomPoses(useStore.getState().cms.poses)
+setPosePricing(useStore.getState().cms.posePricing)
 useStore.subscribe((s, prev) => {
   if (s.cms.poses !== prev.cms.poses) setCustomPoses(s.cms.poses)
+  if (s.cms.posePricing !== prev.cms.posePricing) setPosePricing(s.cms.posePricing)
 })

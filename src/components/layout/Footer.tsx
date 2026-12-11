@@ -81,6 +81,7 @@ export function Footer({ ctaBar = false }: { ctaBar?: boolean }) {
             { to: '/gallery', label: c.gallery },
             { to: '/services', label: c.services },
             { to: '/invitations', label: c.invitations },
+            { to: '/poses', label: c.poses },
             { to: '/about', label: c.about },
             { to: '/contact', label: c.contact },
             { to: '/login', label: c.login },

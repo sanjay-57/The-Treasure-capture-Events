@@ -3,19 +3,20 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Icon } from '../../components/Icon'
 import { Button, Card, Modal } from '../../components/ui'
 import { EASE, Reveal } from '../../components/motion'
-import { HowToPose, PoseImage } from '../../components/poses'
+import { HowToPose, PoseImage, PosePriceTag } from '../../components/poses'
 import { PoseRefs } from '../../components/PoseRefs'
 import { eventByKey } from '../../lib/data'
-import { formatDate, useLang, useT } from '../../lib/i18n'
-import { poseById, posesFor, type PoseDef } from '../../lib/poses'
-import { paidTotal, useMyOrder, useStore, type Order, type PosePlan } from '../../lib/store'
+import { formatDate, formatINR, useLang, useT } from '../../lib/i18n'
+import { poseById, poseMinutes, posePrice, poseTimeBudget, posesFor, type PoseDef } from '../../lib/poses'
+import { cartHours } from '../../lib/catalogue'
+import { POSE_ADJ, isPoseAdjustment, paidTotal, useMyOrder, useStore, type Order, type PosePlan } from '../../lib/store'
 import { toast, useTitle } from '../../lib/ui'
 import { saved } from '../../api/saved'
 import { FloatingBar, PageIntro, TamilCorners } from './shared'
 
 /*
  * The client's pose guide — step one once the advance is paid. One pose at a
- * time: the illustration, how to pose it, and "Not for me" / "I like it".
+ * time: the photo, how to pose it, and "Not for me" / "I like it".
  * When every pose is rated the client sends the picks to the studio, and the
  * assigned crew get the shot list.
  */
@@ -57,6 +58,19 @@ const copy = {
   preparingTitle: { en: 'Your photographers are picking poses', ta: 'கலைஞர்கள் போஸ்களைத் தேர்கிறார்கள்' },
   preparingBody: { en: 'Thank you for the advance. We’ll WhatsApp you as soon as your pose guide is ready.', ta: 'நன்றி! தயாரானதும் வாட்ஸ்அப்பில் சொல்வோம்.' },
   billing: { en: 'View billing', ta: 'கட்டணம் பார்க்க' },
+
+  addsToBill: { en: 'A signature pose: {price} is added to your bill when you send your picks. We bring the props and set it up.', ta: 'சிறப்பு போஸ்: தேர்வை அனுப்பும்போது {price} உங்கள் கட்டணத்தில் சேரும். பொருட்களும் அமைப்பும் எங்களுடையது.' },
+  included: { en: 'Included in your package.', ta: 'உங்கள் தொகுப்பில் அடங்கும்.' },
+  time: { en: '{m} of {b} min posing time', ta: 'போஸ் நேரம்: {b} நிமிடத்தில் {m}' },
+  extra: { en: '+{x} signature', ta: '+{x} சிறப்பு' },
+  overShort: { en: 'Over the usual posing time', ta: 'வழக்கமான நேரத்தைத் தாண்டியது' },
+  timeTitle: { en: 'Posing time', ta: 'போஸ் நேரம்' },
+  timeBody: { en: 'Your picks take about {m} minutes. For a {h}-hour booking we usually set aside {b} minutes for posed shots; the rest is the ceremony itself.', ta: 'உங்கள் தேர்வுகளுக்கு சுமார் {m} நிமிடம் ஆகும். {h} மணி நேரப் பதிவில் போஸ் படங்களுக்கு வழக்கமாக {b} நிமிடம் ஒதுக்குவோம்.' },
+  overBody: { en: 'That is {o} minutes more than usual. We may need an extra hour; the studio will confirm with you before the day, and nothing is charged for it now.', ta: 'இது வழக்கத்தை விட {o} நிமிடம் அதிகம். கூடுதல் ஒரு மணி நேரம் தேவைப்படலாம்; நிகழ்வுக்கு முன் ஸ்டுடியோ உறுதிப்படுத்தும். இப்போது கட்டணம் இல்லை.' },
+  billTitle: { en: 'Added to your bill', ta: 'கட்டணத்தில் சேர்வது' },
+  billNone: { en: 'All your picks are included in your package. Nothing is added to your bill.', ta: 'உங்கள் தேர்வுகள் அனைத்தும் தொகுப்பில் அடங்கும். கூடுதல் கட்டணம் இல்லை.' },
+  total: { en: 'Total', ta: 'மொத்தம்' },
+  signatureLegend: { en: 'Signature pose', ta: 'சிறப்பு போஸ்' },
 }
 
 const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''))
@@ -74,6 +88,62 @@ export default function Poses() {
 }
 
 const resolve = (plan: PosePlan) => plan.ids.map(poseById).filter((p): p is PoseDef => !!p)
+
+/** Time and money for a set of liked poses, against the order's booked hours. */
+function tally(order: Order, liked: PoseDef[]) {
+  const hours = cartHours(order.cart)
+  const minutes = liked.reduce((n, p) => n + poseMinutes(p), 0)
+  const budget = poseTimeBudget(hours)
+  const paid = liked.filter(p => posePrice(p) > 0)
+  return { hours, minutes, budget, over: Math.max(0, minutes - budget), paid, extra: paid.reduce((n, p) => n + posePrice(p), 0) }
+}
+
+/** Posing time and the signature poses added to the bill; shown before sending and after. */
+function Summary({ order, liked }: { order: Order; liked: PoseDef[] }) {
+  const t = useT(copy)
+  const lang = useLang()
+  const { hours, minutes, budget, over, ...priced } = tally(order, liked)
+  // Once sent, show what was billed (the price on the day of sending), not today's rate card.
+  const billed = order.poses?.submittedAt ? order.adjustments.filter(isPoseAdjustment) : null
+  const rows = billed
+    ? billed.map(a => ({ id: a.id, title: poseById(a.id.slice(POSE_ADJ.length))?.title[lang] ?? a.label, amount: a.amount }))
+    : priced.paid.map(p => ({ id: p.id, title: p.title[lang], amount: posePrice(p) }))
+  const extra = rows.reduce((n, r) => n + r.amount, 0)
+  return (
+    <div className="space-y-3">
+      <div className={`rounded-2xl px-4 py-3.5 ${over ? 'bg-gold-soft ring-1 ring-gold/30' : 'bg-fg/[0.035]'}`}>
+        <div className="flex items-center justify-between gap-3">
+          <p className="flex items-center gap-2 text-[13px] font-semibold text-ink"><Icon name="clock" size={14} />{t.timeTitle}</p>
+          <p className="text-[13px] font-semibold tabular-nums text-ink">{minutes} / {budget} min</p>
+        </div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-fg/[0.08]">
+          <div className={`h-full rounded-full ${over ? 'bg-gold' : 'bg-ruby'}`} style={{ width: `${Math.min(100, (minutes / budget) * 100)}%` }} />
+        </div>
+        <p className="mt-2 text-[12.5px] leading-relaxed text-ink/60">{fill(t.timeBody, { m: minutes, h: hours, b: budget })}</p>
+        {over > 0 && <p className="mt-1.5 text-[12.5px] font-medium leading-relaxed text-gold-deep">{fill(t.overBody, { o: over })}</p>}
+      </div>
+      <div className="rounded-2xl bg-fg/[0.035] px-4 py-3.5">
+        <p className="flex items-center gap-2 text-[13px] font-semibold text-ink"><Icon name="gem" size={14} />{t.billTitle}</p>
+        {rows.length ? (
+          <ul className="mt-2 space-y-1.5 text-[13px]">
+            {rows.map(r => (
+              <li key={r.id} className="flex items-baseline justify-between gap-3 text-ink/70">
+                <span className="min-w-0 truncate">{r.title}</span>
+                <span className="shrink-0 tabular-nums">{formatINR(r.amount)}</span>
+              </li>
+            ))}
+            <li className="flex items-baseline justify-between gap-3 border-t hairline pt-1.5 font-semibold text-ink">
+              <span>{t.total}</span>
+              <span className="tabular-nums">+{formatINR(extra)}</span>
+            </li>
+          </ul>
+        ) : (
+          <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink/60">{t.billNone}</p>
+        )}
+      </div>
+    </div>
+  )
+}
 
 // ─── Rating ──────────────────────────────────────────────────────────────────
 
@@ -94,7 +164,9 @@ function Rater({ order, plan }: { order: Order; plan: PosePlan }) {
 
   const pose = poses[Math.min(i, poses.length - 1)]
   const rated = poses.filter(p => plan.picks[p.id]).length
-  const liked = poses.filter(p => plan.picks[p.id] === 'yes').length
+  const likedPoses = poses.filter(p => plan.picks[p.id] === 'yes')
+  const liked = likedPoses.length
+  const sums = tally(order, likedPoses)
   const done = rated === poses.length
   const ev = eventByKey(order.eventType)
 
@@ -179,6 +251,7 @@ function Rater({ order, plan }: { order: Order; plan: PosePlan }) {
               <span className="glass absolute left-3.5 top-3.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] font-semibold text-ink/80">
                 {t.pose} {i + 1} {t.of} {poses.length}
               </span>
+              {!flash && <PosePriceTag pose={pose} className="absolute bottom-3.5 left-3.5 shadow-lg !bg-white/90 backdrop-blur" />}
               {pick && !flash && (
                 <span className={`absolute right-3.5 top-3.5 inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] font-semibold ${pick === 'yes' ? 'bg-ruby text-white' : 'bg-ink/80 text-white'}`}>
                   <Icon name={pick === 'yes' ? 'heart' : 'x'} size={13} className={pick === 'yes' ? 'fill-white' : ''} />
@@ -231,6 +304,10 @@ function Rater({ order, plan }: { order: Order; plan: PosePlan }) {
                   {t.pose} {String(i + 1).padStart(2, '0')}
                 </p>
                 <h3 className="t-3 mt-2 text-balance">{pose.title[lang]}</h3>
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <PosePriceTag pose={pose} />
+                  <span className="text-[12.5px] leading-snug text-ink/55">{posePrice(pose) ? fill(t.addsToBill, { price: formatINR(posePrice(pose)) }) : t.included}</span>
+                </div>
                 <div className="mt-6 border-t hairline pt-6">
                   <HowToPose pose={pose} />
                 </div>
@@ -253,6 +330,11 @@ function Rater({ order, plan }: { order: Order; plan: PosePlan }) {
                     className={`relative overflow-hidden rounded-xl transition duration-300 cursor-pointer ${k === i ? 'ring-2 ring-ruby ring-offset-2' : 'opacity-85 hover:opacity-100'} ${v === 'no' ? 'grayscale-[0.7]' : ''}`}
                   >
                     <PoseImage pose={p} />
+                    {posePrice(p) > 0 && (
+                      <span title={t.signatureLegend} className="absolute left-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-gold-soft text-gold-deep ring-1 ring-gold/30">
+                        <Icon name="gem" size={11} strokeWidth={2.4} />
+                      </span>
+                    )}
                     {v && (
                       <span className={`absolute bottom-1 right-1 grid h-5 w-5 place-items-center rounded-full text-white ${v === 'yes' ? 'bg-ruby' : 'bg-ink/75'}`}>
                         <Icon name={v === 'yes' ? 'check' : 'x'} size={11} strokeWidth={2.6} />
@@ -272,6 +354,11 @@ function Rater({ order, plan }: { order: Order; plan: PosePlan }) {
         <div className="glass-strong pointer-events-auto flex w-full max-w-xl items-center gap-3 rounded-full py-2 pl-5 pr-2 shadow-[0_18px_50px_-20px_rgba(10,10,11,0.45)]">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13.5px] font-semibold text-ink">{fill(t.progress, { r: rated, n: poses.length, l: liked })}</p>
+            <p className={`mt-0.5 flex items-center gap-1.5 truncate text-[12px] tabular-nums ${sums.over ? 'font-medium text-gold-deep' : 'text-ink/55'}`}>
+              <Icon name="clock" size={12} className="shrink-0" />
+              {fill(t.time, { m: sums.minutes, b: sums.budget })}
+              {sums.extra > 0 && <span className="font-semibold text-ink/75">· {fill(t.extra, { x: formatINR(sums.extra) })}</span>}
+            </p>
             <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-fg/[0.08]">
               <motion.div className="h-full rounded-full bg-ruby" animate={{ width: `${(rated / poses.length) * 100}%` }} transition={{ duration: 0.5, ease: EASE }} />
             </div>
@@ -290,6 +377,7 @@ function Rater({ order, plan }: { order: Order; plan: PosePlan }) {
           </span>
           <h2 className="text-[20px] font-semibold tracking-tight text-ink">{t.confirmTitle}</h2>
           <p className="mt-1.5 text-[14px] leading-relaxed text-ink/55">{liked ? fill(t.confirmBody, { l: liked }) : t.noLikes}</p>
+          {liked > 0 && <div className="mt-5"><Summary order={order} liked={likedPoses} /></div>}
           {liked > 0 && (
             <div className="mt-5 flex -space-x-3">
               {poses.filter(p => plan.picks[p.id] === 'yes').slice(0, 7).map(p => (
@@ -359,6 +447,8 @@ function Chosen({ order, plan }: { order: Order; plan: PosePlan }) {
         aside={<Button href={`https://wa.me/${wa}?text=${encodeURIComponent(`Pose guide · ${order.id}`)}`} variant="outline" iconLeft="whatsapp">{t.whatsapp}</Button>}
       />
 
+      {liked.length > 0 && <div className="mb-8 max-w-xl"><Summary order={order} liked={liked} /></div>}
+
       <p className="t-label mb-3 text-ink/45">{t.yourPicks} · {liked.length}</p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 md:gap-4">
         {liked.map((p, k) => (
@@ -371,6 +461,7 @@ function Chosen({ order, plan }: { order: Order; plan: PosePlan }) {
                 </span>
               </span>
               <span className="mt-2 block text-[14px] font-medium leading-snug text-ink">{p.title[lang]}</span>
+              <PosePriceTag pose={p} className="mt-1.5" />
             </button>
           </Reveal>
         ))}
@@ -395,6 +486,7 @@ function Chosen({ order, plan }: { order: Order; plan: PosePlan }) {
             <PoseImage pose={open} eager className="md:h-full" />
             <div className="p-6 md:p-8">
               <h3 className="t-3 pr-8">{open.title[lang]}</h3>
+              <PosePriceTag pose={open} className="mt-3" />
               <div className="mt-5">
                 <HowToPose pose={open} compact />
               </div>

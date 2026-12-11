@@ -5,8 +5,8 @@ import { Icon } from '../../components/Icon'
 import { Button } from '../../components/ui'
 import { EASE } from '../../components/motion'
 import { PoseImage } from '../../components/poses'
-import { formatDate, useLang, useT } from '../../lib/i18n'
-import { FAITHS, faithsFor, poseById, posesFor, type Faith, type PoseDef } from '../../lib/poses'
+import { formatDate, formatINR, useLang, useT } from '../../lib/i18n'
+import { FAITHS, faithsFor, poseById, posePrice, posesFor, type Faith, type PoseDef } from '../../lib/poses'
 import { paidTotal, posesMessage, useStore, type Order } from '../../lib/store'
 import { toast } from '../../lib/ui'
 import { AC, ConfirmModal, Panel, WaBubble, WaFrame } from './kit'
@@ -231,6 +231,12 @@ function Editor({ o, onDone, onCancel }: { o: Order; onDone: () => void; onCance
                   >
                     <PoseImage pose={p} />
                     <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/80 to-transparent px-2 pb-1.5 pt-6 text-[10.5px] font-medium leading-tight text-white">{p.title[lang]}</span>
+                    {posePrice(p) > 0 && (
+                      <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-gold-soft px-1.5 py-0.5 text-[10px] font-semibold text-gold-deep ring-1 ring-gold/30">
+                        <Icon name="gem" size={10} strokeWidth={2.4} />
+                        {formatINR(posePrice(p))}
+                      </span>
+                    )}
                     <span className={`absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full transition ${on ? 'bg-ruby text-white' : 'bg-white/90 text-ink/40'}`}>
                       <Icon name={on ? 'check' : 'x'} size={11} strokeWidth={2.6} />
                     </span>

@@ -53,6 +53,7 @@ const AdminLeads = lazy(() => import('./pages/admin/Leads'))
 const InvitePage = lazy(() => import('./pages/invite/Invite'))
 const FamilyAlbum = lazy(() => import('./pages/FamilyAlbum'))
 const Invitations = lazy(() => import('./pages/Invitations'))
+const PosesPage = lazy(() => import('./pages/Poses'))
 const CinematicV2Reference = lazy(() => import('./pages/invite/cinematic-v2/components/VisualReferenceScene'))
 // Lazy: the builder pulls in the invite page for its live preview.
 const DashInvite = lazy(() => import('./pages/dashboard/Invite'))
@@ -110,6 +111,7 @@ export default function App() {
             <Route path="about" element={<About />} />
             <Route path="contact" element={<Contact />} />
             <Route path="invitations" element={<Lazy><Invitations /></Lazy>} />
+            <Route path="poses" element={<Lazy><PosesPage /></Lazy>} />
             <Route path="terms" element={<Terms />} />
             <Route path="privacy" element={<Privacy />} />
             <Route path="photography" element={<PhotographyIndex />} />
