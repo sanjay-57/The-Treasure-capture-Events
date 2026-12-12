@@ -146,18 +146,22 @@ function Hero() {
 
   return (
     <section ref={ref} className="relative min-h-[100svh] overflow-hidden bg-ink text-white md:h-[100svh] md:min-h-[680px]">
-      <motion.div style={{ scale: imgScale }} className="absolute inset-0">
-        <AnimatePresence initial={false}>
-          <motion.div key={current + lang} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.6, ease: 'easeInOut' }}>
-            <div className="animate-kenburns h-full w-full">
-              {isKey ? <Img k={current as ImgKey} w={2400} sizes="100vw" priority dark className="h-full w-full" /> : <Img src={current} dark className="h-full w-full" />}
-            </div>
+      <div className="animate-hero-expand absolute inset-0">
+        <div className="animate-hero-settle absolute inset-0">
+          <motion.div style={{ scale: imgScale }} className="absolute inset-0">
+            <AnimatePresence initial={false}>
+              <motion.div key={current + lang} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.6, ease: 'easeInOut' }}>
+                <div className="animate-kenburns h-full w-full">
+                  {isKey ? <Img k={current as ImgKey} w={2400} sizes="100vw" priority dark className="h-full w-full" /> : <Img src={current} dark className="h-full w-full" />}
+                </div>
+              </motion.div>
+            </AnimatePresence>
           </motion.div>
-        </AnimatePresence>
-      </motion.div>
-      <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/35 to-ink/10" />
-      <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-ink/40" />
-      <div className="grain absolute inset-0" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/35 to-ink/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-ink/40" />
+        <div className="grain absolute inset-0" />
+      </div>
 
       <motion.div
         style={{ y: contentY, opacity: contentOpacity }}

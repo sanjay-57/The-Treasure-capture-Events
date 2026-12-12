@@ -318,6 +318,23 @@ html.lenis, html.lenis body { height: auto; }
   0% { transform: scale(1.08) translate3d(0, 0, 0); }
   100% { transform: scale(1.18) translate3d(-1.5%, -1%, 0); }
 }
+@keyframes hero-expand {
+  0% {
+    clip-path: inset(var(--hero-inset-y) var(--hero-inset-x) var(--hero-inset-y) var(--hero-inset-x) round var(--hero-inset-r));
+    opacity: 0.2;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0% 0% 0% 0% round 0px);
+    opacity: 1;
+  }
+}
+@keyframes hero-settle {
+  from { transform: scale(1.14); }
+  to { transform: scale(1); }
+}
 @keyframes wall-up {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(0, -50%, 0); }
@@ -349,6 +366,31 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 .animate-kenburns { animation: kenburns 14s var(--ease-out-expo) forwards; }
+.animate-hero-expand {
+  --hero-inset-y: 12%;
+  --hero-inset-x: 7%;
+  --hero-inset-r: 22px;
+  animation: hero-expand 1.35s var(--ease-out-expo) both;
+  will-change: clip-path, opacity;
+}
+.animate-hero-settle {
+  animation: hero-settle 1.5s var(--ease-out-expo) both;
+  will-change: transform;
+}
+@media (min-width: 48rem) {
+  .animate-hero-expand {
+    --hero-inset-y: 14%;
+    --hero-inset-x: 10%;
+    --hero-inset-r: 28px;
+  }
+}
+@media (min-width: 80rem) {
+  .animate-hero-expand {
+    --hero-inset-y: 16%;
+    --hero-inset-x: 13%;
+    --hero-inset-r: 32px;
+  }
+}
 .animate-marquee { animation: marquee 38s linear infinite; }
 .animate-wall { animation: wall-up 80s linear infinite; }
 .animate-float { animation: float-y 6s ease-in-out infinite; }
@@ -402,6 +444,12 @@ input[type='time']::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: p
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+  .animate-hero-expand, .animate-hero-settle {
+    animation: none;
+    clip-path: none;
+    transform: none;
+    opacity: 1;
   }
 }
 
