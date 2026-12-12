@@ -129,7 +129,7 @@ export default function Contact() {
   ]
 
   return (
-    <div className={`relative isolate overflow-hidden ${pad}`}>
+    <div className={`relative isolate overflow-hidden bg-paper ${pad}`}>
       <div className="ambient pointer-events-none absolute inset-x-0 top-0 -z-10 h-[1100px]" />
       <TamilOnly>
         <div className="kolam-bg pointer-events-none absolute inset-x-0 top-0 -z-10 h-[900px] opacity-[0.06] [mask-image:linear-gradient(to_bottom,black,transparent)]" />

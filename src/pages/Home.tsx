@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
-import { Icon } from '../components/Icon'
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
+import { Icon, LogoMark } from '../components/Icon'
 import { Button, Container, Eyebrow, Img, LangImg, ListenButton, SectionHeading, CrossfadeImg } from '../components/ui'
 import { Counter, EASE, ImageReveal, Marquee, Reveal, RevealText, ScrollText, Stagger, StaggerItem } from '../components/motion'
 import { GopuramSkyline, Kolam, Ornament, TamilOnly, Thoranam, Vilakku } from '../components/tamil'
@@ -9,10 +9,10 @@ import { StoryCard, useGalleryItems } from '../components/gallery'
 import { DISTRICTS, EVENTS, districtName, type DistrictKey, type EventKey } from '../lib/data'
 import { GALLERY, storiesForLang } from '../lib/gallery'
 import { IMG, photoUrl, type ImgKey, DISTRICT_GALLERY } from '../lib/images'
-import { formatINR, useLang, useT, type Bi } from '../lib/i18n'
+import { COMMON, formatINR, useLang, useT, type Bi } from '../lib/i18n'
 import { startingPrice } from '../lib/pricing'
 import { useStore } from '../lib/store'
-import { useDarkHero, useTitle, useSeo } from '../lib/ui'
+import { useDarkHero, useTitle, useSeo, useUi } from '../lib/ui'
 
 const copy = {
   eyebrow: { en: 'Madurai · Est. 2018 · Eight districts', ta: 'மதுரை · 2018 முதல் · எட்டு மாவட்டங்கள்' },
@@ -122,32 +122,152 @@ export default function Home() {
 
 // ─── Hero ────────────────────────────────────────────────────────────────────
 
+type RevealStage = 'intro' | 'frame' | 'expand'
+
+const REVEAL_EASE = [0.76, 0, 0.24, 1] as const
+
+function getFrameClip(vw: number) {
+  if (vw < 640) {
+    return {
+      start: 'inset(33% 18% 33% 18% round 22px)',
+      frame: 'inset(30% 14% 30% 14% round 18px)',
+    }
+  }
+  if (vw < 1024) {
+    return {
+      start: 'inset(32% 26% 32% 26% round 24px)',
+      frame: 'inset(29% 22% 29% 22% round 20px)',
+    }
+  }
+  return {
+    start: 'inset(31% 33% 31% 33% round 24px)',
+    frame: 'inset(28% 30% 28% 30% round 20px)',
+  }
+}
+
 function Hero() {
   const lang = useLang()
   const t = useT(copy)
+  const reduce = useReducedMotion()
   const slides = useStore(s => s.cms.heroSlides[lang])
   const [i, setI] = useState(0)
+  const [stage, setStage] = useState<RevealStage>(() => (reduce ? 'expand' : 'intro'))
+  const [clip, setClip] = useState(() => getFrameClip(1280))
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const contentY = useTransform(scrollYProgress, [0, 1], [0, 180])
   const contentOpacity = useTransform(scrollYProgress, [0, 0.65], [1, 0])
   const imgScale = useTransform(scrollYProgress, [0, 1], [1, 1.15])
 
+  useEffect(() => {
+    setClip(getFrameClip(window.innerWidth))
+    if (reduce) {
+      setStage('expand')
+      useUi.setState({ heroRevealed: true })
+      return
+    }
+    useUi.setState({ heroRevealed: false })
+    const t1 = window.setTimeout(() => setStage('frame'), 950)
+    const t2 = window.setTimeout(() => setStage('expand'), 1480)
+    return () => {
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
+    }
+  }, [reduce])
+
+  useEffect(() => () => useUi.setState({ heroRevealed: false }), [])
+
   useEffect(() => setI(0), [lang])
   useEffect(() => {
-    if (slides.length < 2) return
+    if (slides.length < 2 || stage !== 'expand') return
     const id = setInterval(() => setI(n => (n + 1) % slides.length), 6500)
     return () => clearInterval(id)
-  }, [slides.length, i])
+  }, [slides.length, i, stage])
 
   const current = slides[i % Math.max(1, slides.length)] ?? 'm_couple_lights'
   const isKey = current in IMG
   const caption = GALLERY.find(g => g.img === current)
+  const expanded = Boolean(reduce) || stage === 'expand'
+  const framed = stage === 'frame'
 
   return (
     <section ref={ref} className="relative min-h-[100svh] overflow-hidden bg-ink text-white md:h-[100svh] md:min-h-[680px]">
-      <div className="animate-hero-expand absolute inset-0">
-        <div className="animate-hero-settle absolute inset-0">
+      {/* Stage 1: Centered Logo Intro */}
+      <AnimatePresence>
+        {!reduce && stage === 'intro' && (
+          <motion.div
+            key="hero-logo-intro"
+            className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-6"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 0.96, filter: 'blur(6px)', transition: { duration: 0.38, ease: EASE } }}
+          >
+            <div className="flex flex-col items-center gap-3.5 text-center sm:gap-4">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.86 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.55, ease: EASE }}
+              >
+                <LogoMark size={44} className="h-10 w-10 sm:h-11 sm:w-11" />
+              </motion.div>
+              <div className="overflow-hidden pb-1">
+                <motion.span
+                  className="block whitespace-nowrap text-2xl font-semibold tracking-tight text-white sm:text-3xl md:text-4xl"
+                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                  initial={{ y: '110%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  transition={{ delay: 0.1, duration: 0.62, ease: EASE }}
+                >
+                  {COMMON.brandShort.en}
+                </motion.span>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Stage 2 -> Stage 3: Compact Centered Frame -> Expanding Full-Bleed Hero */}
+      <motion.div
+        className="absolute inset-0"
+        initial={reduce ? { opacity: 1 } : { clipPath: clip.start, opacity: 0 }}
+        animate={
+          reduce
+            ? { opacity: 1, clipPath: 'none' }
+            : expanded
+              ? { clipPath: 'inset(0% 0% 0% 0% round 0px)', opacity: 1, transitionEnd: { clipPath: 'none', willChange: 'auto' } }
+              : framed
+                ? { clipPath: clip.frame, opacity: 1 }
+                : { clipPath: clip.start, opacity: 0 }
+        }
+        transition={
+          reduce
+            ? { duration: 0 }
+            : expanded
+              ? {
+                  clipPath: { duration: 0.95, ease: REVEAL_EASE },
+                  opacity: { duration: 0.3, ease: 'easeOut' },
+                }
+              : {
+                  clipPath: { duration: 0.48, ease: EASE },
+                  opacity: { duration: 0.4, ease: 'easeOut' },
+                }
+        }
+        style={reduce ? undefined : { willChange: 'clip-path, opacity' }}
+        onAnimationComplete={() => {
+          if (expanded) useUi.setState({ heroRevealed: true })
+        }}
+      >
+        <motion.div
+          className="absolute inset-0"
+          initial={reduce ? false : { scale: 1.16 }}
+          animate={reduce || expanded ? { scale: 1 } : framed ? { scale: 1.1 } : { scale: 1.16 }}
+          transition={
+            reduce
+              ? { duration: 0 }
+              : expanded
+                ? { duration: 1.05, ease: REVEAL_EASE }
+                : { duration: 0.5, ease: EASE }
+          }
+        >
           <motion.div style={{ scale: imgScale }} className="absolute inset-0">
             <AnimatePresence initial={false}>
               <motion.div key={current + lang} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.6, ease: 'easeInOut' }}>
@@ -157,11 +277,11 @@ function Hero() {
               </motion.div>
             </AnimatePresence>
           </motion.div>
-        </div>
+        </motion.div>
         <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/35 to-ink/10" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-ink/40" />
         <div className="grain absolute inset-0" />
-      </div>
+      </motion.div>
 
       <motion.div
         style={{ y: contentY, opacity: contentOpacity }}
@@ -170,7 +290,16 @@ function Hero() {
       >
         <Container wide>
           <div className={`max-w-4xl md:pt-24 ${lang === 'ta' ? 'pt-40' : 'pt-28'}`}>
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.9, ease: EASE }} className="flex items-center gap-3 md:gap-4">
+            <motion.div
+              initial={reduce ? { opacity: 1 } : { opacity: 0, y: 14, filter: 'blur(6px)' }}
+              animate={
+                expanded
+                  ? { opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }
+                  : { opacity: 0, y: 14, filter: 'blur(6px)' }
+              }
+              transition={reduce ? { duration: 0 } : { delay: expanded ? 0.62 : 0, duration: 0.75, ease: EASE }}
+              className="flex items-center gap-3 md:gap-4"
+            >
               <TamilOnly><Vilakku height={54} tone="white" className="h-11 w-auto md:h-[54px]" /></TamilOnly>
               <Eyebrow dark>
                 <span>
@@ -188,19 +317,33 @@ function Hero() {
                 <span key={line + n} className="block overflow-hidden pb-[0.08em]" aria-hidden="true">
                   <motion.span
                     className={`block ${n === 1 ? 'italic-accent text-ruby-bright' : ''}`}
-                    initial={{ y: '110%' }}
-                    animate={{ y: '0%' }}
-                    transition={{ duration: 1.3, delay: 0.4 + n * 0.13, ease: EASE }}
+                    initial={reduce ? { y: '0%' } : { y: '110%' }}
+                    animate={expanded ? { y: '0%' } : { y: '110%' }}
+                    transition={reduce ? { duration: 0 } : { duration: 0.95, delay: expanded ? 0.68 + n * 0.09 : 0, ease: EASE }}
                   >
                     {line}
                   </motion.span>
                 </span>
               ))}
             </h1>
-            <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 1, ease: EASE }} className="t-lead mt-5 max-w-xl text-white/70 md:mt-7">
+            <motion.p
+              initial={reduce ? { opacity: 1 } : { opacity: 0, y: 16, filter: 'blur(6px)' }}
+              animate={
+                expanded
+                  ? { opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }
+                  : { opacity: 0, y: 16, filter: 'blur(6px)' }
+              }
+              transition={reduce ? { duration: 0 } : { delay: expanded ? 0.92 : 0, duration: 0.8, ease: EASE }}
+              className="t-lead mt-5 max-w-xl text-white/70 md:mt-7"
+            >
               {t.heroLead}
             </motion.p>
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.15, duration: 1, ease: EASE }} className="mt-8 grid gap-3 sm:flex sm:flex-wrap md:mt-9">
+            <motion.div
+              initial={reduce ? { opacity: 1 } : { opacity: 0, y: 16 }}
+              animate={expanded ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+              transition={reduce ? { duration: 0 } : { delay: expanded ? 1.04 : 0, duration: 0.78, ease: EASE }}
+              className="mt-8 grid gap-3 sm:flex sm:flex-wrap md:mt-9"
+            >
               <Button to="/book" size="lg" icon="arrowRight" className="w-full sm:w-auto">{t.quote}</Button>
               <Button to="/gallery" size="lg" variant="glass-ruby-clear" className="w-full sm:w-auto">{t.explore}</Button>
             </motion.div>
@@ -209,25 +352,35 @@ function Hero() {
       </motion.div>
 
       {slides.length > 1 && (
-        <div className={`absolute inset-x-5 z-10 flex gap-1.5 md:hidden ${lang === 'ta' ? 'bottom-[calc(max(110px,14.4vw)+0.25rem)]' : 'bottom-5'}`}>
+        <motion.div
+          initial={reduce ? { opacity: 1 } : { opacity: 0 }}
+          animate={{ opacity: expanded ? 1 : 0 }}
+          transition={reduce ? { duration: 0 } : { delay: expanded ? 1.14 : 0, duration: 0.75, ease: EASE }}
+          className={`absolute inset-x-5 z-10 flex gap-1.5 md:hidden ${lang === 'ta' ? 'bottom-[calc(max(110px,14.4vw)+0.25rem)]' : 'bottom-5'}`}
+        >
           {slides.map((s, n) => (
             <button key={s + n} type="button" onClick={() => setI(n)} aria-label={`Slide ${n + 1}`} className="flex h-6 flex-1 items-center cursor-pointer">
               <span className="block h-[2px] w-full overflow-hidden rounded-full bg-white/25">
-                {n === i && <motion.span key={i + lang} className="block h-full bg-white" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 6.5, ease: 'linear' }} />}
+                {expanded && n === i && <motion.span key={i + lang} className="block h-full bg-white" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 6.5, ease: 'linear' }} />}
                 {n < i && <span className="block h-full w-full bg-white/70" />}
               </span>
             </button>
           ))}
-        </div>
+        </motion.div>
       )}
 
       {/* Slide caption with story-style progress */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.5, duration: 0.9, ease: EASE }} className={`absolute right-4 z-10 hidden w-72 md:right-8 md:block ${lang === 'ta' ? 'bottom-[calc(max(110px,14.4vw)+1.5rem)]' : 'bottom-6'}`}>
+      <motion.div
+        initial={reduce ? { opacity: 1 } : { opacity: 0, y: 20 }}
+        animate={expanded ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+        transition={reduce ? { duration: 0 } : { delay: expanded ? 1.15 : 0, duration: 0.8, ease: EASE }}
+        className={`absolute right-4 z-10 hidden w-72 md:right-8 md:block ${lang === 'ta' ? 'bottom-[calc(max(110px,14.4vw)+1.5rem)]' : 'bottom-6'}`}
+      >
         <div className="glass-ruby-dark rounded-2xl p-4">
           <div className="mb-3 flex gap-1.5">
             {slides.map((s, n) => (
               <button key={s + n} type="button" onClick={() => setI(n)} aria-label={`Slide ${n + 1}`} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/20 cursor-pointer">
-                {n === i && <motion.span key={i + lang} className="block h-full bg-white" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 6.5, ease: 'linear' }} />}
+                {expanded && n === i && <motion.span key={i + lang} className="block h-full bg-white" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 6.5, ease: 'linear' }} />}
                 {n < i && <span className="block h-full w-full bg-white/70" />}
               </button>
             ))}
@@ -242,7 +395,14 @@ function Hero() {
         </div>
       </motion.div>
 
-      <GopuramSkyline className="pointer-events-none absolute inset-x-0 bottom-0 z-[5]" color="#0a0a0b" opacity={0.94} />
+      <motion.div
+        initial={reduce ? { opacity: 1 } : { opacity: 0 }}
+        animate={{ opacity: expanded ? 1 : 0 }}
+        transition={reduce ? { duration: 0 } : { delay: expanded ? 0.45 : 0, duration: 0.85, ease: EASE }}
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5]"
+      >
+        <GopuramSkyline color="#0a0a0b" opacity={0.94} />
+      </motion.div>
     </section>
   )
 }

@@ -12,12 +12,14 @@ interface UiState {
   navOnDark: false | 'hero' | 'page'
   /** True while the nav is scrolled out of view, so sticky bars can move up. */
   navHidden: boolean
+  /** True once the Home hero reveal expansion has completed so the nav can appear. */
+  heroRevealed: boolean
   /** Target language while the curtain transition is running. */
   curtain: Lang | null
   toasts: { id: number; text: string; tone: 'default' | 'ruby' }[]
 }
 
-export const useUi = create<UiState>(() => ({ navOnDark: false, navHidden: false, curtain: null, toasts: [] }))
+export const useUi = create<UiState>(() => ({ navOnDark: false, navHidden: false, heroRevealed: false, curtain: null, toasts: [] }))
 
 /**
  * Pages with a dark full-bleed hero call this so the nav starts in its

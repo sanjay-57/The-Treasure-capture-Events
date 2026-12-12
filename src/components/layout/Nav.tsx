@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react'
 import { useLenis } from 'lenis/react'
 import { Icon } from '../Icon'
 import { Button, useScrollLock } from '../ui'
@@ -123,12 +123,15 @@ export function Nav() {
   const t = useT(COMMON)
   const session = useStore(s => s.session)
   const navOnDark = useUi(s => s.navOnDark)
+  const heroRevealed = useUi(s => s.heroRevealed)
+  const reduce = useReducedMotion()
   const { pathname } = useLocation()
   const lenis = useLenis()
   const { scrollY } = useScroll()
   const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
+  const waitingForHero = pathname === '/' && !heroRevealed && !reduce
 
   useMotionValueEvent(scrollY, 'change', y => {
     const prev = scrollY.getPrevious() ?? 0
@@ -160,8 +163,15 @@ export function Nav() {
     <>
       <motion.header
         className="fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]"
-        animate={{ y: hidden ? '-110%' : '0%' }}
-        transition={{ duration: 0.5, ease: EASE }}
+        initial={waitingForHero ? { opacity: 0, y: -14 } : false}
+        animate={
+          waitingForHero
+            ? { opacity: 0, y: -14 }
+            : { opacity: 1, y: hidden ? '-110%' : '0%' }
+        }
+        transition={{ duration: waitingForHero ? 0.25 : 0.6, ease: EASE }}
+        style={waitingForHero ? { pointerEvents: 'none' } : undefined}
+        aria-hidden={waitingForHero || undefined}
       >
         <AnimatePresence initial={false}>{!scrolled && <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden"><Banner /></motion.div>}</AnimatePresence>
 
