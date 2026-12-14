@@ -1,7 +1,7 @@
 /** Site URL and the ?lang= parameter, shared by the studio pages' head tags and language sync. */
 import type { Lang } from './i18n'
 
-export const SITE_URL = 'https://treasurecaptureevents.in'
+export const SITE_URL = 'https://thetreasurecapturesevents.com'
 
 // ─── Language in the URL ─────────────────────────────────────────────────────
 

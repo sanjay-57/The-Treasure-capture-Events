@@ -4,4 +4,7 @@ Disallow: /studio/
 Disallow: /s/
 Disallow: /p/
 Disallow: /poses/
+Disallow: /shots/
 Disallow: /gallery/
+
+Sitemap: https://thetreasurecapturesevents.com/sitemap.xml

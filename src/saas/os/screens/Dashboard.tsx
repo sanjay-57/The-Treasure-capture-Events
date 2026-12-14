@@ -26,9 +26,10 @@ const copy = {
   newProject: { en: 'New event', ta: 'புதிய நிகழ்வு' },
   noProjects: { en: 'Start with your first event', ta: 'உங்கள் முதல் நிகழ்வுடன் தொடங்குங்கள்' },
   storage: { en: 'Storage', ta: 'சேமிப்பு' },
-  storageOf: { en: 'of', ta: '/' },
-  storageUsed: { en: 'used', ta: 'பயன்பாட்டில்' },
-  storageNoLimit: { en: 'No limit on your plan', ta: 'உங்கள் திட்டத்தில் வரம்பு இல்லை' },
+  storageAllowed: { en: 'Allowed', ta: 'அனுமதி' },
+  storageUsed: { en: 'Used', ta: 'பயன்பாட்டில்' },
+  storageLeft: { en: 'Left', ta: 'மீதம்' },
+  storageNone: { en: 'No limit', ta: 'வரம்பு இல்லை' },
   storageHint: { en: 'Gallery previews only. RAWs stay on your disks.', ta: 'காட்சியக முன்னோட்டங்கள் மட்டும். RAW உங்கள் வட்டுகளில்.' },
   storageNear: { en: 'Almost full. Archive finished galleries to free space.', ta: 'கிட்டத்தட்ட நிரம்பியது. முடிந்த காட்சியகங்களைக் காப்பகப்படுத்தி இடம் விடுவிக்கவும்.' },
   storageFull: { en: 'Full. New uploads are paused: archive finished galleries or ask TTC for more space.', ta: 'நிரம்பியது. புதிய பதிவேற்றம் நின்றது: முடிந்த காட்சியகங்களைக் காப்பகப்படுத்தவும் அல்லது TTC-யிடம் கூடுதல் இடம் கேட்கவும்.' },
@@ -79,10 +80,18 @@ export default function Dashboard() {
           <p className="t-label flex items-center gap-1.5 text-ink/45"><Icon name="image" size={13} />{t.storage}</p>
           <Link to="/studio/account" className="text-[12.5px] font-medium text-ink/55 hover:text-ink">{t.storageMore}</Link>
         </div>
-        <p className="mt-1.5 text-[22px] font-semibold tabular-nums tracking-tight text-ink">
-          {formatBytes(used)}
-          <span className="text-[14px] font-medium text-ink/45"> {cap ? `${t.storageOf} ${formatBytes(cap)} · ${Math.round(share * 100)}% ${t.storageUsed}` : `· ${t.storageNoLimit}`}</span>
-        </p>
+        <dl className="mt-2 grid grid-cols-3 gap-3">
+          {[
+            { k: t.storageAllowed, v: cap ? formatBytes(cap) : t.storageNone },
+            { k: t.storageUsed, v: cap ? `${formatBytes(used)} · ${Math.round(share * 100)}%` : formatBytes(used) },
+            { k: t.storageLeft, v: cap ? formatBytes(Math.max(0, cap - used)) : t.storageNone, tone: share >= 1 ? 'text-ruby' : share >= 0.8 ? 'text-amber-700' : 'text-ink' },
+          ].map(x => (
+            <div key={x.k}>
+              <dt className="text-[12px] text-ink/45">{x.k}</dt>
+              <dd className={`mt-0.5 text-[16px] font-semibold tabular-nums tracking-tight sm:text-[20px] ${x.tone ?? 'text-ink'}`}>{x.v}</dd>
+            </div>
+          ))}
+        </dl>
         <StorageBar used={used} cap={cap} className="mt-2.5" />
         <p className={`mt-1.5 text-[12px] ${share >= 1 ? 'text-ruby' : share >= 0.8 ? 'text-amber-700' : 'text-ink/45'}`}>{share >= 1 ? t.storageFull : share >= 0.8 ? t.storageNear : t.storageHint}</p>
       </div>

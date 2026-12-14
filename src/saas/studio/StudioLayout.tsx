@@ -4,7 +4,6 @@ import { Icon, type IconName } from '../../components/Icon'
 import { Button, Modal } from '../../components/ui'
 import { formatDate, useLang, useT } from '../../lib/i18n'
 import { useTitle } from '../../lib/ui'
-import { waHref } from '../../pages/admin/kit'
 import { PRODUCT } from '../brand'
 import { useCurrentStudio, useStudioStore } from '../store'
 import { StudioMark, StudioTheme } from '../theme'
@@ -12,7 +11,7 @@ import { planTotal } from '../types'
 import { daysLeft, deriveStatus, expiredOn, graceLeftDays, planOf } from '../usage'
 import { anyUploadActive } from './uploadQueue'
 import { isHouse } from '../house'
-import { PayToTTC, TTC_SUPPORT_WA } from './shared'
+import { PayToTTC } from './shared'
 import { ReopenAsks } from './ReopenAsks'
 
 const copy = {
@@ -48,8 +47,6 @@ const copy = {
   perMonth: { en: '/month', ta: '/மாதம்' },
   changePlan: { en: 'Change plan', ta: 'திட்டத்தை மாற்று' },
   pendingEdit: { en: 'Edit studio details', ta: 'ஸ்டுடியோ விவரங்களைத் திருத்து' },
-  ask: { en: 'Send payment details on WhatsApp', ta: 'கட்டண விவரத்தை வாட்ஸ்அப்பில் அனுப்பு' },
-  askMsg: { en: 'Hi, I have paid for {plan} (₹{amount}) for {studio}, {phone}. Reference: ', ta: 'வணக்கம், {studio} ({phone}) சார்பாக {plan} (₹{amount}) செலுத்தியுள்ளேன். குறிப்பு எண்: ' },
   graceLeft: { en: 'Your client links keep working for {n} more day(s).', ta: 'வாடிக்கையாளர் இணைப்புகள் இன்னும் {n} நாள் வேலை செய்யும்.' },
   graceOver: { en: 'Client links have stopped working until the payment is confirmed.', ta: 'கட்டணம் உறுதியாகும் வரை வாடிக்கையாளர் இணைப்புகள் இயங்காது.' },
   ending: { en: 'Your plan ends in {n} day(s).', ta: 'உங்கள் திட்டம் {n} நாளில் முடியும்.' },
@@ -154,7 +151,6 @@ function StudioPanel() {
     const head = status === 'pending' ? t.pendingH : status === 'cancelled' ? t.cancelledH : exp ? t.expiredH : t.revokedH
     const body = status === 'pending' ? t.pendingB : status === 'cancelled' ? t.cancelledB : t.renewB
     const pill = status === 'pending' ? t.pendingPill : status === 'paused' ? (exp ? `${t.expiredPill} ${formatDate(exp, lang)}` : t.revokedPill) : null
-    const ask = t.askMsg.replace('{plan}', plan.name).replace('{amount}', amount).replace('{studio}', studio.name).replace('{phone}', studio.phone)
     return (
       <div className="min-h-[100svh] bg-[#f6f5f2]">
         {adminBanner}
@@ -187,7 +183,6 @@ function StudioPanel() {
           )}
           {status !== 'cancelled' && <PayToTTC className="mt-3 w-full rounded-[22px] p-5" />}
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button href={waHref(TTC_SUPPORT_WA, status === 'cancelled' ? `${studio.name} (${studio.phone})` : ask)} iconLeft="whatsapp" variant="ink">{t.ask}</Button>
             {status === 'pending' && <Button to="/studio/welcome" variant="outline">{t.pendingEdit}</Button>}
             <Button onClick={signOut} variant="ghost">{t.signOut}</Button>
           </div>

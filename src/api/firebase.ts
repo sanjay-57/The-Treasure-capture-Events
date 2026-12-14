@@ -70,5 +70,6 @@ function message(e: unknown): string {
     'auth/network-request-failed': 'No internet connection. Check and try again.',
     'auth/captcha-check-failed': 'Security check failed. Reload the page and try again.',
   }
-  return known[code] ?? 'Could not send or check the code. Try again.'
+  // Unknown codes show the code itself, so a screenshot is enough to find the cause.
+  return known[code] ?? `Could not send or check the code. Try again.${code ? ` (${code.replace('auth/', '')})` : ''}`
 }

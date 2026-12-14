@@ -30,7 +30,6 @@ const copy = {
   badPhone: { en: 'Enter a 10-digit mobile number', ta: '10 இலக்க கைப்பேசி எண்ணை உள்ளிடுங்கள்' },
   badOtp: { en: 'Enter the 4 digits', ta: '4 இலக்கங்களை உள்ளிடுங்கள்' },
   badOtp6: { en: 'Enter the 6 digits', ta: '6 இலக்கங்களை உள்ளிடுங்கள்' },
-  smsOtp: { en: 'We send a 6-digit code to this number by SMS. Your number is shared with Google Firebase only to send and check that code.', ta: 'இந்த எண்ணுக்கு 6 இலக்கக் குறியீட்டை SMS-இல் அனுப்புவோம். அந்தக் குறியீட்டை அனுப்பிச் சரிபார்க்க மட்டுமே உங்கள் எண் Google Firebase உடன் பகிரப்படும்.' },
   demo: { en: 'Demo: use', ta: 'சோதனைக்கு:' },
   demoOtp: { en: 'and any 4 digits.', ta: 'எண்ணும், ஏதேனும் 4 இலக்கங்களும்.' },
   waOtp: { en: 'Check WhatsApp for your 4-digit code from The Treasure Captures Events.', ta: 'The Treasure Captures Events அனுப்பிய 4 இலக்கக் குறியீட்டை வாட்ஸ்அப்பில் பாருங்கள்.' },
@@ -177,11 +176,13 @@ export default function StudioLogin() {
                   <button type="button" onClick={() => { setStep('phone'); setOtp('') }} className="cursor-pointer text-[13px] text-ink/55 hover:text-ink">{t.change}</button>
                 )}
               </form>
-              <div className="mt-6 rounded-2xl bg-fg/[0.04] px-4 py-3 text-[13px] text-ink/60">
-                {FIREBASE_OTP ? t.smsOtp : isLan() ? (via === 'whatsapp' ? t.waOtp : t.lanOtp) : <>{t.demo}{' '}
-                <button type="button" className="cursor-pointer font-medium text-ink underline underline-offset-2" onClick={() => { setPhone(DEMO_STUDIO_PHONE.replace(/\D/g, '').slice(-10)); setStep('phone') }}>{DEMO_STUDIO_PHONE}</button>{' '}
-                {t.demoOtp} {t.mock}</>}
-              </div>
+              {!FIREBASE_OTP && (
+                <div className="mt-6 rounded-2xl bg-fg/[0.04] px-4 py-3 text-[13px] text-ink/60">
+                  {isLan() ? (via === 'whatsapp' ? t.waOtp : t.lanOtp) : <>{t.demo}{' '}
+                  <button type="button" className="cursor-pointer font-medium text-ink underline underline-offset-2" onClick={() => { setPhone(DEMO_STUDIO_PHONE.replace(/\D/g, '').slice(-10)); setStep('phone') }}>{DEMO_STUDIO_PHONE}</button>{' '}
+                  {t.demoOtp} {t.mock}</>}
+                </div>
+              )}
             </>
           ) : (
             <>

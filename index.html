@@ -8,6 +8,14 @@
     <meta name="color-scheme" content="light" />
     <!-- Sets dark mode before first paint so the page never flashes white. Keep in step with src/lib/theme.ts. -->
     <script>(function(){try{var p=localStorage.getItem("ttc-theme"),d=p==="dark",own=/\/(i|s|p|poses)\/[^\/]+|\/gallery\/[^\/]+/.test(location.pathname);if(d&&!own){document.documentElement.setAttribute("data-theme","dark");document.querySelector('meta[name="color-scheme"]').setAttribute("content","dark")}}catch(e){}})()</script>
+    <!-- Link previews (WhatsApp, Facebook). Title, description and image come from .figma/make/site.json. -->
+    <meta property="og:site_name" content="The Treasure Captures Events" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://thetreasurecapturesevents.com/" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_IN" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"The Treasure Captures Events","url":"https://thetreasurecapturesevents.com/","image":"https://thetreasurecapturesevents.com/share.jpg","description":"Wedding, ceremony and portrait photography across Tamil Nadu.","address":{"@type":"PostalAddress","addressLocality":"Madurai","addressRegion":"Tamil Nadu","addressCountry":"IN"},"areaServed":{"@type":"State","name":"Tamil Nadu"}}</script>
     <meta name="format-detection" content="telephone=no" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

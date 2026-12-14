@@ -1,7 +1,11 @@
 {
-  "description": "Streamline event planning with a user-friendly platform that manages inquiries, bookings, and custom album creation for seamless event experiences.",
+  "title": "The Treasure Captures Events",
+  "description": "Wedding, ceremony and portrait photography across Tamil Nadu, from Madurai. Plus Treasure Captures Studio: online galleries, album selection and pose guides for photographers.",
+  "openGraph": {
+    "image": "https://thetreasurecapturesevents.com/share.jpg"
+  },
   "robots": {
-    "index": false
+    "index": true
   },
   "accessibility": {
     "addBypassLinks": false,

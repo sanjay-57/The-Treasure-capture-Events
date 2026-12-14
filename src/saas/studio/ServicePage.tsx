@@ -3,7 +3,7 @@ import { Icon } from '../../components/Icon'
 import { Badge, Button, Container, Eyebrow, SectionHeading } from '../../components/ui'
 import { Reveal, Stagger, StaggerItem } from '../../components/motion'
 import { formatINR, useLang, useT } from '../../lib/i18n'
-import { useTitle } from '../../lib/ui'
+import { useSeo, useTitle } from '../../lib/ui'
 import { PRODUCT } from '../brand'
 import { useStudioStore } from '../store'
 import { planTotal } from '../types'
@@ -39,6 +39,7 @@ function Body({ s }: { s: StudioService }) {
   const t = useT(copy)
   const plans = useStudioStore(x => x.plans)
   useTitle({ en: `${s.name.en} · ${copy.back.en}`, ta: `${s.name.ta} · ${copy.back.ta}` })
+  useSeo(s.tagline)
   const others = STUDIO_SERVICES.filter(x => x.slug !== s.slug)
 
   return (

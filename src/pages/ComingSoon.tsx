@@ -14,6 +14,8 @@ import { useSeo, useTitle } from '../lib/ui'
 
 const copy = {
   title: { en: 'Coming soon', ta: 'விரைவில்' },
+  /** Browser tab and search result title. */
+  pageTitle: { en: 'Wedding & event photography in Tamil Nadu', ta: 'தமிழ்நாட்டில் திருமண & நிகழ்வுப் புகைப்படம்' },
   h1a: { en: 'Our full website is', ta: 'எங்கள் முழு இணையதளம்' },
   h1b: { en: 'coming soon.', ta: 'விரைவில் வருகிறது.' },
   lead: {
@@ -166,7 +168,7 @@ const RULE = 'border-b border-ink pb-3.5'
 export default function ComingSoon() {
   const t = useT(copy)
   const lang = useLang()
-  useTitle(copy.title)
+  useTitle(copy.pageTitle)
   useSeo(copy.lead)
 
   // Features are numbered straight through, across the groups.
