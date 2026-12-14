@@ -10,10 +10,10 @@ import { useStudioStore } from '../../../saas/store'
 import { StudioMark } from '../../../saas/theme'
 import { planTotal, type EventStatus, type PaymentStatus, type PlanKey, type Studio, type StudioMessage, type StudioTerm } from '../../../saas/types'
 import { GRACE_DAYS, daysLeft, deriveStatus, expiredOn, formatBytes, graceLeftDays, linksLive, planOf } from '../../../saas/usage'
-import { ConfirmModal, FormSelect, MODE_LABEL, Meta, PageHeader, Panel, SaveBar, Switch, TextInput, WaBubble, WaFrame, relTime, telHref, waHref } from '../kit'
+import { ConfirmModal, FormSelect, MODE_LABEL, Meta, PageHeader, Panel, SaveBar, StorageBar, Switch, TextInput, WaBubble, storageText, WaFrame, relTime, telHref, waHref } from '../kit'
 import { monthLabel, reminderText, revokedText, studioRow, usageSeries } from './helpers'
 import { MarkPaidModal, PH, PlanPrice, StudioStatusPill, notifyWa, useWingData } from './shared'
-import { ControlsPanel, CustomersPanel } from './StudioControls'
+import { ControlsPanel, CustomersPanel, StoragePanel } from './StudioControls'
 import { nextReminder, type ReminderPoint } from '../../../saas/reminders'
 import { useStudioReminders } from '../../../api/whatsapp'
 
@@ -183,6 +183,7 @@ export default function StudioDetail() {
         <div className="min-w-0 space-y-4 md:space-y-5">
           <PaymentPanel studio={studio} />
           <PlanPanel studio={studio} />
+          <StoragePanel studio={studio} />
           <ControlsPanel studio={studio} />
           <ProfilePanel key={studio.id} studio={studio} />
           <NotesPanel key={`n-${studio.id}`} studio={studio} />
@@ -307,7 +308,7 @@ function UsagePanel({ studio }: { studio: Studio }) {
         </div>
         <dl className="grid grid-cols-2 gap-4 md:w-52 md:grid-cols-1">
           <Meta label={t.thisMonth}><span className="tabular-nums">{row.clients} {t.galleries} · {row.plan.name}</span></Meta>
-          <Meta label={t.storage}><span className="tabular-nums">{formatBytes(row.storage)}</span></Meta>
+          <Meta label={t.storage}><span className="tabular-nums">{storageText(row.storage, row.cap, formatBytes)}</span><StorageBar used={row.storage} cap={row.cap} className="mt-1.5" /></Meta>
           <Meta label={t.drives}><span className="tabular-nums">{mine.length}{mine.length ? ` · ${formatBytes(driveBytes)}` : ''}</span></Meta>
         </dl>
       </div>

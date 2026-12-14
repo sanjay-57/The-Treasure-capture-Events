@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import { verifyPassword } from '../auth/password'
 import { dropRealm, toMe } from '../auth/grants'
@@ -7,6 +7,7 @@ import { saveGrants, type Ctx } from '../context'
 import { brand, maskPin } from '../policy/scope'
 import { HttpError, bad, digits, notFound, now, phone10, sameText } from '../util'
 import { linksLive } from '../../../src/saas/usage'
+import { isFresh } from '../auth/firebase'
 import { linkClosed, pinStamp, projectOf as linkedProject } from '../auth/gates'
 
 type D = Record<string, any>
@@ -122,8 +123,13 @@ export default async function authRoutes(app: FastifyInstance, ctx: Ctx) {
     }
     q.use.run(now(), row.id)
     hub.toAdmins('code-used', { id: row.id })
+    return signIn(req, reply, phone, body.purpose)
+  })
+
+  /** A verified phone signs in: a customer to their bookings, a studio to its account (or on to sign-up). */
+  const signIn = (req: FastifyRequest, reply: FastifyReply, phone: string, purpose: 'customer' | 'studio') => {
     const g = structuredClone(req.auth.grants)
-    if (body.purpose === 'customer') g.customer = phone
+    if (purpose === 'customer') g.customer = phone
     else {
       const st = docs.by('studios', 'code', phone).map(d => d.doc).find(s => !s.cancelledAt)
       if (st) {
@@ -133,6 +139,26 @@ export default async function authRoutes(app: FastifyInstance, ctx: Ctx) {
     }
     saveGrants(ctx, req, reply, g)
     return toMe(g)
+  }
+
+  /**
+   * Studio sign-in by Firebase SMS OTP. The browser signs in to Firebase with the phone and the
+   * 6-digit SMS code, then sends Firebase's ID token here; the server checks it with the Admin SDK
+   * and trusts only the phone number inside it. Indian numbers only, matching the SMS region policy.
+   */
+  app.post('/api/auth/firebase', limit(20), async (req, reply) => {
+    const body = z.object({ idToken: z.string().min(20).max(5000), purpose: z.literal('studio') }).parse(req.body)
+    if (!ctx.phoneCheck) throw new HttpError(503, 'firebase_off', 'SMS sign-in is not set up on this server.')
+    let checked: { phone: string; authTime: number }
+    try {
+      checked = await ctx.phoneCheck(body.idToken)
+    } catch (e) {
+      app.log.warn(`Firebase token refused: ${(e as Error).message}`)
+      throw new HttpError(401, 'bad_token', 'Sign-in could not be confirmed. Ask for a new code.')
+    }
+    if (!isFresh(checked.authTime)) throw new HttpError(401, 'bad_token', 'Sign-in could not be confirmed. Ask for a new code.')
+    if (!/^\+91\d{10}$/.test(checked.phone)) throw new HttpError(400, 'bad_phone', 'Use an Indian mobile number.')
+    return signIn(req, reply, phone10(checked.phone), body.purpose)
   })
 
   const projectOf = (event: D | undefined) => linkedProject(docs, event)

@@ -1,9 +1,8 @@
 import { create } from 'zustand'
 import { useStudioStore, uid } from '../store'
 import { hasSpace } from '../lightroom'
-import { isHouse } from '../house'
 import type { Proof } from '../types'
-import { overStorage, storageBytes, storageCapBytes, storageFullMessage } from '../usage'
+import { overStorage, storageBytes, storageFullMessage, studioCapBytes } from '../usage'
 import {
   EMPTY_QUEUE, UploadError, chapterFromPath, classify, ensureChapters, fileSig, isDuplicate, loadDone, nextToStart, nextWakeAt, prepareFile, queueReducer,
   queueTotals, rootOf, saveDone, saveOpenCount, sendPreview, splitName, type QueueAction, type QueueItem, type QueueState,
@@ -170,9 +169,9 @@ async function run(eventId: string, itemId: string) {
   let finished = true
   try {
     if (!ev || !studio) throw new UploadError('This event no longer exists.')
-    // A storage cap on the plan (set by TTC admin) refuses here, before any work or upload.
-    // TTC's own galleries (the house studio) have no plan cap.
-    const cap = isHouse(studio) ? undefined : storageCapBytes(st.plans, studio.sub.plan)
+    // The storage limit (the studio's own or its plan's, set by TTC admin) refuses here, before any work or upload.
+    // TTC's own galleries (the house studio) have no limit.
+    const cap = studioCapBytes(studio, st.plans)
     if (overStorage(studioBytes(studio.id), 1, cap)) throw new UploadError(storageFullMessage(studioBytes(studio.id), cap!))
     const res = await prepareFile(file, {
       watermark: studio.watermark,
@@ -185,7 +184,8 @@ async function run(eventId: string, itemId: string) {
     }
     const { preview, thumb, w, h, meta } = res.data
     const size = preview.size + thumb.size
-    const capNow = isHouse(studio) ? undefined : storageCapBytes(useStudioStore.getState().plans, studio.sub.plan)
+    const latest = useStudioStore.getState()
+    const capNow = studioCapBytes(latest.studios.find(s => s.id === studio.id) ?? studio, latest.plans)
     if (overStorage(studioBytes(studio.id), size, capNow)) throw new UploadError(storageFullMessage(studioBytes(studio.id), capNow!))
     sending.set(itemId, size)
     const proofId = uid('pf')

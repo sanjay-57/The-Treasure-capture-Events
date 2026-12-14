@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addMonths, daysLeft, deriveStatus, expiredOn, formatBytes, graceLeftDays, linkOpen, linksLive, overStorage, storageCapBytes, termFor } from './usage'
+import { addMonths, daysLeft, deriveStatus, expiredOn, formatBytes, graceLeftDays, linkOpen, linksLive, overStorage, storageCapBytes, studioCapBytes, termFor } from './usage'
 import { planTotal, type Plan, type Studio, type Subscription } from './types'
 
 const plans: Plan[] = [
@@ -93,4 +93,13 @@ describe('storage cap', () => {
     expect(overStorage(2e9 - 10, 10, cap)).toBe(false)
     expect(overStorage(2e9 - 10, 11, cap)).toBe(true)
   })
+})
+
+describe('studioCapBytes', () => {
+  const plans = [{ key: 'm1', name: 'Monthly', months: 1, pricePerMonth: 1, storageGb: 10 }] as any
+  const st = (storageGb?: number, id = 'st_x') => ({ id, sub: { plan: 'm1' }, storageGb }) as any
+  it("uses the plan's limit when the studio has none of its own", () => expect(studioCapBytes(st(), plans)).toBe(10e9))
+  it("the studio's own limit wins", () => expect(studioCapBytes(st(25), plans)).toBe(25e9))
+  it('0 means no limit', () => expect(studioCapBytes(st(0), plans)).toBeUndefined())
+  it("TTC's own studio has no limit", () => expect(studioCapBytes(st(1, 'st_ttc'), plans)).toBeUndefined())
 })

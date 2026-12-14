@@ -79,6 +79,8 @@ export interface Studio {
   onboarded: boolean
   /** Automatic WhatsApp payment reminders (src/saas/reminders.ts). Admin-only. Missing = on. */
   autoRemind?: boolean
+  /** Preview storage limit in GB for this studio, set by TTC admin. Missing = the plan's limit; 0 = no limit. */
+  storageGb?: number
   notes: string
 }
 

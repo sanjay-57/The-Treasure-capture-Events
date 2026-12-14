@@ -8,7 +8,9 @@ import { STAGE_LABEL } from '../../../saas/os/WorkStepper'
 import { useStudioStore } from '../../../saas/store'
 import { StatusBadge } from '../../../saas/studio/shared'
 import { DEFAULT_FEATURES, type FeatureFlags, type PickerVersion, type Studio } from '../../../saas/types'
-import { FormSelect, Panel, Switch } from '../kit'
+import { formatBytes, storageBytes, storageCapBytes, studioCapBytes } from '../../../saas/usage'
+import { Button } from '../../../components/ui'
+import { FormSelect, Panel, StorageBar, Switch, TextInput } from '../kit'
 
 const copy = {
   controls: { en: 'Controls', ta: 'கட்டுப்பாடுகள்' },
@@ -31,6 +33,94 @@ const copy = {
   off: { en: 'off', ta: 'அணைப்பு' },
   swipeShort: { en: 'swipe', ta: 'ஸ்வைப்' },
 } satisfies Record<string, Bi>
+
+const storageCopy = {
+  title: { en: 'Storage', ta: 'சேமிப்பு' },
+  sub: { en: 'Gallery previews on the TTC server. RAWs stay on their own disks.', ta: 'TTC சர்வரில் உள்ள காட்சியக முன்னோட்டங்கள். RAW அவர்களின் வட்டுகளில்.' },
+  of: { en: 'of', ta: '/' },
+  used: { en: 'used', ta: 'பயன்பாட்டில்' },
+  noLimit: { en: 'No limit', ta: 'வரம்பு இல்லை' },
+  limit: { en: 'Storage limit', ta: 'சேமிப்பு வரம்பு' },
+  plan: { en: 'Same as plan', ta: 'திட்டத்தின்படி' },
+  custom: { en: 'Custom limit for this studio', ta: 'இந்த ஸ்டுடியோவுக்குத் தனி வரம்பு' },
+  none: { en: 'No limit', ta: 'வரம்பு இல்லை' },
+  gb: { en: 'Limit in GB', ta: 'வரம்பு (GB)' },
+  save: { en: 'Save limit', ta: 'வரம்பைச் சேமி' },
+  needGb: { en: 'Enter a size in GB, more than 0', ta: '0-க்கு மேல் GB அளவை உள்ளிடவும்' },
+  saved: { en: 'Storage limit saved', ta: 'சேமிப்பு வரம்பு சேமிக்கப்பட்டது' },
+  under: { en: 'This is below what they already use: new uploads stop until they archive galleries.', ta: 'இது அவர்கள் ஏற்கெனவே பயன்படுத்தியதை விடக் குறைவு: காட்சியகங்களைக் காப்பகப்படுத்தும் வரை புதிய பதிவேற்றம் நிற்கும்.' },
+  full: { en: 'Full: their uploads are refused until space is freed or the limit is raised.', ta: 'நிரம்பியது: இடம் விடுவிக்கும் வரை அல்லது வரம்பு உயர்த்தும் வரை பதிவேற்றம் மறுக்கப்படும்.' },
+} satisfies Record<string, Bi>
+
+type LimitMode = 'plan' | 'custom' | 'none'
+const modeOf = (gb: number | undefined): LimitMode => (gb === undefined ? 'plan' : gb > 0 ? 'custom' : 'none')
+
+/** Storage used and the per-studio limit, which wins over the plan's (studio.storageGb). */
+export function StoragePanel({ studio }: { studio: Studio }) {
+  const t = useT(storageCopy)
+  const update = useStudioStore(s => s.updateStudio)
+  const plans = useStudioStore(s => s.plans)
+  const events = useStudioStore(s => s.events)
+  const proofs = useStudioStore(s => s.proofs)
+  const used = useMemo(() => storageBytes(studio.id, events, proofs), [studio.id, events, proofs])
+  const cap = studioCapBytes(studio, plans)
+  const planCap = storageCapBytes(plans, studio.sub.plan)
+  const [mode, setMode] = useState<LimitMode>(() => modeOf(studio.storageGb))
+  const [gb, setGb] = useState(studio.storageGb ? String(studio.storageGb) : '')
+  const dirty = mode === 'custom' && gb !== (studio.storageGb ? String(studio.storageGb) : '')
+
+  const save = (storageGb: number | undefined) => {
+    update(studio.id, { storageGb })
+    toast(t.saved)
+  }
+  const pickMode = (m: LimitMode) => {
+    setMode(m)
+    if (m === 'plan') save(undefined)
+    else if (m === 'none') save(0)
+    else if (studio.storageGb && studio.storageGb > 0) setGb(String(studio.storageGb))
+  }
+  const saveCustom = () => {
+    const n = Number(gb)
+    if (!(n > 0)) return toast(t.needGb, 'ruby')
+    save(n)
+  }
+  const pct = cap ? Math.round((used / cap) * 100) : undefined
+  const typed = Number(gb)
+
+  return (
+    <Panel title={t.title} subtitle={t.sub} icon="image">
+      <p className="text-[22px] font-semibold tabular-nums tracking-tight text-ink">
+        {formatBytes(used)}
+        <span className="text-[14px] font-medium text-ink/45"> {cap ? `${t.of} ${formatBytes(cap)}` : `· ${t.noLimit}`}</span>
+      </p>
+      {cap !== undefined && (
+        <>
+          <StorageBar used={used} cap={cap} className="mt-2.5" />
+          <p className={`mt-1.5 text-[12.5px] tabular-nums ${pct! >= 100 ? 'text-ruby' : 'text-ink/50'}`}>{pct! >= 100 ? t.full : `${pct}% ${t.used}`}</p>
+        </>
+      )}
+      <div className="mt-5 space-y-3">
+        <FormSelect<LimitMode>
+          label={t.limit}
+          value={mode}
+          onChange={pickMode}
+          options={[
+            { value: 'plan', label: `${t.plan} (${planCap ? formatBytes(planCap) : t.noLimit})` },
+            { value: 'custom', label: t.custom },
+            { value: 'none', label: t.none },
+          ]}
+        />
+        {mode === 'custom' && (
+          <>
+            <TextInput label={t.gb} value={gb} onChange={v => setGb(v.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder="50" />
+            {typed > 0 && typed * 1e9 < used && <p className="text-[12.5px] text-ruby">{t.under}</p>}
+            <Button onClick={saveCustom} variant="ink" size="sm" disabled={!dirty}>{t.save}</Button>
+          </>
+        )}
+      </div>
+    </Panel>
+  )
+}
 
 const FEATURE_KEYS: (keyof FeatureFlags)[] = ['gallery', 'poses', 'invite', 'portal']
 

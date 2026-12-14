@@ -1,7 +1,7 @@
 import { buildApp } from '../src/app'
 import { testConfig } from '../src/config'
 
-export async function boot(over: Parameters<typeof testConfig>[0] = {}, opts: { fetch?: typeof fetch } = {}) {
+export async function boot(over: Parameters<typeof testConfig>[0] = {}, opts: { fetch?: typeof fetch; phoneCheck?: import('../src/auth/firebase').PhoneTokenCheck } = {}) {
   const built = await buildApp(testConfig(over), { seed: 'demo', ...opts })
   const { app } = built
   /** A device: keeps its own cookie like a browser. */

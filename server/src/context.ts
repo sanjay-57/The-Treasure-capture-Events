@@ -1,3 +1,4 @@
+import type { PhoneTokenCheck } from './auth/firebase'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { Config } from './config'
 import type { DB } from './db'
@@ -24,6 +25,8 @@ export interface Ctx {
   paths: MediaPaths
   /** Null when WhatsApp is not set up. */
   wa: WhatsApp | null
+  /** Null when Firebase phone sign-in is not set up. */
+  phoneCheck: PhoneTokenCheck | null
   audit: (actor: string | undefined, action: string, target?: string) => void
 }
 

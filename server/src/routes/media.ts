@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import { scopeOf, type Ctx } from '../context'
 import { EXT_FOR, MIME, fileKey, proofKey } from '../storage/media'
 import { HttpError, bad, forbid, id, notFound } from '../util'
-import { overStorage, storageCapBytes, storageFullMessage } from '../../../src/saas/usage'
+import { overStorage, storageFullMessage, studioCapBytes } from '../../../src/saas/usage'
 import { HOUSE_STUDIO_ID } from '../../../src/saas/house'
 
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/
@@ -21,13 +21,13 @@ export default async function mediaRoutes(app: FastifyInstance, ctx: Ctx) {
      WHERE p.coll = 'proofs' AND e.owner = ? AND COALESCE(json_extract(e.data, '$.status'), '') != 'archived'`,
   )
 
-  /** Refuses an upload that would take the studio over its plan's storage cap (set by TTC admin). */
+  /** Refuses an upload that would take the studio over its storage limit (its own, set by TTC admin, else its plan's). */
   function checkStorage(eventId: string, incoming: number) {
     const studioId = ctx.docs.get('events', eventId)?.studioId
     const studio = studioId && ctx.docs.get('studios', studioId)
     // TTC's own galleries (the house studio) have no plan cap.
     if (!studio || studio.id === HOUSE_STUDIO_ID) return
-    const cap = storageCapBytes(ctx.docs.all('plans').map(d => d.doc), studio.sub?.plan)
+    const cap = studioCapBytes(studio, ctx.docs.all('plans').map(d => d.doc))
     if (cap === undefined) return
     const used = (usedQ.get(studioId) as { n: number }).n
     if (overStorage(used, incoming, cap)) throw new HttpError(413, 'storage_full', storageFullMessage(used, cap))

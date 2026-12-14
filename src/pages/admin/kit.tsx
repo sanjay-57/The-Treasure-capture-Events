@@ -495,6 +495,21 @@ export function Progress({ value, className = '', dark = false }: { value: numbe
   )
 }
 
+/** Storage used against a limit: ink, amber from 80 %, ruby when full. Nothing when there is no limit. */
+export function StorageBar({ used, cap, className = '' }: { used: number; cap: number | undefined; className?: string }) {
+  if (!cap) return null
+  const v = used / cap
+  const tone = v >= 1 ? 'bg-ruby' : v >= 0.8 ? 'bg-amber-600' : 'bg-ink'
+  return (
+    <div className={`h-1.5 w-full overflow-hidden rounded-full bg-fg/[0.07] ${className}`} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(1, v) * 100)}>
+      <div className={`h-full rounded-full ${tone}`} style={{ width: `${Math.max(used > 0 ? 2 : 0, Math.min(1, v) * 100)}%` }} />
+    </div>
+  )
+}
+
+/** "3.2 GB / 10 GB" with a limit, "3.2 GB" without. */
+export const storageText = (used: number, cap: number | undefined, fmt: (n: number) => string) => (cap ? `${fmt(used)} / ${fmt(cap)}` : fmt(used))
+
 /** Tab strip with a sliding ink thumb. */
 export function Tabs<T extends string>({ value, onChange, options, className = '' }: { value: T; onChange: (v: T) => void; options: { value: T; label: string; icon?: IconName; count?: number }[]; className?: string }) {
   const id = useId()

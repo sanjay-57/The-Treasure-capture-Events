@@ -83,5 +83,18 @@ describe('P8: plan storage cap', () => {
     expect((await a.act('studio', 'updatePlan', 'm1', { storageGb: { $u: 1 } })).status).toBe(200)
     expect(t.ctx.docs.all('plans').find(d => d.doc.key === 'm1')?.doc.storageGb).toBeUndefined()
     expect((await upload('pf_cap3')).statusCode).toBe(200)
+
+    // A per-studio limit wins over the plan's, and only admin sets it.
+    expect((await p.act('studio', 'updateStudio', studioId, { storageGb: 500 })).status).toBe(403)
+    expect((await a.act('studio', 'updateStudio', studioId, { storageGb: 1 })).status).toBe(200)
+    expect((await upload('pf_cap4')).statusCode).toBe(413)
+    // 0 = no limit for this studio, even when the plan has one.
+    expect((await a.act('studio', 'updatePlan', 'm1', { storageGb: 1 })).status).toBe(200)
+    expect((await a.act('studio', 'updateStudio', studioId, { storageGb: 0 })).status).toBe(200)
+    expect((await upload('pf_cap5')).statusCode).toBe(200)
+    // Cleared: back to the plan's 1 GB.
+    expect((await a.act('studio', 'updateStudio', studioId, { storageGb: { $u: 1 } })).status).toBe(200)
+    expect(t.ctx.docs.get('studios', studioId).storageGb).toBeUndefined()
+    expect((await upload('pf_cap6')).statusCode).toBe(413)
   })
 })

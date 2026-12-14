@@ -35,7 +35,7 @@ export interface Policy {
 const nobody = () => false
 
 /** Patch keys only TTC admin may set. */
-const ADMIN_STUDIO_KEYS = ['id', 'sub', 'pickerVersion', 'portalBanner', 'autoRemind', 'cancelledAt', 'createdAt', 'phone']
+const ADMIN_STUDIO_KEYS = ['id', 'sub', 'pickerVersion', 'portalBanner', 'autoRemind', 'storageGb', 'cancelledAt', 'createdAt', 'phone']
 const ADMIN_PROJECT_KEYS = ['id', 'studioId', 'code', 'pickerOverride', 'createdAt']
 const ADMIN_EVENT_KEYS = ['id', 'studioId', 'code', 'createdAt']
 const patchIsSafe = (patch: unknown, banned: string[]) => !!patch && typeof patch === 'object' && !Object.keys(patch).some(k => banned.includes(k))

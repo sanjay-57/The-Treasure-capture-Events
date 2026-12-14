@@ -26,6 +26,7 @@ import driveRoutes from './routes/drives'
 import adminRoutes from './routes/admin'
 import whatsappRoutes, { WEBHOOK_PATH } from './routes/whatsapp'
 import { WhatsApp } from './whatsapp'
+import { firebasePhoneCheck, type PhoneTokenCheck } from './auth/firebase'
 
 export interface Built {
   app: FastifyInstance
@@ -34,7 +35,7 @@ export interface Built {
   firstAdmin?: { name: string; password?: string }
 }
 
-export async function buildApp(cfg: Config, opts: { logger?: boolean; seed?: SeedMode; fetch?: typeof fetch } = {}): Promise<Built> {
+export async function buildApp(cfg: Config, opts: { logger?: boolean; seed?: SeedMode; fetch?: typeof fetch; phoneCheck?: PhoneTokenCheck } = {}): Promise<Built> {
   const db = openDb(cfg.dataDir)
   const docs = new Docs(db)
   const sessions = new Sessions(db, docs)
@@ -63,7 +64,7 @@ export async function buildApp(cfg: Config, opts: { logger?: boolean; seed?: See
     }
     hub.publish(changes)
   })
-  const ctx: Ctx = { cfg, db, docs, sessions, attempts: new Attempts(db), hub, engine, media, paths, audit: auditor(db), wa: cfg.wa ? new WhatsApp(cfg.wa, opts.fetch) : null }
+  const ctx: Ctx = { cfg, db, docs, sessions, attempts: new Attempts(db), hub, engine, media, paths, audit: auditor(db), wa: cfg.wa ? new WhatsApp(cfg.wa, opts.fetch) : null, phoneCheck: opts.phoneCheck ?? (cfg.firebase ? firebasePhoneCheck(cfg.firebase) : null) }
 
   if (docs.count('cms') === 0) seed(engine, docs, opts.seed ?? 'demo')
   let firstAdmin: Built['firstAdmin']

@@ -18,6 +18,9 @@ export const adminLogin = (name: string, password: string) => after(api<Me>('/ap
 export const requestCode = (phone: string, purpose: 'customer' | 'studio') => api<{ ok: true; expiresAt: string; via?: 'whatsapp' | 'staff' }>('/api/auth/code/request', { body: { phone, purpose } })
 export const verifyCode = (phone: string, purpose: 'customer' | 'studio', code: string) => after(api<Me>('/api/auth/code/verify', { body: { phone, purpose, code } }), purpose === 'customer' ? 'client' : undefined)
 
+/** Studio sign-in with Firebase's ID token after the SMS code (src/api/firebase.ts). */
+export const verifyFirebase = (idToken: string) => after(api<Me>('/api/auth/firebase', { body: { idToken, purpose: 'studio' } }))
+
 /** Customer link + PIN (gallery, poses, portal). */
 export const openGate = (code: string, pin: string | undefined) => after(api<{ me: Me; kind: 'project' | 'event'; id: string }>('/api/auth/gate', { body: { code, pin } }))
 

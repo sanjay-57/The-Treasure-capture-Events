@@ -1,10 +1,12 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router'
+import { Icon } from '../../../components/Icon'
 import { Button, EmptyState } from '../../../components/ui'
 import { formatDate, pick, useLang, useT } from '../../../lib/i18n'
 import { useTitle } from '../../../lib/ui'
-import { PageHeader, Panel } from '../../../pages/admin/kit'
+import { PageHeader, Panel, StorageBar } from '../../../pages/admin/kit'
 import { useCurrentStudio, useStudioStore } from '../../store'
+import { formatBytes, storageBytes, studioCapBytes } from '../../usage'
 import { StatusBadge } from '../../studio/shared'
 import { PROJECT_STATUS } from './copy'
 import { Kpi, Pill, useProjects } from './parts'
@@ -23,6 +25,14 @@ const copy = {
   posesDone: { en: 'Poses chosen', ta: 'போஸ்கள் தேர்வானது' },
   newProject: { en: 'New event', ta: 'புதிய நிகழ்வு' },
   noProjects: { en: 'Start with your first event', ta: 'உங்கள் முதல் நிகழ்வுடன் தொடங்குங்கள்' },
+  storage: { en: 'Storage', ta: 'சேமிப்பு' },
+  storageOf: { en: 'of', ta: '/' },
+  storageUsed: { en: 'used', ta: 'பயன்பாட்டில்' },
+  storageNoLimit: { en: 'No limit on your plan', ta: 'உங்கள் திட்டத்தில் வரம்பு இல்லை' },
+  storageHint: { en: 'Gallery previews only. RAWs stay on your disks.', ta: 'காட்சியக முன்னோட்டங்கள் மட்டும். RAW உங்கள் வட்டுகளில்.' },
+  storageNear: { en: 'Almost full. Archive finished galleries to free space.', ta: 'கிட்டத்தட்ட நிரம்பியது. முடிந்த காட்சியகங்களைக் காப்பகப்படுத்தி இடம் விடுவிக்கவும்.' },
+  storageFull: { en: 'Full. New uploads are paused: archive finished galleries or ask TTC for more space.', ta: 'நிரம்பியது. புதிய பதிவேற்றம் நின்றது: முடிந்த காட்சியகங்களைக் காப்பகப்படுத்தவும் அல்லது TTC-யிடம் கூடுதல் இடம் கேட்கவும்.' },
+  storageMore: { en: 'Plan & storage', ta: 'திட்டம் & சேமிப்பு' },
   noProjectsB: { en: 'Add an event for each client. It comes with an album selection gallery and a pose chooser.', ta: 'ஒவ்வொரு வாடிக்கையாளருக்கும் ஒரு நிகழ்வு சேர்க்கவும். அதில் ஆல்பத் தேர்வுக் காட்சியகமும் போஸ் தேர்வும் இருக்கும்.' },
 }
 
@@ -35,6 +45,11 @@ export default function Dashboard() {
   const studio = useCurrentStudio()!
   const projects = useProjects()
   const galleries = useStudioStore(s => s.events)
+  const proofs = useStudioStore(s => s.proofs)
+  const plans = useStudioStore(s => s.plans)
+  const used = useMemo(() => storageBytes(studio.id, galleries, proofs), [studio.id, galleries, proofs])
+  const cap = studioCapBytes(studio, plans)
+  const share = cap ? used / cap : 0
 
   const data = useMemo(() => {
     const linked = new Set(projects.map(p => p.galleryEventId).filter(Boolean))
@@ -57,6 +72,19 @@ export default function Dashboard() {
         <Kpi icon="image" label={t.awaitingSel} value={data.awaitingSel} to="/studio/galleries" />
         <Kpi icon="heart" label={t.received} value={data.received} to="/studio/galleries" />
         <Kpi icon="users" label={t.awaitingPoses} value={data.awaitingPoses} to="/studio/events" />
+      </div>
+
+      <div className="mt-3 rounded-[20px] border border-ink/[0.08] bg-white px-4 py-3.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p className="t-label flex items-center gap-1.5 text-ink/45"><Icon name="image" size={13} />{t.storage}</p>
+          <Link to="/studio/account" className="text-[12.5px] font-medium text-ink/55 hover:text-ink">{t.storageMore}</Link>
+        </div>
+        <p className="mt-1.5 text-[22px] font-semibold tabular-nums tracking-tight text-ink">
+          {formatBytes(used)}
+          <span className="text-[14px] font-medium text-ink/45"> {cap ? `${t.storageOf} ${formatBytes(cap)} · ${Math.round(share * 100)}% ${t.storageUsed}` : `· ${t.storageNoLimit}`}</span>
+        </p>
+        <StorageBar used={used} cap={cap} className="mt-2.5" />
+        <p className={`mt-1.5 text-[12px] ${share >= 1 ? 'text-ruby' : share >= 0.8 ? 'text-amber-700' : 'text-ink/45'}`}>{share >= 1 ? t.storageFull : share >= 0.8 ? t.storageNear : t.storageHint}</p>
       </div>
 
       {projects.length === 0 ? (

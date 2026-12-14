@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Button } from '../../components/ui'
 import { TextInput } from '../../pages/admin/kit'
-import { useT } from '../../lib/i18n'
+import { useLang, useT } from '../../lib/i18n'
 import { photoSrcSet, photoUrl, type ImgKey } from '../../lib/images'
 import { toast, useTitle } from '../../lib/ui'
 import { PRODUCT } from '../brand'
@@ -10,8 +10,9 @@ import { DEMO_STUDIO_PHONE, useStudioStore } from '../store'
 import { StudioMark } from '../theme'
 import { planTotal, type PlanKey } from '../types'
 import { logoDataUrl } from './shared'
-import { isLan, SKIP_OTP, TEST_CODE } from '../../api/mode'
-import { requestCode, verifyCode } from '../../api/auth'
+import { FIREBASE_OTP, isLan, SKIP_OTP, TEST_CODE } from '../../api/mode'
+import { requestCode, verifyCode, verifyFirebase } from '../../api/auth'
+import type { ConfirmationResult } from 'firebase/auth'
 
 const LOGIN_BG: ImgKey = 'd_coimbatore_3'
 
@@ -22,11 +23,14 @@ const copy = {
   phonePh: { en: 'Enter mobile number', ta: 'கைப்பேசி எண்ணை உள்ளிடுங்கள்' },
   send: { en: 'Send OTP', ta: 'OTP அனுப்பு' },
   otp: { en: '4-digit OTP', ta: '4 இலக்க OTP' },
+  otp6: { en: '6-digit OTP', ta: '6 இலக்க OTP' },
   sentTo: { en: 'We sent a code to', ta: 'குறியீடு அனுப்பப்பட்டது:' },
   verify: { en: 'Verify', ta: 'சரிபார்' },
   change: { en: 'Change number', ta: 'எண்ணை மாற்று' },
   badPhone: { en: 'Enter a 10-digit mobile number', ta: '10 இலக்க கைப்பேசி எண்ணை உள்ளிடுங்கள்' },
   badOtp: { en: 'Enter the 4 digits', ta: '4 இலக்கங்களை உள்ளிடுங்கள்' },
+  badOtp6: { en: 'Enter the 6 digits', ta: '6 இலக்கங்களை உள்ளிடுங்கள்' },
+  smsOtp: { en: 'We send a 6-digit code to this number by SMS. Your number is shared with Google Firebase only to send and check that code.', ta: 'இந்த எண்ணுக்கு 6 இலக்கக் குறியீட்டை SMS-இல் அனுப்புவோம். அந்தக் குறியீட்டை அனுப்பிச் சரிபார்க்க மட்டுமே உங்கள் எண் Google Firebase உடன் பகிரப்படும்.' },
   demo: { en: 'Demo: use', ta: 'சோதனைக்கு:' },
   demoOtp: { en: 'and any 4 digits.', ta: 'எண்ணும், ஏதேனும் 4 இலக்கங்களும்.' },
   waOtp: { en: 'Check WhatsApp for your 4-digit code from The Treasure Captures Events.', ta: 'The Treasure Captures Events அனுப்பிய 4 இலக்கக் குறியீட்டை வாட்ஸ்அப்பில் பாருங்கள்.' },
@@ -68,6 +72,9 @@ export default function StudioLogin() {
   const [plan, setPlan] = useState<PlanKey>('m12')
   const [busy, setBusy] = useState(false)
   const [via, setVia] = useState<'whatsapp' | 'staff'>('staff')
+  const lang = useLang()
+  const sms = useRef<ConfirmationResult | null>(null)
+  const digits = FIREBASE_OTP ? 6 : 4
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -79,6 +86,14 @@ export default function StudioLogin() {
 
   const sendOtp = () => {
     if (d.length < 10) return toast(t.badPhone, 'ruby')
+    if (FIREBASE_OTP) {
+      setBusy(true)
+      import('../../api/firebase')
+        .then(f => f.sendSmsCode(d.slice(-10), 'sms-recaptcha', lang))
+        .then(c => { sms.current = c; setOtp(''); setStep('otp') }, (e: Error) => toast(e.message, 'ruby'))
+        .finally(() => setBusy(false))
+      return
+    }
     if (isLan()) {
       setBusy(true)
       requestCode(pretty, 'studio').then(r => { if (SKIP_OTP) return verify(TEST_CODE); setVia(r.via ?? 'staff'); setStep('otp') }, (e: Error) => toast(e.message, 'ruby')).finally(() => setBusy(false))
@@ -88,7 +103,16 @@ export default function StudioLogin() {
     setStep('otp')
   }
   const verify = (code = otp) => {
-    if (!/^\d{4}$/.test(code)) return toast(t.badOtp, 'ruby')
+    if (code.length !== digits || /\D/.test(code)) return toast(FIREBASE_OTP ? t.badOtp6 : t.badOtp, 'ruby')
+    if (FIREBASE_OTP) {
+      if (!sms.current) return setStep('phone')
+      setBusy(true)
+      import('../../api/firebase')
+        .then(f => f.confirmSmsCode(sms.current!, code).then(async token => { const me = await verifyFirebase(token); await f.firebaseSignOut(); return me }))
+        .then(me => !me.studioId && setStep('signup'), (e: Error) => toast(e.message, 'ruby'))
+        .finally(() => setBusy(false))
+      return
+    }
     if (isLan()) {
       // A known phone signs in (the session effect above redirects); a new one goes on to sign-up.
       setBusy(true)
@@ -143,16 +167,18 @@ export default function StudioLogin() {
                 ) : (
                   <>
                     <p className="text-[14px] text-ink/60">{t.sentTo} <span className="font-medium text-ink">{pretty}</span></p>
-                    <TextInput label={t.otp} inputMode="numeric" value={otp} onChange={v => setOtp(v.replace(/\D/g, '').slice(0, 4))} autoFocus />
+                    <TextInput label={FIREBASE_OTP ? t.otp6 : t.otp} inputMode="numeric" value={otp} onChange={v => setOtp(v.replace(/\D/g, '').slice(0, digits))} autoFocus />
                   </>
                 )}
-                <Button type="submit" full>{step === 'phone' ? t.send : t.verify}</Button>
+                <Button type="submit" full disabled={busy}>{step === 'phone' ? t.send : t.verify}</Button>
+                {/* Firebase's invisible reCAPTCHA lives here (src/api/firebase.ts). */}
+                <div id="sms-recaptcha" />
                 {step === 'otp' && (
                   <button type="button" onClick={() => { setStep('phone'); setOtp('') }} className="cursor-pointer text-[13px] text-ink/55 hover:text-ink">{t.change}</button>
                 )}
               </form>
               <div className="mt-6 rounded-2xl bg-fg/[0.04] px-4 py-3 text-[13px] text-ink/60">
-                {isLan() ? (via === 'whatsapp' ? t.waOtp : t.lanOtp) : <>{t.demo}{' '}
+                {FIREBASE_OTP ? t.smsOtp : isLan() ? (via === 'whatsapp' ? t.waOtp : t.lanOtp) : <>{t.demo}{' '}
                 <button type="button" className="cursor-pointer font-medium text-ink underline underline-offset-2" onClick={() => { setPhone(DEMO_STUDIO_PHONE.replace(/\D/g, '').slice(-10)); setStep('phone') }}>{DEMO_STUDIO_PHONE}</button>{' '}
                 {t.demoOtp} {t.mock}</>}
               </div>

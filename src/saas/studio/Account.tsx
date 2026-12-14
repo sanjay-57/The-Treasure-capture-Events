@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { Button } from '../../components/ui'
-import { MODE_LABEL, PageHeader, Panel, Progress, TextInput, waHref } from '../../pages/admin/kit'
+import { MODE_LABEL, PageHeader, Panel, Progress, StorageBar, TextInput, waHref } from '../../pages/admin/kit'
 import { formatDate, formatINR, useLang, useT } from '../../lib/i18n'
 import { toast, useTitle } from '../../lib/ui'
 import { PRODUCT } from '../brand'
 import { brandLogo, useCurrentStudio, useStudioStore } from '../store'
 import { planTotal } from '../types'
-import { daysLeft, formatBytes, planOf, storageBytes, storageCapBytes } from '../usage'
+import { daysLeft, formatBytes, planOf, storageBytes, studioCapBytes } from '../usage'
 import { BrandingForm, PayToTTC, Stat, TTC_SUPPORT_WA, brandingOf, type BrandingDraft } from './shared'
 import { termsOf } from '../scope'
 
@@ -58,7 +58,7 @@ export default function Account() {
 
   const plan = planOf(plans, studio.sub.plan)
   const bytes = storageBytes(studio.id, events, proofs)
-  const cap = storageCapBytes(plans, studio.sub.plan)
+  const cap = studioCapBytes(studio, plans)
   const left = daysLeft(studio)
   const mine = useMemo(() => termsOf(terms, studio.id).sort((a, b) => b.paidAt.localeCompare(a.paidAt)), [terms, studio.id])
 
@@ -82,7 +82,10 @@ export default function Account() {
               <Stat label={t.daysLeft} value={String(left)} hint={t.daysHint} />
               <Progress value={Math.min(1, left / (plan.months * 30.4))} className="mt-2" />
             </div>
-            <Stat label={t.storage} value={cap ? `${formatBytes(bytes)} / ${formatBytes(cap)}` : formatBytes(bytes)} hint={t.storageHint} />
+            <div>
+              <Stat label={t.storage} value={cap ? `${formatBytes(bytes)} / ${formatBytes(cap)}` : formatBytes(bytes)} hint={t.storageHint} />
+              <StorageBar used={bytes} cap={cap} className="mt-2" />
+            </div>
           </div>
           <p className="t-label mb-1 mt-6 text-ink/45">{t.next}</p>
           <p className="mb-3 text-[12.5px] text-ink/50">{t.pick}</p>

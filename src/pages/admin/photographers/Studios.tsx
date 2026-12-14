@@ -7,7 +7,7 @@ import { useTitle } from '../../../lib/ui'
 import { PRODUCT } from '../../../saas/brand'
 import { StudioMark } from '../../../saas/theme'
 import { formatBytes } from '../../../saas/usage'
-import { AC, MiniSelect, PageHeader, Panel, Progress, SearchInput, relTime } from '../kit'
+import { AC, MiniSelect, PageHeader, Panel, Progress, SearchInput, StorageBar, relTime, storageText } from '../kit'
 import { filterRows, sortRows, studioRow, type StatusFilter, type StudioRow, type StudioSort } from './helpers'
 import { PH, STUDIO_STATUS, StudioStatusPill, useWingData } from './shared'
 
@@ -162,7 +162,10 @@ function TableRow({ r }: { r: StudioRow }) {
         <StudioStatusPill status={r.status} className="mt-1.5" />
       </td>
       <td className="px-3 py-3.5"><Usage r={r} /></td>
-      <td className="px-3 py-3.5 tabular-nums text-ink/70">{formatBytes(r.storage)}</td>
+      <td className="px-3 py-3.5 tabular-nums text-ink/70">
+        <p className="whitespace-nowrap">{storageText(r.storage, r.cap, formatBytes)}</p>
+        <StorageBar used={r.storage} cap={r.cap} className="mt-1.5 w-24" />
+      </td>
       <td className="px-3 py-3.5 text-ink/55">{relTime(r.lastActivity, lang)}</td>
       <td className={`px-6 py-3.5 text-right font-semibold tabular-nums ${r.due > 0 ? 'text-ruby' : 'text-ink/40'}`}>{dueText(r, lang)}</td>
     </tr>
@@ -191,7 +194,7 @@ function CardRow({ r }: { r: StudioRow }) {
           </div>
           <div className="mt-3 grid grid-cols-3 gap-3 text-[12px]">
             <div className="col-span-3 sm:col-span-1"><p className="t-label mb-1 text-ink/40">{t.clients}</p><Usage r={r} /></div>
-            <div><p className="t-label mb-1 text-ink/40">{t.storage}</p><p className="tabular-nums text-ink/70">{formatBytes(r.storage)}</p></div>
+            <div><p className="t-label mb-1 text-ink/40">{t.storage}</p><p className="tabular-nums text-ink/70">{storageText(r.storage, r.cap, formatBytes)}</p><StorageBar used={r.storage} cap={r.cap} className="mt-1.5" /></div>
             <div><p className="t-label mb-1 text-ink/40">{t.last}</p><p className="text-ink/60">{relTime(r.lastActivity, lang)}</p></div>
             <div><p className="t-label mb-1 text-ink/40">{t.due}</p><p className={`font-semibold tabular-nums ${r.due > 0 ? 'text-ruby' : 'text-ink/40'}`}>{dueText(r, lang)}</p></div>
           </div>

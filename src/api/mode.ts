@@ -13,3 +13,10 @@ export const isLan = () => BACKEND === 'lan'
  */
 export const SKIP_OTP = BACKEND === 'mock' || import.meta.env?.VITE_SKIP_OTP === 'true'
 export const TEST_CODE = '1234'
+
+/**
+ * Studio sign-in by Firebase SMS OTP (6 digits): the live VPS build only. Firebase refuses phone
+ * sign-in on localhost, so local scripts keep the code shortcut above. VITE_FIREBASE_OTP=off at build
+ * time falls back to the 4-digit WhatsApp / admin-screen codes.
+ */
+export const FIREBASE_OTP = BACKEND === 'lan' && !SKIP_OTP && import.meta.env?.VITE_FIREBASE_OTP !== 'off'

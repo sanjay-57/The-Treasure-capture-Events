@@ -1,5 +1,5 @@
 import { planTotal, type Activity, type Plan, type Proof, type Studio, type StudioEvent, type StudioStatus, type StudioTerm } from '../../../saas/types'
-import { daysLeft, deriveStatus, monthKey, planOf, storageBytes } from '../../../saas/usage'
+import { daysLeft, deriveStatus, monthKey, planOf, storageBytes, studioCapBytes } from '../../../saas/usage'
 
 /**
  * Pure helpers for the TTC admin Photographers wing. No React, no store, so
@@ -52,6 +52,8 @@ export interface StudioRow {
   clients: number
   daysLeft: number
   storage: number
+  /** Storage limit in bytes (the studio's own, else its plan's); undefined = no limit. */
+  cap: number | undefined
   lastActivity?: string
   /** Plan total owed: waiting for the first payment, or revoked/expired and waiting for renewal. */
   due: number
@@ -77,6 +79,7 @@ export function studioRow(studio: Studio, d: WingData, now = new Date()): Studio
     clients: clientsInMonth(studio.id, d.events, monthKey(now)),
     daysLeft: daysLeft(studio, now),
     storage: storageBytes(studio.id, d.events, d.proofs),
+    cap: studioCapBytes(studio, d.plans),
     lastActivity: studioLastActivity(studio.id, d.events, d.activity),
     due: status === 'pending' || status === 'paused' ? planTotal(plan) : 0,
     events: d.events.filter(e => e.studioId === studio.id).length,

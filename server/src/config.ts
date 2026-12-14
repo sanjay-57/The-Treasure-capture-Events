@@ -2,6 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { WaConfig } from './whatsapp'
 import type { B2Config } from './storage/media'
+import type { FirebaseConfig } from './auth/firebase'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 export const SERVER_ROOT = path.resolve(here, '..')
@@ -27,6 +28,8 @@ export interface Config {
   wa?: WaConfig
   /** Backblaze B2 bucket for photos; undefined = this machine's disk. */
   b2?: B2Config
+  /** Firebase phone sign-in (SMS OTP) for studios; undefined = off (4-digit codes as before). */
+  firebase?: FirebaseConfig
   /** Behind Caddy on the VPS: take the visitor's IP and https from X-Forwarded-* (only from 127.0.0.1). */
   trustProxy?: boolean
 }
@@ -70,6 +73,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     b2:
       env.B2_ENDPOINT && env.B2_BUCKET && env.B2_KEY_ID && env.B2_APP_KEY
         ? { endpoint: env.B2_ENDPOINT, bucket: env.B2_BUCKET, keyId: env.B2_KEY_ID, appKey: env.B2_APP_KEY }
+        : undefined,
+    firebase:
+      env.FIREBASE_PROJECT_ID && env.FIREBASE_CREDENTIALS
+        ? { projectId: env.FIREBASE_PROJECT_ID, credentialsPath: path.resolve(SERVER_ROOT, env.FIREBASE_CREDENTIALS) }
         : undefined,
     trustProxy: env.TRUST_PROXY === 'true',
   }

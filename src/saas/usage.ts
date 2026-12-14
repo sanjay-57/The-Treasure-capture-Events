@@ -1,5 +1,8 @@
 import { planTotal, type Plan, type PlanKey, type Proof, type Studio, type StudioEvent, type StudioStatus } from './types'
 
+// Same id as HOUSE_STUDIO_ID in ./house (not imported: house.ts pulls in the store).
+const HOUSE_ID = 'st_ttc'
+
 /** Pure plan, subscription and usage rules, shared by the studio account page and the TTC admin wing. */
 
 export const GRACE_DAYS = 7
@@ -22,6 +25,23 @@ export function storageCapBytes(plans: Plan[], key: PlanKey): number | undefined
   const gb = planOf(plans, key)?.storageGb
   return typeof gb === 'number' && gb > 0 ? gb * 1e9 : undefined
 }
+
+/**
+ * The studio's storage limit in bytes, or undefined for no limit. TTC admin's per-studio limit
+ * (studio.storageGb) wins over the plan's; 0 there means no limit. TTC's own studio has none.
+ */
+export function studioCapBytes(studio: Pick<Studio, 'id' | 'sub' | 'storageGb'>, plans: Plan[]): number | undefined {
+  if (studio.id === HOUSE_ID) return undefined
+  const own = studio.storageGb
+  if (typeof own === 'number' && own >= 0) return own > 0 ? own * 1e9 : undefined
+  return storageCapBytes(plans, studio.sub?.plan)
+}
+
+/** Where the limit comes from, for the admin line under it. */
+export const capSource = (studio: Pick<Studio, 'storageGb'>): 'studio' | 'plan' => (typeof studio.storageGb === 'number' && studio.storageGb >= 0 ? 'studio' : 'plan')
+
+/** Share of the limit used, 0..∞ (undefined when there is no limit). */
+export const storageShare = (used: number, cap: number | undefined) => (cap ? used / cap : undefined)
 
 /** True when `adding` more bytes would go over the cap. */
 export const overStorage = (used: number, adding: number, cap: number | undefined) => cap !== undefined && used + adding > cap
