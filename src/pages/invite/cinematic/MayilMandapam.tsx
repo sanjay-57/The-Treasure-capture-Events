@@ -238,7 +238,7 @@ export function MayilMandapam(props: CinematicSceneProps) {
                       <span className="h-2.5 w-2.5 rounded-full bg-teal-400 animate-pulse" />
                       <span className="text-[13.5px] font-bold tracking-wider text-teal-100">
                         {lang === "ta"
-                          ? "அழைப்பிதழைத் திறக்க தொடவும்"
+                          ? "அழைப்பிதழைத் திறக்கத் தொடவும்"
                           : "Tap to reveal darbar"}
                       </span>
                     </div>

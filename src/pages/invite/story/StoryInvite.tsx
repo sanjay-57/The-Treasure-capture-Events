@@ -420,7 +420,7 @@ function BloomCard({ th, invite, lang, still }: { th: StoryTheme; invite: Invite
       <div className="absolute inset-x-[8cqw] top-[16cqh] bottom-[24cqh] flex flex-col items-center justify-center text-center" style={{ color: th.ink }}>
         <div className="pointer-events-none absolute -inset-[4cqw]" style={{ background: 'radial-gradient(closest-side, rgba(250,246,238,0.94), rgba(250,246,238,0.6) 65%, rgba(250,246,238,0))' }} />
         <motion.div {...enter(0.3)} className="relative mb-[0.8em]"><Invocation tradition={invite.tradition} lang={lang} color={th.accent} muted={th.muted} serif={th.serif} /></motion.div>
-        <motion.p {...enter(0.45)} className="relative mb-[0.5em] max-w-[19em] text-[0.82em] italic leading-snug" style={{ fontFamily: lang === 'ta' ? undefined : 'Cormorant Garamond, serif', color: th.muted }}>{chrome.request[lang]}</motion.p>
+        <motion.p {...enter(0.45)} className={`relative mb-[0.5em] max-w-[19em] text-[0.82em] leading-snug ${lang === 'ta' ? '' : 'italic'}`} style={{ fontFamily: lang === 'ta' ? undefined : 'Cormorant Garamond, serif', color: th.muted }}>{chrome.request[lang]}</motion.p>
         <div className="relative">{name(names[0], 0.6)}</div>
         <motion.p {...enter(0.75)} className="relative text-[1.5em] italic" style={{ fontFamily: 'Cormorant Garamond, serif', color: BLUE[2] }}>&amp;</motion.p>
         <div className="relative">{name(names[1], 0.9)}</div>

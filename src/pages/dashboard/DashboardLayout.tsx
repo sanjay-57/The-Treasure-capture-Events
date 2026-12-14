@@ -36,9 +36,9 @@ const copy = {
   offTitle: { en: 'This page isn’t switched on', ta: 'இந்தப் பக்கம் இயக்கப்படவில்லை' },
   offBody: { en: 'We haven’t turned this on for your booking. Message us if you were expecting it.', ta: 'உங்கள் முன்பதிவுக்கு இது இல்லை. தேவையெனில் எங்களிடம் கேளுங்கள்.' },
   backHome: { en: 'Back to overview', ta: 'முகப்புக்குத் திரும்பு' },
-  cancelledTitle: { en: 'This booking was cancelled', ta: 'இந்தப் பதிவு ரத்து செய்யப்பட்டது' },
-  lostTitle: { en: 'This booking is closed', ta: 'இந்தப் பதிவு மூடப்பட்டது' },
-  closedBody: { en: 'Nothing more is needed from you here. Message us if this is a mistake or you would like to book again.', ta: 'இங்கு நீங்கள் செய்ய வேண்டியது எதுவும் இல்லை. தவறு என்றால் அல்லது மீண்டும் பதிவு செய்ய எங்களுக்குச் செய்தி அனுப்புங்கள்.' },
+  cancelledTitle: { en: 'This booking was cancelled', ta: 'இந்த முன்பதிவு ரத்து செய்யப்பட்டது' },
+  lostTitle: { en: 'This booking is closed', ta: 'இந்த முன்பதிவு மூடப்பட்டது' },
+  closedBody: { en: 'Nothing more is needed from you here. Message us if this is a mistake or you would like to book again.', ta: 'இங்கு நீங்கள் செய்ய வேண்டியது எதுவும் இல்லை. தவறு என்றால் அல்லது மீண்டும் முன்பதிவு செய்ய எங்களுக்குச் செய்தி அனுப்புங்கள்.' },
 }
 
 export default function DashboardLayout() {

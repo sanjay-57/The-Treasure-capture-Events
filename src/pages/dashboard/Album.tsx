@@ -68,7 +68,7 @@ const copy = {
   productionTitle: { en: 'Your album is in production', ta: 'உங்கள் ஆல்பம் தயாரிப்பில் உள்ளது' },
   productionBody: { en: 'The design is locked while our binders work on it. Need a change? Message the studio.', ta: 'தயாரிப்பில் உள்ளதால் வடிவமைப்பு பூட்டப்பட்டது. மாற்றத்துக்கு எங்களிடம் சொல்லுங்கள்.' },
   spec: { en: 'Specification', ta: 'விவரக்குறிப்பு' },
-  watch: { en: 'Watch the e-album', ta: 'இ-ஆல்பத்தைப் பார்க்க' },
+  watch: { en: 'Watch the e-album', ta: 'மின் ஆல்பத்தைப் பார்க்க' },
   watchNote: { en: 'Your photos as a page-turning album, with this cover and layout.', ta: 'பக்கம் புரட்டும் ஆல்பமாக உங்கள் படங்கள்.' },
 }
 
@@ -77,7 +77,7 @@ const COVER_NOTES: Record<string, Bi> = {
   velvet: { en: 'Deep pile with a moving sheen', ta: 'அடர்த்தியான இழை, அசையும் பளபளப்பு' },
   acrylic: { en: 'Your photo under glass-clear acrylic', ta: 'கண்ணாடி போன்ற அக்ரிலிக்கின் கீழ் உங்கள் படம்' },
   linen: { en: 'Woven texture, quietly elegant', ta: 'நெய்த அமைப்பு, அமைதியான நேர்த்தி' },
-  silk: { en: 'Handloom silk with a zari border', ta: 'ஜரிகை பார்டருடன் கைத்தறிப் பட்டு' },
+  silk: { en: 'Handloom silk with a zari border', ta: 'ஜரிகைக் கரையுடன் கைத்தறிப் பட்டு' },
 }
 
 // ─── Material helpers ────────────────────────────────────────────────────────

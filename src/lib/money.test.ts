@@ -14,23 +14,23 @@ describe('bills never go below zero (P1)', () => {
     const gold = tierCart(FAMILY, 'premium')
     // Tier still says Luxury, but the album and the video are gone (an edit that bypassed setCartQty).
     const gutted = { ...gold, items: { ...gold.items, album_1028_pkg_25: 0, semi_candid_video: 0 } }
-    const q = computeQuote({ eventType: 'wedding', cart: gutted, distanceKm: 0 })
+    const q = computeQuote({ eventType: 'wedding', cart: gutted })
     expect(q.package).toBeUndefined()
     expect(q.lines.some(l => l.label.en === 'Package saving')).toBe(false)
     expect(q.total).toBeGreaterThan(0)
   })
   it('an empty package cart is ₹0, never negative', () => {
-    const q = computeQuote({ eventType: 'wedding', cart: { ...tierCart(FAMILY, 'premium'), items: {} }, distanceKm: 0 })
+    const q = computeQuote({ eventType: 'wedding', cart: { ...tierCart(FAMILY, 'premium'), items: {} } })
     expect(q.total).toBe(0)
   })
   it('a discount bigger than the bill is capped at the bill and says so', () => {
-    const q = computeQuote({ eventType: 'wedding', cart: tierCart(FAMILY, 'basic'), distanceKm: 0, adjustments: [{ id: 'a', label: 'Huge', amount: -50000, at: '' }] })
+    const q = computeQuote({ eventType: 'wedding', cart: tierCart(FAMILY, 'basic'), adjustments: [{ id: 'a', label: 'Huge', amount: -50000, at: '' }] })
     expect(q.total).toBe(0)
     expect(q.adjustments).toBe(-12500)
     expect(q.lines.find(l => l.section === 'adjustment')?.detail?.en).toContain('Capped')
   })
   it('an extra after a capped discount still counts', () => {
-    const q = computeQuote({ eventType: 'wedding', cart: tierCart(FAMILY, 'basic'), distanceKm: 0, adjustments: [{ id: 'a', label: 'Huge', amount: -50000, at: '' }, { id: 'b', label: 'Extra day', amount: 2000, at: '' }] })
+    const q = computeQuote({ eventType: 'wedding', cart: tierCart(FAMILY, 'basic'), adjustments: [{ id: 'a', label: 'Huge', amount: -50000, at: '' }, { id: 'b', label: 'Extra day', amount: 2000, at: '' }] })
     expect(q.total).toBe(2000)
   })
 })
@@ -38,13 +38,13 @@ describe('bills never go below zero (P1)', () => {
 describe('billing edits keep the frozen prices (P4)', () => {
   it('retotal adds a discount and GST without re-pricing the items', () => {
     const cart = { ...tierCart(FAMILY, 'basic'), tier: 'custom' as const }
-    const q = computeQuote({ eventType: 'wedding', cart, distanceKm: 0 })
+    const q = computeQuote({ eventType: 'wedding', cart })
     const r = retotal(q, [{ id: 'a', label: 'Festive', amount: -500, at: '' }], 18)
     expect(r.subtotal).toBe(12500)
     expect(r.total).toBe(Math.round(12000 * 1.18))
     expect(retotal(r, [], 0).total).toBe(12500)
     // Re-pricing would have used a new rate; retotal never sees one.
-    expect(computeQuote({ eventType: 'wedding', cart, distanceKm: 0 }, { ...DEFAULT_PRICES, trad_photo: 99999 }).subtotal).toBe(99999)
+    expect(computeQuote({ eventType: 'wedding', cart }, { ...DEFAULT_PRICES, trad_photo: 99999 }).subtotal).toBe(99999)
   })
   it('splits GST into CGST and SGST halves', () => {
     expect(gstSplit(2161, 18)).toEqual({ cgst: 1080, sgst: 1081, half: 9 })
@@ -88,7 +88,8 @@ describe('payments, refunds and voids (P2, P3, P9)', () => {
     useStore.getState().logPayment(id, { amount: total + 1500, mode: 'bank' })
     expect(balanceDue(order(id))).toBe(0)
     expect(creditDue(order(id))).toBe(1500)
-    expect(useStore.getState().outbox[0].body).toContain('₹1,500 more than the bill')
+    // Demo orders carry no language, so the client hears it in Tamil.
+    expect(useStore.getState().outbox[0].body).toContain('பில்லை விட ₹1,500 கூடுதல்')
   })
   it('a refund brings the credit back to zero and stays on record', () => {
     const total = order(id).quote.total

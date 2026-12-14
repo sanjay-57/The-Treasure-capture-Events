@@ -65,7 +65,7 @@ const frameCopy = {
   },
   studioName: {
     en: "The Treasure Captures Events",
-    ta: "தி ட்ரெஷர் கேப்சர்ஸ் ஈவென்ட்ஸ்",
+    ta: "The Treasure Captures Events",
   },
   invitationLabel: {
     en: "Ceremonial Wedding Invitation",
@@ -73,7 +73,7 @@ const frameCopy = {
   },
   togetherWith: {
     en: "Together with their loving families, cordially invite you to celebrate the marriage of",
-    ta: "குடும்பத்தார் மற்றும் சுற்றத்தார் முன்னிலையில் நடைபெறும் திருமண நல்வரவு",
+    ta: "குடும்பத்தார் மற்றும் சுற்றத்தார் ஆசியுடன் நடைபெறும் திருமண விழாவிற்கு அன்புடன் அழைக்கிறோம்",
   },
   parentsLabel: {
     en: "With the blessings of parents",
@@ -109,7 +109,7 @@ const frameCopy = {
   },
   calendar: {
     en: "Add to calendar",
-    ta: "நாள்காட்டியில் சேர்க்க",
+    ta: "நாட்காட்டியில் சேர்க்க",
   },
   muhurtham: {
     en: "Auspicious Muhurtham",
@@ -144,9 +144,15 @@ const frameCopy = {
     ta: "மூடு",
   },
   days: { en: "Days", ta: "நாட்கள்" },
-  hours: { en: "Hours", ta: "Hrs" },
-  minutes: { en: "Mins", ta: "Mins" },
-  seconds: { en: "Secs", ta: "Secs" },
+  hours: { en: "Hours", ta: "மணி" },
+  minutes: { en: "Mins", ta: "நிமிடம்" },
+  seconds: { en: "Secs", ta: "விநாடி" },
+  stillScan: { en: "SCAN FOR CEREMONIAL LOCATION & RSVP", ta: "மண்டப வழி & வருகைக்கு ஸ்கேன் செய்யுங்கள்" },
+  scanTip: { en: "Scan with phone camera for directions", ta: "வழி அறிய கைபேசிக் கேமராவில் ஸ்கேன் செய்யுங்கள்" },
+  openMaps: { en: "Open in Google Maps", ta: "Google Maps-ல் திறக்க" },
+  shareWa: { en: "Share on WhatsApp", ta: "வாட்ஸ்அப்பில் பகிர" },
+  copyLink: { en: "Copy Link", ta: "இணைப்பை நகலெடு" },
+  copied: { en: "Invitation link copied to clipboard!", ta: "அழைப்பிதழ் இணைப்பு நகலெடுக்கப்பட்டது!" },
 }
 
 export function ImpossibleFrame(props: CinematicSceneProps) {
@@ -454,7 +460,7 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
                 </p>
 
                 {invite.parents && (
-                  <p className="mt-2 max-w-md font-sans text-[11px] italic text-[#777174]/90">
+                  <p className={`mt-2 max-w-md font-sans text-[11px] text-[#777174]/90 ${lang === "en" ? "italic" : ""}`}>
                     {frameCopy.parentsLabel[lang]}: {invite.parents[lang]}
                   </p>
                 )}
@@ -843,7 +849,7 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
                 </h1>
 
                 {invite.parents && (
-                  <p className="mt-3 font-sans text-xs italic text-[#777174]">
+                  <p className={`mt-3 font-sans text-xs text-[#777174] ${lang === "en" ? "italic" : ""}`}>
                     {frameCopy.parentsLabel[lang]}: {invite.parents[lang]}
                   </p>
                 )}
@@ -865,7 +871,7 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
                   </div>
                   <div className="mt-3 flex items-center justify-between font-sans text-[11px] text-[#777174]">
                     <span>{frameCopy.frameOneCaption[lang]}</span>
-                    <span className="italic">{invite[lang][0]} &amp; {invite[lang][1]}</span>
+                    <span className={lang === "en" ? "italic" : undefined}>{invite[lang][0]} &amp; {invite[lang][1]}</span>
                   </div>
                 </div>
 
@@ -1049,7 +1055,7 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
               {still && (
                 <div className="mt-6 flex flex-col items-center justify-center p-4 border-t border-[#E8DEDF]">
                   <p className="font-sans text-[10px] tracking-widest uppercase text-[#777174]">
-                    SCAN FOR CEREMONIAL LOCATION &amp; RSVP
+                    {frameCopy.stillScan[lang]}
                   </p>
                   <div className="mt-3 rounded-lg bg-white p-3 shadow-sm border border-[#E8DEDF]">
                     <Qr
@@ -1122,7 +1128,7 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
                 />
               </div>
               <p className="mt-3 font-sans text-[11px] text-[#777174]">
-                Scan with phone camera for directions
+                {frameCopy.scanTip[lang]}
               </p>
 
               {mapsUrl && (
@@ -1133,7 +1139,7 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
                   className="mt-5 inline-flex w-full items-center justify-center space-x-2 rounded-full bg-[#AA1027] px-4 py-2.5 font-sans text-xs font-semibold text-white shadow-md transition hover:bg-[#870C20]"
                 >
                   <Icon name="mapPin" size={14} />
-                  <span>Open in Google Maps</span>
+                  <span>{frameCopy.openMaps[lang]}</span>
                 </a>
               )}
             </motion.div>
@@ -1185,18 +1191,18 @@ export function ImpossibleFrame(props: CinematicSceneProps) {
                   className="inline-flex w-full items-center justify-center space-x-2 rounded-full bg-[#25D366] px-4 py-2.5 font-sans text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
                 >
                   <Icon name="whatsapp" size={14} />
-                  <span>Share on WhatsApp</span>
+                  <span>{frameCopy.shareWa[lang]}</span>
                 </a>
 
                 <button
                   type="button"
                   onClick={() => {
                     navigator.clipboard.writeText(window.location.href)
-                    alert("Invitation link copied to clipboard!")
+                    alert(frameCopy.copied[lang])
                   }}
                   className="inline-flex w-full items-center justify-center space-x-2 rounded-full border border-[#E8DEDF] bg-white px-4 py-2.5 font-sans text-xs font-medium text-[#211E20] transition hover:bg-[#FCF8F7] cursor-pointer"
                 >
-                  <span>Copy Link</span>
+                  <span>{frameCopy.copyLink[lang]}</span>
                 </button>
               </div>
             </motion.div>

@@ -19,6 +19,8 @@ export interface WaConfig {
   otpTemplate: string
   otpLang: string
   apiVersion: string
+  /** Automatic payment reminders to studios (jobs/reminders.ts). Undefined = off. */
+  remind?: { renewal: string; due: string }
 }
 
 export class WaError extends Error {

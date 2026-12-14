@@ -94,7 +94,7 @@ export const CINEMATIC_META: Record<CinematicTheme, { name: Bi; blurb: Bi }> = {
   },
   blush: {
     name: { en: "The Living Editorial", ta: "தி லிவிங் எடிட்டோரியல்" },
-    blurb: { en: "Ivory linen folio, unlooping ruby ribbon & tactile photographic prints", ta: "ஐவரி லினன் பெட்டகம், மாணிக்க நாடா, கலைப்படைப்பு நிழற்படங்கள்" },
+    blurb: { en: "Ivory linen folio, unlooping ruby ribbon & tactile photographic prints", ta: "தந்த நிற லினன் பெட்டகம், மாணிக்க நாடா, கலைப்படைப்பு நிழற்படங்கள்" },
   },
   rose: {
     name: { en: "The Impossible Frame", ta: "தி இம்பாசிபிள் ஃபிரேம்" },
@@ -126,7 +126,7 @@ export const CINEMATIC_META: Record<CinematicTheme, { name: Bi; blurb: Bi }> = {
   },
   aura: {
     name: { en: "AURA · The Silk Unveiling", ta: "ஆரா · மிதக்கும் பட்டு" },
-    blurb: { en: "Ivory silk lifts off a gilt card and floats away", ta: "ஐவரி பட்டு விலகி பொன் அட்டை வெளிப்படும்" },
+    blurb: { en: "Ivory silk lifts off a gilt card and floats away", ta: "தந்த நிறப் பட்டு விலகி பொன் அட்டை வெளிப்படும்" },
   },
   solenne: {
     name: { en: "SOLENNE · The Golden Arch", ta: "சோலென் · பொன் வளைவு" },
@@ -149,8 +149,8 @@ export const CINEMATIC_META: Record<CinematicTheme, { name: Bi; blurb: Bi }> = {
     blurb: { en: "20-second macro jasmine wedding film opening onto warm champagne silk", ta: "20 விநாடி மல்லிகை மலர் வரவேற்புடன் தொடங்கும் திருமணக் காட்சி" },
   },
   mayil: {
-    name: { en: "MAYIL · The Peacock Garden", ta: "மயில் · மயிற்தோகைத் தோட்டம்" },
-    blurb: { en: "22-second macro peacock feather & emerald garden wedding film", ta: "22 விநாடி மயிற்தோகை மற்றும் பசுமைத் தோட்டத் திருமணப் படம்" },
+    name: { en: "MAYIL · The Peacock Garden", ta: "மயில் · மயில்தோகைத் தோட்டம்" },
+    blurb: { en: "22-second macro peacock feather & emerald garden wedding film", ta: "22 விநாடி மயில்தோகை மற்றும் பசுமைத் தோட்டத் திருமணப் படம்" },
   },
   vilakku: {
     name: { en: "DEEPAM · The Golden Lamp Ceremony", ta: "தீபம் · குத்துவிளக்குத் திருவிழா" },

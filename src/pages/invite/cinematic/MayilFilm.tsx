@@ -29,7 +29,7 @@ const copy = {
   replay: { en: "Replay film", ta: "மீண்டும் காண்க" },
   mute: { en: "Mute", ta: "ஒலியை நிறுத்து" },
   unmute: { en: "Sound", ta: "ஒலி" },
-  weds: { en: "weds", ta: "திருமணம்" },
+  weds: { en: "weds", ta: "&" },
   muhurtham: { en: "Muhurtham", ta: "முகூர்த்தம்" },
   inviteLine: { en: "Together with their families, invite you to share in their joy", ta: "குடும்பத்தினருடன் இணைந்து தங்களின் இன்ப விழாவில் பங்கேற்க அன்புடன் அழைக்கிறார்கள்" },
 } as const
@@ -37,7 +37,7 @@ const copy = {
 const MAYIL_THEME_CONFIG: V2ThemeConfig = {
   id: "celeste",
   name: { en: "MAYIL", ta: "மயில்" },
-  subtitle: { en: "The Peacock Garden", ta: "மயிற்தோகைத் தோட்டம்" },
+  subtitle: { en: "The Peacock Garden", ta: "மயில்தோகைத் தோட்டம்" },
   mood: "Emerald green, peacock blue, muted teal, antique gold and ivory",
   palette: {
     ground: MAYIL_PALETTE.deepEmerald,

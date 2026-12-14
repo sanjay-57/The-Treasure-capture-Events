@@ -10,7 +10,7 @@ export const STAGE_LABEL: Record<WorkStage, Bi> = {
   selection_sent: { en: 'Selection sent', ta: 'தேர்வுக்கு அனுப்பப்பட்டது' },
   selection_received: { en: 'Selection received', ta: 'தேர்வு பெறப்பட்டது' },
   editing: { en: 'Editing', ta: 'திருத்தம்' },
-  album_design: { en: 'Album design', ta: 'ஆல்பம் வடிவமைப்பு' },
+  album_design: { en: 'Album design', ta: 'ஆல்ப வடிவமைப்பு' },
   delivered: { en: 'Delivered', ta: 'வழங்கப்பட்டது' },
 }
 
@@ -21,7 +21,7 @@ export function WorkStepper({ stage, onSet, tone = 'ink' }: { stage: WorkStage; 
   const on = tone === 'accent' ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'bg-ink text-white'
   const line = tone === 'accent' ? 'bg-[var(--accent)]' : 'bg-ink'
   return (
-    <ol className="no-scrollbar -mx-1 flex overflow-x-auto px-1 pb-1" aria-label="Work progress" data-lenis-prevent>
+    <ol className="no-scrollbar -mx-1 flex overflow-x-auto px-1 pb-1" aria-label={lang === 'ta' ? 'வேலை முன்னேற்றம்' : 'Work progress'} data-lenis-prevent>
       {WORK_STAGES.map((s, i) => {
         const done = i < cur
         const now = i === cur

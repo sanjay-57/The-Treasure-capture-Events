@@ -16,19 +16,19 @@ import { AnimatedCount, SubmitSelectionModal, Watermark, pad2, ratioOf, useProof
 import { FloatingBar, LockedPanel, photoQuota, PageIntro, TamilCorners, gcsPath, isProof, photosUnlocked, proofCategory, proofFile, resolveCover, selectionClosed, useProofs } from './shared'
 
 const copy = {
-  eyebrow: { en: 'Proofing gallery', ta: 'தேர்வு கேலரி' },
+  eyebrow: { en: 'Proofing gallery', ta: 'தேர்வுக் காட்சியகம்' },
   title: { en: 'Choose the moments for your album.', ta: 'ஆல்பத்திற்கான தருணங்களைத் தேர்ந்தெடுங்கள்.' },
   lead: {
     en: 'Tap the heart on every photo you love. These are low-resolution, watermarked proofs — your album and final files are full quality.',
     ta: 'பிடித்த படங்களில் இதயத்தைத் தொடுங்கள். இவை மாதிரிகள் மட்டும்; ஆல்பம் முழுத் தரத்தில் வரும்.',
   },
-  studio: { en: 'The Treasure Captures Events', ta: 'தி ட்ரெஷர் கேப்சர்ஸ் ஈவென்ட்ஸ்' },
+  studio: { en: 'The Treasure Captures Events', ta: 'The Treasure Captures Events' },
   edition: { en: 'Proofing edition', ta: 'தேர்வுப் பதிப்பு' },
   chapter: { en: 'Chapter', ta: 'அத்தியாயம்' },
   frames: { en: 'Frames', ta: 'படங்கள்' },
   chosen: { en: 'Chosen', ta: 'தேர்ந்தவை' },
   nextChapter: { en: 'Next chapter', ta: 'அடுத்த அத்தியாயம்' },
-  contents: { en: 'Gallery chapters', ta: 'கேலரி அத்தியாயங்கள்' },
+  contents: { en: 'Gallery chapters', ta: 'காட்சியக அத்தியாயங்கள்' },
   all: { en: 'All', ta: 'அனைத்தும்' },
   selected: { en: 'Selected', ta: 'தேர்ந்தவை' },
   unselected: { en: 'Not selected', ta: 'தேர்வாகாதவை' },
@@ -59,10 +59,10 @@ const copy = {
 
   doneEyebrow: { en: 'Selection submitted', ta: 'தேர்வு சமர்ப்பிக்கப்பட்டது' },
   doneTitle: { en: 'Your favourites are with our designers.', ta: 'பிடித்தவை வடிவமைப்பாளர்களிடம் உள்ளன.' },
-  doneLead: { en: 'The gallery is now read-only. Need a change? Message the studio and we’ll reopen it.', ta: 'கேலரி இனி பார்வைக்கு மட்டும். மாற்றம் வேண்டுமெனில் எங்களிடம் சொல்லுங்கள்.' },
+  doneLead: { en: 'The gallery is now read-only. Need a change? Message the studio and we’ll reopen it.', ta: 'காட்சியகம் இனி பார்வைக்கு மட்டும். மாற்றம் வேண்டுமெனில் எங்களிடம் சொல்லுங்கள்.' },
   submittedOn: { en: 'Submitted', ta: 'சமர்ப்பித்தது' },
   designAlbum: { en: 'Design your album', ta: 'ஆல்பம் வடிவமை' },
-  watchAlbum: { en: 'Watch e-album', ta: 'இ-ஆல்பம் பார்க்க' },
+  watchAlbum: { en: 'Watch e-album', ta: 'மின் ஆல்பம் பார்க்க' },
   finalised: { en: 'Your selection was finalised with the studio in person.', ta: 'தேர்வு ஸ்டுடியோவில் நேரில் முடிந்தது.' },
 }
 

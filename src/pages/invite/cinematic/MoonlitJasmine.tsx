@@ -229,7 +229,7 @@ export function MoonlitJasmine(props: CinematicSceneProps) {
                   tabIndex={0}
                   aria-label={
                     lang === "ta"
-                      ? "அழைப்பிதழைத் திறக்க விளக்கை தொடவும்"
+                      ? "அழைப்பிதழைத் திறக்க விளக்கைத் தொடவும்"
                       : "Tap lantern to enter moonlit garden"
                   }
                 >
@@ -268,7 +268,7 @@ export function MoonlitJasmine(props: CinematicSceneProps) {
                       <span className="h-2 w-2 rounded-full bg-blue-300 animate-pulse" />
                       <span className="text-[13px] font-semibold tracking-wider text-blue-100">
                         {lang === "ta"
-                          ? "அழைப்பிதழைத் திறக்க தொடவும்"
+                          ? "அழைப்பிதழைத் திறக்கத் தொடவும்"
                           : "Tap to enter garden"}
                       </span>
                     </div>

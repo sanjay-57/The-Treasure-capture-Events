@@ -6,10 +6,10 @@ import { useTheme } from '../lib/theme'
 
 /** What a tap does (the button's name), and the tooltip that says what is on now. */
 const copy = {
-  toDark: { en: 'Switch to dark mode', ta: 'இருள் நிறத்துக்கு மாற்று' },
-  toLight: { en: 'Switch to light mode', ta: 'வெளிச்ச நிறத்துக்கு மாற்று' },
-  tipLight: { en: 'Dark mode available: put out the lamp', ta: 'இருள் நிறமும் உண்டு: விளக்கை அணையுங்கள்' },
-  tipDark: { en: 'Dark mode is on: light the lamp for light mode', ta: 'இருள் நிறம்: வெளிச்சத்துக்கு விளக்கை ஏற்றுங்கள்' },
+  toDark: { en: 'Switch to dark mode', ta: 'இருண்ட தோற்றத்துக்கு மாற்று' },
+  toLight: { en: 'Switch to light mode', ta: 'வெளிச்சத் தோற்றத்துக்கு மாற்று' },
+  tipLight: { en: 'Dark mode available: put out the lamp', ta: 'இருண்ட தோற்றமும் உண்டு: விளக்கை அணையுங்கள்' },
+  tipDark: { en: 'Dark mode is on: light the lamp for light mode', ta: 'இருண்ட தோற்றம்: வெளிச்சத்துக்கு விளக்கை ஏற்றுங்கள்' },
 }
 
 const HINT_KEY = 'ttc-theme-hint'

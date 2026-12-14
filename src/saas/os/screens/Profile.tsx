@@ -15,7 +15,7 @@ const copy = {
   email: { en: 'Email', ta: 'மின்னஞ்சல்' },
   phone: { en: 'Login phone', ta: 'உள்நுழைவு எண்' },
   details: { en: 'Studio details', ta: 'ஸ்டுடியோ விவரங்கள்' },
-  branding: { en: 'Branding', ta: 'பிராண்டிங்' },
+  branding: { en: 'Branding', ta: 'வணிக அடையாளம்' },
   save: { en: 'Save changes', ta: 'மாற்றங்களைச் சேமி' },
   saved: { en: 'Saved', ta: 'சேமிக்கப்பட்டது' },
   needName: { en: 'Add your studio name', ta: 'ஸ்டுடியோ பெயரைச் சேர்க்கவும்' },

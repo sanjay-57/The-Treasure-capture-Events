@@ -15,6 +15,8 @@ import {
 import { ALBUM_LINES, defaultAlbumChoice, eventByKey } from '../../lib/data'
 import { useListener, useSpeaker } from '../../lib/speech'
 import { parseIntents, type Intent } from './intent'
+import { askSmart, smartAvailable } from './smartAssistant'
+import type { ChatTurn } from '../../lib/gemini'
 import { MIC_BLOCKED, micBlocked, quoteFor } from './shared'
 import { computeQuote } from '../../lib/pricing'
 import { PACKAGE_ALBUM_POINTS } from '../../lib/packageNote'
@@ -55,12 +57,12 @@ interface Msg {
 const join = (parts: Bi[]): Bi => ({ en: parts.map(p => p.en).join(' '), ta: parts.map(p => p.ta).join(' ') })
 
 /** Applies intents to the booking draft and builds a bilingual reply. */
-function runIntents(intents: Intent[]): { reply: Bi; goNext: boolean } {
+function runIntents(intents: Intent[], say: Bi | null = null): { reply: Bi; goNext: boolean } {
   const { draft, updateDraft, cms } = useStore.getState()
   const prices = resolvePrices(cms.catalogue.prices)
   const ev = draft.eventType ? eventByKey(draft.eventType) : undefined
   let cart: Cart = draft.cart
-  const parts: Bi[] = []
+  const parts: Bi[] = say ? [say] : []
   let changed = false
   let goNext = false
   const qtyOf = (id: CatalogueId) => cart.items[id] ?? 0
@@ -81,14 +83,14 @@ function runIntents(intents: Intent[]): { reply: Bi; goNext: boolean } {
           } else if (item.group && have > 0) {
             parts.push({ en: `${name.en} is already in your cart.`, ta: `${name.ta} ஏற்கனவே உள்ளது.` })
           } else if (item.max && want > item.max) {
-            parts.push({ en: `We can add up to ${item.max} of ${name.en}.`, ta: `${name.en} அதிகபட்சம் ${item.max} வரை சேர்க்கலாம்.` })
+            parts.push({ en: `We can add up to ${item.max} of ${name.en}.`, ta: `${name.ta} அதிகபட்சம் ${item.max} வரை சேர்க்கலாம்.` })
           } else {
-            const before = draft.eventType ? computeQuote({ eventType: draft.eventType, cart, distanceKm: 0 }, prices).total : 0
+            const before = draft.eventType ? computeQuote({ eventType: draft.eventType, cart }, prices).total : 0
             const wasPackage = cart.tier !== 'custom' ? cartTierName(cart) : undefined
             cart = setCartQty(cart, i.id, want)
             changed = true
             if (wasPackage && cart.tier === 'custom') parts.push({ en: `That ends the ${wasPackage.en} package.`, ta: `இதனால் ${wasPackage.ta} தொகுப்பு முடிவடைகிறது.` })
-            const after = draft.eventType ? computeQuote({ eventType: draft.eventType, cart, distanceKm: 0 }, prices).total : 0
+            const after = draft.eventType ? computeQuote({ eventType: draft.eventType, cart }, prices).total : 0
             const cost = Math.max(0, after - before)
             parts.push({ en: `Added ${name.en}${want > 1 ? ` (now ${want})` : ''} (+${formatINR(cost)}).`, ta: `${name.ta} சேர்க்கப்பட்டது${want > 1 ? ` (இப்போது ${want})` : ''} (+${formatINR(cost)}).` })
           }
@@ -111,16 +113,19 @@ function runIntents(intents: Intent[]): { reply: Bi; goNext: boolean } {
           break
         }
         const meta = { name: i.tier === 'custom' || !ev ? TIER_META[i.tier].name : presetName(ev.tiers, i.tier) }
-        if (cart.tier === i.tier) {
+        const variantOk = i.tier === 'custom' || !ev || i.variant === undefined || tierPreset(ev.tiers, i.tier).variants?.[i.variant] !== undefined
+        if (cart.tier === i.tier && (i.variant === undefined || cart.variant === i.variant)) {
           parts.push({ en: `You’re already on ${meta.name.en}.`, ta: `ஏற்கனவே ${meta.name.ta} தொகுப்பில் இருக்கிறீர்கள்.` })
         } else if (i.tier === 'custom' || !ev) {
           cart = { ...cart, tier: 'custom' }
           changed = true
           parts.push({ en: 'Switched to a custom package — add or remove anything you like.', ta: 'தனிப்பயன் தொகுப்புக்கு மாற்றப்பட்டது — விரும்பியதைச் சேர்க்கலாம், நீக்கலாம்.' })
         } else {
-          cart = tierCart(ev.tiers, i.tier, cart.sessions, cartHours(cart))
+          const v = variantOk ? i.variant : undefined
+          const vLabel = v !== undefined ? tierPreset(ev.tiers, i.tier).variants?.[v]?.label : undefined
+          cart = tierCart(ev.tiers, i.tier, cart.sessions, cartHours(cart), v)
           changed = true
-          parts.push({ en: `Switched to the ${meta.name.en} package.`, ta: `${meta.name.ta} தொகுப்புக்கு மாற்றப்பட்டது.` })
+          parts.push({ en: `Switched to the ${meta.name.en} package${vLabel ? ` with ${vLabel.en}` : ''}.`, ta: `${meta.name.ta} தொகுப்புக்கு மாற்றப்பட்டது${vLabel ? ` (${vLabel.ta})` : ''}.` })
         }
         break
       }
@@ -131,8 +136,8 @@ function runIntents(intents: Intent[]): { reply: Bi; goNext: boolean } {
         const next = Math.min(MAX_HOURS, Math.max(MIN_HOURS, want))
         if (next !== want) {
           parts.push(i.kind === 'hours'
-            ? { en: `We book ${MIN_HOURS} to ${MAX_HOURS} hours.`, ta: `${MIN_HOURS} முதல் ${MAX_HOURS} மணி நேரம் வரை பதிவு செய்யலாம்.` }
-            : { en: `We book ${MIN_SESSIONS} to ${MAX_SESSIONS} sessions.`, ta: `${MIN_SESSIONS} முதல் ${MAX_SESSIONS} அமர்வுகள் வரை பதிவு செய்யலாம்.` })
+            ? { en: `We book ${MIN_HOURS} to ${MAX_HOURS} hours.`, ta: `${MIN_HOURS} முதல் ${MAX_HOURS} மணி நேரம் வரை முன்பதிவு செய்யலாம்.` }
+            : { en: `We book ${MIN_SESSIONS} to ${MAX_SESSIONS} sessions.`, ta: `${MIN_SESSIONS} முதல் ${MAX_SESSIONS} அமர்வுகள் வரை முன்பதிவு செய்யலாம்.` })
         }
         if (next !== cartHours(cart)) {
           cart = setCartHours(cart, next)
@@ -146,9 +151,9 @@ function runIntents(intents: Intent[]): { reply: Bi; goNext: boolean } {
         // A line needs one of the 25 / 35 / 45 sheet albums; add the 25-sheet one if there is none.
         if (!ALBUM_TIERS.some(t => t.id === albumIn(cart)?.id) && !intents.some(x => x.kind === 'item' && x.id.startsWith('album_'))) {
           const wasPackage = cart.tier !== 'custom' ? cartTierName(cart) : undefined
-          const before = draft.eventType ? computeQuote({ eventType: draft.eventType, cart, distanceKm: 0 }, prices).total : 0
+          const before = draft.eventType ? computeQuote({ eventType: draft.eventType, cart }, prices).total : 0
           cart = setCartQty(cart, 'album_25', 1)
-          const after = draft.eventType ? computeQuote({ eventType: draft.eventType, cart, distanceKm: 0 }, prices).total : 0
+          const after = draft.eventType ? computeQuote({ eventType: draft.eventType, cart }, prices).total : 0
           parts.push({ en: `Added ${CATALOGUE_BY_ID.album_25.name.en} (${after >= before ? '+' : ''}${formatINR(after - before)}).`, ta: `${CATALOGUE_BY_ID.album_25.name.ta} சேர்க்கப்பட்டது (${after >= before ? '+' : ''}${formatINR(after - before)}).` })
           if (wasPackage && cart.tier === 'custom') parts.push({ en: `That ends the ${wasPackage.en} package.`, ta: `இதனால் ${wasPackage.ta} தொகுப்பு முடிவடைகிறது.` })
         }
@@ -161,7 +166,7 @@ function runIntents(intents: Intent[]): { reply: Bi; goNext: boolean } {
         if (!ev || (i.family && ev.tiers.kind !== i.family)) break
         const name = presetName(ev.tiers, i.tier)
         const pkg = tierCart(ev.tiers, i.tier, 1, cartHours(cart))
-        const q = computeQuote({ eventType: ev.key, cart: pkg, distanceKm: 0 }, prices)
+        const q = computeQuote({ eventType: ev.key, cart: pkg }, prices)
         const inside = cartEntries(pkg).filter(e => e.item.unit !== 'included')
         const list: Bi = { en: inside.map(e => e.item.name.en).join(', '), ta: inside.map(e => e.item.name.ta).join(', ') }
         const saving = Math.abs(q.package?.saving ?? 0)
@@ -207,7 +212,7 @@ function runIntents(intents: Intent[]): { reply: Bi; goNext: boolean } {
         if (extras.length) {
           for (const e of extras) cart = setCartQty(cart, e.item.id, 0)
           changed = true
-          parts.push({ en: 'Cleared all extras — crew only now.', ta: 'அனைத்து கூடுதல்களும் நீக்கப்பட்டன — இப்போது குழு மட்டும்.' })
+          parts.push({ en: 'Cleared all extras — crew only now.', ta: 'அனைத்துக் கூடுதல் சேவைகளும் நீக்கப்பட்டன — இப்போது குழு மட்டும்.' })
         } else {
           parts.push({ en: 'There are no extras to remove.', ta: 'நீக்குவதற்குக் கூடுதல் சேவைகள் எதுவும் இல்லை.' })
         }
@@ -288,7 +293,19 @@ export function VoiceAssistant() {
   const nextId = useRef(1)
   const timers = useRef<number[]>([])
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  const history = useRef<ChatTurn[]>([])
+  const abort = useRef(new AbortController())
+  const alive = useRef(true)
+
+  useEffect(() => {
+    alive.current = true
+    abort.current = new AbortController()
+    return () => {
+      alive.current = false
+      abort.current.abort()
+      timers.current.forEach(clearTimeout)
+    }
+  }, [])
 
   const handle = useCallback(
     (raw: string) => {
@@ -298,24 +315,26 @@ export function VoiceAssistant() {
       setInput('')
       setThinking(true)
 
-      /*
-       * GEMINI: replace the local parser below with the backend call
-       *   POST /voice/chat { text, lang, draft } → Gemini (free tier) with function calling,
-       * declaring the `Intent` union from ./intent as the tool schema. Gemini returns
-       * tool calls (add_addon, set_package, set_hours, get_total…) plus a natural reply
-       * in the user's language; apply the calls with the same `runIntents` logic.
-       */
-      const intents = parseIntents(text)
+      const finish = (intents: Intent[], say: Bi | null) => {
+        if (!alive.current) return
+        const { reply, goNext } = runIntents(intents, say)
+        const vl = getVoiceLang()
+        history.current = [...history.current, { role: 'user' as const, text }, { role: 'model' as const, text: reply[vl] }].slice(-12)
+        setThinking(false)
+        setMessages(m => [...m, { id: nextId.current++, from: 'bot', text: reply }])
+        if (voiceReplies && canSpeak) speak(reply[vl])
+        if (goNext) timers.current.push(window.setTimeout(() => navigate('/book/details'), 1400))
+      }
 
-      timers.current.push(
-        window.setTimeout(() => {
-          const { reply, goNext } = runIntents(intents)
-          setThinking(false)
-          setMessages(m => [...m, { id: nextId.current++, from: 'bot', text: reply }])
-          if (voiceReplies && canSpeak) speak(reply[getVoiceLang()])
-          if (goNext) timers.current.push(window.setTimeout(() => navigate('/book/details'), 1400))
-        }, 420),
-      )
+      // Gemini understands free speech with the full catalogue in hand; the keyword parser is the fallback.
+      if (smartAvailable()) {
+        const { draft, cms } = useStore.getState()
+        void askSmart(text, history.current, draft, resolvePrices(cms.catalogue.prices), getVoiceLang(), abort.current.signal).then(r =>
+          r ? finish(r.intents, r.say) : finish(parseIntents(text), null),
+        )
+      } else {
+        timers.current.push(window.setTimeout(() => finish(parseIntents(text), null), 420))
+      }
     },
     [voiceReplies, canSpeak, speak, navigate],
   )

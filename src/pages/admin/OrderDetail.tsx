@@ -76,7 +76,7 @@ const copy = {
   crowd: { en: 'Guests', ta: 'விருந்தினர்' },
   duration: { en: 'Coverage', ta: 'படப்பிடிப்பு நேரம்' },
   hours: { en: 'hours', ta: 'மணி நேரம்' },
-  distance: { en: 'Distance from studio', ta: 'ஸ்டுடியோவிலிருந்து தூரம்' },
+  distance: { en: 'Travel charge', ta: 'பயணக் கட்டணம்' },
   package: { en: 'Package', ta: 'தொகுப்பு' },
   notes: { en: 'Client notes', ta: 'வாடிக்கையாளர் குறிப்புகள்' },
   quote: { en: 'Quote', ta: 'கட்டண மதிப்பீடு' },
@@ -335,7 +335,7 @@ function DetailsPanel({ o }: { o: Order }) {
           {o.venueName ? `${o.venueName}, ` : ''}{o.venueAddress || '—'}
         </Meta>
         <Meta label={t.distance}>
-          {o.distanceKm} km {o.quote.far && <span className="text-[12px] text-ruby">· +{formatINR(o.quote.travel)}</span>}
+          {o.quote.travel > 0 ? formatINR(o.quote.travel) : '—'}
         </Meta>
         <Meta label={t.crowd}>{crowd ? `${tx(crowd.name)} · ${crowd.range}` : '—'}</Meta>
         <Meta label={t.duration}>{o.durationHours} {t.hours}</Meta>

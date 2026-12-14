@@ -20,7 +20,7 @@ const copy = {
   copied: { en: 'Copied. Paste it into the Lightroom filter.', ta: 'நகலெடுக்கப்பட்டது. Lightroom வடிகட்டியில் ஒட்டுங்கள்.' },
   split: {
     en: 'Two or more cameras produced the same filenames, so the list is split per camera body. Filter each camera’s folder in Lightroom with its own line, otherwise the other body’s photo with the same name shows up too.',
-    ta: 'இரண்டு அல்லது அதிக கேமராக்கள் ஒரே கோப்புப் பெயர்களை உருவாக்கின; எனவே பட்டியல் கேமரா வாரியாகப் பிரிக்கப்பட்டது. ஒவ்வொரு கேமராவின் கோப்புறையையும் அதன் வரியால் வடிகட்டுங்கள், இல்லையெனில் மற்ற கேமராவின் அதே பெயர் படமும் வரும்.',
+    ta: 'இரண்டு அல்லது அதிக கேமராக்கள் ஒரே கோப்புப் பெயர்களை உருவாக்கின; எனவே பட்டியல் கேமரா வாரியாகப் பிரிக்கப்பட்டது. ஒவ்வொரு கேமராவின் கோப்புறையையும் அதன் வரியால் வடிகட்டுங்கள், இல்லையெனில் மற்ற கேமராவின் அதே பெயருள்ள படமும் வரும்.',
   },
   photos: { en: 'photos', ta: 'படங்கள்' },
   spaces: { en: 'These names contain a space, which Lightroom’s search splits on. Find them by hand:', ta: 'இந்தப் பெயர்களில் இடைவெளி உள்ளது; Lightroom தேடல் அதில் பிரியும். கையால் தேடுங்கள்:' },
@@ -29,7 +29,7 @@ const copy = {
   chosen: { en: 'Chosen photos', ta: 'தேர்ந்த படங்கள்' },
   by: { en: 'by', ta: '' },
   actions: { en: 'Gallery', ta: 'காட்சியகம்' },
-  reopen: { en: 'Reopen for', ta: 'மீண்டும் திறக்கும் நாட்கள்' },
+  reopen: { en: 'Reopen for', ta: 'மீண்டும் திறக்கும் காலம்' },
   reopenBtn: { en: 'Reopen', ta: 'மீண்டும் திற' },
   reopened: { en: 'Gallery reopened', ta: 'காட்சியகம் மீண்டும் திறக்கப்பட்டது' },
   close: { en: 'Close gallery', ta: 'காட்சியகத்தை மூடு' },

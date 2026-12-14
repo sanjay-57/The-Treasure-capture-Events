@@ -9,7 +9,7 @@ import { EASE } from '../../components/motion'
 import { ROLES } from '../../lib/data'
 import { formatDate, useLang, useT, type Lang } from '../../lib/i18n'
 import { toast, useTitle } from '../../lib/ui'
-import { normalizePhone, useStore, type OutboxMessage } from '../../lib/store'
+import { msgLang, normalizePhone, useStore, type OutboxMessage } from '../../lib/store'
 import { sendWaText, useWhatsApp, windowOpen } from '../../api/whatsapp'
 import { AC, Avatar, FormSelect, PageHeader, SearchInput, WaBubble, relTime, telHref, useIsPhone } from './kit'
 
@@ -50,12 +50,13 @@ const copy = {
   manual: { en: 'You', ta: 'நீங்கள்' },
 }
 
-const QUICK: Record<'client' | 'worker', { label: { en: string; ta: string }; body: string }[]> = {
+/** Client replies come in both languages and go out in the order's language; crew replies stay English. */
+const QUICK: Record<'client' | 'worker', { label: { en: string; ta: string }; body: string | { en: string; ta: string } }[]> = {
   client: [
-    { label: { en: 'Payment reminder', ta: 'கட்டண நினைவூட்டல்' }, body: 'வணக்கம்! A gentle reminder that the balance on your invoice is due. You can pay by UPI or at the studio. நன்றி — The Treasure Captures Events' },
-    { label: { en: 'Confirm event discussion', ta: 'நிகழ்வு ஆலோசனை உறுதி' }, body: 'வணக்கம்! Could you confirm a convenient time this week for our event discussion, in person with the family or online? We will walk through rituals, shot list and timings.' },
-    { label: { en: 'Photos ready', ta: 'படங்கள் தயார்' }, body: 'வணக்கம்! Your proofing gallery is ready. Please pick your favourites here: treasurecaptureevents.in/dashboard/photos' },
-    { label: { en: 'Thank you', ta: 'நன்றி' }, body: 'மிக்க நன்றி! It was an honour to capture your celebration. We would love a Google review when you have a moment.' },
+    { label: { en: 'Payment reminder', ta: 'கட்டண நினைவூட்டல்' }, body: { en: 'Vanakkam! A gentle reminder that the balance on your invoice is due. You can pay by UPI or at the studio. Thank you — The Treasure Captures Events', ta: 'வணக்கம்! உங்கள் விலைப்பட்டியலில் மீதத் தொகை செலுத்த வேண்டியுள்ளது என்பதை அன்புடன் நினைவூட்டுகிறோம். UPI மூலமோ ஸ்டுடியோவில் நேரிலோ செலுத்தலாம். நன்றி — The Treasure Captures Events' } },
+    { label: { en: 'Confirm event discussion', ta: 'நிகழ்வு ஆலோசனை உறுதி' }, body: { en: 'Vanakkam! Could you confirm a convenient time this week for our event discussion, in person with the family or online? We will walk through rituals, shot list and timings.', ta: 'வணக்கம்! இந்த வாரம் நிகழ்வு ஆலோசனைக்கு உங்களுக்கு வசதியான நேரத்தைச் சொல்ல முடியுமா? குடும்பத்துடன் நேரிலோ இணையத்திலோ சந்திக்கலாம். சடங்குகள், படப் பட்டியல், நேரம் பற்றிப் பேசுவோம்.' } },
+    { label: { en: 'Photos ready', ta: 'படங்கள் தயார்' }, body: { en: 'Vanakkam! Your proofing gallery is ready. Please pick your favourites here: treasurecaptureevents.in/dashboard/photos', ta: 'வணக்கம்! உங்கள் படக் காட்சியகம் தயார். பிடித்த படங்களை இங்கே தேர்ந்தெடுங்கள்: treasurecaptureevents.in/dashboard/photos' } },
+    { label: { en: 'Thank you', ta: 'நன்றி' }, body: { en: 'Thank you so much! It was an honour to capture your celebration. We would love a Google review when you have a moment.', ta: 'மிக்க நன்றி! உங்கள் விழாவைப் படம்பிடித்தது எங்களுக்குப் பெருமை. நேரம் கிடைக்கும்போது Google-இல் ஒரு மதிப்புரை எழுதினால் மகிழ்வோம்.' } },
   ],
   worker: [
     { label: { en: 'Reporting time', ta: 'வருகை நேரம்' }, body: 'Please report 45 minutes before the muhurtham. Carry the second body and the 70–200.' },
@@ -240,6 +241,9 @@ function Thread({ c, wa, onBack }: { c: Convo; wa: WaLink; onBack: () => void })
   const open = !wa.enabled || windowOpen(c.msgs)
   const scroller = useRef<HTMLDivElement>(null)
   const worker = c.audience === 'worker' ? workers.find(w => normalizePhone(w.phone) === c.key) : undefined
+  const order = useStore(s => s.orders.find(o => o.id === c.orderIds[c.orderIds.length - 1]))
+  const replyLang = msgLang(order ?? {})
+  const quickBody = (b: string | { en: string; ta: string }) => (typeof b === 'string' ? b : b[replyLang])
 
   useEffect(() => {
     const el = scroller.current
@@ -327,7 +331,7 @@ function Thread({ c, wa, onBack }: { c: Convo; wa: WaLink; onBack: () => void })
         <div className="no-scrollbar -mx-1 mb-2.5 flex gap-1.5 overflow-x-auto px-1" data-lenis-prevent>
           <span className="t-label flex shrink-0 items-center pr-1 text-ink/35">{t.quick}</span>
           {QUICK[c.audience].map(qr => (
-            <button key={qr.body} type="button" onClick={() => setText(qr.body)} className="shrink-0 rounded-full border border-ink/10 px-3 py-2 text-[12px] font-medium text-ink/60 md:py-1 transition hover:border-ruby/40 hover:text-ruby cursor-pointer">
+            <button key={qr.label.en} type="button" onClick={() => setText(quickBody(qr.body))} className="shrink-0 rounded-full border border-ink/10 px-3 py-2 text-[12px] font-medium text-ink/60 md:py-1 transition hover:border-ruby/40 hover:text-ruby cursor-pointer">
               {qr.label[lang]}
             </button>
           ))}

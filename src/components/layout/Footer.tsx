@@ -42,7 +42,7 @@ export function Footer({ ctaBar = false }: { ctaBar?: boolean }) {
   )).replace(/</g, '\\u003c'), [studio, prices])
 
   return (
-    <footer className="relative mt-auto overflow-hidden bg-ink text-white">
+    <footer id="site-footer" className="relative mt-auto overflow-hidden bg-ink text-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <TamilOnly>
         <TempleBorder flip />

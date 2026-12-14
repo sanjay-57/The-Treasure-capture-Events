@@ -21,8 +21,8 @@ const copy = siteCopy({ scope: 'notFound', page: 'Page not found', section: '404
   homeSub: { en: 'Start from the beginning', ta: 'முதலிலிருந்து' },
   gallery: { en: 'The gallery', ta: 'காட்சியகம்' },
   gallerySub: { en: 'Frames that did make it', ta: 'எங்கள் படங்கள்' },
-  book: { en: 'Book a date', ta: 'தேதி பதிவு' },
-  bookSub: { en: 'Instant quote in a minute', ta: 'உடனே விலை' },
+  book: { en: 'Book a date', ta: 'தேதி முன்பதிவு' },
+  bookSub: { en: 'Instant quote in a minute', ta: 'உடனடி மதிப்பீடு' },
 })
 
 export default function NotFound() {

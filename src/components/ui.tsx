@@ -326,7 +326,7 @@ export function ChoiceCard({ active, onClick, children, className = '' }: { acti
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`group relative w-full overflow-hidden rounded-3xl border text-left transition-all duration-300 cursor-pointer active:scale-[0.99] ${
+      className={`group relative w-full overflow-hidden rounded-3xl border text-left transition-all duration-300 cursor-pointer touch-manipulation active:scale-[0.99] ${
         active ? 'border-transparent glass-ruby-tint ring-ruby-glow' : 'border-ink/10 bg-white/70 hover:border-ink/25 hover:bg-white'
       } ${className}`}
     >
@@ -568,11 +568,11 @@ export function DatePicker({ value, onChange, min, lang = 'en', className = '', 
   return (
     <div className={`flex flex-col rounded-[22px] border border-ruby/12 bg-white p-3 shadow-[0_1px_2px_rgba(159,10,48,0.04),0_14px_36px_-20px_rgba(159,10,48,0.25)] sm:p-4 ${className}`}>
       <div className="flex items-center justify-between px-1">
-        <button type="button" onClick={() => shift(-1)} disabled={!canPrev} aria-label="Previous month" className="flex h-11 w-11 items-center justify-center rounded-full text-ink/60 transition hover:bg-ruby-soft sm:pointer-fine:h-9 sm:pointer-fine:w-9 hover:text-ruby disabled:opacity-25 cursor-pointer disabled:cursor-default"><Icon name="chevronLeft" size={18} /></button>
+        <button type="button" onClick={() => shift(-1)} disabled={!canPrev} aria-label={lang === 'ta' ? 'முந்தைய மாதம்' : 'Previous month'} className="flex h-11 w-11 items-center justify-center rounded-full text-ink/60 transition hover:bg-ruby-soft sm:pointer-fine:h-9 sm:pointer-fine:w-9 hover:text-ruby disabled:opacity-25 cursor-pointer disabled:cursor-default"><Icon name="chevronLeft" size={18} /></button>
         <AnimatePresence mode="wait" initial={false}>
           <motion.p key={monthLabel} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2 }} className={`whitespace-nowrap font-display font-semibold text-ink ${lang === 'ta' ? 'text-[0.98rem]' : 'text-[1.15rem]'}`}>{monthLabel}</motion.p>
         </AnimatePresence>
-        <button type="button" onClick={() => shift(1)} aria-label="Next month" className="flex h-11 w-11 items-center justify-center rounded-full text-ink/60 transition hover:bg-ruby-soft sm:pointer-fine:h-9 sm:pointer-fine:w-9 hover:text-ruby cursor-pointer"><Icon name="chevronRight" size={18} /></button>
+        <button type="button" onClick={() => shift(1)} aria-label={lang === 'ta' ? 'அடுத்த மாதம்' : 'Next month'} className="flex h-11 w-11 items-center justify-center rounded-full text-ink/60 transition hover:bg-ruby-soft sm:pointer-fine:h-9 sm:pointer-fine:w-9 hover:text-ruby cursor-pointer"><Icon name="chevronRight" size={18} /></button>
       </div>
       <div className="mt-3 grid grid-cols-7 text-center">
         {weekdays.map((w, i) => <span key={i} className={`py-1 font-semibold uppercase tracking-wider text-ink/40 ${lang === 'ta' ? 'text-[10px]' : 'text-[11px]'}`}>{w}</span>)}
@@ -668,18 +668,18 @@ export function TimePicker({ value, onChange, lang = 'en', className = '' }: { v
     <div className={`rounded-[22px] border border-ruby/12 bg-white p-3 shadow-[0_1px_2px_rgba(159,10,48,0.04),0_14px_36px_-20px_rgba(159,10,48,0.25)] sm:p-4 ${className}`}>
       <div className="flex items-center gap-2 sm:gap-3">
         <input
-          type="text" inputMode="numeric" pattern="[0-9]*" placeholder="9" maxLength={2} aria-label="Hour"
+          type="text" inputMode="numeric" pattern="[0-9]*" placeholder="9" maxLength={2} aria-label={lang === 'ta' ? 'மணி' : 'Hour'}
           value={hText} onChange={e => onHour(e.target.value)} onBlur={() => commit(hText, mText, period)} onKeyDown={onKey} onFocus={e => e.target.select()}
           className={box}
         />
         <span className="shrink-0 font-display text-[1.7rem] font-semibold text-ink/40">:</span>
         <input
           ref={minRef}
-          type="text" inputMode="numeric" pattern="[0-9]*" placeholder="00" maxLength={2} aria-label="Minute"
+          type="text" inputMode="numeric" pattern="[0-9]*" placeholder="00" maxLength={2} aria-label={lang === 'ta' ? 'நிமிடம்' : 'Minute'}
           value={mText} onChange={e => onMinute(e.target.value)} onBlur={() => { if (mText.length === 1) setMText(pad2(Number(mText))); commit(hText, mText, period) }} onKeyDown={onKey} onFocus={e => e.target.select()}
           className={box}
         />
-        <div role="radiogroup" aria-label="AM or PM" className="ml-auto flex h-14 shrink-0 items-center rounded-2xl bg-fg/[0.05] p-1">
+        <div role="radiogroup" aria-label={lang === 'ta' ? 'மு.ப அல்லது பி.ப' : 'AM or PM'} className="ml-auto flex h-14 shrink-0 items-center rounded-2xl bg-fg/[0.05] p-1">
           {(['AM', 'PM'] as const).map(p => {
             const on = period === p && !!value
             return (

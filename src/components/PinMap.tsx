@@ -14,10 +14,10 @@ import { STUDIO_COORDS, roundCoord, type LatLng } from '../lib/geo'
  */
 
 const copy = {
-  hint: { en: 'Tap the map to drop a pin. Drag it to adjust.', ta: 'தொட்டுப் பின் போடுங்கள்; இழுத்துச் சரிசெய்யுங்கள்.' },
+  hint: { en: 'Tap the map to drop a pin. Drag it to adjust.', ta: 'வரைபடத்தைத் தொட்டுக் குறியிடுங்கள்; இழுத்துச் சரிசெய்யுங்கள்.' },
   map: { en: 'Map', ta: 'வரைபடம்' },
-  satellite: { en: 'Satellite', ta: 'சாட்டிலைட்' },
-  dropHere: { en: 'Pin the centre', ta: 'நடுவில் பின் போடு' },
+  satellite: { en: 'Satellite', ta: 'செயற்கைக்கோள்' },
+  dropHere: { en: 'Pin the centre', ta: 'நடுவில் குறியிடு' },
 }
 
 const TILES = {

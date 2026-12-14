@@ -361,7 +361,7 @@ export function LensLight({ invite, lang, sample = false, size, still = false, a
           </Suspense>
         </FilmBoundary>
         {state === "loading" && (
-          <p role="status" className="absolute inset-x-0 top-1/2 text-center font-['Cormorant_Garamond'] text-[18px] italic" style={{ color: COLOR.silver }}>{t("loading")}</p>
+          <p role="status" className={`absolute inset-x-0 top-1/2 text-center text-[18px] ${lang === "ta" ? "font-['Noto_Serif_Tamil']" : "font-['Cormorant_Garamond'] italic"}`} style={{ color: COLOR.silver }}>{t("loading")}</p>
         )}
         <p ref={hintRef} className="pointer-events-none absolute inset-x-6 bottom-[6%] text-center text-[12.5px] tracking-[0.06em]" style={{ color: COLOR.ivory, textShadow: "0 1px 10px rgba(0,0,0,0.8)" }}>
           {t("hint")}

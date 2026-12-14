@@ -93,6 +93,6 @@ describe('landing copy', () => {
   it('uses the Madurai wedding wording from the keyword map', () => {
     const p = landingCopy('madurai', 'wedding')!
     expect(p.h1.en).toBe('Wedding photographer in Madurai')
-    expect(p.h1.ta).toBe('மதுரையில் திருமண புகைப்படக் கலைஞர்')
+    expect(p.h1.ta).toBe('மதுரையில் திருமணப் புகைப்படக் கலைஞர்')
   })
 })

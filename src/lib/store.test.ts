@@ -14,7 +14,7 @@ describe('showroom quote', () => {
     expect(order.status).toBe('ENQUIRY')
     expect(order.source).toBe('showroom')
     expect(order.quote.total).toBe(29999)
-    expect(order.quote.total).toBe(computeQuote({ eventType: 'birthday', cart, distanceKm: 0 }, resolvePrices(s.cms.catalogue.prices)).total)
+    expect(order.quote.total).toBe(computeQuote({ eventType: 'birthday', cart }, resolvePrices(s.cms.catalogue.prices)).total)
     expect(s.leads[0]).toMatchObject({ name: 'Meena', source: 'showroom' })
     expect(s.outbox.some(m => m.orderId === id && m.template === 'quote_sent')).toBe(true)
     expect(s.draft).toEqual(before.draft)

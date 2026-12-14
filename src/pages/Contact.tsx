@@ -112,7 +112,7 @@ const FAQ: FaqItem[] = [
 
 export default function Contact() {
   useTitle(TITLE)
-  useSeo({ en: 'Call or WhatsApp our Madurai studio on West Masi Street to book wedding and function photography.', ta: 'திருமணம், விழாப் புகைப்படப் பதிவுக்கு மதுரை மேல மாசி வீதி ஸ்டுடியோவை அழையுங்கள் அல்லது WhatsApp செய்யுங்கள்.' })
+  useSeo({ en: 'Call or WhatsApp our Madurai studio on West Masi Street to book wedding and function photography.', ta: 'திருமணம், விழாப் புகைப்பட முன்பதிவுக்கு மதுரை மேல மாசி வீதி ஸ்டுடியோவை அழையுங்கள் அல்லது வாட்ஸ்அப் செய்யுங்கள்.' })
   const t = useT(copy)
   const lang = useLang()
   const pad = useTopPad()
@@ -206,7 +206,7 @@ export default function Contact() {
                     src="https://www.google.com/maps?q=West+Masi+Street+Madurai&output=embed"
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
-                    className="absolute inset-0 h-full w-full border-0 grayscale contrast-[1.08]"
+                    className="absolute inset-0 h-full w-full border-0"
                   />
                 </MapGate>
                 <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-ink/5" />

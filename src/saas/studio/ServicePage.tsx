@@ -13,7 +13,7 @@ const copy = {
   back: { en: 'For photographers', ta: 'புகைப்படக் கலைஞர்களுக்கு' },
   planned: { en: 'Coming soon', ta: 'விரைவில்' },
   start: { en: 'Sign in or sign up', ta: 'உள்நுழை அல்லது பதிவு செய்' },
-  how: { en: 'How it works', ta: 'எப்படி செயல்படுகிறது' },
+  how: { en: 'How it works', ta: 'எப்படிச் செயல்படுகிறது' },
   sees: { en: 'What your customer sees', ta: 'உங்கள் வாடிக்கையாளர் பார்ப்பது' },
   seesLead: { en: 'Every customer page carries your logo and name only. The Treasure Captures Events does not appear on it.', ta: 'ஒவ்வொரு வாடிக்கையாளர் பக்கத்திலும் உங்கள் லோகோவும் பெயரும் மட்டுமே. The Treasure Captures Events அதில் இருக்காது.' },
   link: { en: 'Customer link', ta: 'வாடிக்கையாளர் இணைப்பு' },

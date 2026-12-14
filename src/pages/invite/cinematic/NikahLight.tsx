@@ -337,7 +337,7 @@ export function NikahLight({ invite, lang, sample = false, size, still = false, 
           </Suspense>
         </FilmBoundary>
         {state === "loading" && (
-          <p role="status" className="absolute inset-x-0 top-1/2 text-center font-['Cormorant_Garamond'] text-[18px] italic" style={{ color: COLOR.muted }}>{t("loading")}</p>
+          <p role="status" className={`absolute inset-x-0 top-1/2 text-center text-[18px] ${lang === "ta" ? "font-['Noto_Serif_Tamil']" : "font-['Cormorant_Garamond'] italic"}`} style={{ color: COLOR.muted }}>{t("loading")}</p>
         )}
         <p ref={hintRef} className="pointer-events-none absolute inset-x-6 bottom-[6%] text-center text-[12.5px] tracking-[0.06em]" style={{ color: COLOR.charcoal, textShadow: "0 0 12px #fff" }}>
           {t("hint")}

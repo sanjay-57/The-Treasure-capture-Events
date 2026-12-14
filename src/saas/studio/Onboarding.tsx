@@ -13,7 +13,7 @@ const copy = {
   h: { en: 'Make it yours', ta: 'உங்களுடையதாக்குங்கள்' },
   sub: {
     en: 'Your clients see your name, logo and colour, never ours. You can change all of this later under Account.',
-    ta: 'வாடிக்கையாளர்கள் உங்கள் பெயர், லோகோ, நிறத்தையே பார்ப்பார்கள், எங்களுடையதை அல்ல. இவை அனைத்தையும் பின்னர் கணக்கு பகுதியில் மாற்றலாம்.',
+    ta: 'வாடிக்கையாளர்கள் உங்கள் பெயர், லோகோ, நிறத்தையே பார்ப்பார்கள், எங்களுடையதை அல்ல. இவை அனைத்தையும் பின்னர் கணக்குப் பகுதியில் மாற்றலாம்.',
   },
   save: { en: 'Save and continue', ta: 'சேமித்துத் தொடர்' },
   needName: { en: 'Add your studio name', ta: 'ஸ்டுடியோ பெயரைச் சேர்க்கவும்' },

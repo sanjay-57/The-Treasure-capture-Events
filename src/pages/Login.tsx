@@ -13,7 +13,7 @@ import { ApiError } from '../api/client'
 import { requestCode, verifyCode } from '../api/auth'
 
 const copy = {
-  title: { en: 'Client login', ta: 'வாடிக்கையாளர் நுழைவு' },
+  title: { en: 'Client login', ta: 'வாடிக்கையாளர் உள்நுழைவு' },
   eyebrow: { en: 'Client portal', ta: 'வாடிக்கையாளர் தளம்' },
   heroA: { en: 'Your story,', ta: 'உங்கள் கதை,' },
   heroB: { en: 'in one place.', ta: 'ஒரே இடத்தில்.' },
@@ -25,10 +25,10 @@ const copy = {
   f2: { en: 'Photo selection', ta: 'படத் தேர்வு' },
   f3: { en: 'Album design', ta: 'ஆல்பம் வடிவமைப்பு' },
 
-  step1Title: { en: 'Sign in with your mobile', ta: 'கைபேசி எண்ணுடன் நுழையுங்கள்' },
-  step1Sub: { en: 'Use the number you booked with. We’ll text you a 4-digit code.', ta: 'பதிவு செய்த எண்ணுக்கு 4 இலக்கக் குறியீடு அனுப்புவோம்.' },
+  step1Title: { en: 'Sign in with your mobile', ta: 'கைபேசி எண்ணுடன் உள்நுழையுங்கள்' },
+  step1Sub: { en: 'Use the number you booked with. We’ll text you a 4-digit code.', ta: 'முன்பதிவு செய்த எண்ணுக்கு 4 இலக்கக் குறியீடு அனுப்புவோம்.' },
   mobile: { en: 'Mobile number', ta: 'கைபேசி எண்' },
-  invalid: { en: 'Enter a valid 10-digit Indian mobile number.', ta: 'சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடுங்கள்.' },
+  invalid: { en: 'Enter a valid 10-digit Indian mobile number.', ta: 'சரியான 10 இலக்கக் கைபேசி எண்ணை உள்ளிடுங்கள்.' },
   sendCode: { en: 'Send code', ta: 'குறியீட்டை அனுப்பு' },
   sending: { en: 'Sending…', ta: 'அனுப்புகிறது…' },
 
@@ -45,22 +45,22 @@ const copy = {
   resent: { en: 'A new code is on its way', ta: 'புதிய குறியீடு அனுப்பப்பட்டது' },
   verify: { en: 'Verify & continue', ta: 'சரிபார்த்துத் தொடர்க' },
 
-  noOrderTitle: { en: 'No booking on this number yet', ta: 'இந்த எண்ணில் பதிவு எதுவும் இல்லை' },
+  noOrderTitle: { en: 'No booking on this number yet', ta: 'இந்த எண்ணில் முன்பதிவு எதுவும் இல்லை' },
   noOrderBody: {
     en: 'Your family’s page opens once you’ve shared your day with us. Begin your story with us — or try the number you booked with.',
-    ta: 'முன்பதிவு செய்த பின்பே உங்கள் பக்கம் திறக்கும். புதிதாகத் தொடங்குங்கள், அல்லது பதிவு செய்த எண்ணை முயலுங்கள்.',
+    ta: 'முன்பதிவு செய்த பின்பே உங்கள் பக்கம் திறக்கும். புதிதாகத் தொடங்குங்கள், அல்லது முன்பதிவு செய்த எண்ணை முயலுங்கள்.',
   },
   getQuote: { en: 'Begin your story', ta: 'தொடங்குங்கள்' },
   tryAnother: { en: 'Try another number', ta: 'வேறு எண்' },
 
-  demo: { en: 'Demo: 98765 43210, any 4-digit code', ta: 'டெமோ: 98765 43210, ஏதேனும் 4 இலக்கம்' },
+  demo: { en: 'Demo: 98765 43210, any 4-digit code', ta: 'மாதிரி: 98765 43210, ஏதேனும் 4 இலக்கம்' },
   openFailed: { en: 'Your code was right, but your dashboard didn’t open. Please try again.', ta: 'பக்கம் திறக்கவில்லை. மீண்டும் முயலுங்கள்.' },
   waSent: { en: 'Check WhatsApp for a message from The Treasure Captures Events.', ta: 'வாட்ஸ்அப்பில் குறியீட்டைப் பாருங்கள்.' },
   lanDemo: { en: 'Your 4-digit code appears on the studio screen. Ask the staff to read it out.', ta: 'குறியீட்டை ஊழியர்களிடம் கேளுங்கள்.' },
-  useDemo: { en: 'Use demo', ta: 'டெமோ நிரப்பு' },
+  useDemo: { en: 'Use demo', ta: 'மாதிரியை நிரப்பு' },
   staff: { en: 'Studio staff?', ta: 'ஸ்டுடியோ பணியாளரா?' },
-  staffLink: { en: 'Staff login', ta: 'பணியாளர் நுழைவு' },
-  secure: { en: 'One-time codes expire in 5 minutes.', ta: 'குறியீடு 5 நிமிடம் மட்டும்.' },
+  staffLink: { en: 'Staff login', ta: 'பணியாளர் உள்நுழைவு' },
+  secure: { en: 'One-time codes expire in 5 minutes.', ta: 'குறியீடு 5 நிமிடம் மட்டுமே செல்லும்.' },
 }
 
 type Phase = 'idle' | 'sending' | 'verifying' | 'success'

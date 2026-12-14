@@ -125,6 +125,14 @@ export default async function whatsappRoutes(app: FastifyInstance, ctx: Ctx) {
     return { id: wamid, at }
   })
 
+  /** Automatic payment reminders for one studio: whether the server sends them, and what went out (jobs/reminders.ts). */
+  app.get('/api/admin/reminders/:studioId', async req => {
+    admin(req)
+    const studioId = (req.params as { studioId: string }).studioId
+    const rows = db.prepare('SELECT cycle, step, status, attempts, error, at FROM reminders WHERE studio_id = ? ORDER BY at DESC LIMIT 50').all(studioId)
+    return { on: !!ctx.wa?.cfg.remind, rows }
+  })
+
   /** Test hook used by the admin "Send a test" button: a template to the admin's own phone. */
   app.post('/api/admin/whatsapp/test', { config: { rateLimit: { max: 5, timeWindow: '1 minute' } } }, async req => {
     const me = admin(req)

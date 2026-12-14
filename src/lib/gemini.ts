@@ -275,6 +275,8 @@ export interface TextRequest {
   input: string
   history?: ChatTurn[]
   temperature?: number
+  /** Overrides the configured chat model for this one call. */
+  model?: string
   /** Ask for a JSON object back (the Interactions path relies on the system prompt for this). */
   json?: boolean
   signal?: AbortSignal
@@ -286,17 +288,18 @@ export async function geminiText(req: TextRequest): Promise<string> {
   lines.push(`User: ${req.input}`)
   const transcript = lines.join('\n')
   const temperature = req.temperature ?? 0.2
+  const model = req.model ?? config.chatModel
   return withFallback(
     async () =>
       extractText(await post('interactions', {
-        model: config.chatModel,
+        model,
         system_instruction: req.system,
         input: transcript,
         generation_config: { temperature },
         store: false,
       }, req.signal)),
     async () =>
-      extractText(await post(`models/${config.chatModel}:generateContent`, {
+      extractText(await post(`models/${model}:generateContent`, {
         systemInstruction: { parts: [{ text: req.system }] },
         contents: [{ role: 'user', parts: [{ text: transcript }] }],
         generationConfig: { temperature, ...(req.json ? { responseMimeType: 'application/json' } : {}) },

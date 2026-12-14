@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { AnimatePresence, motion, useInView, useScroll, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
 import { useLenis } from 'lenis/react'
 import { Icon, type IconName } from '../components/Icon'
 import { PackageAlbumNote } from '../components/PackageAlbumNote'
@@ -13,10 +13,13 @@ import { Kolam, KolamCorner, Ornament, TamilOnly, TempleBorder, VaasalKolam } fr
 import { ApertureImage, DevelopImage, FocusText, FoilText, ThreadRule } from '../components/lens'
 import { LightSweep, useEntry } from '../components/entrances'
 import { COMMON, formatINR, useLang, useT, type Bi, siteCopy } from '../lib/i18n'
-import { ALBUM, DISTRICTS, EVENTS, TRAVEL_FREE_KM, TRAVEL_PER_KM, eventByKey, type EventKey } from '../lib/data'
+import { ALBUM, DISTRICTS, EVENTS, eventByKey, type EventKey } from '../lib/data'
 import { startingPrice, tierPrice } from '../lib/pricing'
 import { CATALOGUE, CATALOGUE_BY_ID, TIER_META, addable, cartEntries, presetName, tierCart, tierPitch, tierPreset, type FixedTier } from '../lib/catalogue'
 import { usePrices } from '../lib/store'
+import { EVENT_GALLERY_CAT, GALLERY, galleryForLang } from '../lib/gallery'
+
+const GALLERY_BY_IMG = Object.fromEntries(GALLERY.flatMap(g => (g.img ? [[g.img, g] as const] : [])))
 import { useDarkHero, useTitle, useSeo } from '../lib/ui'
 import { CallUsButton, ClosingCta, FaqList, Numeral, useMedia, type FaqItem } from './content/shared'
 
@@ -34,9 +37,9 @@ const copy = siteCopy({ scope: 'services', page: 'Services', section: 'Services 
   seePackages: { en: 'Compare packages', ta: 'தொகுப்புகள்' },
   factFrom: { en: 'Starting from', ta: 'தொடக்கக் கட்டணம்' },
   factHours: { en: '~5 hr sessions', ta: 'சுமார் 5 மணி' },
-  factHoursSub: { en: 'All photos as soft copies', ta: 'எல்லாப் படங்களும் சாஃப்ட் காப்பி' },
-  factTravel: { en: `Free within ${TRAVEL_FREE_KM} km`, ta: `${TRAVEL_FREE_KM} கி.மீ வரை இலவசம்` },
-  factTravelSub: { en: `₹${TRAVEL_PER_KM}/km beyond`, ta: `அதற்கு மேல் கி.மீக்கு ₹${TRAVEL_PER_KM}` },
+  factHoursSub: { en: 'All photos as soft copies', ta: 'எல்லாப் படங்களும் மென்நகலாக' },
+  factTravel: { en: 'Flat travel charge', ta: 'நிலையான பயணக் கட்டணம்' },
+  factTravelSub: { en: 'Set by the venue’s district', ta: 'மாவட்டத்தைப் பொறுத்து' },
   factPay: { en: 'Pay offline', ta: 'நேரடிக் கட்டணம்' },
   factPaySub: { en: 'UPI · bank · cash', ta: 'UPI · வங்கி · ரொக்கம்' },
 
@@ -44,7 +47,7 @@ const copy = siteCopy({ scope: 'services', page: 'Services', section: 'Services 
   evTitle: { en: 'What we photograph', ta: 'நாங்கள் படம்பிடிப்பவை' },
   evLead: {
     en: 'Every ceremony has its own rhythm. Scroll through the eight we know by heart — each quote starts with two hours of coverage and unlimited edited photos.',
-    ta: 'ஒவ்வொரு விழாவுக்கும் தனி லயம். ஒவ்வொரு மதிப்பீடும் இரண்டு மணி நேரப் படப்பிடிப்பு, அளவில்லா எடிட் படங்களுடன் தொடங்கும்.',
+    ta: 'ஒவ்வொரு விழாவுக்கும் தனி லயம். ஒவ்வொரு மதிப்பீடும் இரண்டு மணி நேரப் படப்பிடிப்பு, அளவில்லா மெருகேற்றிய படங்களுடன் தொடங்கும்.',
   },
   from: { en: 'From', ta: 'தொடக்கம்' },
   perHour: { en: 'First package · one 4-hour session', ta: 'முதல் தொகுப்பு · 4 மணி' },
@@ -64,11 +67,11 @@ const copy = siteCopy({ scope: 'services', page: 'Services', section: 'Services 
   pkTitle: { en: 'Three ways to\ntell the story', ta: 'கதை சொல்ல\nமூன்று வழிகள்' },
   pkLead: {
     en: 'Pick a package on top of your event’s base price. You can switch any time before the team meeting.',
-    ta: 'அடிப்படைக் கட்டணத்துடன் ஒரு தொகுப்பைச் சேருங்கள். குழு கூட்டத்திற்கு முன் மாற்றலாம்.',
+    ta: 'அடிப்படைக் கட்டணத்துடன் ஒரு தொகுப்பைச் சேருங்கள். குழுக் கூட்டத்திற்கு முன் மாற்றலாம்.',
   },
   included: { en: 'Included', ta: 'அடங்கியது' },
   onTop: { en: 'for a one-session wedding · travel extra', ta: 'ஒரு அமர்வு · பயணம் தனி' },
-  popular: { en: 'Most chosen', ta: 'அதிகம் தேர்ந்தது' },
+  popular: { en: 'Most chosen', ta: 'பலரின் தேர்வு' },
   choose: { en: 'Start with {x}', ta: '{x} தேர்வு' },
 
   adEyebrow: { en: 'Add-ons', ta: 'கூடுதல் சேவைகள்' },
@@ -76,7 +79,7 @@ const copy = siteCopy({ scope: 'services', page: 'Services', section: 'Services 
   adFlip: { en: 'Turn over to see it', ta: 'திருப்பிப் பாருங்கள்' },
   adSample: { en: 'What it looks like', ta: 'இப்படி இருக்கும்' },
   adLead: { en: 'Add any of these while building your quote. Prices are flat, per event.', ta: 'மதிப்பீட்டிலேயே சேர்க்கலாம். ஒரு விழாவுக்கு நிலையான விலை.' },
-  pending: { en: 'price to confirm', ta: 'விலை உறுதி செய்ய' },
+  pending: { en: 'price to confirm', ta: 'விலை உறுதியாகவில்லை' },
 
   prEyebrow: { en: 'How it works', ta: 'செயல்முறை' },
   prTitle: { en: 'From first call\nto the album\nat your door', ta: 'முதல் அழைப்பு முதல்\nவீடு வரும் ஆல்பம் வரை' },
@@ -100,11 +103,11 @@ const copy = siteCopy({ scope: 'services', page: 'Services', section: 'Services 
   diEyebrow: { en: 'Where we work', ta: 'சேவைப் பகுதிகள்' },
   diTitle: { en: 'Eight districts,\none standard', ta: 'எட்டு மாவட்டங்கள்,\nஒரே தரம்' },
   diLead: {
-    en: `Local crews in every district mean no long drives on your day and free travel within ${TRAVEL_FREE_KM} km of each base.`,
-    ta: `ஒவ்வொரு மாவட்டத்திலும் உள்ளூர்க் குழு. ${TRAVEL_FREE_KM} கி.மீ வரை பயணம் இலவசம்.`,
+    en: `Local crews in every district mean no long drives on your day.`,
+    ta: 'ஒவ்வொரு மாவட்டத்திலும் உள்ளூர்க் குழு.',
   },
   hq: { en: 'Head studio', ta: 'முதன்மை ஸ்டுடியோ' },
-  bookHere: { en: 'Book here', ta: 'இங்கே பதிவு' },
+  bookHere: { en: 'Book here', ta: 'இங்கே முன்பதிவு' },
 
   faqEyebrow: { en: 'Questions', ta: 'கேள்விகள்' },
   faqTitle: { en: 'Before you\nbook, ask us', ta: 'பதிவுக்கு முன்\nகேளுங்கள்' },
@@ -235,9 +238,9 @@ const EVENT_DETAIL: Record<EventKey, { line: Bi; covers: Bi[] }> = {
       ta: 'பிறந்த குழந்தை, பெயர் சூட்டு நாள், முதல் பிறந்தநாள் — மென்மையான ஒளி, பொறுமையான கைகள், நிறைய இடைவெளிகள்.',
     },
     covers: [
-      { en: 'Newborn & milestone setups', ta: 'பிறந்த குழந்தை & மைல்கல் அமைப்புகள்' },
+      { en: 'Newborn & milestone setups', ta: 'பிறந்த குழந்தை & மைல்கல் படங்கள்' },
       { en: 'Parents & siblings frames', ta: 'பெற்றோர் & உடன்பிறப்புப் படங்கள்' },
-      { en: 'Props & soft styling', ta: 'பொருட்கள் & மென்மையான அலங்காரம்' },
+      { en: 'Props & soft styling', ta: 'துணைப் பொருட்கள் & மென்மையான அலங்காரம்' },
     ],
   },
   prewedding: {
@@ -254,18 +257,18 @@ const EVENT_DETAIL: Record<EventKey, { line: Bi; covers: Bi[] }> = {
   model: {
     line: {
       en: 'Portfolios that get callbacks — clean studio looks, street frames and a tight edit.',
-      ta: 'அழைப்புகள் வரவைக்கும் போர்ட்ஃபோலியோ — தெளிவான ஸ்டுடியோ தோற்றம், தெருப் படங்கள், கறாரான எடிட்.',
+      ta: 'வாய்ப்புகளைத் தேடித்தரும் படத்தொகுப்பு — தெளிவான ஸ்டுடியோ தோற்றம், தெருப் படங்கள், கச்சிதமான தேர்வு.',
     },
     covers: [
       { en: '3–4 looks per session', ta: 'ஒரு அமர்வுக்கு 3–4 தோற்றங்கள்' },
       { en: 'Studio & outdoor', ta: 'ஸ்டுடியோ & வெளிப்புறம்' },
-      { en: 'Retouched final set', ta: 'ரீடச் செய்த இறுதித் தொகுப்பு' },
+      { en: 'Retouched final set', ta: 'மெருகேற்றிய இறுதிப் படங்கள்' },
     ],
   },
   commercial: {
     line: {
       en: 'Products, interiors and campaigns shot for the brand, not the album — lit, styled and delivered print-ready.',
-      ta: 'பொருட்கள், உட்புறம், பிரச்சாரங்கள் — பிராண்டுக்காக, ஒளியமைத்து, அலங்கரித்து, அச்சுக்குத் தயாராக.',
+      ta: 'பொருட்கள், உட்புறம், விளம்பரங்கள் — உங்கள் நிறுவனத்துக்காக, ஒளியமைத்து, அலங்கரித்து, அச்சுக்குத் தயாராக.',
     },
     covers: [
       { en: 'Product & catalogue stills', ta: 'பொருள் & பட்டியல் படங்கள்' },
@@ -276,7 +279,7 @@ const EVENT_DETAIL: Record<EventKey, { line: Bi; covers: Bi[] }> = {
   corporate: {
     line: {
       en: 'Conferences, launches and team days — discreet coverage, quick turnaround, every speaker and sponsor covered.',
-      ta: 'மாநாடுகள், அறிமுகங்கள், குழு நாட்கள் — அமைதியான படப்பிடிப்பு, விரைவான வழங்கல், ஒவ்வொரு பேச்சாளரும் ஸ்பான்சரும்.',
+      ta: 'மாநாடுகள், அறிமுக விழாக்கள், குழு நாட்கள் — அமைதியான படப்பிடிப்பு, விரைவான வழங்கல், ஒவ்வொரு பேச்சாளரும் ஆதரவாளரும்.',
     },
     covers: [
       { en: 'Stage, audience & networking', ta: 'மேடை, பார்வையாளர், சந்திப்பு' },
@@ -295,7 +298,7 @@ const STEPS: { icon: IconName; title: Bi; body: Bi; when: Bi }[] = [
   },
   {
     icon: 'users',
-    title: { en: 'Team meeting', ta: 'குழு கூட்டம்' },
+    title: { en: 'Team meeting', ta: 'குழுக் கூட்டம்' },
     body: { en: 'We plan coverage for your venue, choose lenses and lighting, and assign the crew.', ta: 'இடத்திற்கேற்பத் திட்டமிட்டு, குழுவை ஒதுக்குகிறோம்.' },
     when: { en: 'Within 3 days', ta: '3 நாட்களுக்குள்' },
   },
@@ -314,7 +317,7 @@ const STEPS: { icon: IconName; title: Bi; body: Bi; when: Bi }[] = [
   {
     icon: 'eye',
     title: { en: 'Online proof selection', ta: 'இணையத்தில் படத் தேர்வு' },
-    body: { en: 'A private, watermarked gallery opens in your dashboard. Heart your favourites for the album.', ta: 'உங்கள் பக்கத்தில் தனி கேலரி திறக்கும். ஆல்பத்துக்குப் படங்களைத் தேர்ந்தெடுங்கள்.' },
+    body: { en: 'A private, watermarked gallery opens in your dashboard. Heart your favourites for the album.', ta: 'உங்கள் பக்கத்தில் தனிக் காட்சியகம் திறக்கும். ஆல்பத்துக்குப் படங்களைத் தேர்ந்தெடுங்கள்.' },
     when: { en: 'Within 10 days', ta: '10 நாட்களுக்குள்' },
   },
   {
@@ -343,7 +346,7 @@ const SIZE_DIM: Record<string, [number, number]> = { '12x36': [36, 12], '12x30':
 
 const FAQ: FaqItem[] = [
   {
-    q: { en: 'How much advance do we pay to book a date?', ta: 'தேதியைப் பதிவு செய்ய எவ்வளவு முன்பணம் செலுத்த வேண்டும்?' },
+    q: { en: 'How much advance do we pay to book a date?', ta: 'தேதியை முன்பதிவு செய்ய எவ்வளவு முன்பணம் செலுத்த வேண்டும்?' },
     a: {
       en: '30% of the quoted amount confirms your date. 50% is due on the event day and the remaining 20% before the album is dispatched. Every payment is acknowledged with a receipt on WhatsApp.',
       ta: 'மதிப்பீட்டுத் தொகையில் 30% செலுத்தினால் தேதி உறுதியாகும். விழா நாளில் 50%, ஆல்பம் அனுப்பும் முன் மீதமுள்ள 20%. ஒவ்வொரு கட்டணத்திற்கும் ரசீது வாட்ஸ்அப்பில் வரும்.',
@@ -352,50 +355,50 @@ const FAQ: FaqItem[] = [
   {
     q: { en: 'Do you charge for travel?', ta: 'பயணத்திற்குத் தனிக் கட்டணம் உண்டா?' },
     a: {
-      en: `Travel is free within ${TRAVEL_FREE_KM} km of our nearest studio base. Beyond that we add ₹${TRAVEL_PER_KM} per km, shown clearly in your quote before you book. For venues over 150 km away or multi-day events, we also ask for a simple stay for the crew.`,
-      ta: `அருகிலுள்ள எங்கள் தளத்திலிருந்து ${TRAVEL_FREE_KM} கி.மீ வரை பயணம் இலவசம். அதற்கு மேல் கி.மீக்கு ₹${TRAVEL_PER_KM} — பதிவுக்கு முன்பே மதிப்பீட்டில் தெளிவாகக் காட்டப்படும். 150 கி.மீக்கு மேல் அல்லது பல நாள் விழாக்களுக்குக் குழுவுக்கு எளிய தங்குமிடம் தேவைப்படும்.`,
+      en: `Travel is a fixed charge set by the district of your venue, shown clearly in your quote before you book. For venues over 150 km away or multi-day events, we also ask for a simple stay for the crew.`,
+      ta: `பயணக் கட்டணம் விழா நடக்கும் மாவட்டத்தைப் பொறுத்த நிலையான தொகை — முன்பதிவுக்கு முன்பே மதிப்பீட்டில் தெளிவாகக் காட்டப்படும். 150 கி.மீக்கு மேல் அல்லது பல நாள் விழாக்களுக்குக் குழுவுக்கு எளிய தங்குமிடம் தேவைப்படும்.`,
     },
   },
   {
     q: { en: 'When will we receive our photos and album?', ta: 'படங்களும் ஆல்பமும் எப்போது கிடைக்கும்?' },
     a: {
       en: 'Your proofing gallery opens within 10 days. The highlight film follows in 3–4 weeks, and the album reaches you 30–45 days after you approve its design. In peak muhurtham months — Thai, Aavani and Karthigai — please allow up to two extra weeks.',
-      ta: 'தேர்வு கேலரி 10 நாட்களுக்குள் திறக்கும். ஹைலைட் வீடியோ 3–4 வாரங்களில், வடிவமைப்புக்கு ஒப்புதல் தந்த 30–45 நாட்களில் ஆல்பம் வந்து சேரும். தை, ஆவணி, கார்த்திகை போன்ற முகூர்த்த மாதங்களில் இரண்டு வாரங்கள் கூடுதலாகலாம்.',
+      ta: 'தேர்வுக் காட்சியகம் 10 நாட்களுக்குள் திறக்கும். முக்கியத் தருண வீடியோ 3–4 வாரங்களில், வடிவமைப்புக்கு ஒப்புதல் தந்த 30–45 நாட்களில் ஆல்பம் வந்து சேரும். தை, ஆவணி, கார்த்திகை போன்ற முகூர்த்த மாதங்களில் இரண்டு வாரங்கள் கூடுதலாகலாம்.',
     },
   },
   {
     q: { en: 'Will you give us the RAW files?', ta: 'RAW கோப்புகளைத் தருவீர்களா?' },
     a: {
       en: 'We deliver every good frame fully edited in high resolution — usually 600 to 1,500 photos for a wedding. Unedited RAW files are not part of standard packages, but can be shared on request for a small archive fee.',
-      ta: 'நல்ல ஒவ்வொரு படத்தையும் முழுமையாக எடிட் செய்து உயர் தெளிவில் தருகிறோம் — ஒரு திருமணத்திற்குப் பொதுவாக 600 முதல் 1,500 படங்கள். எடிட் செய்யாத RAW கோப்புகள் வழக்கமான தொகுப்பில் இல்லை; கோரிக்கையின் பேரில் சிறு கட்டணத்துடன் வழங்கலாம்.',
+      ta: 'நல்ல ஒவ்வொரு படத்தையும் முழுமையாக மெருகேற்றி உயர் தெளிவில் தருகிறோம் — ஒரு திருமணத்திற்குப் பொதுவாக 600 முதல் 1,500 படங்கள். மெருகேற்றாத RAW கோப்புகள் வழக்கமான தொகுப்பில் இல்லை; கோரிக்கையின் பேரில் சிறு கட்டணத்துடன் வழங்கலாம்.',
     },
   },
   {
     q: { en: 'Can you fly a drone at our venue?', ta: 'எங்கள் மண்டபத்தில் ட்ரோன் பறக்க விட முடியுமா?' },
     a: {
       en: 'Yes, with the venue’s permission. We fly a registered drone with a certified pilot under India’s Drone Rules, 2021. Many temples and areas near airports are no-fly zones — if we can’t fly on the day for safety or permission reasons, the drone charge is refunded.',
-      ta: 'ஆம், மண்டப நிர்வாகத்தின் அனுமதியுடன். இந்திய ட்ரோன் விதிகள் 2021-இன்படி பதிவுசெய்த ட்ரோனை, சான்றிதழ் பெற்ற இயக்குநர் இயக்குவார். பல கோயில்களும் விமான நிலையத்தின் அருகிலுள்ள பகுதிகளும் பறக்கத் தடை மண்டலங்கள் — பாதுகாப்பு அல்லது அனுமதி காரணமாக அன்று பறக்க இயலாவிட்டால், ட்ரோன் கட்டணம் திருப்பித் தரப்படும்.',
+      ta: 'ஆம், மண்டப நிர்வாகத்தின் அனுமதியுடன். இந்திய ட்ரோன் விதிகள் 2021-இன்படி பதிவுசெய்த ட்ரோனை, சான்றிதழ் பெற்ற விமானி இயக்குவார். பல கோயில்களும் விமான நிலையத்தின் அருகிலுள்ள பகுதிகளும் பறக்கத் தடை மண்டலங்கள் — பாதுகாப்பு அல்லது அனுமதி காரணமாக அன்று பறக்க இயலாவிட்டால், ட்ரோன் கட்டணம் திருப்பித் தரப்படும்.',
     },
   },
   {
-    q: { en: 'Do you offer same-day edits?', ta: 'அன்றே எடிட் செய்து காட்டுவீர்களா?' },
+    q: { en: 'Do you offer same-day edits?', ta: 'அன்றே தொகுத்துக் காட்டுவீர்களா?' },
     a: {
       en: 'Yes. Add the Same-day edit reel and an editor on site cuts a 60–90 second film that plays on the big screen before the night ends.',
-      ta: 'ஆம். “அன்றே எடிட் ரீல்” சேவையைச் சேர்த்தால், இடத்திலேயே இருக்கும் எடிட்டர் 60–90 வினாடி வீடியோவைத் தயாரித்து, விழா முடியும் முன் பெரிய திரையில் காட்டுவார்.',
+      ta: 'ஆம். “அன்றே தொகுத்த ரீல்” சேவையைச் சேர்த்தால், இடத்திலேயே இருக்கும் படத்தொகுப்பாளர் 60–90 வினாடி வீடியோவைத் தயாரித்து, விழா முடியும் முன் பெரிய திரையில் காட்டுவார்.',
     },
   },
   {
-    q: { en: 'How do we pay? Is there online payment?', ta: 'எப்படிக் கட்டணம் செலுத்துவது? ஆன்லைன் வசதி உண்டா?' },
+    q: { en: 'How do we pay? Is there online payment?', ta: 'எப்படிக் கட்டணம் செலுத்துவது? இணையவழி வசதி உண்டா?' },
     a: {
       en: 'All payments are offline — UPI, bank transfer (NEFT / IMPS) or cash at the studio. We never ask for card details or OTPs. Invoices and receipts are sent on WhatsApp and email.',
-      ta: 'அனைத்துக் கட்டணங்களும் நேரடியாக — UPI, வங்கிப் பரிமாற்றம் (NEFT / IMPS) அல்லது ஸ்டுடியோவில் ரொக்கம். கார்டு விவரங்களையோ OTP-யையோ நாங்கள் ஒருபோதும் கேட்பதில்லை. ரசீதுகள் வாட்ஸ்அப்பிலும் மின்னஞ்சலிலும் வரும்.',
+      ta: 'அனைத்துக் கட்டணங்களும் நேரடியாக — UPI, வங்கிப் பரிமாற்றம் (NEFT / IMPS) அல்லது ஸ்டுடியோவில் ரொக்கம். வங்கி அட்டை விவரங்களையோ OTP-யையோ நாங்கள் ஒருபோதும் கேட்பதில்லை. விலைப்பட்டியல்களும் ரசீதுகளும் வாட்ஸ்அப்பிலும் மின்னஞ்சலிலும் வரும்.',
     },
   },
   {
     q: { en: 'Can we change our photo selection after submitting?', ta: 'சமர்ப்பித்த பிறகு படத் தேர்வை மாற்றலாமா?' },
     a: {
       en: 'Yes — within 48 hours of submitting, just message us and we’ll reopen your gallery. Once album design has begun, changes are still possible but may add a small re-design fee per spread.',
-      ta: 'ஆம் — சமர்ப்பித்த 48 மணி நேரத்திற்குள் ஒரு செய்தி அனுப்பினால் கேலரியை மீண்டும் திறப்போம். ஆல்பம் வடிவமைப்பு தொடங்கிய பின்பும் மாற்றலாம்; ஆனால் ஒவ்வொரு பக்கத்திற்கும் சிறு மறுவடிவமைப்புக் கட்டணம் இருக்கலாம்.',
+      ta: 'ஆம் — சமர்ப்பித்த 48 மணி நேரத்திற்குள் ஒரு செய்தி அனுப்பினால் காட்சியகத்தை மீண்டும் திறப்போம். ஆல்பம் வடிவமைப்பு தொடங்கிய பின்பும் மாற்றலாம்; ஆனால் ஒவ்வொரு பக்கத்திற்கும் சிறு மறுவடிவமைப்புக் கட்டணம் இருக்கலாம்.',
     },
   },
 ]
@@ -404,7 +407,7 @@ const FAQ: FaqItem[] = [
 
 export default function Services() {
   useTitle(TITLE)
-  useSeo({ en: 'Wedding photography packages in Madurai: Premium, Elite and Luxury, candid styles, drone, albums and frames, with prices.', ta: 'மதுரையில் திருமணப் புகைப்படத் தொகுப்புகள்: பிரான்ஸ், சில்வர், கோல்ட், கேண்டிட், ட்ரோன், ஆல்பம், பிரேம், விலையுடன்.' })
+  useSeo({ en: 'Wedding photography packages in Madurai: Premium, Elite and Luxury, candid styles, drone, albums and frames, with prices.', ta: 'மதுரையில் திருமணப் புகைப்படத் தொகுப்புகள்: பிரீமியம், எலைட், லக்சுரி, கேண்டிட், ட்ரோன், ஆல்பம், ஃபிரேம், விலையுடன்.' })
   useDarkHero()
   return (
     <>
@@ -503,8 +506,25 @@ function EventsSection() {
   const t = useT(copy)
   const lang = useLang()
   const prices = usePrices()
-  const [active, setActive] = useState(0)
-  const ev = EVENTS[active]
+  // Nothing is picked at first: the pinned frame plays a mix of all our work until a ceremony is clicked.
+  const [active, setActive] = useState<number | null>(null)
+  const ev = active === null ? null : EVENTS[active]
+  const frames = useMemo<ImgKey[]>(() => {
+    const all = galleryForLang(lang).flatMap(g => (g.img ? [g.img] : []))
+    if (!ev) return all
+    const lead = ev.img[lang]
+    const own = all.filter(k => k !== lead && GALLERY_BY_IMG[k]?.cat === EVENT_GALLERY_CAT[ev.key])
+    return [lead, ...own]
+  }, [ev, lang])
+  const [frame, setFrame] = useState(0)
+  useEffect(() => setFrame(0), [frames])
+  useEffect(() => {
+    if (frames.length < 2) return
+    const id = setInterval(() => setFrame(n => (n + 1) % frames.length), 3800)
+    return () => clearInterval(id)
+  }, [frames])
+  const current = frames[frame % Math.max(1, frames.length)]
+  const toggle = useCallback((i: number) => setActive(a => (a === i ? null : i)), [])
   return (
     <section className="relative py-24 md:py-36">
       <Container wide>
@@ -519,18 +539,20 @@ function EventsSection() {
           {/* Pinned photo (desktop) */}
           <div className="hidden lg:block">
             <div className="sticky top-28 h-[calc(100svh-9rem)] min-h-[520px] overflow-hidden rounded-[32px] bg-ink">
-              {EVENTS.map((e, i) => (
-                <motion.div
-                  key={e.key}
-                  className="absolute inset-0"
-                  initial={false}
-                  animate={{ opacity: i === active ? 1 : 0, scale: i === active ? 1 : 1.08 }}
-                  transition={{ duration: 1.1, ease: EASE }}
-                  aria-hidden={i !== active}
-                >
-                  <LangImg pair={e.img} className="h-full w-full" w={1400} sizes="50vw" dark />
-                </motion.div>
-              ))}
+              <AnimatePresence initial={false}>
+                {current && (
+                  <motion.div
+                    key={current}
+                    className="absolute inset-0"
+                    initial={{ opacity: 0, scale: 1.06 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 1.1, ease: EASE }}
+                  >
+                    <Img k={current} className="h-full w-full" w={1400} sizes="50vw" dark />
+                  </motion.div>
+                )}
+              </AnimatePresence>
               <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
               <TamilOnly>
                 <TempleBorder className="absolute inset-x-0 top-0" flip />
@@ -546,21 +568,30 @@ function EventsSection() {
               <div className="absolute inset-x-5 bottom-5">
                 <AnimatePresence mode="wait">
                   <motion.div
-                    key={ev.key + lang}
+                    key={(ev?.key ?? 'all') + lang}
                     initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
                     animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                     exit={{ opacity: 0, y: -8, filter: 'blur(6px)' }}
                     transition={{ duration: 0.5, ease: EASE }}
                     className="glass-dark flex items-center justify-between gap-4 rounded-[22px] px-6 py-5"
                   >
-                    <div className="min-w-0">
-                      <p className="t-label text-white/50">{String(active + 1).padStart(2, '0')} / {String(EVENTS.length).padStart(2, '0')}</p>
-                      <p className={`mt-1 font-display text-2xl text-white ${lang === 'ta' ? 'leading-snug' : 'truncate'}`}>{ev.name[lang]}</p>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <p className="t-label text-white/50">{t.from}</p>
-                      <p className="mt-1 font-display text-2xl text-white">{ev.bookable === false ? t.contactUs : formatINR(startingPrice(ev.key, prices))}</p>
-                    </div>
+                    {ev ? (
+                      <>
+                        <div className="min-w-0">
+                          <p className="t-label text-white/50">{String(active! + 1).padStart(2, '0')} / {String(EVENTS.length).padStart(2, '0')}</p>
+                          <p className={`mt-1 font-display text-2xl text-white ${lang === 'ta' ? 'leading-snug' : 'truncate'}`}>{ev.name[lang]}</p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p className="t-label text-white/50">{t.from}</p>
+                          <p className="mt-1 font-display text-2xl text-white">{ev.bookable === false ? t.contactUs : formatINR(startingPrice(ev.key, prices))}</p>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="min-w-0">
+                        <p className="t-label text-white/50">{lang === 'ta' ? 'அனைத்து விழாக்கள்' : 'All ceremonies'}</p>
+                        <p className="mt-1 font-display text-2xl leading-snug text-white">{lang === 'ta' ? 'ஒரு விழாவைத் தொட்டால் அதன் படங்கள்' : 'Click a ceremony to see its photos'}</p>
+                      </div>
+                    )}
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -570,7 +601,7 @@ function EventsSection() {
           {/* Scrolling list */}
           <div className="flex flex-col gap-16 md:gap-20 lg:gap-0">
             {EVENTS.map((e, i) => (
-              <EventRow key={e.key} index={i} active={i === active} onActive={setActive} />
+              <EventRow key={e.key} index={i} active={i === active} dim={active !== null && i !== active} onPick={toggle} />
             ))}
           </div>
         </div>
@@ -579,24 +610,18 @@ function EventsSection() {
   )
 }
 
-function EventRow({ index, active, onActive }: { index: number; active: boolean; onActive: (i: number) => void }) {
+function EventRow({ index, active, dim, onPick }: { index: number; active: boolean; dim: boolean; onPick: (i: number) => void }) {
   const t = useT(copy)
   const lang = useLang()
   const prices = usePrices()
   const e = EVENTS[index]
   const detail = EVENT_DETAIL[e.key]
-  const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { margin: '-45% 0px -45% 0px' })
   const lg = useMedia('(min-width: 1024px)')
-  useEffect(() => {
-    if (inView) onActive(index)
-  }, [inView, onActive, index])
 
   return (
     <article
-      ref={ref}
-      onMouseEnter={lg ? () => onActive(index) : undefined}
-      className={`relative transition-opacity duration-700 lg:flex lg:min-h-[78svh] lg:flex-col lg:justify-center lg:border-t lg:border-ink/10 lg:py-16 ${lg && !active ? 'lg:opacity-30' : 'opacity-100'}`}
+      onClick={lg ? ev => { if (!(ev.target as HTMLElement).closest('a,button')) onPick(index) } : undefined}
+      className={`relative transition-opacity duration-700 lg:flex lg:min-h-[78svh] lg:cursor-pointer lg:flex-col lg:justify-center lg:border-t lg:border-ink/10 lg:py-16 ${lg && dim ? 'lg:opacity-30 lg:hover:opacity-60' : 'opacity-100'}`}
     >
       <ImageReveal className="mb-6 aspect-[4/3] rounded-[22px] sm:mb-8 sm:aspect-[16/11] sm:rounded-[26px] lg:hidden">
         <LangImg pair={e.img} className="h-full w-full" w={1000} />
@@ -606,7 +631,11 @@ function EventRow({ index, active, onActive }: { index: number; active: boolean;
         <Numeral n={index + 1} className="text-5xl md:text-6xl" />
         <span className="t-label text-ruby">{e.blurb[lang]}</span>
       </div>
-      <h3 className="t-1 mt-4 text-ink">{e.name[lang]}</h3>
+      <h3 className="t-1 mt-4 text-ink">
+        {lg ? (
+          <button type="button" onClick={() => onPick(index)} aria-pressed={active} className="cursor-pointer text-left">{e.name[lang]}</button>
+        ) : e.name[lang]}
+      </h3>
       <p className="t-lead mt-4 max-w-xl text-ink/60 md:mt-5">{detail.line[lang]}</p>
 
       <p className="t-label mt-6 text-ink/40 md:mt-8">{t.covered}</p>
@@ -758,7 +787,7 @@ const cmpCopy = {
   notIncluded: { en: 'Not included (add it in the cart)', ta: 'இல்லை (கூடையில் சேர்க்கலாம்)' },
   bestFor: { en: 'Best for', ta: 'யாருக்கு' },
   preview: { en: 'Preview', ta: 'முன்னோட்டம்' },
-  choose: { en: 'Choose', ta: 'தேர்வு' },
+  choose: { en: 'Choose', ta: 'தேர்வு:' },
 }
 
 /** A one-line "who is this for" per tier, shown as the column's label. */
@@ -881,7 +910,13 @@ const feastCopy = siteCopy({ scope: 'servicesFeast', page: 'Services', section: 
   title: { en: 'Everything in your package,\nserved like a wedding lunch', ta: 'உங்கள் தொகுப்பு,\nகல்யாண இலையில்' },
   serve: { en: 'On the {x} leaf', ta: '{x} இலையில்' },
   again: { en: 'Serve again', ta: 'மீண்டும் பரிமாறு' },
+  count: { en: '{n} of {m} served', ta: '{m}-இல் {n} பரிமாறப்பட்டது' },
+  from: { en: 'From {x}', ta: '{x} முதல்' },
 })
+
+/** The place on the leaf an item takes: sizes of the same thing (A4 / A3 frame, any album) share one. */
+const seatOf = (item: { id: string; group?: string; bundle?: string }) =>
+  item.group ?? item.bundle ?? (item.id.startsWith('frame') ? 'frame' : item.id)
 
 /** An icon for a catalogue item, by what its id says it is. */
 function dishIcon(id: string): IconName {
@@ -906,14 +941,14 @@ function Feast() {
   const plates: Plate[] = TIERS.map(tier => ({
     key: tier,
     name: presetName(spec, tier)[lang],
-    dishes: cartEntries(tierCart(spec, tier)).map(({ item, qty }) => ({ id: item.id, label: `${item.name[lang]}${qty > 1 ? ` × ${qty}` : ''}`, icon: dishIcon(item.id) })),
+    dishes: cartEntries(tierCart(spec, tier)).map(({ item, qty }) => ({ id: seatOf(item), label: `${item.name[lang]}${qty > 1 ? ` × ${qty}` : ''}`, icon: dishIcon(item.id) })),
   }))
   return (
     <section className="relative overflow-hidden py-24 md:py-36">
       <Container wide>
         <SectionHeading eyebrow={t.eyebrow} title={t.title} align="center" size="t-2" />
         <div className="mt-10 md:mt-14">
-          <LeafFeast plates={plates} labels={{ serve: t.serve, again: t.again }} />
+          <LeafFeast plates={plates} labels={{ serve: t.serve, again: t.again, count: t.count, from: t.from }} />
         </div>
       </Container>
     </section>

@@ -12,10 +12,10 @@ import { useProofingVersion, type ProofingVersion } from './proofing'
 import { photosUnlocked } from './shared'
 
 const copy = {
-  demo: { en: 'Demo', ta: 'டெமோ' },
-  title: { en: 'Presentation mode', ta: 'டெமோ முறை' },
-  body: { en: 'Jump this demo order to any stage to show each feature.', ta: 'டெமோ ஆர்டரை எந்த நிலைக்கும் மாற்றலாம்.' },
-  moved: { en: 'Demo order moved to', ta: 'டெமோ ஆர்டர் மாற்றப்பட்டது:' },
+  demo: { en: 'Demo', ta: 'மாதிரி' },
+  title: { en: 'Presentation mode', ta: 'விளக்கக் காட்சி முறை' },
+  body: { en: 'Jump this demo order to any stage to show each feature.', ta: 'மாதிரி ஆர்டரை எந்த நிலைக்கும் மாற்றலாம்.' },
+  moved: { en: 'Demo order moved to', ta: 'மாதிரி ஆர்டர் மாற்றப்பட்டது:' },
   stage: { en: 'Stage', ta: 'நிலை' },
   design: { en: 'Photo selection design', ta: 'படத் தேர்வு வடிவமைப்பு' },
   v1: { en: 'Editorial', ta: 'இதழ் பாணி' },

@@ -7,7 +7,7 @@ import { InkText, ThreadRule } from '../components/lens'
 import { useEntry } from '../components/entrances'
 import { HowToPose, PoseImage, PosePriceTag } from '../components/poses'
 import { EVENTS, type EventKey } from '../lib/data'
-import { formatINR, useLang, useT, siteCopy, type Bi } from '../lib/i18n'
+import { useLang, useT, siteCopy, type Bi } from '../lib/i18n'
 import { POSES, POSE_ART, isFeatured, poseById, poseFitsEvent, posePrice, type PoseDef } from '../lib/poses'
 import { useDarkHero, useSeo, useTitle } from '../lib/ui'
 
@@ -23,41 +23,37 @@ const copy = siteCopy({ scope: 'poses', page: 'Poses', section: 'Pose gallery pa
   title: { en: 'Know your poses\nbefore the day', ta: 'அந்த நாளுக்கு முன்பே\nபோஸ்களைத் தெரிந்துகொள்ளுங்கள்' },
   lead: {
     en: 'From the engagement ring to the sunset walk, see the shots we plan, with simple steps for each of you. Pick your favourites after booking and our crew arrives with your own shot list.',
-    ta: 'நிச்சயதார்த்த மோதிரம் முதல் மாலைச் சூரிய நடை வரை, நாங்கள் திட்டமிடும் படங்களை எளிய வழிமுறைகளுடன் பாருங்கள். முன்பதிவுக்குப் பின் பிடித்தவற்றைத் தேர்ந்தெடுங்கள்; உங்கள் பட்டியலுடன் எங்கள் குழு வரும்.',
+    ta: 'நிச்சயதார்த்த மோதிரம் முதல் அந்திமாலை நடை வரை, நாங்கள் திட்டமிடும் படங்களை எளிய வழிமுறைகளுடன் பாருங்கள். முன்பதிவுக்குப் பின் பிடித்தவற்றைத் தேர்ந்தெடுங்கள்; உங்கள் பட்டியலுடன் எங்கள் குழு வரும்.',
   },
   browse: { en: 'Browse the poses', ta: 'போஸ்களைப் பார்க்க' },
   book: { en: 'Book your shoot', ta: 'முன்பதிவு' },
 
-  howEyebrow: { en: 'How it works', ta: 'எப்படி' },
+  howEyebrow: { en: 'How it works', ta: 'செயல்முறை' },
   howTitle: { en: 'No awkward standing around.\nEvery shot, planned.', ta: 'தயக்கம் வேண்டாம்.\nஒவ்வொரு படமும் திட்டமிட்டது.' },
 
   sigEyebrow: { en: 'Signature poses', ta: 'சிறப்பு போஸ்கள்' },
   sigTitle: { en: 'The moments worth\na little extra', ta: 'கொஞ்சம் கூடுதலுக்குத்\nதகுந்த தருணங்கள்' },
-  sigLead: {
-    en: 'These take more time, setting up or a second camera, so they carry a small charge. Every other pose is included in your package.',
-    ta: 'இவற்றுக்குக் கூடுதல் நேரம், அமைப்பு அல்லது இரண்டாவது கேமரா தேவை; அதனால் சிறு கட்டணம். மற்ற எல்லா போஸ்களும் உங்கள் தொகுப்பில் அடங்கும்.',
-  },
 
   allEyebrow: { en: 'The pose library', ta: 'போஸ் தொகுப்பு' },
   allTitle: { en: 'Pick an occasion', ta: 'நிகழ்வைத் தேர்ந்தெடுங்கள்' },
   allLead: { en: 'Tap a pose to see how each of you stands, sits or moves.', ta: 'ஒவ்வொருவரும் எப்படி நிற்க, அமர, நகர வேண்டும் என்று பார்க்க ஒரு போஸைத் தொடுங்கள்.' },
   all: { en: 'All', ta: 'அனைத்தும்' },
   count: { en: 'poses', ta: 'போஸ்கள்' },
-  howTo: { en: 'How to pose', ta: 'எப்படி போஸ்' },
+  howTo: { en: 'How to pose', ta: 'போஸ் கொடுக்கும் விதம்' },
   bookThis: { en: 'Book and add this pose', ta: 'முன்பதிவு செய்து சேர்க்க' },
 
   ctaTitle: { en: 'Seen a few you love?', ta: 'பிடித்தவை கண்டீர்களா?' },
   ctaLead: {
     en: 'Book your event, then like them in your dashboard. We plan the timing so they fit the day.',
-    ta: 'நிகழ்வை முன்பதிவு செய்து, டாஷ்போர்டில் அவற்றைத் தேர்ந்தெடுங்கள். நாளுக்கு ஏற்ப நேரத்தைத் திட்டமிடுவோம்.',
+    ta: 'நிகழ்வை முன்பதிவு செய்து, உங்கள் பக்கத்தில் அவற்றைத் தேர்ந்தெடுங்கள். நாளுக்கு ஏற்ப நேரத்தைத் திட்டமிடுவோம்.',
   },
   ctaBtn: { en: 'See packages and book', ta: 'தொகுப்புகள், முன்பதிவு' },
 })
 
 const STEPS: { icon: IconName; title: Bi; body: Bi }[] = [
   { icon: 'sparkle', title: { en: 'Browse the ideas', ta: 'யோசனைகளைப் பாருங்கள்' }, body: { en: 'Every pose has a picture, with short notes for her, for him and for the family.', ta: 'ஒவ்வொரு போஸுக்கும் படம், அவளுக்கு, அவனுக்கு, குடும்பத்துக்குக் குறிப்புகளுடன்.' } },
-  { icon: 'heart', title: { en: 'Like your favourites', ta: 'பிடித்தவற்றைத் தேர்வு' }, body: { en: 'After booking, your dashboard shows the guide for your event. Like what you want and see the posing time add up.', ta: 'முன்பதிவுக்குப் பின் டாஷ்போர்டில் உங்கள் நிகழ்வுக்கான வழிகாட்டி. பிடித்ததைத் தேர்ந்து, நேரத்தைப் பாருங்கள்.' } },
-  { icon: 'camera', title: { en: 'We arrive with your list', ta: 'உங்கள் பட்டியலுடன் வருவோம்' }, body: { en: 'Your photographer gets the shot list on WhatsApp, in order, so nothing is missed on the day.', ta: 'உங்கள் புகைப்படக் கலைஞருக்கு WhatsApp-ல் வரிசையான பட்டியல்; எதுவும் தவறாது.' } },
+  { icon: 'heart', title: { en: 'Like your favourites', ta: 'பிடித்தவற்றைத் தேருங்கள்' }, body: { en: 'After booking, your dashboard shows the guide for your event. Like what you want and see the posing time add up.', ta: 'முன்பதிவுக்குப் பின் உங்கள் பக்கத்தில் உங்கள் நிகழ்வுக்கான வழிகாட்டி. பிடித்ததைத் தேர்ந்தெடுத்து, கூடும் நேரத்தைப் பாருங்கள்.' } },
+  { icon: 'camera', title: { en: 'We arrive with your list', ta: 'உங்கள் பட்டியலுடன் வருவோம்' }, body: { en: 'Your photographer gets the shot list on WhatsApp, in order, so nothing is missed on the day.', ta: 'உங்கள் புகைப்படக் கலைஞருக்கு வாட்ஸ்அப்பில் வரிசையான பட்டியல்; எதுவும் தவறாது.' } },
 ]
 
 /** Occasions shown as filters, in this order, when they have poses with a photo. */
@@ -68,7 +64,7 @@ export default function Poses() {
   useTitle({ en: 'Pose ideas', ta: 'போஸ் யோசனைகள்' })
   useSeo({
     en: 'Couple pose ideas for Tamil engagements, receptions and pre-wedding shoots, with simple steps: the rings, the twirl, the dip, a sunset walk, the temple corridor and more. Pick yours after booking.',
-    ta: 'நிச்சயதார்த்தம், வரவேற்பு, திருமணத்துக்கு முந்தைய படப்பிடிப்புக்கான தம்பதி போஸ் யோசனைகள், எளிய வழிமுறைகளுடன்: மோதிரம், சுழற்சி, மாலைச் சூரியன், கோயில் பிராகாரம் மற்றும் பல.',
+    ta: 'நிச்சயதார்த்தம், வரவேற்பு, திருமணத்துக்கு முந்தைய படப்பிடிப்புக்கான தம்பதி போஸ் யோசனைகள், எளிய வழிமுறைகளுடன்: மோதிரம், சுழற்சி, மாலைச் சூரியன், கோயில் பிரகாரம் மற்றும் பல.',
   })
   useDarkHero()
   const t = useT(copy)
@@ -146,11 +142,11 @@ export default function Poses() {
       {signature.length > 0 && (
         <section className="bg-mist py-20 md:py-32">
           <Container wide>
-            <SectionHeading eyebrow={t.sigEyebrow} title={t.sigTitle} lead={t.sigLead} size="t-2" />
+            <SectionHeading eyebrow={t.sigEyebrow} title={t.sigTitle} size="t-2" />
             <Stagger className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-5 lg:gap-5" gap={0.06}>
               {signature.map(p => (
                 <StaggerItem key={p.id}>
-                  <PoseCard pose={p} onOpen={() => setOpen(p)} price={formatINR(posePrice(p))} />
+                  <PoseCard pose={p} onOpen={() => setOpen(p)} />
                 </StaggerItem>
               ))}
             </Stagger>
@@ -192,7 +188,7 @@ export default function Poses() {
             <PoseImage pose={open} eager className="md:h-full" />
             <div className="p-6 md:p-8">
               <h3 className="t-3 pr-8">{open.title[lang]}</h3>
-              <PosePriceTag pose={open} className="mt-3" />
+              <PosePriceTag pose={open} hidePrice className="mt-3" />
               <p className="mt-3 text-[13px] text-ink/50">{open.events.filter(e => OCCASIONS.includes(e)).map(eventName).join(' · ')}</p>
               <div className="mt-5">
                 <HowToPose pose={open} compact />
@@ -206,20 +202,15 @@ export default function Poses() {
   )
 }
 
-function PoseCard({ pose, onOpen, price }: { pose: PoseDef; onOpen: () => void; price?: string }) {
+function PoseCard({ pose, onOpen }: { pose: PoseDef; onOpen: () => void }) {
   const lang = useLang()
   return (
     <button type="button" onClick={onOpen} className="group block w-full cursor-pointer text-left">
       <span className="relative block overflow-hidden rounded-[20px] ring-1 ring-ink/10 transition duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.45)]">
         <PoseImage pose={pose} className="transition duration-700 group-hover:scale-[1.03]" />
-        {price && (
-          <span className="t-label absolute right-3 top-3 flex items-center gap-1 whitespace-nowrap rounded-full bg-white/90 px-2.5 py-1 text-gold-deep theme-light">
-            <Icon name="gem" size={11} />{price}
-          </span>
-        )}
       </span>
       <span className="mt-3.5 block text-[15.5px] font-semibold leading-snug text-ink">{pose.title[lang]}</span>
-      {!price && <PosePriceTag pose={pose} className="mt-2" />}
+      <PosePriceTag pose={pose} hidePrice className="mt-2" />
     </button>
   )
 }

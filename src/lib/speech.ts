@@ -207,7 +207,7 @@ function explainFallback(e: unknown, lang: Lang) {
   const msg = quota
     ? { en: 'Gemini voice has used today’s free quota — using the device voice for now.', ta: 'Gemini குரலின் இன்றைய இலவச வரம்பு முடிந்தது — இப்போது சாதனக் குரல் பேசும்.' }
     : limited
-      ? { en: 'Gemini voice is busy (3 requests/minute on the free tier) — using the device voice.', ta: 'Gemini குரல் பிஸியாக உள்ளது — இப்போது சாதனக் குரல் பேசும்.' }
+      ? { en: 'Gemini voice is busy (3 requests/minute on the free tier) — using the device voice.', ta: 'Gemini குரலுக்கு அதிகக் கோரிக்கைகள் — இப்போது சாதனக் குரல் பேசும்.' }
       : { en: 'Gemini voice is unavailable — using the device voice.', ta: 'Gemini குரல் கிடைக்கவில்லை — சாதனக் குரல் பேசும்.' }
   toast(msg[lang])
 }

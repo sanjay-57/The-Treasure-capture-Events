@@ -28,10 +28,10 @@ const copy = {
   total: { en: 'Total', ta: 'மொத்தம்' },
   received: { en: 'Received', ta: 'பெறப்பட்டது' },
   balance: { en: 'Balance due', ta: 'நிலுவை' },
-  settled: { en: 'Fully settled — thank you', ta: 'முழுதும் செலுத்தியாயிற்று — நன்றி' },
-  preparing: { en: 'Your quote is being prepared. We will call you, then send it here and on WhatsApp. Please don’t pay anything until then.', ta: 'மதிப்பீடு தயாராகிறது. அழைத்த பின் இங்கும் WhatsApp-லும் அனுப்புவோம்; அதுவரை பணம் வேண்டாம்.' },
+  settled: { en: 'Fully settled — thank you', ta: 'முழுவதும் செலுத்தப்பட்டது — நன்றி' },
+  preparing: { en: 'Your quote is being prepared. We will call you, then send it here and on WhatsApp. Please don’t pay anything until then.', ta: 'மதிப்பீடு தயாராகிறது. அழைத்த பின் இங்கும் வாட்ஸ்அப்பிலும் அனுப்புவோம்; அதுவரை பணம் வேண்டாம்.' },
   credit: { en: '{n} extra received — we will settle it with you', ta: '{n} கூடுதல் — சரிசெய்து தருவோம்' },
-  invoice: { en: 'View invoice', ta: 'ரசீது பார்க்க' },
+  invoice: { en: 'View invoice', ta: 'விலைப்பட்டியல் பார்க்க' },
 
   details: { en: 'Your event', ta: 'உங்கள் நிகழ்வு' },
   event: { en: 'Event', ta: 'நிகழ்வு' },
@@ -40,7 +40,6 @@ const copy = {
   tentative: { en: 'Tentative date', ta: 'தற்காலிகத் தேதி' },
   venue: { en: 'Venue', ta: 'இடம்' },
   district: { en: 'District', ta: 'மாவட்டம்' },
-  kmAway: { en: 'km from studio', ta: 'கி.மீ தொலைவு' },
   pkg: { en: 'Package', ta: 'தொகுப்பு' },
   guests: { en: 'Guests', ta: 'விருந்தினர்' },
   addons: { en: 'Add-ons', ta: 'கூடுதல் சேவைகள்' },
@@ -53,10 +52,10 @@ const copy = {
   chosen: { en: 'selected', ta: 'தேர்ந்தவை' },
   more: { en: 'more', ta: 'மேலும்' },
   choose: { en: 'Select your photos', ta: 'படங்களைத் தேர்வு செய்க' },
-  viewGallery: { en: 'View gallery', ta: 'கேலரியைப் பார்க்க' },
+  viewGallery: { en: 'View gallery', ta: 'காட்சியகத்தைப் பார்க்க' },
 
   team: { en: 'Your team', ta: 'உங்கள் குழு' },
-  noTeam: { en: 'We assign your photographers right after the team meeting.', ta: 'குழு கூட்டத்துக்குப் பின் கலைஞர்களை ஒதுக்குவோம்.' },
+  noTeam: { en: 'We assign your photographers right after the team meeting.', ta: 'குழுக் கூட்டத்துக்குப் பின் கலைஞர்களை ஒதுக்குவோம்.' },
   jobs: { en: 'events', ta: 'நிகழ்வுகள்' },
 
   shortcuts: { en: 'Everything in one place', ta: 'அனைத்தும் ஒரே இடத்தில்' },
@@ -64,7 +63,7 @@ const copy = {
   action: { en: 'Your turn', ta: 'உங்கள் முறை' },
   done: { en: 'Done', ta: 'முடிந்தது' },
   open: { en: 'Open', ta: 'திறந்துள்ளது' },
-  termsDesc: { en: 'Booking, payment & delivery policy', ta: 'பதிவு, கட்டணம், ஒப்படைப்பு விதிகள்' },
+  termsDesc: { en: 'Booking, payment & delivery policy', ta: 'முன்பதிவு, கட்டணம், ஒப்படைப்பு விதிகள்' },
   help: { en: 'Questions? We reply on WhatsApp within minutes.', ta: 'சந்தேகமா? வாட்ஸ்அப்பில் உடனே பதில்.' },
   whatsapp: { en: 'WhatsApp the studio', ta: 'வாட்ஸ்அப்' },
   poses: { en: 'Step 1 · Choose your poses', ta: 'படி 1 · போஸ் தேர்வு' },
@@ -319,7 +318,7 @@ function DetailsCard({ order }: { order: Order }) {
             }
           />
           <Fact icon={order.venueType === 'home' ? 'home' : 'building'} label={t.venue} value={order.venueName || venue?.name[lang] || '—'} sub={order.venueAddress} />
-          <Fact icon="mapPin" label={t.district} value={districtName(order.district, lang)} sub={`${order.distanceKm} ${t.kmAway}`} />
+          <Fact icon="mapPin" label={t.district} value={districtName(order.district, lang)} />
           <Fact icon="gem" label={t.pkg} value={cartTierName(order.cart)[lang]} sub={cartLabel(order.cart)[lang]} />
           <Fact icon="users" label={t.guests} value={crowd ? `${crowd.name[lang]} · ${crowd.range}` : '—'} sub={crowd?.note[lang]} />
         </div>

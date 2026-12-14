@@ -15,7 +15,7 @@ const GATE_PATH = /^\/(?:gallery|poses|p|s)\/([a-z0-9]{4,32})(?:\/|$)/i
 export async function startBackend(path: string) {
   installPolyfills()
   // Only device settings stay in localStorage; orders, galleries and studios come from the server.
-  const keep: Record<string, string[]> = { ttc: ['lang', 'lead', 'leadPromptDone', 'draft', 'moodboard'], studio: [], os: [] }
+  const keep: Record<string, string[]> = { ttc: ['lang', 'lead', 'leadPromptDone', 'moodboard'], studio: [], os: [] }
   for (const [name, store] of Object.entries(STORES)) {
     const p = (store as any).persist
     p?.setOptions?.({ partialize: (s: Record<string, unknown>) => Object.fromEntries(keep[name].filter(k => k in s).map(k => [k, s[k]])) })

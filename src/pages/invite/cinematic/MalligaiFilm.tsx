@@ -29,7 +29,7 @@ const copy = {
   replay: { en: "Replay film", ta: "மீண்டும் காண்க" },
   mute: { en: "Mute", ta: "ஒலியை நிறுத்து" },
   unmute: { en: "Sound", ta: "ஒலி" },
-  weds: { en: "weds", ta: "திருமணம்" },
+  weds: { en: "weds", ta: "&" },
   muhurtham: { en: "Muhurtham", ta: "முகூர்த்தம்" },
   inviteLine: { en: "Together with their families, invite you to celebrate their wedding", ta: "குடும்பத்தினருடன் இணைந்து தங்களின் திருமண விழாவிற்கு அன்புடன் அழைக்கிறார்கள்" },
 } as const

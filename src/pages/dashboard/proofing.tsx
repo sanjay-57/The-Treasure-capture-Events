@@ -24,18 +24,18 @@ export const pad2 = (n: number) => String(n).padStart(2, '0')
 export const ratioOf = (id: ImgKey) => IMG[id].w / IMG[id].h
 
 const copy = {
-  over: { en: 'over the album quota — extra sheets may apply', ta: 'வரம்பை மீறியது — கூடுதல் கட்டணம் வரலாம்' },
-  left: { en: 'more to reach the album quota', ta: 'இன்னும் தேர்வு செய்யலாம்' },
+  over: { en: 'over the album quota — extra sheets may apply', ta: 'வரம்புக்கு மேல் — கூடுதல் தாள்களுக்குக் கட்டணம் வரலாம்' },
+  left: { en: 'more to reach the album quota', ta: 'படங்கள் இன்னும் தேர்வு செய்யலாம்' },
   reached: { en: 'Album quota reached', ta: 'ஆல்ப வரம்பு நிறைவு' },
   confirmTitle: { en: 'Submit your selection?', ta: 'தேர்வைச் சமர்ப்பிக்கலாமா?' },
   confirmBody: {
     en: 'Your list goes to our album designers and the gallery becomes read-only. Next, you’ll choose the cover, paper and typography.',
-    ta: 'பட்டியல் வடிவமைப்பாளர்களுக்குச் செல்லும்; கேலரி பார்வைக்கு மட்டும் ஆகும். அடுத்து ஆல்பம் வடிவமைப்பு.',
+    ta: 'பட்டியல் வடிவமைப்பாளர்களுக்குச் செல்லும்; காட்சியகம் பார்வைக்கு மட்டும் ஆகும். அடுத்து ஆல்பம் வடிவமைப்பு.',
   },
   photos: { en: 'photos', ta: 'படங்கள்' },
   keepChoosing: { en: 'Keep choosing', ta: 'தொடர்ந்து தேர்வு' },
   confirm: { en: 'Submit', ta: 'சமர்ப்பி' },
-  submittedToast: { en: 'Selection submitted — album design is now open', ta: 'சமர்ப்பித்தாயிற்று — ஆல்பம் வடிவமைப்பு திறந்தது' },
+  submittedToast: { en: 'Selection submitted — album design is now open', ta: 'தேர்வு சமர்ப்பிக்கப்பட்டது — ஆல்பம் வடிவமைப்பு திறந்தது' },
 }
 
 /** One-line quota status: how many are left, reached, or over. */

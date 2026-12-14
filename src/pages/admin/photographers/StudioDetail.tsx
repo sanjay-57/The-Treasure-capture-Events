@@ -15,6 +15,8 @@ import { ConfirmModal, FormSelect, MODE_LABEL, Meta, PageHeader, Panel, SaveBar,
 import { monthLabel, reminderText, revokedText, studioRow, usageSeries } from './helpers'
 import { MarkPaidModal, PH, PlanPrice, StudioStatusPill, notifyWa, useWingData } from './shared'
 import { ControlsPanel, CustomersPanel } from './StudioControls'
+import { nextReminder, type ReminderPoint } from '../../../saas/reminders'
+import { useStudioReminders } from '../../../api/whatsapp'
 
 const copy = {
   back: { en: 'All studios', ta: 'அனைத்து ஸ்டுடியோக்களும்' },
@@ -71,6 +73,17 @@ const copy = {
   sent: { en: 'Opened WhatsApp and logged the message', ta: 'WhatsApp திறந்து பதிவு செய்யப்பட்டது' },
   log: { en: 'Message log', ta: 'செய்திப் பதிவு' },
   noMessages: { en: 'Nothing sent to this studio yet.', ta: 'இன்னும் எதுவும் அனுப்பப்படவில்லை.' },
+  auto: { en: 'Automatic payment reminders', ta: 'தானியங்கி கட்டண நினைவூட்டல்கள்' },
+  autoSub: { en: '7 and 1 days before the plan ends, then 0, 3, 7, 14 and 30 days after. 10 am to 8 pm.', ta: 'திட்டம் முடிவதற்கு 7, 1 நாள் முன்பும், பின் 0, 3, 7, 14, 30 நாளிலும். காலை 10 முதல் இரவு 8 வரை.' },
+  autoOffHere: { en: 'Off for this studio. Remind them by hand below.', ta: 'இந்த ஸ்டுடியோவுக்கு நிறுத்தப்பட்டுள்ளது. கீழே கையால் அனுப்பவும்.' },
+  autoNext: { en: 'Next', ta: 'அடுத்தது' },
+  autoNone: { en: 'Nothing scheduled. Reminders start once a payment is marked.', ta: 'எதுவும் இல்லை. கட்டணம் பதிவானதும் தொடங்கும்.' },
+  autoDone: { en: 'All reminders for this payment have gone out. Follow up by hand.', ta: 'இந்தக் கட்டணத்திற்கான நினைவூட்டல்கள் முடிந்தன. கையால் தொடரவும்.' },
+  autoServerOff: { en: 'The server is not sending them yet: set WA_REMINDERS=on (docs/whatsapp-setup.md).', ta: 'சர்வர் இன்னும் அனுப்பவில்லை: WA_REMINDERS=on அமைக்கவும்.' },
+  autoPreview: { en: 'The server sends these once WhatsApp is set up.', ta: 'WhatsApp அமைத்ததும் சர்வர் அனுப்பும்.' },
+  autoFailed: { en: 'Last automatic reminder failed', ta: 'கடைசி தானியங்கி நினைவூட்டல் தோல்வி' },
+  autoOn: { en: 'Automatic reminders on', ta: 'தானியங்கி நினைவூட்டல் இயக்கப்பட்டது' },
+  autoOff: { en: 'Automatic reminders off for this studio', ta: 'இந்த ஸ்டுடியோவுக்கு தானியங்கி நினைவூட்டல் நிறுத்தப்பட்டது' },
   // profile
   profile: { en: 'Profile & branding', ta: 'சுயவிவரம் & பிராண்டிங்' },
   name: { en: 'Studio name', ta: 'ஸ்டுடியோ பெயர்' },
@@ -432,7 +445,7 @@ function MessagesPanel({ studio }: { studio: Studio }) {
   useEffect(() => {
     if (!touched) setBody(suggested)
   }, [suggested, touched])
-  const mine = messages.filter(m => m.studioId === studio.id)
+  const mine = messages.filter(m => m.studioId === studio.id).sort((a, b) => a.at.localeCompare(b.at))
 
   const send = () => {
     if (!body.trim()) return
@@ -443,6 +456,7 @@ function MessagesPanel({ studio }: { studio: Studio }) {
 
   return (
     <Panel title={t.reminder} subtitle={t.reminderSub} icon="whatsapp">
+      <AutoReminders studio={studio} />
       <div className="grid gap-5 md:grid-cols-2">
         <div className="space-y-3">
           <TextInput label={t.message} value={body} onChange={v => { setBody(v); setTouched(true) }} rows={6} />
@@ -454,12 +468,63 @@ function MessagesPanel({ studio }: { studio: Studio }) {
             <p className="text-[13px] text-ink/45">{t.noMessages}</p>
           ) : (
             <WaFrame name={studio.name} sub={studio.whatsapp}>
-              {mine.slice(-8).map(m => <WaBubble key={m.id} body={m.body} template={TEMPLATE_LABEL[m.template]} at={m.at} compact />)}
+              {mine.slice(-8).map(m => <WaBubble key={m.id} body={m.body} template={m.auto ? `${TEMPLATE_LABEL[m.template]} · auto` : TEMPLATE_LABEL[m.template]} at={m.at} compact />)}
             </WaFrame>
           )}
         </div>
       </div>
     </Panel>
+  )
+}
+
+/** "7 days before the plan ends", from a step id in src/saas/reminders.ts. */
+function stepLabel(p: ReminderPoint, lang: 'en' | 'ta'): string {
+  const n = Number(p.step.slice(1))
+  const ta = lang === 'ta'
+  if (p.step[0] === 'b') return ta ? `திட்டம் முடிவதற்கு ${n} நாள் முன்` : `${n} day${n === 1 ? '' : 's'} before the plan ends`
+  if (p.step[0] === 'r') return ta ? `கட்டணம் ரத்தான ${n} நாள் பின்` : `${n} days after the payment was revoked`
+  if (n === 0) return ta ? 'திட்டம் முடியும் நாள்' : 'the day the plan ends'
+  return ta ? `திட்டம் முடிந்து ${n} நாள் பின்` : `${n} days after the plan ended`
+}
+
+function AutoReminders({ studio }: { studio: Studio }) {
+  const t = useT(copy)
+  const lang = useLang()
+  const updateStudio = useStudioStore(s => s.updateStudio)
+  const server = useStudioReminders(studio.id)
+  const on = studio.autoRemind !== false
+  const next = nextReminder(studio)
+  const owesNow = deriveStatus(studio) === 'paused'
+  const failed = server.rows[0]?.status === 'failed' ? server.rows[0] : undefined
+  const toggle = (v: boolean) => {
+    updateStudio(studio.id, { autoRemind: v })
+    toast(v ? t.autoOn : t.autoOff)
+  }
+  const line = !on
+    ? t.autoOffHere
+    : next
+      ? `${t.autoNext}: ${formatDate(new Date(next.at).toISOString(), lang)} · ${stepLabel(next, lang)}`
+      : owesNow
+        ? t.autoDone
+        : t.autoNone
+  return (
+    <div className="mb-5 rounded-2xl border border-ink/10 p-4">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-[14px] font-medium">{t.auto}</p>
+          <p className="mt-0.5 text-[12.5px] text-ink/55">{t.autoSub}</p>
+        </div>
+        <Switch checked={on} onChange={toggle} label={t.auto} size="sm" />
+      </div>
+      <p className="mt-3 text-[13px] text-ink/75">{line}</p>
+      {on && server.on === false && <p className="mt-1 text-[12.5px] text-ruby">{t.autoServerOff}</p>}
+      {on && server.on === null && <p className="mt-1 text-[12.5px] text-ink/45">{t.autoPreview}</p>}
+      {on && failed && (
+        <p className="mt-1 text-[12.5px] text-ruby">
+          {t.autoFailed} ({relTime(failed.at, lang)}): {failed.error}
+        </p>
+      )}
+    </div>
   )
 }
 

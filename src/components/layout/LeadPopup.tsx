@@ -17,15 +17,15 @@ const copy = siteCopy({ scope: 'leadPopup', page: 'Every page', section: 'Enquir
   language: { en: 'Preferred language', ta: 'மொழி' },
   name: { en: 'Your name', ta: 'உங்கள் பெயர்' },
   namePh: { en: 'Your full name', ta: 'முழுப் பெயர்' },
-  phone: { en: 'Mobile number', ta: 'மொபைல் எண்' },
+  phone: { en: 'Mobile number', ta: 'கைபேசி எண்' },
   phonePh: { en: 'Mobile number', ta: 'கைபேசி எண்' },
   phoneErr: { en: 'Enter a valid 10-digit mobile number', ta: 'சரியான 10 இலக்க எண்ணை உள்ளிடவும்' },
   nameErr: { en: 'Please tell us your name', ta: 'உங்கள் பெயரைக் குறிப்பிடுங்கள்' },
-  submit: { en: 'Send me the guide', ta: 'அனுப்புங்கள்' },
+  submit: { en: 'Send me the guide', ta: 'வழிகாட்டியை அனுப்புங்கள்' },
   later: { en: 'Maybe later', ta: 'பிறகு' },
   privacy: { en: 'We only use this to contact you about your event.', ta: 'உங்கள் விழா பற்றி மட்டுமே அழைப்போம்.' },
   thanks: { en: 'Nandri! We’ll be in touch shortly.', ta: 'நன்றி! விரைவில் தொடர்பு கொள்கிறோம்.' },
-  thanksSub: { en: 'Expect a WhatsApp message within minutes.', ta: 'சில நிமிடங்களில் வாட்ஸ்அப் வரும்.' },
+  thanksSub: { en: 'Expect a WhatsApp message within minutes.', ta: 'சில நிமிடங்களில் வாட்ஸ்அப் செய்தி வரும்.' },
 })
 
 /** PRD lead capture: shown once, on the first visit to any public page. */

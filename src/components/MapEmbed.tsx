@@ -9,7 +9,7 @@ import { useLang } from '../lib/i18n'
  * scrolling the page is not caught by the map.
  */
 
-const gateCopy = { en: 'Tap to move the map', ta: 'தட்டி நகர்த்துங்கள்' }
+const gateCopy = { en: 'Tap to move the map', ta: 'தொட்டு வரைபடத்தை நகர்த்துங்கள்' }
 
 /** Touch-only cover over an embedded map; a tap hands gestures to the map until the user touches elsewhere. */
 export function MapGate({ children }: { children: ReactNode }) {
@@ -34,20 +34,20 @@ export function MapGate({ children }: { children: ReactNode }) {
   )
 }
 
-export const mapsEmbedUrl = (q: string) => `https://www.google.com/maps?q=${encodeURIComponent(q)}&z=15&output=embed`
+export const mapsEmbedUrl = (q: string, z = 15) => `https://www.google.com/maps?q=${encodeURIComponent(q)}&z=${z}&output=embed`
 export const mapsLink = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
 
-export function MapEmbed({ query, title, className = '' }: { query: string; title: string; className?: string }) {
+export function MapEmbed({ query, title, className = '', delay = 900, zoom = 15 }: { query: string; title: string; className?: string; delay?: number; zoom?: number }) {
   const [shown, setShown] = useState(query)
   useEffect(() => {
-    const id = window.setTimeout(() => setShown(query), 900)
+    const id = window.setTimeout(() => setShown(query), delay)
     return () => window.clearTimeout(id)
-  }, [query])
+  }, [query, delay])
   if (!shown) return null
   return (
     <div className={`relative overflow-hidden rounded-[22px] border hairline bg-fg/[0.04] ${className}`}>
       <MapGate>
-        <iframe key={shown} src={mapsEmbedUrl(shown)} title={title} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0 h-full w-full border-0" />
+        <iframe key={shown} src={mapsEmbedUrl(shown, zoom)} title={title} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0 h-full w-full border-0" />
       </MapGate>
     </div>
   )

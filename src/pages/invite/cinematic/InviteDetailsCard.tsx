@@ -73,7 +73,7 @@ export function InviteDetailsCard({
     : { background: "rgba(0,0,0,0.25)", borderColor: "rgba(255,255,255,0.08)" }
   const nameShadow = light ? "none" : "0 2px 10px rgba(0,0,0,0.3)"
 
-  const wedsWord = lang === "ta" ? "திருமணம்" : "weds"
+  const wedsWord = lang === "ta" ? "&" : "weds"
   const muhurthamWord = lang === "ta" ? "முகூர்த்தம்" : "Muhurtham"
 
   return (

@@ -83,7 +83,10 @@ function measure(main: HTMLElement, path: string): Layout {
     if (below >= 40) marks.push({ y: at(el) - below / 2, key, say, quiz })
   }
   marks.sort((a, b) => a.y - b.y)
-  const height = main.scrollHeight
+  // The box itself, not scrollHeight: scrollHeight counts this trail's own SVG, so it could only
+  // ever grow, and a page that got shorter (lazy images, a smaller filter) kept a stale tail
+  // running past the footer as blank space.
+  const height = main.offsetHeight
   // Pages without a hero start near the top, under the header.
   // A hero that fills the page (sign-in, 404) leaves no room below it: run down beside it.
   if (start === 0 || height - start < 320) start = Math.min(160, height / 4)

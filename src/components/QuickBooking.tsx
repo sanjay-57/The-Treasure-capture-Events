@@ -14,10 +14,10 @@ import type { EventKey } from '../lib/data'
 const HOURS = 3
 
 const copy = {
-  title: { en: 'Quick Booking', ta: 'விரைவுப் பதிவு' },
+  title: { en: 'Quick Booking', ta: 'விரைவு முன்பதிவு' },
   lead: { en: 'A short function, 2–4 hours and about 100 guests? Pick one and you are done.', ta: '2–4 மணி நேரம், சுமார் 100 விருந்தினர் கொண்ட சிறிய விழாவா? ஒன்றைத் தேர்ந்தெடுங்கள், போதும்.' },
   facts: { en: '2–4 h · ~100 guests · one photographer', ta: '2–4 மணி · ~100 விருந்தினர் · ஒரு புகைப்படக் கலைஞர்' },
-  pick: { en: 'Pick this', ta: 'இதைத் தேர்வு' },
+  pick: { en: 'Pick this', ta: 'இதைத் தேர்ந்தெடு' },
   picked: { en: 'In your cart', ta: 'கூடையில் உள்ளது' },
   from: { en: 'about', ta: 'சுமார்' },
 }
@@ -27,9 +27,9 @@ interface Option { key: string; icon: IconName; name: Bi; note: Bi; items: Parti
 const SOFT: Partial<Record<CatalogueId, number>> = { trad_photo: 1, soft_all: 1, soft_edited: 1 }
 
 const OPTIONS: Option[] = [
-  { key: 'soft', icon: 'grid', name: { en: 'Soft Copies Only', ta: 'சாஃப்ட் காப்பி மட்டும்' }, note: { en: 'Every photo plus the edited set, on a link', ta: 'அனைத்துப் படங்களும் எடிட் செய்தவையும், இணைப்பில்' }, items: SOFT },
-  { key: 'album', icon: 'book', name: { en: 'With Album', ta: 'ஆல்பத்துடன்' }, note: { en: 'Soft copies and a 25-sheet album', ta: 'சாஃப்ட் காப்பியும் 25 தாள் ஆல்பமும்' }, items: { ...SOFT, album_25: 1 } },
-  { key: 'video', icon: 'film', name: { en: 'With Edited Video', ta: 'எடிட் செய்த வீடியோவுடன்' }, note: { en: 'Soft copies and a 10–15 min edited film', ta: 'சாஃப்ட் காப்பியும் 10–15 நிமிட எடிட் வீடியோவும்' }, items: { ...SOFT, trad_video: 1, semi_candid_video: 1 } },
+  { key: 'soft', icon: 'grid', name: { en: 'Soft Copies Only', ta: 'மின் பிரதி மட்டும்' }, note: { en: 'Every photo plus the edited set, on a link', ta: 'அனைத்துப் படங்களும் தொகுத்தவையும், இணைப்பில்' }, items: SOFT },
+  { key: 'album', icon: 'book', name: { en: 'With Album', ta: 'ஆல்பத்துடன்' }, note: { en: 'Soft copies and a 25-sheet album', ta: 'மின் பிரதியும் 25 தாள் ஆல்பமும்' }, items: { ...SOFT, album_25: 1 } },
+  { key: 'video', icon: 'film', name: { en: 'With Edited Video', ta: 'தொகுத்த வீடியோவுடன்' }, note: { en: 'Soft copies and a 10–15 min edited film', ta: 'மின் பிரதியும் 10–15 நிமிடத் தொகுத்த வீடியோவும்' }, items: { ...SOFT, trad_video: 1, semi_candid_video: 1 } },
 ]
 
 const cartFor = (o: Option): Cart => ({ tier: 'custom', sessions: 1, hours: HOURS, items: { ...o.items } })
@@ -54,7 +54,7 @@ export function QuickBooking({ eventType }: { eventType: EventKey }) {
       <div className="mt-5 grid gap-3 md:grid-cols-3">
         {OPTIONS.map(o => {
           const on = same(cart, o)
-          const total = computeQuote({ eventType, cart: cartFor(o), distanceKm: 0 }, prices).total
+          const total = computeQuote({ eventType, cart: cartFor(o) }, prices).total
           return (
             <button
               key={o.key}

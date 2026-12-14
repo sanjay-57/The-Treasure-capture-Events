@@ -35,7 +35,7 @@ const EASE = [0.22, 1, 0.36, 1] as const
 const copy = {
   peek: { en: 'Shh… tap gently to peek in', ta: 'மெதுவாக… தொட்டுப் பாருங்கள்' },
   pop: { en: 'Tap to pop the balloons', ta: 'பலூன்களை உடைக்கத் தொடுங்கள்' },
-  tear: { en: 'Tap to tear the ticket', ta: 'டிக்கெட்டைக் கிழிக்கத் தொடுங்கள்' },
+  tear: { en: 'Tap to tear the ticket', ta: 'சீட்டைக் கிழிக்கத் தொடுங்கள்' },
   unwrap: { en: 'Tap to open', ta: 'திறக்கத் தொடுங்கள்' },
   invited: { en: 'You’re invited', ta: 'உங்களுக்கு அழைப்பு' },
   admit: { en: 'Admit one', ta: 'அனுமதிச் சீட்டு' },
@@ -45,8 +45,8 @@ const copy = {
   joinUs: { en: 'Join us as', ta: 'அன்புடன் அழைக்கிறோம்' },
   elders: { en: 'With the blessings of the elders', ta: 'பெரியோர்களின் நல்லாசியுடன்' },
   seek: { en: 'We seek your presence and blessings', ta: 'தங்கள் வருகையையும் ஆசியையும் வேண்டுகிறோம்' },
-  blow: { en: 'Tap the cake to blow out the candles', ta: 'மெழுகுவர்த்திகளை அணைக்க கேக்கைத் தொடுங்கள்' },
-  wish: { en: 'Make a wish!', ta: 'மனதில் ஒரு ஆசை!' },
+  blow: { en: 'Tap the cake to blow out the candles', ta: 'மெழுகுவர்த்திகளை அணைக்கக் கேக்கைத் தொடுங்கள்' },
+  wish: { en: 'Make a wish!', ta: 'மனதில் ஓர் ஆசை!' },
   relight: { en: 'Light them again', ta: 'மீண்டும் ஏற்றுக' },
   cake: { en: 'Birthday cake', ta: 'பிறந்தநாள் கேக்' },
   withLove: { en: 'With love,', ta: 'அன்புடன்,' },
@@ -744,7 +744,7 @@ export function BirthdayHero({ th, invite, lang, play }: { th: StoryTheme; invit
           <motion.div {...fade(0.6)}><LampsAndAge th={th} age={invite.age} /></motion.div>
           <div className="mt-[0.6em]"><HonoreeName th={th} name={name} delay={reduce ? 0 : 0.9} live={!reduce} /></div>
           {subline(1.2)}
-          <motion.p {...fade(1.4)} className="mt-[0.6em] max-w-[20em] text-[0.84em] italic leading-snug" style={{ color: th.muted, fontFamily: lang === 'ta' ? undefined : 'Cormorant Garamond, serif' }}>{copy.seek[lang]}</motion.p>
+          <motion.p {...fade(1.4)} className={`mt-[0.6em] max-w-[20em] text-[0.84em] leading-snug ${lang === 'ta' ? '' : 'italic'}`} style={{ color: th.muted, fontFamily: lang === 'ta' ? undefined : 'Cormorant Garamond, serif' }}>{copy.seek[lang]}</motion.p>
           {when}
         </>
       )}
@@ -772,7 +772,7 @@ export function BirthdayNote({ th, invite, lang }: { th: StoryTheme; invite: Inv
         {invite.story && (
           <>
             <p className="text-[0.74em] uppercase tracking-[0.28em]" style={{ color: th.accent }}>{copy.note[lang]}</p>
-            <p className="mt-[0.7em] text-[1.02em] leading-relaxed" style={{ color: th.ink, fontFamily: elder && lang !== 'ta' ? 'Cormorant Garamond, serif' : undefined, fontStyle: elder ? 'italic' : undefined }}>“{invite.story}”</p>
+            <p className="mt-[0.7em] text-[1.02em] leading-relaxed" style={{ color: th.ink, fontFamily: elder && lang !== 'ta' ? 'Cormorant Garamond, serif' : undefined, fontStyle: elder && lang !== 'ta' ? 'italic' : undefined }}>“{invite.story}”</p>
           </>
         )}
         {hosts && (

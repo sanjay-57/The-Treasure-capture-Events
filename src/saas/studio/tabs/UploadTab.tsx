@@ -34,7 +34,7 @@ const copy = {
   failed: { en: 'failed', ta: 'தோல்வி' },
   waiting: { en: 'waiting', ta: 'காத்திருக்கிறது' },
   working: { en: 'preparing', ta: 'தயாராகிறது' },
-  retrying: { en: 'retrying soon', ta: 'விரைவில் மீண்டும்' },
+  retrying: { en: 'retrying soon', ta: 'விரைவில் மீண்டும் முயலும்' },
   dup: { en: 'Same photo already in this event', ta: 'இதே படம் ஏற்கனவே இந்த நிகழ்வில் உள்ளது' },
   finished: { en: 'Finished earlier', ta: 'முன்பே முடிந்தது' },
   spaceFlag: { en: 'space in name', ta: 'பெயரில் இடைவெளி' },

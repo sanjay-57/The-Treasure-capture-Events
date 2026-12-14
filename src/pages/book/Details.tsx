@@ -9,7 +9,6 @@ import { KolamCorner, Ornament } from "../../components/tamil"
 import { WaxSeal } from "../../components/WaxSeal"
 import {
   formatDate,
-  formatINR,
   useLang,
   siteCopy,
   useT,
@@ -18,14 +17,13 @@ import {
 } from "../../lib/i18n"
 import { toast, useTitle } from "../../lib/ui"
 import { isLan } from "../../api/mode"
-import { useStore, type BookingDraft, type Order } from "../../lib/store"
+import { addressWithArea, useStore, type BookingDraft, type Order } from "../../lib/store"
 import { MandatoryEnquiryInvite } from "../invite/cinematic"
 import { CROWDS, VENUES, districtName, eventByKey } from "../../lib/data"
 import { cartExtras, cartLabel } from "../../lib/catalogue"
 import { useRegisterVoicePage } from "./voicePage"
 import { spokenINR } from "./voiceScripts"
 import {
-  AnimatedINR,
   StepGuard,
   StepHeader,
   SubHeading,
@@ -48,7 +46,7 @@ const copy = siteCopy({ scope: 'bookDetails', page: 'Booking', section: 'Step 5 
   mobilePh: { en: "Mobile number", ta: "கைபேசி எண்" },
   mobileHint: {
     en: "We will WhatsApp your confirmation here.",
-    ta: "உறுதிப்படுத்தல் இந்த எண்ணுக்கு WhatsApp-இல் வரும்.",
+    ta: "உறுதிப்படுத்தல் இந்த எண்ணுக்கு வாட்ஸ்அப்பில் வரும்.",
   },
   email: { en: "Email", ta: "மின்னஞ்சல்" },
   optional: { en: "optional", ta: "விரும்பினால்" },
@@ -83,13 +81,12 @@ const copy = siteCopy({ scope: 'bookDetails', page: 'Booking', section: 'Step 5 
   pkg: { en: "Package", ta: "தொகுப்பு" },
   edit: { en: "Edit", ta: "திருத்து" },
   tentative: { en: "Tentative", ta: "தற்காலிகம்" },
-  timeTbc: { en: "time to be confirmed", ta: "நேரம் பின்னர்" },
+  timeTbc: { en: "time to be confirmed", ta: "நேரம் பின்னர் உறுதி" },
   tracked: {
     en: "Enquiry received. Your quote is on its way on WhatsApp — track every step here.",
-    ta: "விசாரணை கிடைத்தது. மதிப்பீடு WhatsApp-இல் வரும்; நிலையை இங்கே பாருங்கள்.",
+    ta: "விசாரணை கிடைத்தது. மதிப்பீடு வாட்ஸ்அப்பில் வரும்; நிலையை இங்கே பாருங்கள்.",
   },
   noExtras: { en: "No extras", ta: "கூடுதல் இல்லை" },
-  km: { en: "km", ta: "கி.மீ" },
   quote: { en: "Quote", ta: "மதிப்பீடு" },
   total: { en: "Estimated total", ta: "மதிப்பிடப்பட்ட மொத்தம்" },
   free: { en: "Free", ta: "இலவசம்" },
@@ -104,11 +101,11 @@ const copy = siteCopy({ scope: 'bookDetails', page: 'Booking', section: 'Step 5 
   what: { en: "What happens when you send", ta: "அனுப்பியவுடன் என்ன நடக்கும்" },
   w1: {
     en: "Your customer profile and a draft invoice are created — nothing is charged.",
-    ta: "உங்கள் விவரமும் வரைவு ரசீதும் உருவாகும் — கட்டணம் இல்லை.",
+    ta: "உங்கள் விவரமும் வரைவு விலைப்பட்டியலும் உருவாகும் — கட்டணம் இல்லை.",
   },
   w2: {
     en: "A WhatsApp confirmation with your booking reference arrives instantly.",
-    ta: "பதிவு எண்ணுடன் WhatsApp உறுதிப்படுத்தல் உடனே வரும்.",
+    ta: "முன்பதிவு எண்ணுடன் வாட்ஸ்அப் உறுதிப்படுத்தல் உடனே வரும்.",
   },
   w3: {
     en: "We call within minutes to confirm the date. Pay offline only after that.",
@@ -131,7 +128,7 @@ const copy = siteCopy({ scope: 'bookDetails', page: 'Booking', section: 'Step 5 
   back: { en: "Back", ta: "பின் செல்" },
   demo: {
     en: "Front-end demo: billing and WhatsApp calls are simulated.",
-    ta: "முன்னோட்டம்: கட்டணமும் WhatsApp-உம் மாதிரி மட்டுமே.",
+    ta: "முன்னோட்டம்: கட்டணமும் வாட்ஸ்அப்பும் மாதிரி மட்டுமே.",
   },
 })
 
@@ -200,7 +197,7 @@ export default function Details() {
 function DetailsStep({ onRegistered, onSending }: { onRegistered: (o: Order) => void; onSending: (on: boolean) => void }) {
   const lang = useLang()
   const t = useT(copy)
-  useTitle({ en: "Book · Your details", ta: "பதிவு · உங்கள் விவரம்" })
+  useTitle({ en: "Book · Your details", ta: "முன்பதிவு · உங்கள் விவரம்" })
   const draft = useStore((s) => s.draft)
   const updateDraft = useStore((s) => s.updateDraft)
   const submitEnquiry = useStore((s) => s.submitEnquiry)
@@ -680,7 +677,6 @@ function Review() {
   const lang = useLang()
   const t = useT(copy)
   const d = useStore((s) => s.draft)
-  const quote = quoteFor(d)
   const ev = eventByKey(d.eventType)
   const venue = VENUES.find((v) => v.key === d.venueType)
   const crowd = CROWDS.find((c) => c.key === d.crowd)
@@ -712,9 +708,7 @@ function Review() {
       icon: d.venueType === "home" ? "home" : "building",
       label: t.venue,
       value: [venue?.name[lang], d.venueName].filter(Boolean).join(" · "),
-      sub: `${d.venueAddress}${
-        d.distanceKm ? ` · ~${d.distanceKm} ${t.km}` : ""
-      }`,
+      sub: addressWithArea(d),
       to: "/book/venue",
     },
     {
@@ -744,7 +738,7 @@ function Review() {
   ]
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <div className="max-w-2xl">
       <Reveal>
         <ul className="divide-y divide-ink/[0.07] overflow-hidden rounded-[28px] border hairline bg-white/75 shadow-soft">
           {rows.map((r) => (
@@ -779,61 +773,6 @@ function Review() {
         </ul>
       </Reveal>
 
-      {quote && (
-        <Reveal delay={0.1}>
-          <div className="relative h-full overflow-hidden rounded-[28px] bg-ink p-5 text-white sm:p-6">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-ruby/40 blur-3xl"
-            />
-            {lang === "ta" && (
-              <div
-                aria-hidden="true"
-                className="kolam-bg-white pointer-events-none absolute inset-0 opacity-[0.06]"
-              />
-            )}
-            <div className="relative">
-              <p className="t-label text-white/50">{t.quote}</p>
-              <ul className="mt-4 space-y-3">
-                {quote.lines.map((l) => (
-                  <li
-                    key={l.label.en}
-                    className="flex items-start justify-between gap-4 text-[13.5px]"
-                  >
-                    <div className="min-w-0">
-                      <p className="leading-snug text-white/85">
-                        {l.label[lang]}
-                      </p>
-                      {l.detail && (
-                        <p className="mt-0.5 text-[11.5px] leading-snug text-white/40">
-                          {l.detail[lang]}
-                        </p>
-                      )}
-                    </div>
-                    <span
-                      className={`shrink-0 tabular-nums ${
-                        l.amount ? "text-white" : "text-white/40"
-                      }`}
-                    >
-                      {l.amount ? formatINR(l.amount) : t.free}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-5 flex items-end justify-between gap-4 border-t border-white/10 pt-5">
-                <p className="text-[13px] text-white/60">{t.total}</p>
-                <AnimatedINR
-                  value={quote.total}
-                  className="font-display text-[2.2rem] font-semibold leading-none text-white"
-                />
-              </div>
-              <p className="mt-3 text-[11px] leading-snug text-white/40">
-                {t.gst}
-              </p>
-            </div>
-          </div>
-        </Reveal>
-      )}
     </div>
   )
 }

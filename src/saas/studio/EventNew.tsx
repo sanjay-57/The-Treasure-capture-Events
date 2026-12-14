@@ -17,7 +17,7 @@ const copy = {
   namePh: { en: 'Divya & Rahul · Wedding', ta: 'திவ்யா & ராகுல் · திருமணம்' },
   date: { en: 'Event date', ta: 'நிகழ்வு தேதி' },
   clients: { en: 'Client names', ta: 'வாடிக்கையாளர் பெயர்கள்' },
-  phone: { en: 'Client WhatsApp', ta: 'வாடிக்கையாளர் WhatsApp' },
+  phone: { en: 'Client WhatsApp', ta: 'வாடிக்கையாளர் வாட்ஸ்அப்' },
   pin: { en: 'PIN (optional, 4 digits)', ta: 'PIN (விருப்பம், 4 இலக்கம்)' },
   quota: { en: 'Photos to pick', ta: 'தேர்வு செய்ய வேண்டிய படங்கள்' },
   deadline: { en: 'Choose by', ta: 'தேர்வுக்கான கடைசி நாள்' },

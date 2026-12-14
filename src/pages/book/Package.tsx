@@ -32,16 +32,16 @@ const copy = siteCopy({ scope: 'bookPackage', page: 'Booking', section: 'Step 4 
   popular: { en: 'Most loved', ta: 'பிரபலம்' },
   perSession: { en: 'for one 4-hour session', ta: '4 மணி அமர்வுக்கு' },
   plans: { en: 'Monthly plans', ta: 'மாதாந்திரத் திட்டங்கள்' },
-  plansNote: { en: 'Ongoing brand or school work runs on a monthly agreement. Tell us what you need and we will send a proposal.', ta: 'பிராண்ட் / பள்ளி வேலைகளுக்கு மாத ஒப்பந்தம். தேவையைச் சொல்லுங்கள்.' },
+  plansNote: { en: 'Ongoing brand or school work runs on a monthly agreement. Tell us what you need and we will send a proposal.', ta: 'வணிக நிறுவனம் / பள்ளி வேலைகளுக்கு மாத ஒப்பந்தம். தேவையைச் சொல்லுங்கள்.' },
   perMonth: { en: '/ month', ta: '/ மாதம்' },
   enquire: { en: 'Enquire', ta: 'விசாரிக்க' },
   orOneOff: { en: 'Or book a one-off shoot', ta: 'அல்லது ஒரு முறை படப்பிடிப்பு' },
-  toConfirm: { en: 'price to confirm', ta: 'விலை பின்னர்' },
+  toConfirm: { en: 'price to confirm', ta: 'விலை பின்னர் உறுதி' },
   customised: { en: 'Custom', ta: 'தனிப்பயன்' },
   customNote: { en: 'You changed a main item, so this is now your own package. Tap a package to start over from it.', ta: 'முக்கியப் பொருளை மாற்றியதால் இது உங்கள் சொந்தத் தொகுப்பு.' },
-  voice: { en: 'Or just say it', ta: 'அல்லது சொல்லுங்கள்' },
+  voice: { en: 'Just say it', ta: 'சொல்லுங்கள்' },
   voiceNote: {
-    en: 'Try “Luxury with drone”, “Aura 35 sheets” or “ஆறு மணி நேரம், மொத்தம் எவ்வளவு?”. The cart updates as you speak.',
+    en: 'Try “Luxury with drone”, “Aura 35 sheets” or “ஆறு மணி நேரம், மொத்தம் எவ்வளவு?”. Your options below update as you speak.',
     ta: '“லக்சுரி, ட்ரோனும் சேர்” அல்லது “மொத்தம் எவ்வளவு?” என்று சொல்லிப் பாருங்கள்.',
   },
   note: { en: 'Anything else? Say it', ta: 'வேறு ஏதாவது? சொல்லுங்கள்' },
@@ -71,7 +71,7 @@ const TIERS: FixedTier[] = ['basic', 'standard', 'premium']
 function PackageStep() {
   const lang = useLang()
   const t = useT(copy)
-  useTitle({ en: 'Book · Package', ta: 'பதிவு · தொகுப்பு' })
+  useTitle({ en: 'Book · Package', ta: 'முன்பதிவு · தொகுப்பு' })
   const eventType = useStore(s => s.draft.eventType)
   const cart = useStore(s => s.draft.cart)
   const setTier = useStore(s => s.setTier)
@@ -99,7 +99,7 @@ function PackageStep() {
   // Commercial adds a plans block first, so later headings shift by one.
   const roman = (n: number) => ['i.', 'ii.', 'iii.', 'iv.', 'v.'][n + (ev.key === 'commercial' ? 1 : 0)]
   const hasBase = cartEntries(cart).some(e => e.item.section === 'crew' || e.item.section === 'special')
-  const priceOf = (tier: FixedTier, variant?: number) => computeQuote({ eventType: ev.key, cart: tierCart(ev.tiers, tier, 1, undefined, variant), distanceKm: 0 }, prices).total
+  const priceOf = (tier: FixedTier, variant?: number) => computeQuote({ eventType: ev.key, cart: tierCart(ev.tiers, tier, 1, undefined, variant) }, prices).total
   const shownVariant = (tier: FixedTier) => (cart.tier === tier ? cart.variant : undefined)
 
   /** Picks a package and brings its first item into view; tapping the active one empties the cart. */
@@ -250,16 +250,16 @@ function PackageStep() {
 
       <Ornament className="my-10 md:my-14" />
 
-      <SubHeading index={roman(1)} title={t.cart} note={t.cartNote} />
-      <CartBuilder cart={cart} spec={ev.tiers} onChange={c => updateDraft({ cart: c, durationHours: cartHours(c) })} />
-      <PackageAlbumNote className="mt-6" defaultOpen title={PAYMENT_TERMS_TITLE} points={PAYMENT_TERMS_POINTS} />
-
-      <Ornament className="my-10 md:my-14" />
-
-      <SubHeading index={roman(2)} title={t.voice} note={t.voiceNote} />
+      <SubHeading index={roman(1)} title={t.voice} note={t.voiceNote} />
       <Reveal>
         <VoiceAssistant />
       </Reveal>
+
+      <Ornament className="my-10 md:my-14" />
+
+      <SubHeading index={roman(2)} title={t.cart} note={t.cartNote} />
+      <CartBuilder cart={cart} spec={ev.tiers} onChange={c => updateDraft({ cart: c, durationHours: cartHours(c) })} />
+      <PackageAlbumNote className="mt-6" defaultOpen title={PAYMENT_TERMS_TITLE} points={PAYMENT_TERMS_POINTS} />
 
       <Ornament className="my-10 md:my-14" />
 

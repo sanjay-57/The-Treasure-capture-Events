@@ -229,9 +229,10 @@ function Hero({ storySlug }: { storySlug: string }) {
 }
 
 function Frame({ k, onOpen, className = '', ratio, sizes = '100vw' }: { k: ImgKey; onOpen: (k: ImgKey) => void; className?: string; ratio?: number; sizes?: string }) {
+  const lang = useLang()
   return (
     <ImageReveal className={`rounded-2xl md:rounded-3xl ${className}`}>
-      <button type="button" onClick={() => onOpen(k)} className="group block h-full w-full cursor-zoom-in" aria-label="Open photo">
+      <button type="button" onClick={() => onOpen(k)} className="group block h-full w-full cursor-zoom-in" aria-label={lang === 'ta' ? 'படத்தைத் திற' : 'Open photo'}>
         <Img k={k} w={1600} ratio={ratio} sizes={sizes} className="h-full w-full" imgClassName="transition-transform duration-[1.4s] ease-out group-hover:scale-[1.03]" />
       </button>
     </ImageReveal>
@@ -246,7 +247,7 @@ function BlockView({ block, onOpen, quote, quoteBy }: { block: Block; onOpen: (k
       return (
         <div className="px-5 md:px-6">
           <Parallax className="h-[62svh] min-h-[380px] rounded-2xl md:min-h-[420px] md:h-[92vh] md:rounded-[32px]" offset={70}>
-            <button type="button" onClick={() => onOpen(block.k)} className="block h-full w-full cursor-zoom-in" aria-label="Open photo">
+            <button type="button" onClick={() => onOpen(block.k)} className="block h-full w-full cursor-zoom-in" aria-label={lang === 'ta' ? 'படத்தைத் திற' : 'Open photo'}>
               <Img k={block.k} w={2400} sizes="100vw" className="h-full w-full" />
             </button>
           </Parallax>

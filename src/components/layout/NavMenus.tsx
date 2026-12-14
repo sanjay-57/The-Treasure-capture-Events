@@ -165,11 +165,11 @@ const calCopy = {
   next: { en: 'Next month', ta: 'அடுத்த மாதம்' },
   count: { en: '{n} muhurtham days this month', ta: 'இந்த மாதம் {n} முகூர்த்த நாட்கள்' },
   none: { en: 'No muhurtham days this month', ta: 'இந்த மாதம் முகூர்த்தம் இல்லை' },
-  book: { en: 'Tap to book', ta: 'பதிவு செய்ய தொடவும்' },
-  soon: { en: 'Too close to book online · WhatsApp us', ta: 'இணையத்தில் பதிய நாள் குறைவு · WhatsApp' },
+  book: { en: 'Tap to book', ta: 'முன்பதிவுக்குத் தொடுங்கள்' },
+  soon: { en: 'Too close to book online · WhatsApp us', ta: 'இணையத்தில் பதிய நாள் குறைவு · வாட்ஸ்அப் செய்யுங்கள்' },
   gone: { en: 'Passed', ta: 'முடிந்தது' },
-  open: { en: 'Open to book', ta: 'பதிவுக்கு' },
-  whatsapp: { en: 'WhatsApp', ta: 'WhatsApp' },
+  open: { en: 'Open to book', ta: 'முன்பதிவு செய்யலாம்' },
+  whatsapp: { en: 'WhatsApp', ta: 'வாட்ஸ்அப்' },
   hint: { en: 'A guide — confirm the time with your family astrologer.', ta: 'வழிகாட்டி மட்டுமே — நேரத்தை உங்கள் ஜோதிடரிடம் உறுதிசெய்யுங்கள்.' },
 }
 
@@ -303,11 +303,13 @@ export function NavCalendar({ tone = 'auto', onPick }: { tone?: 'auto' | 'dark';
 // ─── ⋯ menu ─────────────────────────────────────────────────────────────────
 
 const moreCopy = {
-  more: { en: 'Settings and muhurtham dates', ta: 'அமைப்புகள், முகூர்த்த நாட்கள்' },
+  more: { en: 'More: pose ideas, appearance, account', ta: 'மேலும்: போஸ் யோசனைகள், தோற்றம், கணக்கு' },
+  poses: { en: 'Pose ideas', ta: 'போஸ் யோசனைகள்' },
+  posesSub: { en: 'Shots to plan for your day', ta: 'உங்கள் நாளுக்கான போஸ்கள்' },
   signIn: { en: 'Sign in', ta: 'உள்நுழை' },
-  signInSub: { en: 'Already booked? Track your order', ta: 'ஏற்கனவே பதிவா? ஆர்டரைப் பாருங்கள்' },
+  signInSub: { en: 'Already booked? Track your order', ta: 'ஏற்கெனவே முன்பதிவா? ஆர்டர் நிலையைப் பாருங்கள்' },
   dashboard: { en: 'My dashboard', ta: 'என் பக்கம்' },
-  dashboardSub: { en: 'Photos, album, invoice and invite', ta: 'படங்கள், ஆல்பம், ரசீது, அழைப்பிதழ்' },
+  dashboardSub: { en: 'Photos, album, invoice and invite', ta: 'படங்கள், ஆல்பம், விலைப்பட்டியல், அழைப்பிதழ்' },
   admin: { en: 'Studio admin', ta: 'ஸ்டுடியோ நிர்வாகம்' },
   adminSub: { en: 'Orders, billing and the CMS', ta: 'ஆர்டர்கள், கட்டணம், உள்ளடக்கம்' },
   signOut: { en: 'Sign out', ta: 'வெளியேறு' },
@@ -364,6 +366,15 @@ export function MoreMenu({ onDark, className = '' }: { onDark: boolean; classNam
       </button>
       <Popover open={p.open} label={t.more} className="w-[336px]">
         <div className="p-5">
+          <Link to="/poses" className="group -m-2 mb-2 flex items-center gap-3 rounded-2xl p-2 transition hover:bg-fg/[0.05]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ruby/10 text-ruby"><Icon name="camera" size={18} /></span>
+            <span className="min-w-0">
+              <span className="block text-[14px] font-semibold text-ink">{t.poses}</span>
+              <span className="block truncate text-[12.5px] text-ink/55">{t.posesSub}</span>
+            </span>
+            <Icon name="arrowRight" size={15} className="ml-auto shrink-0 text-ink/35 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-ruby" />
+          </Link>
+          <div className="my-4 h-px bg-fg/[0.08]" />
           <ThemeSwitch id="more" />
           <div className="my-4 h-px bg-fg/[0.08]" />
           <AccountRow />
@@ -380,7 +391,7 @@ const calBtnCopy = {
   short: { en: 'Dates', ta: 'நாட்கள்' },
 }
 
-/** The calendar has its own labelled button (client review: it was hidden in the ⋯ menu). */
+/** The calendar has its own button in the bar (client review: it was hidden in the ⋯ menu); named by its tooltip, labelled on wide screens. */
 export function CalendarMenu({ onDark, className = '' }: { onDark: boolean; className?: string }) {
   const t = useT(calBtnCopy)
   const p = usePopover()
@@ -394,13 +405,13 @@ export function CalendarMenu({ onDark, className = '' }: { onDark: boolean; clas
         aria-expanded={p.open}
         aria-label={t.label}
         title={t.label}
-        className={`flex h-10 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold transition-[background-color,color] duration-200 ${
+        className={`flex h-10 min-w-10 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[13px] font-semibold transition-[background-color,color,transform] duration-200 active:scale-[0.94] ${
           p.open ? (onDark ? 'bg-white/15 text-white' : 'bg-fg/[0.07] text-ink') : onDark ? 'text-white/85 hover:bg-white/10 hover:text-white' : 'text-ink/70 hover:bg-fg/[0.06] hover:text-ink'
         }`}
       >
         <Icon name="calendar" size={17} className={onDark ? '' : 'text-ruby'} />
-        <span className="max-xl:hidden">{t.label}</span>
-        <span className="xl:hidden">{t.short}</span>
+        {/* A round icon like its neighbours; the word joins it only where the bar has room to spare. */}
+        <span className="max-[1359px]:hidden">{t.short}</span>
       </button>
       <Popover open={p.open} label={t.label} className="w-[336px]">
         <div className="p-5">
@@ -436,7 +447,7 @@ const qaCopy = {
   yourDay: { en: 'Your day', ta: 'உங்கள் நாள்' },
   dashboard: { en: 'My dashboard', ta: 'என் பக்கம்' },
   track: { en: 'Track order', ta: 'ஆர்டர் நிலை' },
-  another: { en: 'Book another event', ta: 'இன்னொரு நிகழ்வைப் பதிவு செய்' },
+  another: { en: 'Book another event', ta: 'இன்னொரு நிகழ்வுக்கு முன்பதிவு செய்' },
   submitted: { en: 'Sent to the studio — we’ll take it from here.', ta: 'ஸ்டுடியோவுக்கு அனுப்பப்பட்டது — இனி நாங்கள் பார்த்துக்கொள்கிறோம்.' },
   thanks: { en: 'Thank you for your review.', ta: 'உங்கள் கருத்துக்கு நன்றி.' },
   order: { en: 'Your order', ta: 'உங்கள் ஆர்டர்' },
@@ -537,10 +548,10 @@ export function QuickAction({ onDark }: { onDark: boolean }) {
         to={to}
         data-trigger
         aria-describedby={p.open ? 'nav-order-card' : undefined}
-        className={`group relative flex h-11 items-center gap-2.5 rounded-full pl-1 pr-1 transition-colors duration-200 active:translate-y-px sm:pr-4 ${shell}`}
+        className={`group relative flex h-11 items-center gap-2.5 rounded-full pl-1 pr-1 transition-colors duration-200 active:translate-y-px sm:max-lg:pr-4 xl:pr-4 ${shell}`}
       >
         <ProgressRing step={step} total={total} tone={tone} />
-        <span className="hidden min-w-0 flex-col leading-none sm:flex">
+        <span className="hidden min-w-0 flex-col leading-none sm:max-lg:flex xl:flex">
           <span className={`text-[10px] font-semibold uppercase tracking-[0.14em] ${tone === 'light' ? 'text-ink/45' : 'text-white/70'}`}>{kicker}</span>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
@@ -555,7 +566,7 @@ export function QuickAction({ onDark }: { onDark: boolean }) {
             </motion.span>
           </AnimatePresence>
         </span>
-        <Icon name="arrowRight" size={14} className="hidden shrink-0 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 sm:block" />
+        <Icon name="arrowRight" size={14} className="hidden shrink-0 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 sm:max-lg:block xl:block" />
       </Link>
 
       <Popover open={p.open} label={t.order} className="w-[340px]">

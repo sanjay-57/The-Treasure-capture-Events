@@ -224,7 +224,7 @@ export function KanjivaramCeremony(props: CinematicSceneProps) {
                   tabIndex={0}
                   aria-label={
                     lang === "ta"
-                      ? "அழைப்பிதழைத் திறக்க தொடவும்"
+                      ? "அழைப்பிதழைத் திறக்கத் தொடவும்"
                       : "Tap silk medallion to open invitation"
                   }
                 >
@@ -260,7 +260,7 @@ export function KanjivaramCeremony(props: CinematicSceneProps) {
                       <span className="h-2 w-2 rounded-full bg-amber-300 animate-pulse" />
                       <span className="text-[13px] font-semibold tracking-wider text-amber-100">
                         {lang === "ta"
-                          ? "அழைப்பிதழைத் திறக்க தொடவும்"
+                          ? "அழைப்பிதழைத் திறக்கத் தொடவும்"
                           : "Tap medallion to open"}
                       </span>
                     </div>

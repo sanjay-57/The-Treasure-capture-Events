@@ -95,7 +95,31 @@ const atelierCopy = {
   },
   calendar: {
     en: "Add to calendar",
-    ta: "நாள்காட்டியில் சேர்க்க",
+    ta: "நாட்காட்டியில் சேர்க்க",
+  },
+  scanTip: {
+    en: "Scan with your phone camera to open live navigation to",
+    ta: "கைபேசிக் கேமராவில் ஸ்கேன் செய்து வழி காணுங்கள்:",
+  },
+  openMaps: {
+    en: "Open in Google Maps",
+    ta: "Google Maps-ல் திறக்க",
+  },
+  shareWa: {
+    en: "Share via WhatsApp",
+    ta: "வாட்ஸ்அப்பில் பகிர",
+  },
+  copyLink: {
+    en: "Copy Invitation Link",
+    ta: "அழைப்பிதழ் இணைப்பை நகலெடு",
+  },
+  copied: {
+    en: "Link copied to clipboard!",
+    ta: "இணைப்பு நகலெடுக்கப்பட்டது!",
+  },
+  invitation: {
+    en: "INVITATION",
+    ta: "அழைப்பிதழ்",
   },
 }
 
@@ -317,8 +341,8 @@ export function TempleHallway(props: CinematicSceneProps) {
                   style={{ fontFamily: "Cinzel, Cormorant Garamond, serif" }}
                 >
                   <span>{invite[lang][0]}</span>
-                  <span className="block text-xl sm:text-2xl font-light italic text-[#A7864A] my-1">
-                    {lang === "ta" ? "திருமணம்" : "weds"}
+                  <span className={`block text-xl sm:text-2xl font-light text-[#A7864A] my-1 ${lang === "en" ? "italic" : ""}`}>
+                    {lang === "ta" ? "&" : "weds"}
                   </span>
                   <span>{invite[lang][1]}</span>
                 </h1>
@@ -373,7 +397,7 @@ export function TempleHallway(props: CinematicSceneProps) {
                     {atelierCopy.ceremonialInvitation[lang]}
                   </p>
                   {invite.parents && (
-                    <p className="text-xs font-serif text-[#63705A] mt-1.5 italic">
+                    <p className={`text-xs font-serif text-[#63705A] mt-1.5 ${lang === "en" ? "italic" : ""}`}>
                       {invite.parents[lang]}
                     </p>
                   )}
@@ -390,7 +414,7 @@ export function TempleHallway(props: CinematicSceneProps) {
                   <div className="flex items-center justify-center gap-3 my-2">
                     <span className="h-px w-8 bg-[#A7864A]/40" />
                     <span className="text-xs uppercase tracking-[0.25em] font-serif text-[#A7864A]">
-                      {lang === "ta" ? "திருமணம்" : "weds"}
+                      {lang === "ta" ? "&" : "weds"}
                     </span>
                     <span className="h-px w-8 bg-[#A7864A]/40" />
                   </div>
@@ -401,7 +425,7 @@ export function TempleHallway(props: CinematicSceneProps) {
                     {invite[lang][1]}
                   </h2>
                   {invite.story && (
-                    <p className="mx-auto mt-3 max-w-sm text-[13px] font-serif italic leading-relaxed text-[#63705A]">
+                    <p className={`mx-auto mt-3 max-w-sm text-[13px] font-serif leading-relaxed text-[#63705A] ${lang === "en" ? "italic" : ""}`}>
                       {invite.story}
                     </p>
                   )}
@@ -433,7 +457,9 @@ export function TempleHallway(props: CinematicSceneProps) {
                         ? lang === "ta"
                           ? "மங்கள நாள்"
                           : "Celebration Day"
-                        : `${cd.days}d ${cd.hours}h ${cd.minutes}m ${cd.seconds}s`}
+                        : lang === "ta"
+                          ? `${cd.days} நாள் ${cd.hours} மணி ${cd.minutes} நிமி ${cd.seconds} விநா`
+                          : `${cd.days}d ${cd.hours}h ${cd.minutes}m ${cd.seconds}s`}
                     </span>
                   </div>
                 </div>
@@ -719,7 +745,7 @@ export function TempleHallway(props: CinematicSceneProps) {
                 />
               </div>
               <p className="text-xs font-serif text-[#63705A] max-w-xs">
-                Scan with your phone camera to open live navigation to {invite.venue}.
+                {atelierCopy.scanTip[lang]} {invite.venue}{lang === "ta" ? "" : "."}
               </p>
               <a
                 href={directionsUrl(invite)}
@@ -728,7 +754,7 @@ export function TempleHallway(props: CinematicSceneProps) {
                 className="mt-2 inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-serif font-semibold text-[#FAF7F0] bg-[#232720] hover:bg-[#A7864A] transition"
               >
                 <Icon name="arrowUpRight" size={13} />
-                <span>Open in Google Maps</span>
+                <span>{atelierCopy.openMaps[lang]}</span>
               </a>
             </div>
           </ModalBackdrop>
@@ -743,18 +769,18 @@ export function TempleHallway(props: CinematicSceneProps) {
                 rel="noreferrer"
                 className="flex items-center justify-between px-4 py-3 rounded-xl bg-[#25D366]/10 border border-[#25D366]/30 text-[#128C7E] font-serif text-sm font-semibold hover:bg-[#25D366]/20 transition"
               >
-                <span>Share via WhatsApp</span>
+                <span>{atelierCopy.shareWa[lang]}</span>
                 <Icon name="arrowUpRight" size={15} />
               </a>
               <button
                 type="button"
                 onClick={() => {
                   navigator.clipboard.writeText(window.location.href)
-                  alert("Link copied to clipboard!")
+                  alert(atelierCopy.copied[lang])
                 }}
                 className="flex items-center justify-between px-4 py-3 rounded-xl bg-[#F5F1E8] border border-[#D8C9B3] text-[#232720] font-serif text-sm font-medium hover:border-[#A7864A] transition"
               >
-                <span>Copy Invitation Link</span>
+                <span>{atelierCopy.copyLink[lang]}</span>
                 <Icon name="copy" size={15} />
               </button>
             </div>
@@ -1013,7 +1039,7 @@ function KeepsakeFolioModel({
       {/* Inner Folio Face (Names in Editorial Script) */}
       <div className="relative z-10 flex flex-col items-center justify-center p-3 text-center">
         <span className="text-[7.5px] uppercase tracking-[0.2em] font-serif text-[#A7864A] font-semibold">
-          INVITATION
+          {atelierCopy.invitation[lang]}
         </span>
         <span className="text-[11px] font-serif font-bold text-[#232720] mt-0.5 leading-tight">
           {names[0]}
