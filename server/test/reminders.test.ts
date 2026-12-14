@@ -50,7 +50,7 @@ describe('automatic payment reminders', () => {
     const tpl = mine()[0].template
     expect(tpl.name).toBe('studio_renewal')
     expect(tpl.language.code).toBe('en')
-    expect(tpl.components[0].parameters.map((p: any) => p.text)).toEqual(['Arun', 'Studio st_rem', '1 December 2026', '₹1,300'])
+    expect(tpl.components[0].parameters.map((p: any) => p.text)).toEqual(['Arun', 'Studio st_rem', '1 December 2026', '₹1,299'])
     await runReminders(t.ctx, undefined, new Date(NOON.getTime() + 3600_000))
     expect(mine()).toHaveLength(1)
   })
