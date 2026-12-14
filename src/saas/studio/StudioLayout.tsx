@@ -1,4 +1,4 @@
-import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useState, type ErrorInfo, type ReactNode } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
 import { Icon, type IconName } from '../../components/Icon'
 import { Button, Modal } from '../../components/ui'
@@ -83,7 +83,20 @@ const navActive = (n: Pick<NavItem, 'to' | 'end' | 'also'>, pathname: string) =>
   return [n.to, ...(n.also ?? [])].some(x => p === x || p.startsWith(`${x}/`))
 }
 
+const StudioLanding = lazy(() => import('./StudioLanding'))
+
+/** /studio itself is the product's landing page until someone signs in; every other studio path goes to the panel (which sends strangers to sign-in). */
 export default function StudioLayout() {
+  const { pathname } = useLocation()
+  const signedIn = useStudioStore(s => !!s.session)
+  const studio = useCurrentStudio()
+  if ((!signedIn || !studio) && (pathname.replace(/\/+$/, '') || '/') === '/studio') {
+    return <Suspense fallback={<div className="min-h-[100svh] bg-paper" />}><StudioLanding /></Suspense>
+  }
+  return <StudioPanel />
+}
+
+function StudioPanel() {
   const t = useT(copy)
   const lang = useLang()
   useTitle(copy.title)

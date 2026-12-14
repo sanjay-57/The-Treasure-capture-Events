@@ -105,7 +105,7 @@ export default function StudioLogin() {
   return (
     <div className="flex min-h-[100svh] flex-col bg-[#f6f5f2]">
       <header className="flex items-center justify-between px-5 py-4 md:px-8">
-        <Link to="/for-photographers" className="leading-tight">
+        <Link to="/studio" className="leading-tight">
           <span className="block text-[15px] font-semibold text-ink">{PRODUCT.name}</span>
           <span className="block text-[11.5px] text-ink/45">{PRODUCT.by}</span>
         </Link>
@@ -200,7 +200,7 @@ export default function StudioLogin() {
               </form>
             </>
           )}
-          <p className="mt-6 text-center text-[13px]"><Link to="/for-photographers" className="text-ink/50 hover:text-ink">{t.about}</Link></p>
+          <p className="mt-6 text-center text-[13px]"><Link to="/studio" className="text-ink/50 hover:text-ink">{t.about}</Link></p>
         </div>
       </main>
     </div>
