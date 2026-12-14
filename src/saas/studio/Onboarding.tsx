@@ -37,7 +37,7 @@ export default function Onboarding() {
   }
 
   return (
-    <StudioTheme studio={draft} className="min-h-[100svh] bg-[#f6f5f2]">
+    <StudioTheme studio={draft} className="min-h-[100svh] bg-paper">
       <header className="flex items-center justify-between px-5 py-4 md:px-8">
         <span className="text-[14px] font-semibold text-ink">{PRODUCT.name}</span>
         {/* Tamil switched off on the studio side for now: <LangToggle /> */}

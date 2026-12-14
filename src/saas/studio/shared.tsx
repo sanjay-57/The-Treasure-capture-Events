@@ -265,7 +265,7 @@ export function BrandingForm({ value, onChange, hideLogo = false }: { value: Bra
 
       <div>
         <p className="t-label mb-1.5 text-ink/50">{t.preview}</p>
-        <div className="overflow-hidden rounded-[22px] border border-ink/[0.08] bg-[#faf9f7]">
+        <div className="overflow-hidden rounded-[22px] border border-ink/[0.08] bg-mist">
           <div className="flex items-center gap-3 border-b border-ink/[0.06] px-4 py-3">
             <StudioMark studio={value} size={32} />
             <span className="truncate text-[14px] font-semibold text-ink">{value.name || '—'}</span>

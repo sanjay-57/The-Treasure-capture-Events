@@ -103,7 +103,7 @@ export default function Portal() {
 
   if (!project || !studio)
     return (
-      <StudioTheme studio={NEUTRAL} className="min-h-svh bg-[#faf9f7] text-ink">
+      <StudioTheme studio={NEUTRAL} className="min-h-svh bg-paper text-ink">
         <Notice icon="lock" title={t.notFound} body={t.notFoundBody} />
       </StudioTheme>
     )
@@ -133,7 +133,7 @@ export default function Portal() {
   const base = `/p/${project.code}`
 
   return (
-    <StudioTheme studio={studio} className="min-h-svh bg-[#faf9f7] text-ink">
+    <StudioTheme studio={studio} className="min-h-svh bg-paper text-ink">
       {studio.portalBanner && <SignupBanner />}
       {unlocked ? (
         <PortalProvider value={{ project, studio, base, lang }}>

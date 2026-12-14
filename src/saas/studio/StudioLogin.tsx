@@ -130,7 +130,7 @@ export default function StudioLogin() {
   }
 
   return (
-    <div className="relative isolate flex min-h-[100svh] flex-col bg-[#2b3330]">
+    <div className="relative isolate flex min-h-[100svh] flex-col bg-paper">
       {/* Scenery behind the card: misty Western Ghats hills (stock photo, src/lib/images.ts). */}
       <img
         src={photoUrl(LOGIN_BG, 1600)}

@@ -45,12 +45,25 @@ if (hasDom) {
   window.addEventListener('pointerdown', e => (lastPress = { x: e.clientX, y: e.clientY }), { capture: true, passive: true })
 }
 
+/**
+ * The studio skin (Dec 2026): every page outside the TTC admin wears one dark look,
+ * black and ruby with Lora and DM Sans, whatever the visitor's own pick. The admin
+ * keeps the light theme and its vilakku switch. Keep in step with index.html.
+ */
+const ADMIN = /^\/admin(\/|$)/
+export const skinned = (pathname: string) => !ADMIN.test(pathname)
+const darkOn = (pathname: string, dark: boolean) => skinned(pathname) || (dark && !OWN_DESIGN.test(pathname))
+
+function paint(root: HTMLElement, pathname: string, dark: boolean) {
+  if (darkOn(pathname, dark)) root.setAttribute('data-theme', 'dark')
+  else root.removeAttribute('data-theme')
+  if (skinned(pathname)) root.setAttribute('data-skin', 'studio')
+  else root.removeAttribute('data-skin')
+}
+
 /** Writes the theme onto <html> now (ThemeSync does the same after React renders). */
 function applyNow() {
-  const on = pref === 'dark' && !OWN_DESIGN.test(window.location.pathname)
-  const root = document.documentElement
-  if (on) root.setAttribute('data-theme', 'dark')
-  else root.removeAttribute('data-theme')
+  paint(document.documentElement, window.location.pathname, pref === 'dark')
 }
 
 export function setTheme(next: ThemePref) {
@@ -98,25 +111,26 @@ export function useTheme() {
 export function ThemeSync() {
   const { dark } = useTheme()
   const { pathname } = useLocation()
-  const on = dark && !OWN_DESIGN.test(pathname)
+  const on = darkOn(pathname, dark)
   useEffect(() => {
-    const root = document.documentElement
-    if (on) root.setAttribute('data-theme', 'dark')
-    else root.removeAttribute('data-theme')
+    paint(document.documentElement, pathname, dark)
     document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', on ? 'dark' : 'light')
-  }, [on])
+  }, [on, pathname, dark])
   // Paper is white: print every page (invoices, shot lists, legal) in the light theme.
   useEffect(() => {
     if (!on) return
     const root = document.documentElement
-    const before = () => root.removeAttribute('data-theme')
-    const after = () => root.setAttribute('data-theme', 'dark')
+    const before = () => {
+      root.removeAttribute('data-theme')
+      root.removeAttribute('data-skin')
+    }
+    const after = () => paint(root, pathname, dark)
     window.addEventListener('beforeprint', before)
     window.addEventListener('afterprint', after)
     return () => {
       window.removeEventListener('beforeprint', before)
       window.removeEventListener('afterprint', after)
     }
-  }, [on])
+  }, [on, pathname, dark])
   return null
 }

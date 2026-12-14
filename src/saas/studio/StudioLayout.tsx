@@ -152,7 +152,7 @@ function StudioPanel() {
     const body = status === 'pending' ? t.pendingB : status === 'cancelled' ? t.cancelledB : t.renewB
     const pill = status === 'pending' ? t.pendingPill : status === 'paused' ? (exp ? `${t.expiredPill} ${formatDate(exp, lang)}` : t.revokedPill) : null
     return (
-      <div className="min-h-[100svh] bg-[#f6f5f2]">
+      <div className="min-h-[100svh] bg-paper">
         {adminBanner}
         <div className="mx-auto flex max-w-lg flex-col items-center px-6 py-20 text-center">
           <StudioMark studio={studio} size={56} />
@@ -214,9 +214,9 @@ function StudioPanel() {
 
   const left = daysLeft(studio)
   return (
-    <StudioTheme studio={studio} className="min-h-[100svh] bg-[#f6f5f2] pb-24 md:pb-0">
+    <StudioTheme studio={studio} className="min-h-[100svh] bg-paper pb-24 md:pb-0">
       {adminBanner}
-      <header className="sticky top-0 z-30 border-b border-ink/[0.06] bg-[#f6f5f2]/90 backdrop-blur" style={session.viewAsAdmin ? { top: 36 } : undefined}>
+      <header className="sticky top-0 z-30 border-b border-ink/[0.06] bg-paper/90 backdrop-blur" style={session.viewAsAdmin ? { top: 36 } : undefined}>
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 md:px-8">
           <Link to="/studio" className="flex min-w-0 items-center gap-3">
             <StudioMark studio={studio} size={34} />
