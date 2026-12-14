@@ -626,6 +626,76 @@ export const POSES: PoseDef[] = [
     steps: [st('both', 'Sit by the water, knees up, her head on his shoulder.', 'நீர்க்கரையில் முழங்கால் மடக்கி அமருங்கள், அவள் தலை அவன் தோளில்.')],
   },
 
+  // ── Couple: city, heritage and studio (religion-neutral) ────────────────
+  {
+    id: 'cp-fort', events: ['prewedding', 'outdoor'],
+    title: bi('The royal walk', 'அரச நடை'),
+    steps: [st('her', 'Walk ahead slowly, lift the lehenga a little and look back at him over your shoulder.', 'மெதுவாக முன்னே நடந்து, லெஹங்காவைச் சற்றுத் தூக்கி, தோள் வழியே அவனைத் திரும்பிப் பாருங்கள்.'), st('him', 'Follow a step behind, holding the end of her dupatta, and smile at her.', 'ஒரு அடி பின்னால், அவள் துப்பட்டாவின் முனையைப் பிடித்தபடி வந்து அவளைப் பார்த்துச் சிரியுங்கள்.')],
+    props: bi('A long dupatta; arches or old stone walls', 'நீண்ட துப்பட்டா; வளைவுகள் அல்லது பழைய கல் சுவர்'),
+  },
+  {
+    id: 'cp-jump', events: ['prewedding', 'outdoor'],
+    title: bi('Jump together', 'சேர்ந்து குதிப்போம்'),
+    steps: [st('both', 'Hold hands, count to three and jump together, knees bent. Laugh, don’t pose.', 'கைகோர்த்து, மூன்று எண்ணி, முழங்கால் மடக்கிச் சேர்ந்து குதியுங்கள். போஸ் வேண்டாம், சிரியுங்கள்.'), st('her', 'Swing your free arm out so the outfit flies.', 'உடை பறக்க, மற்றொரு கையை விரித்து வீசுங்கள்.')],
+    props: bi('Comfortable sneakers', 'வசதியான ஷூ'),
+  },
+  {
+    id: 'cp-rooftop', events: ['prewedding', 'reception'],
+    title: bi('Rooftop slow dance', 'மொட்டைமாடி நடனம்'),
+    steps: [st('her', 'Rest one hand on his shoulder and give him the other.', 'ஒரு கையை அவன் தோளில் வைத்து, மற்றொன்றை அவனிடம் கொடுங்கள்.'), st('him', 'Hold her hand to your chest, your other hand at her waist, and sway slowly.', 'அவள் கையை மார்போடு பிடித்து, மற்றொரு கை இடுப்பில், மெதுவாக அசையுங்கள்.')],
+    props: bi('Fairy lights, best at dusk', 'சிறு விளக்குகள்; அந்திப் பொழுது சிறந்தது'),
+  },
+  {
+    id: 'cp-studio', events: ['prewedding', 'engagement'],
+    title: bi('Studio embrace', 'ஸ்டுடியோ அணைப்பு'),
+    steps: [st('her', 'Stand in front of him and hold his arms at your waist. Look softly to the side.', 'அவன் முன்னால் நின்று, இடுப்பில் அவன் கைகளைப் பிடியுங்கள். பக்கவாட்டில் மென்மையாகப் பாருங்கள்.'), st('him', 'Wrap your arms around her from behind and look the same way she does.', 'பின்னாலிருந்து அவளை அணைத்து, அவள் பார்க்கும் திசையிலேயே பாருங்கள்.')],
+  },
+  {
+    id: 'st-back-to-back', events: ['prewedding', 'engagement'],
+    title: bi('Arms folded, side by side', 'கை கட்டி, அருகருகே'),
+    steps: [st('both', 'Stand shoulder to shoulder, arms folded, and turn your heads towards each other with a playful smile.', 'தோளோடு தோள் நின்று, கைகளைக் கட்டி, குறும்புச் சிரிப்புடன் ஒருவரை ஒருவர் பாருங்கள்.')],
+  },
+  {
+    id: 'st-chair-lap', events: ['prewedding', 'engagement', 'reception'],
+    title: bi('The portrait chair', 'நாற்காலி உருவப்படம்'),
+    steps: [st('him', 'Sit straight on the chair, hands on your knees, and look into the camera.', 'நாற்காலியில் நேராக அமர்ந்து, கைகளை முழங்காலில் வைத்து, கேமராவைப் பாருங்கள்.'), st('her', 'Stand beside the chair, one arm around his shoulders, and lean in a little.', 'நாற்காலி அருகே நின்று, ஒரு கையை அவன் தோளில் போட்டு, சற்றுச் சாயுங்கள்.')],
+    props: bi('A simple wooden chair', 'எளிய மர நாற்காலி'),
+  },
+  {
+    id: 'st-coat-shoulders', events: ['prewedding', 'reception'],
+    title: bi('His coat on her shoulders', 'அவள் தோளில் அவன் கோட்'),
+    steps: [st('him', 'Stand behind her and lay your blazer over her shoulders.', 'அவள் பின்னால் நின்று உங்கள் பிளேசரை அவள் தோளில் போடுங்கள்.'), st('her', 'Hold the lapels together and look back at him with a smile.', 'கோட்டின் மடிப்புகளைப் பிடித்து, சிரித்தபடி அவனைத் திரும்பிப் பாருங்கள்.')],
+    props: bi('His blazer', 'அவன் பிளேசர்'),
+  },
+  {
+    id: 'st-floor-sit', events: ['prewedding', 'engagement'],
+    title: bi('Sitting on the floor', 'தரையில் அமர்ந்து'),
+    steps: [st('both', 'Sit side by side on the floor, knees up, his hand holding hers.', 'தரையில் அருகருகே முழங்கால் மடக்கி அமருங்கள், அவன் கை அவள் கையைப் பிடித்தபடி.'), st('her', 'Rest your head on his shoulder and smile softly at the camera.', 'அவன் தோளில் தலை சாய்த்து, கேமராவை நோக்கி மென்மையாகச் சிரியுங்கள்.')],
+  },
+  {
+    id: 'st-flower-frame', events: ['engagement', 'reception', 'prewedding'],
+    title: bi('Framed in flowers', 'மலர் வட்டத்துக்குள்'),
+    steps: [st('both', 'Stand inside the flower ring facing each other, holding both hands at waist height.', 'மலர் வளையத்துக்குள் எதிரெதிரே நின்று, இரு கைகளையும் இடுப்பு உயரத்தில் பிடியுங்கள்.'), st('both', 'Turn your bodies a little towards the camera and smile.', 'உடலைச் சற்றுக் கேமரா பக்கம் திருப்பிச் சிரியுங்கள்.')],
+    props: bi('Flower ring or arch', 'மலர் வளையம் அல்லது வளைவு'),
+  },
+  {
+    id: 'st-hands-close', events: ['engagement', 'prewedding', 'reception'],
+    title: bi('Hands, close up', 'கைகள், அருகில்'),
+    steps: [st('both', 'Raise your hands together and lace your fingers loosely so the rings, bangles and watch show.', 'கைகளை உயர்த்தி, மோதிரம், வளையல், கடிகாரம் தெரியும்படி விரல்களைத் தளர்வாகக் கோர்த்துப் பிடியுங்கள்.')],
+    props: bi('Rings, bangles, a watch', 'மோதிரம், வளையல், கடிகாரம்'),
+  },
+  {
+    id: 'st-silhouette', events: ['prewedding', 'engagement'],
+    title: bi('Studio silhouette', 'ஸ்டுடியோ நிழல் உருவம்'),
+    steps: [st('both', 'Stand in profile facing each other, foreheads almost touching.', 'பக்கவாட்டில் எதிரெதிரே நின்று, நெற்றிகள் கிட்டத்தட்டத் தொடும்படி நில்லுங்கள்.'), st('her', 'Rest your hand on his chest.', 'உங்கள் கையை அவன் மார்பில் வையுங்கள்.'), st('him', 'Hold her gently at the waist.', 'அவள் இடுப்பை மென்மையாகப் பிடியுங்கள்.')],
+  },
+  {
+    id: 'st-stool-lean', events: ['prewedding', 'engagement'],
+    title: bi('The high stool', 'உயர் முக்காலி'),
+    steps: [st('her', 'Sit on the stool and laugh at something off to the side.', 'முக்காலியில் அமர்ந்து, பக்கவாட்டில் எதையோ பார்த்துச் சிரியுங்கள்.'), st('him', 'Stand beside her and rest your elbow on her shoulder, relaxed.', 'அருகில் நின்று, தளர்வாக உங்கள் முழங்கையை அவள் தோளில் வையுங்கள்.')],
+    props: bi('A tall stool', 'உயரமான முக்காலி'),
+  },
+
   // ── Model portfolio ──────────────────────────────────────────────────────
   {
     id: 'model-power', events: ['model'],
@@ -803,7 +873,7 @@ export const FEATURED: Record<string, PosePricing> = {
 export const DEFAULT_POSE_MINUTES = 5
 
 /**
- * AI pose photos (Gemini) for the couple poses, Dec 2026. Made from the prompts in
+ * AI pose photos (Gemini) for the couple poses, Dec 2026 (cp- and st- are religion-neutral city and studio shots). Made from the prompts in
  * scripts/pose-ai.mjs, cleaned and sized by scripts/pose-photos.mjs into
  * public/poses/photos/<id>.webp. Add an id here once its photo is in that folder.
  */
@@ -812,6 +882,8 @@ const POSE_PHOTOS = [
   'rec-twirl', 'rec-cake', 'rec-dip',
   'pre-sunset', 'pre-piggyback', 'pre-umbrella', 'pre-run', 'pre-bench', 'pre-temple', 'pre-church', 'pre-arches',
   'out-field', 'out-tree',
+  'cp-fort', 'cp-jump', 'cp-rooftop', 'cp-studio',
+  'st-back-to-back', 'st-chair-lap', 'st-coat-shoulders', 'st-floor-sit', 'st-flower-frame', 'st-hands-close', 'st-silhouette', 'st-stool-lean',
 ]
 
 export const POSE_ART: Record<string, string> = Object.fromEntries(POSE_PHOTOS.map(id => [id, `/poses/photos/${id}.webp`]))
