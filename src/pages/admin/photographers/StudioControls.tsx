@@ -19,7 +19,7 @@ const copy = {
   normal: { en: 'Grid with hearts', ta: 'இதயக் குறியுடன் கட்டம்' },
   swipe: { en: 'Grid plus swipe light table', ta: 'கட்டம் + ஸ்வைப் லைட் டேபிள்' },
   defaults: { en: 'New customers get', ta: 'புதிய வாடிக்கையாளர்களுக்கு' },
-  gallery: { en: 'Album selection gallery', ta: 'ஆல்பம் தேர்வு காட்சியகம்' },
+  gallery: { en: 'Select gallery (photo choosing)', ta: 'ஆல்பம் தேர்வு காட்சியகம்' },
   poses: { en: 'Pose chooser', ta: 'போஸ் தேர்வு' },
   invite: { en: 'Invite card on the portal', ta: 'தளத்தில் அழைப்பிதழ் அட்டை' },
   portal: { en: 'Client portal', ta: 'வாடிக்கையாளர் தளம்' },

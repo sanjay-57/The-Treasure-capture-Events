@@ -9,6 +9,7 @@ import type { StudioEvent } from '../../types'
 import { ACCEPT_ATTR, dropChapter, ensureChapters, loadDone, loadOpenCount, moveChapter, queueTotals, renameChapter, type QueueItem } from '../../upload'
 import { formatBytes } from '../../usage'
 import { ProofThumb } from '../ProofThumb'
+import { EASE } from '../../brand/index'
 import { clearFinished, enqueue, fromDataTransfer, fromInput, pause, resume, retryFailed, useQueue } from '../uploadQueue'
 
 const copy = {
@@ -17,6 +18,12 @@ const copy = {
     en: 'CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2 or JPG. Your browser makes a 2048 px watermarked proof of each; RAW files never leave your computer. Subfolders become chapters.',
     ta: 'CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2 அல்லது JPG. உங்கள் உலாவி ஒவ்வொன்றிலிருந்தும் நீர்க்குறியுடன் 2048 px படம் உருவாக்கும்; RAW கோப்புகள் உங்கள் கணினியை விட்டு வெளியேறாது. உட்கோப்புறைகள் அத்தியாயங்களாகும்.',
   },
+  storyEyebrow: { en: 'RAW in, light proof out', ta: 'RAW உள்ளே, இலகுவான படம் வெளியே' },
+  stays: { en: 'stays on your computer', ta: 'உங்கள் கணினியிலேயே இருக்கும்' },
+  goesUp: { en: 'goes to your client', ta: 'வாடிக்கையாளருக்குச் செல்லும்' },
+  proof: { en: 'proof', ta: 'படம்' },
+  rawSize: { en: '≈ 30 MB each', ta: '≈ 30 MB ஒவ்வொன்றும்' },
+  proofSize: { en: '≈ 600 KB each', ta: '≈ 600 KB ஒவ்வொன்றும்' },
   files: { en: 'Choose files', ta: 'கோப்புகளைத் தேர்வு செய்' },
   folder: { en: 'Choose folder', ta: 'கோப்புறையைத் தேர்வு செய்' },
   into: { en: 'Loose files go to', ta: 'தனிக் கோப்புகள் செல்லும் அத்தியாயம்' },
@@ -101,6 +108,10 @@ export function UploadTab({ event }: { event: StudioEvent }) {
     return m
   }, [proofs])
 
+  const rawBytes = proofs.reduce((n, p) => n + p.originalBytes, 0)
+  const proofBytes = proofs.reduce((n, p) => n + p.bytes, 0)
+  const saving = rawBytes > 0 ? Math.max(0, Math.min(99, Math.round((1 - proofBytes / rawBytes) * 100))) : 98
+
   const targetKey = chapters.some(c => c.key === target) ? target : chapters[0]?.key ?? 'all'
   const archived = event.status === 'archived'
 
@@ -146,18 +157,32 @@ export function UploadTab({ event }: { event: StudioEvent }) {
 
   return (
     <div className="grid grid-cols-1 gap-6 [&>*]:min-w-0">
-      {archived && <p className="rounded-2xl bg-fg/[0.05] px-4 py-3 text-[13.5px] text-ink/70">{t.archived}</p>}
+      {archived && <p className="rounded-[12px] border border-ink/[0.08] px-4 py-3 text-[13.5px] text-ink/70">{t.archived}</p>}
 
       {!archived && (
         <div
           onDragOver={e => { e.preventDefault(); setDrag(true) }}
           onDragLeave={() => setDrag(false)}
           onDrop={onDrop}
-          className={`rounded-[26px] border-2 border-dashed px-5 py-10 text-center transition md:py-14 ${drag ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-ink/15 bg-white'}`}
+          style={{ transitionTimingFunction: EASE }}
+          className={`rounded-[20px] border border-dashed px-5 py-10 text-center transition-colors duration-200 md:py-12 ${drag ? 'border-ruby bg-ruby/[0.04]' : 'border-ink/20 bg-white'}`}
         >
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-fg/[0.05] text-ink/60"><Icon name="image" size={22} /></span>
-          <p className="mt-4 text-[17px] font-semibold text-ink">{t.dropH}</p>
+          <p className="t-label text-ink/45">{t.storyEyebrow}</p>
+          <div className="mx-auto mt-5 flex max-w-xl flex-wrap items-center justify-center gap-2 sm:gap-3">
+            <span className="inline-flex flex-col items-start rounded-[12px] border border-ink/15 px-3.5 py-2 text-left">
+              <span className="font-mono text-[13px] font-semibold text-ink">.NEF · .CR3 · .ARW</span>
+              <span className="text-[11.5px] text-ink/50">{rawBytes ? formatBytes(rawBytes) : t.rawSize} · {t.stays}</span>
+            </span>
+            <Icon name="arrowRight" size={16} className="text-ink/35" />
+            <span className="inline-flex flex-col items-start rounded-[12px] border border-ink px-3.5 py-2 text-left">
+              <span className="font-mono text-[13px] font-semibold text-ink">.JPG {t.proof}</span>
+              <span className="text-[11.5px] text-ink/50">{proofBytes ? formatBytes(proofBytes) : t.proofSize} · {t.goesUp}</span>
+            </span>
+            <span className="rounded-full bg-ruby px-3 py-1 font-display text-[17px] tabular-nums leading-none text-white">−{saving}%</span>
+          </div>
+          <p className="mt-6 font-display text-[22px] font-normal leading-tight text-ink md:text-[26px]">{t.dropH}</p>
           <p className="mx-auto mt-2 max-w-xl text-[13.5px] leading-relaxed text-ink/55">{t.dropB}</p>
+          {totals.total > 0 && <p className="mt-3 text-[12.5px] tabular-nums text-ink/55"><b className="font-medium text-ink">{totals.done}</b> / {totals.total} {t.done} · {Math.round(totals.fraction * 100)}%</p>}
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Button variant="ink" iconLeft="plus" onClick={() => fileInput.current?.click()}>{t.files}</Button>
             <Button variant="outline" iconLeft="grid" onClick={() => dirInput.current?.click()}>{t.folder}</Button>
@@ -173,17 +198,17 @@ export function UploadTab({ event }: { event: StudioEvent }) {
       )}
 
       {!q.items.length && openBefore > 0 && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] text-amber-950">
+        <div className="flex items-start gap-3 rounded-[12px] border border-amber-600/30 bg-amber-500/[0.08] px-4 py-3 text-[13.5px] text-amber-900 dark:text-amber-300">
           <Icon name="refresh" size={16} className="mt-0.5 shrink-0" />
           <div>
             <p className="font-medium">{t.resumeH}</p>
-            <p>{t.resumeB} {doneBefore > 0 && <span className="text-amber-900/70">({doneBefore} {t.doneBefore})</span>}</p>
+            <p>{t.resumeB} {doneBefore > 0 && <span className="opacity-70">({doneBefore} {t.doneBefore})</span>}</p>
           </div>
         </div>
       )}
 
       {q.items.length > 0 && (
-        <Panel
+        <Panel className="rounded-[20px]! shadow-none!"
           title={t.queue}
           icon="refresh"
           subtitle={`${totals.done} ${t.done} · ${totals.skipped} ${t.skipped} · ${totals.failed} ${t.failed} · ${totals.queued + totals.working} ${t.waiting}`}
@@ -201,21 +226,21 @@ export function UploadTab({ event }: { event: StudioEvent }) {
           </div>
           {q.paused && totals.active && <p className="mt-2 text-[12.5px] text-ink/55">{t.pausedNote}</p>}
           {totals.spaces > 0 && (
-            <p className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] leading-relaxed text-amber-950">
+            <p className="mt-3 flex items-start gap-2 rounded-[12px] border border-amber-600/30 bg-amber-500/[0.08] px-3 py-2 text-[12.5px] leading-relaxed text-amber-900 dark:text-amber-300">
               <Icon name="info" size={14} className="mt-0.5 shrink-0" /><span><b>{totals.spaces}</b> {t.spaces}</span>
             </p>
           )}
           <ul className="mt-4 max-h-[360px] divide-y divide-ink/[0.05] overflow-y-auto" data-lenis-prevent>
             {shownItems.map(i => (
               <li key={i.id} className="flex items-center gap-3 py-2">
-                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${i.status === 'done' ? 'bg-emerald-100 text-emerald-800' : i.status === 'failed' ? 'bg-ruby/10 text-ruby' : i.status === 'skipped' ? 'bg-fg/[0.05] text-ink/45' : 'bg-fg/[0.05] text-ink/60'}`}>
+                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${i.status === 'done' ? 'bg-ink text-white' : i.status === 'failed' ? 'bg-ruby/10 text-ruby' : i.status === 'skipped' ? 'bg-fg/[0.05] text-ink/45' : 'bg-fg/[0.05] text-ink/60'}`}>
                   <Icon name={i.status === 'done' ? 'check' : i.status === 'failed' ? 'x' : i.status === 'skipped' ? 'minus' : i.status === 'working' ? 'refresh' : 'clock'} size={13} />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 truncate text-[13px] text-ink">
                     <span className="truncate">{i.name}</span>
                     {i.kind === 'raw' && <span className="rounded bg-fg/[0.06] px-1 text-[10px] font-semibold text-ink/55">RAW</span>}
-                    {i.spaces && <span className="rounded bg-amber-100 px-1 text-[10px] font-semibold text-amber-900">{t.spaceFlag}</span>}
+                    {i.spaces && <span className="rounded border border-amber-600/40 px-1 text-[10px] font-semibold text-amber-800 dark:text-amber-300">{t.spaceFlag}</span>}
                   </p>
                   <p className={`truncate text-[11.5px] ${i.status === 'failed' ? 'text-ruby' : 'text-ink/45'}`}>{chapterName(i.chapter)} · {formatBytes(i.size)} · {statusText(i)}</p>
                   {i.status === 'working' && <Progress value={i.progress} className="mt-1.5" />}
@@ -230,7 +255,7 @@ export function UploadTab({ event }: { event: StudioEvent }) {
         </Panel>
       )}
 
-      <Panel title={t.chapters} subtitle={t.chaptersSub} icon="rows">
+      <Panel className="rounded-[20px]! shadow-none!" title={t.chapters} subtitle={t.chaptersSub} icon="rows">
         <ul className="grid gap-2">
           {chapters.map((c, i) => (
             <li key={c.key} className="flex flex-wrap items-center gap-2">
@@ -239,25 +264,25 @@ export function UploadTab({ event }: { event: StudioEvent }) {
                 key={`${c.key}-${c.name}`}
                 onBlur={e => { if (e.target.value.trim() && e.target.value !== c.name) updateEvent(event.id, { chapters: renameChapter(event.chapters, c.key, e.target.value) }) }}
                 onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
-                className="h-10 min-w-0 flex-1 rounded-xl border border-ink/10 px-3 text-[15px] outline-none focus:border-ruby md:text-[14px]"
+                className="h-11 min-w-0 flex-1 rounded-[12px] border border-ink/10 bg-transparent px-3 text-[15px] outline-none focus:border-ruby md:text-[14px]"
               />
               <span className="w-20 text-right text-[12px] tabular-nums text-ink/45">{counts.get(c.key) ?? 0} {t.photos}</span>
-              <button type="button" aria-label={t.up} disabled={i === 0} onClick={() => updateEvent(event.id, { chapters: moveChapter(event.chapters, c.key, -1) })} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] disabled:opacity-30"><Icon name="chevronDown" size={15} className="rotate-180" /></button>
-              <button type="button" aria-label={t.down} disabled={i === chapters.length - 1} onClick={() => updateEvent(event.id, { chapters: moveChapter(event.chapters, c.key, 1) })} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] disabled:opacity-30"><Icon name="chevronDown" size={15} /></button>
+              <button type="button" aria-label={t.up} disabled={i === 0} onClick={() => updateEvent(event.id, { chapters: moveChapter(event.chapters, c.key, -1) })} className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] disabled:opacity-30"><Icon name="chevronDown" size={15} className="rotate-180" /></button>
+              <button type="button" aria-label={t.down} disabled={i === chapters.length - 1} onClick={() => updateEvent(event.id, { chapters: moveChapter(event.chapters, c.key, 1) })} className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] disabled:opacity-30"><Icon name="chevronDown" size={15} /></button>
               {chapters.length > 1 && (
-                <select aria-label={t.mergeInto} value="" onChange={e => e.target.value && setMerge({ from: c.key, into: e.target.value })} className="h-9 max-w-[9rem] cursor-pointer rounded-full border border-ink/10 bg-white px-3 text-[12.5px] text-ink/70">
+                <select aria-label={t.mergeInto} value="" onChange={e => e.target.value && setMerge({ from: c.key, into: e.target.value })} className="h-11 max-w-[9rem] cursor-pointer rounded-full border border-ink/10 bg-white px-3 text-[12.5px] text-ink/70">
                   <option value="">{t.mergeInto}</option>
                   {chapters.filter(x => x.key !== c.key).map(x => <option key={x.key} value={x.key}>{x.name}</option>)}
                 </select>
               )}
               {!counts.get(c.key) && chapters.length > 1 && (
-                <button type="button" aria-label={t.delete} title={t.delete} onClick={() => updateEvent(event.id, { chapters: dropChapter(event.chapters, c.key) })} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/45 hover:bg-fg/[0.05] hover:text-ruby"><Icon name="trash" size={15} /></button>
+                <button type="button" aria-label={t.delete} title={t.delete} onClick={() => updateEvent(event.id, { chapters: dropChapter(event.chapters, c.key) })} className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-ink/45 hover:bg-fg/[0.05] hover:text-ruby"><Icon name="trash" size={15} /></button>
               )}
             </li>
           ))}
         </ul>
         <div className="mt-3 flex gap-2">
-          <input value={newChapter} onChange={e => setNewChapter(e.target.value)} placeholder={t.addChapter} className="h-10 min-w-0 flex-1 rounded-xl border border-dashed border-ink/15 px-3 text-[15px] outline-none focus:border-ruby md:text-[14px]" />
+          <input value={newChapter} onChange={e => setNewChapter(e.target.value)} placeholder={t.addChapter} className="h-11 min-w-0 flex-1 rounded-[12px] bg-transparent border border-dashed border-ink/15 px-3 text-[15px] outline-none focus:border-ruby md:text-[14px]" />
           <Button size="sm" variant="outline" iconLeft="plus" onClick={() => {
             if (!newChapter.trim()) return
             updateEvent(event.id, { chapters: ensureChapters(event.chapters, [newChapter]).chapters })
@@ -266,7 +291,7 @@ export function UploadTab({ event }: { event: StudioEvent }) {
         </div>
       </Panel>
 
-      <Panel
+      <Panel className="rounded-[20px]! shadow-none!"
         title={t.proofs}
         subtitle={`${proofs.length} · ${formatBytes(proofs.reduce((n, p) => n + p.bytes, 0))} ${t.stored} · ${formatBytes(proofs.reduce((n, p) => n + p.originalBytes, 0))} ${t.onDisk}`}
         icon="grid"
@@ -283,13 +308,13 @@ export function UploadTab({ event }: { event: StudioEvent }) {
               {visible.slice(0, limit).map(p => {
                 const on = selected.has(p.id)
                 return (
-                  <ProofThumb key={p.id} proof={p} className={on ? 'ring-2 ring-[var(--accent)]' : ''}>
+                  <ProofThumb key={p.id} proof={p} className={on ? 'ring-2 ring-ruby' : ''}>
                     <button
                       type="button"
                       aria-label={t.remove}
                       aria-pressed={on}
                       onClick={() => setSelected(s => { const n = new Set(s); if (n.has(p.id)) n.delete(p.id); else n.add(p.id); return n })}
-                      className={`absolute right-1.5 top-1.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition ${on ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'bg-white/85 text-ink/60 opacity-100 md:opacity-0 md:group-hover:opacity-100'}`}
+                      className={`absolute right-1.5 top-1.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition ${on ? 'bg-ruby text-white' : 'bg-white/85 text-ink/60 opacity-100 md:opacity-0 md:group-hover:opacity-100'}`}
                     >
                       <Icon name={on ? 'check' : 'x'} size={13} />
                     </button>

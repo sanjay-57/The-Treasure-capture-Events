@@ -7,7 +7,7 @@ export type StepState = 'done' | 'now' | 'todo' | 'warn' | 'plain'
 const DOT: Record<StepState, string> = {
   done: 'bg-ink text-white',
   now: 'border-[1.5px] border-ink text-ink',
-  warn: 'bg-ruby-soft text-ruby-deep',
+  warn: 'border-[1.5px] border-ruby text-ruby',
   todo: 'bg-fg/[0.06] text-ink/40',
   plain: 'bg-fg/[0.06] text-ink',
 }

@@ -22,7 +22,7 @@ const LINK: Record<LinkKind, (code: string) => string> = { gallery: galleryLink,
 const TEXT: Record<LinkKind, { en: string; ta: string }> = {
   gallery: { en: 'Hi {name}! Your photos are ready. Please choose your favourites for the album here:', ta: 'வணக்கம் {name}! உங்கள் படங்கள் தயார். ஆல்பத்துக்குப் பிடித்தவற்றை இங்கே தேர்வு செய்யுங்கள்:' },
   poses: { en: 'Hi {name}! Please tell us which poses you like before the shoot:', ta: 'வணக்கம் {name}! படப்பிடிப்புக்கு முன் உங்களுக்குப் பிடித்த போஸ்களைச் சொல்லுங்கள்:' },
-  portal: { en: 'Hi {name}! Your event page, with schedule, payments and deliverables:', ta: 'வணக்கம் {name}! அட்டவணை, கட்டணம், வழங்கல்களுடன் உங்கள் நிகழ்வுப் பக்கம்:' },
+  portal: { en: 'Hi {name}! Your event page: see where your work is, choose your album photos, and find your documents and WhatsApp group:', ta: 'வணக்கம் {name}! உங்கள் நிகழ்வுப் பக்கம்: உங்கள் வேலை எந்த நிலையில் உள்ளது, ஆல்பப் படத் தேர்வு, ஆவணங்கள், WhatsApp குழு எல்லாம் இங்கே:' },
 }
 
 /** WhatsApp message for a customer link, in the studio's language, signed by the studio. */

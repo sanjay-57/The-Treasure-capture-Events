@@ -3,7 +3,7 @@ import { addMonths, daysLeft, deriveStatus, expiredOn, formatBytes, graceLeftDay
 import { planTotal, type Plan, type Studio, type Subscription } from './types'
 
 const plans: Plan[] = [
-  { key: 'm1', name: '1 month', months: 1, pricePerMonth: 1300 },
+  { key: 'm1', name: '1 month', months: 1, pricePerMonth: 1299 },
   { key: 'm6', name: '6 months', months: 6, pricePerMonth: 999 },
   { key: 'm12', name: '12 months', months: 12, pricePerMonth: 899 },
 ]
@@ -16,8 +16,8 @@ const paid = (startedAt: string, endsAt: string) => studio({ payment: 'paid', st
 const at = (iso: string) => new Date(iso)
 
 describe('subscription', () => {
-  it('plan totals are 1300 / 5994 / 10788', () => {
-    expect(plans.map(planTotal)).toEqual([1300, 5994, 10788])
+  it('plan totals are 1299 / 5994 / 10788', () => {
+    expect(plans.map(planTotal)).toEqual([1299, 5994, 10788])
   })
   it('derives status across pending, paid, expired, revoked and cancelled', () => {
     expect(deriveStatus(studio())).toBe('pending')
@@ -65,7 +65,7 @@ describe('subscription', () => {
   })
   it('term dates for 1, 6 and 12 months, with month-end rollover', () => {
     const start = '2026-01-31T10:00:00.000Z'
-    expect(termFor(studio({ plan: 'm1' }), plans, start)).toEqual({ from: start, to: '2026-02-28T10:00:00.000Z', amount: 1300 })
+    expect(termFor(studio({ plan: 'm1' }), plans, start)).toEqual({ from: start, to: '2026-02-28T10:00:00.000Z', amount: 1299 })
     expect(termFor(studio({ plan: 'm6' }), plans, start)).toEqual({ from: start, to: '2026-07-31T10:00:00.000Z', amount: 5994 })
     expect(termFor(studio({ plan: 'm12' }), plans, start)).toEqual({ from: start, to: '2027-01-31T10:00:00.000Z', amount: 10788 })
     expect(addMonths('2027-12-31T00:00:00.000Z', 2)).toBe('2028-02-29T00:00:00.000Z')

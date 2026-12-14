@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '../../../../components/ui'
-import { formatDate, useLang, useT } from '../../../../lib/i18n'
+import { formatDate, pick, useLang, useT } from '../../../../lib/i18n'
 import { toast } from '../../../../lib/ui'
 import { ConfirmModal, FormSelect } from '../../../../pages/admin/kit'
 import { FAITHS, type Faith } from '../../../../lib/poses'
@@ -12,8 +12,10 @@ import { STATUS_LABEL } from '../../../studio/shared'
 import type { FeatureFlags } from '../../../types'
 import { useOsStore } from '../../store'
 import type { Project } from '../../types'
-import { WorkStepper } from '../../WorkStepper'
-import { LiveTextInput, SectionTitle, SwitchRow } from '../parts'
+import { STAGE_LABEL } from '../../WorkStepper'
+import { WORK_STAGES, type WorkStage } from '../../types'
+import { LiveTextInput, SwitchRow } from '../parts'
+import { Card, Eyebrow, WorkLine } from './look'
 
 const copy = {
   basics: { en: 'Event and client', ta: 'நிகழ்வும் வாடிக்கையாளரும்' },
@@ -25,12 +27,12 @@ const copy = {
   email: { en: 'Email', ta: 'மின்னஞ்சல்' },
   ext: { en: 'External link (Instagram, Drive…)', ta: 'வெளி இணைப்பு (Instagram, Drive…)' },
   group: { en: 'WhatsApp group link', ta: 'வாட்ஸ்அப் குழு இணைப்பு' },
-  gallery: { en: 'Album selection gallery', ta: 'ஆல்பத் தேர்வுக் காட்சியகம்' },
+  gallery: { en: 'Select gallery', ta: 'தேர்வுக் காட்சியகம்' },
   galleryB: { en: 'The gallery where your client picks photos for the album. The linked gallery shows on the client page.', ta: 'ஆல்பத்துக்காக வாடிக்கையாளர் படங்களைத் தேர்வு செய்யும் காட்சியகம். இணைத்த காட்சியகம் வாடிக்கையாளர் பக்கத்தில் தெரியும்.' },
   pickGallery: { en: 'Linked gallery', ta: 'இணைத்த காட்சியகம்' },
   noGallery: { en: 'Not linked', ta: 'இணைக்கவில்லை' },
   createGallery: { en: 'Create gallery for this event', ta: 'இந்த நிகழ்வுக்குக் காட்சியகம் உருவாக்கு' },
-  openGallery: { en: 'Open Album selection', ta: 'ஆல்பத் தேர்வைத் திற' },
+  openGallery: { en: 'Open Select', ta: 'தேர்வைத் திற' },
   created: { en: 'Gallery created and linked. Add photos to open it.', ta: 'காட்சியகம் உருவாக்கி இணைக்கப்பட்டது. படங்களைச் சேர்த்துத் திறக்கவும்.' },
   custom: { en: 'Customer settings', ta: 'வாடிக்கையாளர் அமைப்புகள்' },
   religion: { en: 'Religion (sets the ritual poses)', ta: 'மதம் (சடங்கு போஸ்களைத் தீர்மானிக்கும்)' },
@@ -38,7 +40,7 @@ const copy = {
   extras: { en: 'Extra pose categories', ta: 'கூடுதல் போஸ் வகைகள்' },
   extrasB: { en: 'Added on top of the event type’s poses, e.g. an outdoor session on another day.', ta: 'நிகழ்வு வகைப் போஸ்களுடன் கூடுதலாக, எ.கா. வேறு நாளில் வெளிப்புறப் படப்பிடிப்பு.' },
   features: { en: 'Features for this customer', ta: 'இந்த வாடிக்கையாளருக்கான வசதிகள்' },
-  fGallery: { en: 'Album selection gallery', ta: 'ஆல்பத் தேர்வுக் காட்சியகம்' },
+  fGallery: { en: 'Select gallery', ta: 'தேர்வுக் காட்சியகம்' },
   fPoses: { en: 'Pose chooser', ta: 'போஸ் தேர்வு' },
   fPortal: { en: 'Client page (PIN link)', ta: 'வாடிக்கையாளர் பக்கம் (PIN இணைப்பு)' },
   fOffHint: { en: 'Off: the link shows a short "not switched on" note.', ta: 'அணைத்தால்: இணைப்பு "இயக்கப்படவில்லை" எனக் காட்டும்.' },
@@ -65,6 +67,7 @@ export default function OverviewTab({ p }: { p: Project }) {
   const religion = activeReligion(p)
   const set = <K extends keyof Project>(k: K) => (v: string) => updateProject(p.id, { [k]: k === 'email' || k === 'externalLink' || k === 'whatsappGroup' ? v || undefined : v } as Partial<Project>)
 
+  const stageLabels = Object.fromEntries(WORK_STAGES.map(s => [s, pick(lang, STAGE_LABEL[s])])) as Record<WorkStage, string>
   const link = (galleryId: string | undefined) => updateProject(p.id, { galleryEventId: galleryId })
 
   const create = async () => {
@@ -72,10 +75,15 @@ export default function OverviewTab({ p }: { p: Project }) {
   }
 
   return (
-    <div className="space-y-8">
-      <section>
-        <SectionTitle>{t.basics}</SectionTitle>
-        <div className="grid gap-3 rounded-[22px] border border-ink/[0.08] bg-white p-4 sm:grid-cols-2 md:p-5">
+    <div className="space-y-6">
+      <Card className="p-5 md:p-7">
+        <Eyebrow>{t.work}</Eyebrow>
+        <p className="mb-6 mt-2 max-w-[70ch] text-[14px] leading-[1.6] text-ink/60">{t.workB}</p>
+        <WorkLine stage={p.stage ?? 'booked'} labels={stageLabels} onSet={s => setStage(p.id, s)} />
+      </Card>
+
+      <Card title={t.basics}>
+        <div className="grid gap-3 sm:grid-cols-2">
           <LiveTextInput label={t.name} value={p.name} onSave={set('name')} required />
           <FormSelect label={t.type} value={p.type} onChange={v => updateProject(p.id, { type: v, poseExtras: (p.poseExtras ?? []).filter(x => extraChoices(eventKeyOf(v)).includes(x)) })} options={eventTypeOptions(p.type, lang)} />
           <LiveTextInput label={t.names} value={p.clientNames} onSave={set('clientNames')} required />
@@ -85,11 +93,10 @@ export default function OverviewTab({ p }: { p: Project }) {
           <LiveTextInput label={t.ext} value={p.externalLink ?? ''} onSave={set('externalLink')} inputMode="url" placeholder="https://" />
           <LiveTextInput label={t.group} value={p.whatsappGroup ?? ''} onSave={set('whatsappGroup')} inputMode="url" placeholder="https://chat.whatsapp.com/…" />
         </div>
-      </section>
+      </Card>
 
-      <section>
-        <SectionTitle>{t.custom}</SectionTitle>
-        <div className="space-y-5 rounded-[22px] border border-ink/[0.08] bg-white p-4 md:p-5">
+      <Card title={t.custom}>
+        <div className="space-y-6">
           {religions.length > 0 && (
             <div className="grid gap-3 sm:grid-cols-2">
               <FormSelect label={t.religion} value={(religion ?? '') as Faith | ''} onChange={v => setReligion(p.id, (v || undefined) as Faith | undefined)} options={[{ value: '' as const, label: t.noReligion }, ...FAITHS.filter(f => religions.includes(f.key)).map(f => ({ value: f.key, label: f.label[lang] }))]} />
@@ -97,7 +104,7 @@ export default function OverviewTab({ p }: { p: Project }) {
           )}
           {extras.length > 0 && (
             <div>
-              <p className="t-label text-ink/50">{t.extras}</p>
+              <Eyebrow>{t.extras}</Eyebrow>
               <p className="mb-2.5 mt-1 text-[12.5px] text-ink/50">{t.extrasB}</p>
               <div className="flex flex-wrap gap-2">
                 {extras.map(k => {
@@ -108,7 +115,7 @@ export default function OverviewTab({ p }: { p: Project }) {
                       type="button"
                       aria-pressed={on}
                       onClick={() => updateProject(p.id, { poseExtras: on ? (p.poseExtras ?? []).filter(x => x !== k) : [...(p.poseExtras ?? []), k] })}
-                      className={`h-10 cursor-pointer rounded-full border px-4 text-[13.5px] transition md:pointer-fine:h-9 ${on ? 'border-ink bg-ink text-white' : 'border-ink/10 text-ink/75 hover:bg-fg/[0.04]'}`}
+                      className={`h-11 cursor-pointer rounded-full border px-4 text-[14px] transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] md:pointer-fine:h-9 ${on ? 'border-ink bg-ink text-white' : 'border-ink/15 text-ink/75 hover:border-ink/35'}`}
                     >
                       {on ? '✓ ' : '+ '}
                       {eventByKey(k)?.name[lang] ?? k}
@@ -119,7 +126,7 @@ export default function OverviewTab({ p }: { p: Project }) {
             </div>
           )}
           <div>
-            <p className="t-label mb-3 text-ink/50">{t.features}</p>
+            <Eyebrow className="mb-3">{t.features}</Eyebrow>
             <div className="grid gap-3 sm:grid-cols-2">
               <SwitchRow checked={p.features?.gallery !== false} onChange={feat('gallery')} label={t.fGallery} hint={t.fOffHint} />
               <SwitchRow checked={p.features?.poses !== false} onChange={feat('poses')} label={t.fPoses} hint={t.fOffHint} />
@@ -127,20 +134,11 @@ export default function OverviewTab({ p }: { p: Project }) {
             </div>
           </div>
         </div>
-      </section>
+      </Card>
 
-      <section>
-        <SectionTitle>{t.work}</SectionTitle>
-        <div className="rounded-[22px] border border-ink/[0.08] bg-white p-4 md:p-5">
-          <p className="mb-4 text-[13px] text-ink/55">{t.workB}</p>
-          <WorkStepper stage={p.stage ?? 'booked'} onSet={s => setStage(p.id, s)} />
-        </div>
-      </section>
-
-      <section>
-        <SectionTitle>{t.gallery}</SectionTitle>
-        <div className="rounded-[22px] border border-ink/[0.08] bg-white p-4 md:p-5">
-          <p className="mb-4 text-[13px] text-ink/55">{t.galleryB}</p>
+      <Card title={t.gallery}>
+        <div>
+          <p className="mb-4 text-[14px] leading-[1.6] text-ink/60">{t.galleryB}</p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <FormSelect
               className="sm:flex-1"
@@ -152,7 +150,7 @@ export default function OverviewTab({ p }: { p: Project }) {
             {p.galleryEventId ? <Button variant="outline" icon="arrowRight" to={`/studio/events/${p.id}?tab=gallery`}>{t.openGallery}</Button> : <Button variant="ink" iconLeft="plus" onClick={create}>{t.createGallery}</Button>}
           </div>
         </div>
-      </section>
+      </Card>
 
       <section className="flex justify-end">
         <Button variant="ghost" iconLeft="trash" onClick={() => setDel(true)}>{t.danger}</Button>

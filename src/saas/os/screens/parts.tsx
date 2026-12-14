@@ -26,34 +26,43 @@ export const toInt = (v: string) => Math.max(0, Math.round(Number(v.replace(/[^\
 export const fill = (s: string, vars: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '')
 
 export type Tone = 'red' | 'amber' | 'green' | 'ink' | 'muted' | 'blue'
+/**
+ * Shotcut pills (plan 3.1): one crimson, amber only for real warnings, no green or blue.
+ * "green" (done) reads as a tick on a plain outline; "blue" (in progress) as a solid outline.
+ */
 const TONES: Record<Tone, string> = {
-  red: 'bg-ruby/10 text-ruby-deep',
-  amber: 'bg-amber-100 text-amber-900',
-  green: 'bg-emerald-100 text-emerald-900',
-  ink: 'bg-ink text-white',
-  muted: 'bg-fg/[0.06] text-ink/65',
-  blue: 'bg-sky-100 text-sky-900',
+  red: 'border-transparent bg-ruby text-white',
+  amber: 'border-transparent bg-amber-100 text-amber-900',
+  green: 'border-ink/20 text-ink',
+  ink: 'border-transparent bg-ink text-white',
+  muted: 'border-dashed border-ink/25 text-ink/60',
+  blue: 'border-ink/30 text-ink/80',
 }
 export function Pill({ tone = 'muted', children, title }: { tone?: Tone; children: ReactNode; title?: string }) {
-  return <span title={title} className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-semibold leading-none ${TONES[tone]}`}>{children}</span>
+  return (
+    <span title={title} className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11.5px] font-medium leading-none ${TONES[tone]}`}>
+      {tone === 'green' && <Icon name="check" size={11} />}
+      {children}
+    </span>
+  )
 }
 
 export function Kpi({ label, value, hint, tone, to, icon }: { label: string; value: ReactNode; hint?: ReactNode; tone?: 'red' | 'default'; to?: string; icon?: IconName }) {
   const body = (
     <>
       <p className="t-label flex items-center gap-1.5 text-ink/45">{icon && <Icon name={icon} size={13} />}{label}</p>
-      <p className={`mt-1.5 truncate text-[22px] font-semibold tabular-nums tracking-tight ${tone === 'red' ? 'text-ruby' : 'text-ink'}`}>{value}</p>
-      {hint && <p className="mt-0.5 truncate text-[12px] text-ink/45">{hint}</p>}
+      <p className={`mt-2 truncate font-display text-[32px] font-normal leading-none tabular-nums tracking-tight md:text-[40px] ${tone === 'red' ? 'text-ruby' : 'text-ink'}`}>{value}</p>
+      {hint && <p className="mt-1.5 truncate text-[12px] text-ink/45">{hint}</p>}
     </>
   )
-  const cls = 'block min-w-0 rounded-[20px] border border-ink/[0.08] bg-white px-4 py-3.5 transition'
-  return to ? <Link to={to} className={`${cls} hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-20px_rgba(10,10,11,0.35)]`}>{body}</Link> : <div className={cls}>{body}</div>
+  const cls = 'block min-w-0 rounded-[20px] border border-ink/[0.08] bg-white px-4 py-4 transition-[border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]'
+  return to ? <Link to={to} className={`${cls} hover:border-ink/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ruby`}>{body}</Link> : <div className={cls}>{body}</div>
 }
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="text-[15px] font-semibold tracking-tight text-ink">{children}</h2>
+      <h2 className="text-[11px] font-medium uppercase tracking-[0.22em] text-ink/55 sm:text-[12px]">{children}</h2>
       {action}
     </div>
   )

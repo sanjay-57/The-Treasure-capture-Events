@@ -15,7 +15,7 @@ const copy = {
   religion: { en: 'Religion (sets the ritual poses)', ta: 'மதம் (சடங்கு போஸ்களைத் தீர்மானிக்கும்)' },
   none: { en: 'None', ta: 'இல்லை' },
   features: { en: 'Features', ta: 'வசதிகள்' },
-  gallery: { en: 'Album selection gallery', ta: 'ஆல்பம் தேர்வு காட்சியகம்' },
+  gallery: { en: 'Select gallery (photo choosing)', ta: 'ஆல்பம் தேர்வு காட்சியகம்' },
   poses: { en: 'Pose chooser', ta: 'போஸ் தேர்வு' },
   invite: { en: 'E-invite', ta: 'அழைப்பிதழ்' },
   portal: { en: 'Client portal', ta: 'வாடிக்கையாளர் தளம்' },

@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../../../components/Icon'
 import { Qr } from '../../../components/Qr'
 import { Button } from '../../../components/ui'
-import { CopyButton, Panel } from '../../../pages/admin/kit'
+import { CopyButton } from '../../../pages/admin/kit'
 import { formatDate, useLang, useT } from '../../../lib/i18n'
 import { useStudioStore } from '../../store'
 import type { Studio, StudioEvent } from '../../types'
 import { deriveStatus } from '../../usage'
-import { daysLeft, galleryLink } from '../shared'
+import { GatePreview, daysLeft, galleryLink } from '../shared'
+import { EASE } from '../../brand/index'
 
 const copy = {
   openH: { en: 'Open the gallery to your client', ta: 'காட்சியகத்தை வாடிக்கையாளருக்குத் திறக்கவும்' },
@@ -27,6 +28,8 @@ const copy = {
   copyMsg: { en: 'Copy message', ta: 'செய்தியை நகலெடு' },
   copied: { en: 'Copied', ta: 'நகலெடுக்கப்பட்டது' },
   quotaDefault: { en: 'The number of photos to pick is still your studio default ({n}). Set it for this customer under Quota & deadline; until then the message asks for their favourites without a number.', ta: 'தேர்வு செய்ய வேண்டிய படங்களின் எண்ணிக்கை இன்னும் உங்கள் ஸ்டுடியோ இயல்புநிலை ({n}). எண்ணிக்கை & காலக்கெடு பகுதியில் இந்த வாடிக்கையாளருக்கு அமையுங்கள்; அதுவரை செய்தியில் எண் இருக்காது.' },
+  daysLeft: { en: 'days left', ta: 'நாட்கள் மீதம்' },
+  preview: { en: 'What your client sees first', ta: 'வாடிக்கையாளர் முதலில் பார்ப்பது' },
   closedNote: { en: 'The client can still view the gallery but cannot change their selection.', ta: 'வாடிக்கையாளர் காட்சியகத்தைப் பார்க்கலாம், ஆனால் தேர்வை மாற்ற முடியாது.' },
 }
 
@@ -68,7 +71,8 @@ function CopyMessageButton({ text, label, doneLabel, onCopy }: { text: string; l
         window.clearTimeout(timer.current)
         timer.current = window.setTimeout(() => setDone(false), 1600)
       }}
-      className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-3"
+      style={{ transitionTimingFunction: EASE }}
+      className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[12px] bg-ink px-5 text-sm font-medium text-white transition-colors duration-200 hover:bg-ink-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ruby"
     >
       <Icon name={done ? 'check' : 'copy'} size={16} />{done ? doneLabel : label}
     </button>
@@ -87,50 +91,64 @@ export function ShareTab({ event: ev, studio, link: linkOverride }: { event: Stu
   const msg = message(ev, studio, link)
   const dl = daysLeft(ev.deadline)
 
+  const card = 'rounded-[20px] border border-ink/[0.08] bg-white p-5 sm:p-6'
+  const warn = 'rounded-[12px] border border-amber-600/30 bg-amber-500/[0.08] px-4 py-3 text-[13.5px] text-amber-900 dark:text-amber-300'
+
   return (
     <div className="grid grid-cols-1 gap-6 [&>*]:min-w-0">
       {notYetOpen && (
-        <div className="rounded-[26px] border border-ink/[0.08] bg-white p-5 md:p-7">
-          <h2 className="text-[18px] font-semibold text-ink">{t.openH}</h2>
+        <section className={card}>
+          <h2 className="font-display text-[22px] font-normal leading-tight text-ink">{t.openH}</h2>
           <p className="mt-1.5 max-w-2xl text-[13.5px] text-ink/55">{t.openB}</p>
           {!proofCount ? (
             <p className="mt-4 text-[13.5px] font-medium text-ink/70">{t.noProofs}</p>
           ) : deriveStatus(studio) !== 'active' ? (
-            <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-[13.5px] text-amber-950">{t.notActive}</p>
+            <p className={`mt-4 ${warn}`}>{t.notActive}</p>
           ) : (
             <div className="mt-5"><Button onClick={() => openEvent(ev.id)} icon="arrowRight">{t.open}</Button></div>
           )}
-        </div>
+        </section>
       )}
-      {ev.quotaFromDefault && ev.status !== 'archived' && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-[13.5px] text-amber-950">{t.quotaDefault.replace('{n}', String(ev.quota))}</p>}
-      {(ev.status === 'closed' || ev.status === 'submitted') && <p className="rounded-2xl bg-fg/[0.05] px-4 py-3 text-[13.5px] text-ink/70">{t.closedNote}</p>}
+      {ev.quotaFromDefault && ev.status !== 'archived' && <p className={warn}>{t.quotaDefault.replace('{n}', String(ev.quota))}</p>}
+      {(ev.status === 'closed' || ev.status === 'submitted') && <p className="rounded-[12px] border border-ink/[0.08] px-4 py-3 text-[13.5px] text-ink/70">{t.closedNote}</p>}
 
-      <div className={`grid gap-6 lg:grid-cols-[1fr_280px] ${notYetOpen ? 'pointer-events-none opacity-45' : ''}`} aria-disabled={notYetOpen}>
-        <div className="grid grid-cols-1 gap-6 [&>*]:min-w-0">
-          <Panel title={t.link} icon="globe">
-            <div className="flex items-center gap-2 rounded-2xl bg-fg/[0.04] px-4 py-3">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <div className={`grid grid-cols-1 gap-6 [&>*]:min-w-0 ${notYetOpen ? 'pointer-events-none opacity-45' : ''}`} aria-disabled={notYetOpen}>
+          <section className={card}>
+            <p className="t-label text-ink/45">{t.link}</p>
+            <div className="mt-3 flex items-center gap-2 rounded-[12px] border border-ink/[0.08] px-4 py-2">
               <span className="min-w-0 flex-1 truncate font-mono text-[13.5px] text-ink">{link}</span>
               <CopyButton text={link} label={t.copyLink} />
             </div>
-            <div className="mt-4 flex items-center gap-3 text-[13.5px]">
+            <div className="mt-5 flex min-h-11 flex-wrap items-center gap-3 text-[13.5px]">
               <span className="t-label text-ink/45">{t.pin}</span>
-              {ev.pin ? <><span className="font-mono text-[16px] font-semibold tracking-[0.2em] text-ink">{ev.pin}</span><CopyButton text={ev.pin} label={t.copyPin} /></> : <span className="text-ink/55">{t.noPin}</span>}
+              {ev.pin ? <><span className="font-display text-[22px] tracking-[0.2em] tabular-nums text-ink">{ev.pin}</span><CopyButton text={ev.pin} label={t.copyPin} /></> : <span className="text-ink/55">{t.noPin}</span>}
             </div>
-            {ev.status === 'open' && <p className="mt-3 text-[12.5px] text-ink/50">{formatDate(ev.deadline, lang)} · {dl >= 0 ? `${dl}` : '0'} d</p>}
-          </Panel>
-          <Panel title={t.wa} subtitle={`${t.waB}: English${'' /* Tamil switched off for now: ev.lang === 'ta' ? 'தமிழ்' : 'English' */}`} icon="copy">
-            <pre className="whitespace-pre-wrap rounded-2xl bg-[#e7fbe0] px-4 py-3 font-sans text-[13.5px] leading-relaxed text-ink">{msg}</pre>
+            {ev.status === 'open' && <p className="mt-2 text-[12.5px] tabular-nums text-ink/50">{formatDate(ev.deadline, lang)} · {Math.max(0, dl)} {t.daysLeft}</p>}
+          </section>
+
+          <section className={`${card} grid gap-5 sm:grid-cols-[auto_1fr] sm:items-center`}>
+            <div className="mx-auto rounded-[12px] bg-white p-2 sm:mx-0"><Qr text={link} size={160} label={link} /></div>
+            <div className="min-w-0">
+              <p className="t-label text-ink/45">{t.qr}</p>
+              <p className="mt-2 text-[13.5px] leading-relaxed text-ink/55">{t.qrB}</p>
+            </div>
+          </section>
+
+          <section className={card}>
+            <p className="t-label text-ink/45">{t.wa}</p>
+            <p className="mt-1 text-[12.5px] text-ink/50">{`${t.waB}: English${'' /* Tamil switched off for now: ev.lang === 'ta' ? 'தமிழ்' : 'English' */}`}</p>
+            <pre className="mt-3 whitespace-pre-wrap rounded-[12px] border border-ink/[0.08] bg-fg/[0.03] px-4 py-3 font-sans text-[13.5px] leading-relaxed text-ink">{msg}</pre>
             <div className="mt-4">
               <CopyMessageButton text={msg} label={t.copyMsg} doneLabel={t.copied} onCopy={() => logActivity(ev.id, 'shared', 'Copied message')} />
             </div>
-          </Panel>
+          </section>
         </div>
-        <Panel title={t.qr} icon="grid">
-          <div className="flex flex-col items-center">
-            <Qr text={link} size={200} label={link} />
-            <p className="mt-3 text-center text-[12.5px] text-ink/50">{t.qrB}</p>
-          </div>
-        </Panel>
+
+        <aside className="lg:sticky lg:top-6">
+          <p className="t-label mb-3 text-ink/45">{t.preview}</p>
+          <GatePreview studio={studio} className="mx-auto aspect-[9/18] w-full max-w-[300px]" />
+        </aside>
       </div>
     </div>
   )

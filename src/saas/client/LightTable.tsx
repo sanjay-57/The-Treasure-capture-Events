@@ -139,8 +139,8 @@ export function LightTable({ event, proofs, picked, quotaText, onToggle, onSubmi
   if (!group) return null
 
   return (
-    <section className="mt-4 overflow-hidden rounded-[24px] bg-[#0f0f11] text-white shadow-[0_40px_90px_-40px_rgba(10,10,11,0.6)]">
-      <nav aria-label={t.chapters} className="no-scrollbar flex gap-1 overflow-x-auto border-b border-white/10 p-2 md:p-3" data-lenis-prevent>
+    <section className="mt-4 overflow-hidden rounded-[24px] border border-[rgba(255,255,255,0.08)] bg-[#111111] text-white">
+      <nav aria-label={t.chapters} className="no-scrollbar flex gap-1 overflow-x-auto border-b border-[rgba(255,255,255,0.1)] p-2 md:p-3" data-lenis-prevent>
         {groups.map((g, i) => {
           const ids = g.proofs
           const on = g.chapter.key === cat
@@ -152,15 +152,15 @@ export function LightTable({ event, proofs, picked, quotaText, onToggle, onSubmi
               type="button"
               onClick={() => openChapter(g.chapter.key)}
               aria-current={on ? 'page' : undefined}
-              className={`relative flex min-w-[128px] shrink-0 flex-col gap-2 rounded-2xl px-3.5 py-3 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${on ? 'bg-white/[0.08]' : 'hover:bg-white/[0.04]'}`}
+              className={`relative flex min-w-[128px] shrink-0 flex-col gap-2 rounded-2xl px-3.5 py-3 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(255,255,255,0.3)] ${on ? 'bg-[rgba(255,255,255,0.08)]' : 'hover:bg-[rgba(255,255,255,0.04)]'}`}
             >
               <span className="flex items-baseline gap-2">
                 <span className="font-display text-[12px] italic text-white/40">{pad2(i + 1)}</span>
                 <span className={`font-display text-[16px] leading-none ${on ? 'text-white' : 'text-white/50'}`}>{g.chapter.name}</span>
               </span>
-              <span className="flex h-1 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-                <motion.span className="h-full bg-[var(--accent)]" animate={{ width: `${ids.length ? (k / ids.length) * 100 : 0}%` }} transition={{ duration: 0.5, ease: EASE }} />
-                <motion.span className="h-full bg-white/30" animate={{ width: `${ids.length ? (ps / ids.length) * 100 : 0}%` }} transition={{ duration: 0.5, ease: EASE }} />
+              <span className="flex h-1 overflow-hidden rounded-full bg-[rgba(255,255,255,0.1)]" aria-hidden="true">
+                <motion.span className="h-full bg-[var(--accent-vis)]" animate={{ width: `${ids.length ? (k / ids.length) * 100 : 0}%` }} transition={{ duration: 0.5, ease: EASE }} />
+                <motion.span className="h-full bg-[rgba(255,255,255,0.3)]" animate={{ width: `${ids.length ? (ps / ids.length) * 100 : 0}%` }} transition={{ duration: 0.5, ease: EASE }} />
               </span>
               <span className="text-[11px] tabular-nums text-white/40">
                 <span className={k ? 'text-white' : ''}>{k}</span> / {ids.length}
@@ -187,7 +187,7 @@ export function LightTable({ event, proofs, picked, quotaText, onToggle, onSubmi
               type="button"
               onClick={undo}
               disabled={!history.length}
-              className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-white/15 px-4 text-white/80 transition hover:bg-white/10 disabled:opacity-30 cursor-pointer disabled:cursor-default md:h-9 md:px-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+              className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-[rgba(255,255,255,0.15)] px-4 text-white/80 transition hover:bg-[rgba(255,255,255,0.1)] disabled:opacity-30 cursor-pointer disabled:cursor-default md:h-9 md:px-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(255,255,255,0.3)]"
             >
               <Icon name="refresh" size={14} className="-scale-x-100" />
               {t.undo}
@@ -205,7 +205,7 @@ export function LightTable({ event, proofs, picked, quotaText, onToggle, onSubmi
                 <StageCard key={cur.id} proof={cur} dir={dir} kept={picked.has(cur.id)} onDecide={decide} labels={t} />
               ) : (
                 <motion.div key={`end-${cat}`} style={STACK} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.45, ease: EASE }} className="flex max-w-sm flex-col items-center px-4 text-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)]">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--accent-vis)] text-[var(--accent-vis-ink)]">
                     <Icon name="check" size={26} strokeWidth={2.2} />
                   </span>
                   <h3 className="mt-6 font-display text-[28px] font-medium leading-tight">{pendingGroup ? t.chapterDone : t.allDone}</h3>
@@ -239,7 +239,7 @@ export function LightTable({ event, proofs, picked, quotaText, onToggle, onSubmi
               whileTap={{ scale: 0.92 }}
               onClick={() => decide('pass')}
               disabled={!cur}
-              className="flex h-14 items-center gap-2 rounded-full border border-white/15 px-6 text-[14px] font-semibold text-white/85 transition-colors hover:border-white/40 hover:bg-white/10 disabled:opacity-30 cursor-pointer disabled:cursor-default md:h-16 md:px-7 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/20"
+              className="flex h-14 items-center gap-2 rounded-full border border-[rgba(255,255,255,0.15)] px-6 text-[14px] font-semibold text-white/85 transition-colors hover:border-[rgba(255,255,255,0.4)] hover:bg-[rgba(255,255,255,0.1)] disabled:opacity-30 cursor-pointer disabled:cursor-default md:h-16 md:px-7 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[rgba(255,255,255,0.2)]"
             >
               <Icon name="x" size={19} strokeWidth={2} />
               {t.pass}
@@ -262,7 +262,7 @@ export function LightTable({ event, proofs, picked, quotaText, onToggle, onSubmi
             <span className="hidden md:inline">{t.keys}</span>
           </p>
 
-          <div ref={stripRef} aria-label={t.filmstrip} className="no-scrollbar relative -mx-4 mt-5 flex gap-1.5 overflow-x-auto border-t border-white/10 px-4 pt-4 md:-mx-8 md:px-8" data-lenis-prevent>
+          <div ref={stripRef} aria-label={t.filmstrip} className="no-scrollbar relative -mx-4 mt-5 flex gap-1.5 overflow-x-auto border-t border-[rgba(255,255,255,0.1)] px-4 pt-4 md:-mx-8 md:px-8" data-lenis-prevent>
             {catIds.map((p, i) => {
               const on = i === at
               const k = picked.has(p.id)
@@ -275,12 +275,12 @@ export function LightTable({ event, proofs, picked, quotaText, onToggle, onSubmi
                   onClick={() => browse(i - at)}
                   aria-label={`${t.show}: ${proofName(p)}`}
                   aria-current={on ? 'true' : undefined}
-                  className={`relative h-14 shrink-0 overflow-hidden rounded-md transition duration-300 cursor-pointer md:h-16 ${on ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0f0f11]' : ''} ${ps ? 'opacity-30 grayscale' : on || k ? '' : 'opacity-60 hover:opacity-100'}`}
+                  className={`relative h-14 shrink-0 overflow-hidden rounded-md transition duration-300 cursor-pointer md:h-16 ${on ? 'ring-2 ring-[#fff] ring-offset-2 ring-offset-[#0a0a0a]' : ''} ${ps ? 'opacity-30 grayscale' : on || k ? '' : 'opacity-60 hover:opacity-100'}`}
                   style={{ aspectRatio: `${p.w} / ${p.h}` }}
                 >
                   <ProofImg proof={p} className="h-full w-full object-cover" />
                   {k && (
-                    <span className="absolute bottom-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)]">
+                    <span className="absolute bottom-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--accent-vis)] text-[var(--accent-vis-ink)]">
                       <Icon name="heart" size={9} className="fill-current" />
                     </span>
                   )}
@@ -291,7 +291,7 @@ export function LightTable({ event, proofs, picked, quotaText, onToggle, onSubmi
         </div>
 
         {/* Album tray */}
-        <aside className="flex flex-col border-t border-white/10 p-5 md:p-6 lg:border-l lg:border-t-0" aria-label={t.album}>
+        <aside className="flex flex-col border-t border-[rgba(255,255,255,0.1)] p-5 md:p-6 lg:border-l lg:border-t-0" aria-label={t.album}>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">{t.album}</p>
           <div className="mt-4 flex items-center gap-4">
             <QuotaRing ratio={q.ratio} over={q.kind === 'over'} size={72} dark>
@@ -309,12 +309,12 @@ export function LightTable({ event, proofs, picked, quotaText, onToggle, onSubmi
           <p className="mt-4 text-[12px] tabular-nums text-white/40">
             {reviewedTotal} {t.of} {proofs.length} {t.reviewed}
           </p>
-          <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/10">
-            <motion.div className="h-full rounded-full bg-white/50" animate={{ width: `${proofs.length ? (reviewedTotal / proofs.length) * 100 : 0}%` }} transition={{ duration: 0.5, ease: EASE }} />
+          <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-[rgba(255,255,255,0.1)]">
+            <motion.div className="h-full rounded-full bg-[rgba(255,255,255,0.5)]" animate={{ width: `${proofs.length ? (reviewedTotal / proofs.length) * 100 : 0}%` }} transition={{ duration: 0.5, ease: EASE }} />
           </div>
           <div className="no-scrollbar mt-5 min-h-0 flex-1 lg:max-h-[420px] lg:overflow-y-auto" data-lenis-prevent>
             {kept.length === 0 ? (
-              <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 text-center text-[12.5px] text-white/40">
+              <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[rgba(255,255,255,0.15)] text-center text-[12.5px] text-white/40">
                 <Icon name="heart" size={18} />
                 {t.trayEmpty}
               </div>
@@ -323,14 +323,14 @@ export function LightTable({ event, proofs, picked, quotaText, onToggle, onSubmi
                 <AnimatePresence initial={false}>
                   {kept.map(p => (
                     <motion.li key={p.id} layout initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.35, ease: EASE }} className="group relative aspect-square">
-                      <button type="button" onClick={() => jumpTo(p.id)} aria-label={`${t.show}: ${proofName(p)}`} className={`block h-full w-full overflow-hidden rounded-md cursor-pointer ${p.id === cur?.id ? 'ring-2 ring-white' : ''}`}>
+                      <button type="button" onClick={() => jumpTo(p.id)} aria-label={`${t.show}: ${proofName(p)}`} className={`block h-full w-full overflow-hidden rounded-md cursor-pointer ${p.id === cur?.id ? 'ring-2 ring-[#fff]' : ''}`}>
                         <ProofImg proof={p} className="h-full w-full object-cover" />
                       </button>
                       <button
                         type="button"
                         onClick={() => onToggle(p.id)}
                         aria-label={`${t.remove}: ${proofName(p)}`}
-                        className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-white text-ink opacity-0 shadow transition before:absolute before:-inset-2.5 before:content-[''] group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer max-lg:opacity-100"
+                        className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#fff] text-ink opacity-0 shadow transition before:absolute before:-inset-2.5 before:content-[''] group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer max-lg:opacity-100"
                       >
                         <Icon name="x" size={11} strokeWidth={2.4} />
                       </button>
@@ -374,18 +374,18 @@ function StageCard({ proof, dir, kept, onDecide, labels }: { proof: Proof; dir: 
       style={{ ...STACK, x, rotate, width: cardWidth(proof), aspectRatio: `${proof.w} / ${proof.h}` }}
       className="relative z-10 touch-pan-y cursor-grab active:cursor-grabbing"
     >
-      <div className={`relative h-full w-full overflow-hidden rounded-2xl bg-white/5 shadow-[0_30px_70px_-25px_rgba(0,0,0,0.9)] ${kept ? 'ring-2 ring-[var(--accent)]' : 'ring-1 ring-white/10'}`}>
+      <div className={`relative h-full w-full overflow-hidden rounded-2xl bg-[rgba(255,255,255,0.05)] shadow-[0_30px_70px_-25px_rgba(0,0,0,0.9)] ${kept ? 'ring-2 ring-[var(--accent-vis)]' : 'ring-1 ring-[rgba(255,255,255,0.1)]'}`}>
         <ProofImg proof={proof} size="full" alt={proofName(proof)} className="pointer-events-none h-full w-full object-cover" />
         {kept && (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-ink)]">
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-vis)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-vis-ink)]">
             <Icon name="heart" size={11} className="fill-current" />
             {labels.inAlbum}
           </span>
         )}
-        <motion.span style={{ opacity: keepStamp }} className="pointer-events-none absolute left-5 top-5 -rotate-12 rounded-lg border-[3px] border-white bg-[var(--accent)]/70 px-3 py-1 text-[22px] font-bold uppercase tracking-[0.12em] text-white">
+        <motion.span style={{ opacity: keepStamp }} className="pointer-events-none absolute left-5 top-5 -rotate-12 rounded-lg border-[3px] border-[#fff] bg-[var(--accent-vis)]/70 px-3 py-1 text-[22px] font-bold uppercase tracking-[0.12em] text-white">
           {labels.keep}
         </motion.span>
-        <motion.span style={{ opacity: passStamp }} className="pointer-events-none absolute right-5 top-5 rotate-12 rounded-lg border-[3px] border-white bg-black/40 px-3 py-1 text-[22px] font-bold uppercase tracking-[0.12em] text-white">
+        <motion.span style={{ opacity: passStamp }} className="pointer-events-none absolute right-5 top-5 rotate-12 rounded-lg border-[3px] border-[#fff] bg-black/40 px-3 py-1 text-[22px] font-bold uppercase tracking-[0.12em] text-white">
           {labels.pass}
         </motion.span>
       </div>
@@ -400,7 +400,7 @@ function RoundButton({ icon, label, onClick, disabled }: { icon: IconName; label
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white disabled:opacity-25 cursor-pointer disabled:cursor-default sm:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+      className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/60 transition hover:bg-[rgba(255,255,255,0.1)] hover:text-white disabled:opacity-25 cursor-pointer disabled:cursor-default sm:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(255,255,255,0.3)]"
     >
       <Icon name={icon} size={20} />
     </button>

@@ -9,7 +9,8 @@ import { resolveGalleryCode } from '../links'
 import { bumpStage, useOsStore } from '../os/store'
 import type { Project } from '../os/types'
 import { useStudioStore } from '../store'
-import { StudioMark, StudioTheme, useBrandHead } from '../theme'
+import { StudioTheme, useBrandHead } from '../theme'
+import { useNeutralHead } from '../brand-head'
 import type { Pick as ProofPick, PickerVersion, Proof, Studio, StudioEvent } from '../types'
 import { graceLeftDays, linkOpen } from '../usage'
 import { fill, galleryCopy, gateCopy, submitCopy } from './copy'
@@ -17,10 +18,10 @@ import { Gallery } from './Gallery'
 import { Archived, Gate, NotEnabled, NotFound, NotReady, Paused } from './Gate'
 import { useSelectionSync } from './hooks'
 import { LightTable } from './LightTable'
-import { quotaText } from './logic'
+import { quotaState, quotaText } from './logic'
 import { useClientSession } from './session'
 import { PickerChips, SaveIndicator, SubmitBar, SubmitModal, Submitted } from './SubmitBar'
-import { LangToggle } from './ui'
+import { CountPill, Stage, StudioChip } from './ui'
 
 /**
  * /gallery/:code (project code) and /s/:code (legacy event code) — the
@@ -59,6 +60,8 @@ export default function ClientGallery({ embedded = false }: { embedded?: boolean
   }, [lang])
 
   useBrandHead(studio, studio ? `${event?.title ?? project?.name ?? ''} · ${studio.name}` : 'Gallery')
+  // Code not found: no TTC title or icon leaks onto a customer page (plan 2.4).
+  useNeutralHead(!embedded && (!studio || (!event && !project)) ? 'Gallery' : undefined)
 
   if (!studio || (!event && !project))
     return (
@@ -130,6 +133,7 @@ export function Workspace({ studio, event, project, swipe, proofs, picks, name, 
   const byId = useMemo(() => new Map(proofs.map(p => [p.id, p])), [proofs])
   const count = picked.size
   const status = quotaText(count, event.quota, s)
+  const quota = quotaState(count, event.quota)
 
   const toggle = useCallback(
     (id: string) => {
@@ -149,7 +153,7 @@ export function Workspace({ studio, event, project, swipe, proofs, picks, name, 
     try {
       // Hearts still waiting on this phone go first, or the studio would get a short list.
       if (isLan() && !(await settled(event.id))) {
-        toast(s.waitOnline, 'ruby')
+        toast(s.waitOnline)
         return
       }
       // On the LAN server this is a round trip; it can be refused (offline, gallery closed meanwhile).
@@ -166,22 +170,22 @@ export function Workspace({ studio, event, project, swipe, proofs, picks, name, 
   }
 
   return (
-    <div className={embedded ? 'text-ink' : 'min-h-[100svh] bg-white text-ink'}>
+    <Stage className={embedded ? '!min-h-0 rounded-[24px]' : ''}>
       {!embedded && (
-        <header className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-4 md:px-8">
-          <span className="flex min-w-0 items-center gap-3">
-            <StudioMark studio={studio} size={36} />
-            <span className="truncate font-display text-[17px] font-medium">{studio.name}</span>
-          </span>
-          {/* Tamil switched off for now: <LangToggle onPick={onLang} /> */}
+        <header className="sticky top-0 z-40 border-b border-ink/[0.06] bg-[rgba(10,10,10,0.78)] backdrop-blur-xl">
+          <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-3 px-5 sm:px-8">
+            <StudioChip studio={studio} />
+            {/* Tamil switched off for now: <LangToggle onPick={onLang} dark /> */}
+            <CountPill count={count} quota={event.quota} kind={quota.kind} label={status} />
+          </div>
         </header>
       )}
 
-      <main className={embedded ? 'pb-36' : 'mx-auto max-w-[1400px] px-4 pb-36 md:px-8'}>
+      <main className={embedded ? 'px-4 pb-36 pt-4 md:px-6' : 'mx-auto max-w-[1400px] px-5 pb-36 sm:px-8'}>
         <div className="flex flex-col gap-3 pb-2 pt-2 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">
-            <h1 className="text-balance font-display text-[28px] font-medium leading-[1.1] md:text-[40px]">{event.title}</h1>
-            <p className="mt-1.5 text-[13.5px] text-ink/55">
+            <h1 className="mt-5 text-balance font-display text-[28px] font-normal leading-[1.1] tracking-[-0.01em] md:text-[40px]">{event.title}</h1>
+            <p className="mt-1.5 text-[14px] text-ink/55">
               {formatDate(event.date, lang)} · {proofs.length} {g.photos}
               {canChoose && event.deadline && (
                 <>
@@ -192,6 +196,7 @@ export function Workspace({ studio, event, project, swipe, proofs, picks, name, 
             </p>
             {canChoose && <WhoIsChoosing name={name} onName={onName} />}
             <div className="mt-2 flex flex-wrap items-center gap-3">
+              {embedded && <CountPill count={count} quota={event.quota} kind={quota.kind} label={status} />}
               <PickerChips picks={livePicks} />
               {canChoose && (
                 <span className="sm:hidden">
@@ -201,7 +206,7 @@ export function Workspace({ studio, event, project, swipe, proofs, picks, name, 
             </div>
           </div>
           {swipe && canChoose && proofs.length > 0 && (
-            <div role="group" aria-label={t.gallery} className="inline-flex shrink-0 self-start rounded-full bg-fg/[0.05] p-1 text-[13px] font-medium md:self-auto">
+            <div role="group" aria-label={t.gallery} className="inline-flex shrink-0 self-start rounded-full border border-ink/10 bg-[#111111] p-1 text-[14px] font-medium md:self-auto">
               {(
                 [
                   ['gallery', t.gallery, 'grid'],
@@ -213,7 +218,7 @@ export function Workspace({ studio, event, project, swipe, proofs, picks, name, 
                   type="button"
                   onClick={() => setMode(k)}
                   aria-pressed={mode === k}
-                  className={`flex h-9 items-center gap-1.5 rounded-full px-3.5 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)] ${mode === k ? 'bg-white text-ink shadow-sm' : 'text-ink/55 hover:text-ink'}`}
+                  className={`flex h-10 items-center gap-1.5 rounded-full px-4 transition duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-vis)] ${mode === k ? 'bg-[#f2f2f2] text-[#0a0a0a]' : 'text-ink/60 hover:text-ink'}`}
                 >
                   <Icon name={icon} size={15} />
                   {label}
@@ -224,13 +229,14 @@ export function Workspace({ studio, event, project, swipe, proofs, picks, name, 
         </div>
 
         {canChoose && sync === 'offline' && (
-          <p className="mt-3 rounded-2xl bg-amber-50 px-4 py-3 text-[13px] text-amber-950" role="status">
+          <p className="mt-3 flex items-start gap-2.5 rounded-[12px] border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[14px] text-amber-200" role="status">
+            <Icon name="info" size={16} className="mt-0.5 shrink-0" />
             {s.notSavedHint}
           </p>
         )}
         {event.status === 'submitted' && <Submitted studio={studio} event={event} count={count} />}
         {event.status === 'closed' && (
-          <div className="mt-4 flex items-start gap-3 rounded-2xl bg-fg/[0.04] p-4 text-[13.5px] text-ink/65" role="status">
+          <div className="mt-4 flex items-start gap-3 rounded-[20px] border border-ink/10 bg-[#111111] p-5 text-[14px] text-ink/65" role="status">
             <Icon name="lock" size={16} className="mt-0.5 shrink-0" />
             <span>
               <strong className="font-semibold text-ink">{g.closedTitle}.</strong> {g.closedBody}
@@ -241,7 +247,7 @@ export function Workspace({ studio, event, project, swipe, proofs, picks, name, 
         {swipe && mode === 'table' && canChoose ? (
           <LightTable event={event} proofs={proofs} picked={picked} quotaText={status} onToggle={toggle} onSubmit={() => setConfirm(true)} />
         ) : (
-          <Gallery event={event} proofs={proofs} picks={livePicks} picked={picked} readOnly={!canChoose} onToggle={toggle} onNote={note} />
+          <Gallery event={event} proofs={proofs} picks={livePicks} picked={picked} readOnly={!canChoose} onToggle={toggle} onNote={note} barOffset={embedded ? 0 : 64} />
         )}
       </main>
 
@@ -249,7 +255,7 @@ export function Workspace({ studio, event, project, swipe, proofs, picks, name, 
 
       {canChoose && <SubmitBar count={count} quota={event.quota} status={status} sync={sync} onSubmit={() => setConfirm(true)} inPortal={embedded} />}
       <SubmitModal open={confirm} onClose={() => setConfirm(false)} onConfirm={submit} picks={livePicks} proofs={byId} quota={event.quota} status={status} />
-    </div>
+    </Stage>
   )
 }
 
@@ -263,7 +269,7 @@ function WhoIsChoosing({ name, onName }: { name: string; onName: (n: string) => 
       <p className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-ink/60">
         <Icon name="users" size={14} />
         {fill(g.choosingAs, { name })}
-        <button type="button" onClick={() => { setDraft(name); setEditing(true) }} className="cursor-pointer font-medium text-[var(--accent)] underline-offset-2 hover:underline">
+        <button type="button" onClick={() => { setDraft(name); setEditing(true) }} className="inline-flex min-h-11 cursor-pointer items-center font-medium text-[var(--accent-vis-text)] underline-offset-2 hover:underline">
           {g.whoChange}
         </button>
       </p>
@@ -282,10 +288,10 @@ function WhoIsChoosing({ name, onName }: { name: string; onName: (n: string) => 
           placeholder={g.whoPlaceholder}
           maxLength={40}
           autoComplete="given-name"
-          className="mt-1 block h-10 w-full rounded-xl border border-ink/15 bg-white px-3 text-[14px] focus:border-[var(--accent)] focus:outline-none focus:ring-4 focus:ring-[var(--accent-ring)]"
+          className="mt-1 block h-11 w-full rounded-[12px] border border-ink/12 bg-[#111111] px-3 text-[16px] placeholder:text-ink/35 focus:border-[var(--accent-vis)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-vis-ring)]"
         />
       </label>
-      <button type="submit" disabled={!draft.trim()} className="h-10 shrink-0 cursor-pointer rounded-full bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--accent-ink)] disabled:opacity-40">
+      <button type="submit" disabled={!draft.trim()} className="h-11 shrink-0 cursor-pointer rounded-full bg-[#f2f2f2] px-4 text-[14px] font-medium text-[#0a0a0a] disabled:opacity-40">
         {g.whoSave}
       </button>
     </form>

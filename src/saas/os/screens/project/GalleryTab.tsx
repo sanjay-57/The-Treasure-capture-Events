@@ -22,7 +22,7 @@ import { MessageBox, clientMessage } from './ClientMessage'
  */
 
 const copy = {
-  title: { en: 'Album selection gallery', ta: 'ஆல்பத் தேர்வுக் காட்சியகம்' },
+  title: { en: 'Select gallery', ta: 'தேர்வுக் காட்சியகம்' },
   off: { en: 'The gallery is switched off for this customer. Turn it on under Overview → Features.', ta: 'இந்த வாடிக்கையாளருக்குக் காட்சியகம் அணைக்கப்பட்டுள்ளது. மேலோட்டம் → வசதிகள் பகுதியில் இயக்குங்கள்.' },
   none: { en: 'This event has no gallery yet.', ta: 'இந்த நிகழ்வுக்கு இன்னும் காட்சியகம் இல்லை.' },
   create: { en: 'Set up the gallery', ta: 'காட்சியகத்தை அமை' },
@@ -53,11 +53,11 @@ export default function GalleryTab({ p }: { p: Project }) {
   const pickCount = useStudioStore(s => (p.galleryEventId ? (s.picks[p.galleryEventId] ?? []).length : 0))
   const [sub, setSub] = useState<Sub | null>(null)
 
-  if (p.features?.gallery === false) return <p className="rounded-2xl bg-fg/[0.04] px-4 py-3 text-[13.5px] text-ink/60">{t.off}</p>
+  if (p.features?.gallery === false) return <p className="rounded-[12px] bg-fg/[0.04] px-4 py-3 text-[13.5px] text-ink/60">{t.off}</p>
 
   if (!raw)
     return (
-      <div className="rounded-[22px] border border-ink/[0.08] bg-white p-5">
+      <div className="rounded-[20px] border border-ink/[0.08] bg-white p-5">
         <p className="text-[14px] text-ink/65">{t.none}</p>
         <div className="mt-4"><Button variant="ink" iconLeft="plus" onClick={() => ensureGallery(p.id)}>{t.create}</Button></div>
       </div>
@@ -72,11 +72,11 @@ export default function GalleryTab({ p }: { p: Project }) {
     <div className="space-y-6">
       <section>
         <SectionTitle action={<StatusBadge status={ev.status} />}>{t.title}</SectionTitle>
-        <div className="rounded-[22px] border border-ink/[0.08] bg-white p-4 md:p-5">
+        <div className="rounded-[20px] border border-ink/[0.08] bg-white p-5 md:p-6">
           <p className="text-[13.5px] font-semibold text-ink">{t.link}</p>
           <p className="mt-0.5 text-[12.5px] text-ink/50">{t.linkB}</p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-2xl bg-fg/[0.04] py-1 pl-3.5 pr-1">
+            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-[12px] bg-fg/[0.04] py-1 pl-3.5 pr-1">
               <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink/80">{link}</span>
               <CopyButton text={link} label={t.copy} />
             </div>
@@ -101,7 +101,7 @@ export default function GalleryTab({ p }: { p: Project }) {
       {tab === 'selection' && <SelectionTab event={ev} />}
       {tab === 'settings' && <SettingsTab event={raw} inProject />}
 
-      <section className="rounded-[22px] border border-ink/[0.08] bg-white p-4 md:p-5">
+      <section className="rounded-[20px] border border-ink/[0.08] bg-white p-5 md:p-6">
         {proofCount ? (
           <MessageBox text={clientMessage('gallery', p, studio.name, link, lang, raw)} label={t.msg} hint={t.msgHint} copyLabel={t.copyMsg} copiedLabel={t.copied} />
         ) : (

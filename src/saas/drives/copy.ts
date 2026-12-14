@@ -10,8 +10,9 @@ const them = (x: number) => (x === 1 ? 'it' : 'them')
 const count = (one: string, many: string) => (x: number) => (x === 1 ? `1 ${one}` : `${n(x)} ${many}`)
 
 export const DRV = {
-  eyebrow: { en: 'Storage', ta: 'சேமிப்பு' },
-  title: { en: 'Drives', ta: 'டிரைவ்கள்' },
+  eyebrow: { en: 'Files & Backup', ta: 'கோப்புகள் & காப்பு' },
+  title: { en: 'Every drive,', ta: 'ஒவ்வொரு டிரைவும்,' },
+  titleEm: { en: 'on its shelf', ta: 'அதன் அலமாரியில்' },
   subtitle: { en: 'Every hard drive you own, what is on it and which shelf it sits on. Only file details (names, sizes, dates, camera) are kept on this site, never the photos themselves.', ta: 'உங்கள் ஒவ்வொரு ஹார்ட் டிரைவும், அதில் என்ன இருக்கிறது, எந்த அலமாரியில் உள்ளது. கோப்பு விவரங்கள் (பெயர், அளவு, தேதி, கேமரா) மட்டுமே இந்தத் தளத்தில் வைக்கப்படும், புகைப்படங்கள் அல்ல.' },
   add: { en: 'Add a drive', ta: 'டிரைவ் சேர்' },
   search: { en: 'Find a file', ta: 'கோப்பைத் தேடு' },
@@ -111,6 +112,7 @@ export const DRV = {
   scanFailed: { en: 'The scan stopped with an error. What was read so far is kept.', ta: 'பிழையால் ஸ்கேன் நின்றது. இதுவரை படித்தவை வைக்கப்பட்டுள்ளன.' },
   // Search
   searchTitle: { en: 'Find a file', ta: 'கோப்பைத் தேடு' },
+  searchEm: { en: 'on any drive', ta: 'எந்த டிரைவிலும்' },
   searchSub: { en: 'Across every drive: which drive, which folder, which shelf.', ta: 'எல்லா டிரைவ்களிலும்: எந்த டிரைவ், எந்தக் கோப்புறை, எந்த அலமாரி.' },
   searchPh: { en: 'File name, e.g. DSC_4821', ta: 'கோப்புப் பெயர், எ.கா. DSC_4821' },
   folderPh: { en: 'Folder contains', ta: 'கோப்புறையில் உள்ளது' },
@@ -232,7 +234,8 @@ export const DRV = {
   movedNote: { en: (x: number) => `${fl(x)} found in a new folder kept ${x === 1 ? 'its' : 'their'} camera details.`, ta: (x: number) => `புதிய கோப்புறையில் கண்ட ${n(x)} கோப்புகள் கேமரா விவரங்களை வைத்துள்ளன.` },
   serverBehind: { en: 'The studio server did not get every file. They will be sent again when you open this drive.', ta: 'ஸ்டுடியோ சர்வருக்கு எல்லாக் கோப்புகளும் போகவில்லை. இந்த டிரைவைத் திறக்கும்போது மீண்டும் அனுப்பப்படும்.' },
   searchFailed: { en: 'Could not reach the studio server.', ta: 'ஸ்டுடியோ சர்வரை அடைய முடியவில்லை.' },
-  evTitle: { en: 'Events across drives', ta: 'டிரைவ்கள் முழுவதும் நிகழ்வுகள்' },
+  evTitle: { en: 'Events', ta: 'நிகழ்வுகள்' },
+  evEm: { en: 'across drives', ta: 'டிரைவ்கள் முழுவதும்' },
   evSub: { en: 'Each event folder, the drives that hold it, and whether it has three copies with one away from the studio (3-2-1).', ta: 'ஒவ்வொரு நிகழ்வுக் கோப்புறையும், அதை வைத்திருக்கும் டிரைவ்களும், ஸ்டுடியோவுக்கு வெளியே ஒன்று உட்பட மூன்று நகல்கள் உள்ளனவா (3-2-1) என்பதும்.' },
   evAll: { en: 'All', ta: 'அனைத்தும்' },
   evRiskTab: { en: 'One copy', ta: 'ஒரே நகல்' },
@@ -251,4 +254,7 @@ export const DRV = {
   evEmpty: { en: 'No event folders yet. Scan a drive first.', ta: 'இன்னும் நிகழ்வுக் கோப்புறைகள் இல்லை. முதலில் ஒரு டிரைவை ஸ்கேன் செய்யவும்.' },
   evNone: { en: 'Nothing in this list.', ta: 'இந்தப் பட்டியலில் எதுவும் இல்லை.' },
   evNote: { en: 'A copy is a drive in use holding at least 90% of the event. Retired and missing drives are shown but not counted. Mark a drive offsite in its details.', ta: 'நிகழ்வின் குறைந்தது 90% ஐ வைத்திருக்கும் பயன்பாட்டில் உள்ள டிரைவே நகல். ஓய்வு பெற்ற, காணாமல் போன டிரைவ்கள் காட்டப்படும், ஆனால் கணக்கில் இல்லை. டிரைவின் விவரங்களில் வெளியிடம் எனக் குறிக்கவும்.' },
+  box_copies: { en: 'copies', ta: 'நகல்கள்' },
+  box_drives: { en: 'drives', ta: 'டிரைவ்கள்' },
+  box_offsite: { en: 'offsite', ta: 'வெளியிடம்' },
 }

@@ -2,10 +2,10 @@ import { useTitle } from '../../../lib/ui'
 import Events from '../../studio/Events'
 
 const copy = {
-  title: { en: 'Post Production', ta: 'பின்தயாரிப்பு' },
+  title: { en: 'Select', ta: 'தேர்வு' },
 }
 
-/** The album selection galleries. */
+/** Select: the photo selection galleries (Shotcut tile 02). */
 export default function PostProduction() {
   useTitle(copy.title)
   return <Events />

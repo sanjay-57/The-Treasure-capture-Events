@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Icon, type IconName } from '../../components/Icon'
 import { EASE } from '../../components/motion'
@@ -6,23 +6,78 @@ import { useLang, type Lang } from '../../lib/i18n'
 import { useStore } from '../../lib/store'
 import { useProofSrc } from '../blobs'
 import type { Proof } from '../types'
+import { StudioMark } from '../theme'
 import { gateCopy } from './copy'
 
 /** Small building blocks of the client gallery, all in the studio's accent (never TTC ruby). */
+
+/** The one motion curve of the customer pages. */
+export const CURVE = 'cubic-bezier(0.16,1,0.3,1)'
+
+/**
+ * The studio's stage: always dark (#0a0a0a), lit at the top in the studio's own
+ * colour (--accent-glow from accentVars). Local on purpose: customer pages carry
+ * the studio's brand only, so nothing here comes from the product's brand kit.
+ */
+export function Stage({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
+  return (
+    <div
+      className={`relative isolate min-h-[100svh] bg-[#0a0a0a] text-ink ${className}`}
+      style={{ backgroundImage: 'radial-gradient(120% 70% at 50% 0%, var(--accent-glow, rgba(255,255,255,0.08)), transparent 62%)', backgroundRepeat: 'no-repeat', ...style }}
+    >
+      {children}
+    </div>
+  )
+}
+
+/** Studio logo + name, the white-label chip at the top of every customer screen. */
+export function StudioChip({ studio, size = 32 }: { studio: { name: string; accent: string; logoUrl?: string }; size?: number }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2.5">
+      <StudioMark studio={studio} size={size} className="rounded-full" />
+      <span className="truncate font-display text-[16px] leading-none md:text-[17px]">{studio.name}</span>
+    </span>
+  )
+}
+
+/**
+ * "♥ 24 / 60": always-visible count against the album quota. `reached` fills it
+ * with the studio colour; `over` turns it amber (the only warning hue here).
+ */
+export function CountPill({ count, quota, kind, label }: { count: number; quota: number; kind: 'left' | 'reached' | 'over'; label?: string }) {
+  const look =
+    kind === 'over'
+      ? 'border-amber-400/60 bg-amber-400 text-[#1a1203]'
+      : kind === 'reached'
+        ? 'border-transparent bg-[var(--accent-vis)] text-[var(--accent-vis-ink)]'
+        : 'border-[var(--accent-vis-ring)] bg-[rgba(10,10,10,0.6)] text-ink'
+  return (
+    <span
+      role="status"
+      aria-label={label}
+      className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[14px] font-medium tabular-nums backdrop-blur transition-colors duration-200 ${look}`}
+      style={{ transitionTimingFunction: CURVE }}
+    >
+      <Icon name="heart" size={14} strokeWidth={2} className={kind === 'left' ? 'fill-[var(--accent-vis)] text-[var(--accent-vis)]' : 'fill-current'} />
+      <AnimatedCount value={count} />
+      <span className="opacity-60">/ {quota}</span>
+    </span>
+  )
+}
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { icon?: IconName; variant?: 'accent' | 'outline' | 'ghost-dark'; children: ReactNode }
 
 export function AccentButton({ icon, variant = 'accent', className = '', children, type = 'button', ...rest }: BtnProps) {
   const look =
     variant === 'accent'
-      ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-[0_10px_30px_-12px_var(--accent-ring)] hover:brightness-110'
+      ? 'bg-[var(--accent)] text-[var(--accent-ink)] ring-1 ring-inset ring-[var(--accent-vis-ring)] shadow-[0_10px_30px_-12px_var(--accent-glow)] hover:brightness-110'
       : variant === 'outline'
-        ? 'border border-ink/15 text-ink hover:bg-fg/[0.04]'
-        : 'border border-white/20 text-white hover:bg-white/10'
+        ? 'border border-ink/15 text-ink hover:bg-fg/[0.06]'
+        : 'border border-[rgba(255,255,255,0.2)] text-[#fff] hover:bg-[rgba(255,255,255,0.1)]'
   return (
     <button
       type={type}
-      className={`inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-[14px] font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent-ring)] disabled:cursor-default disabled:opacity-40 cursor-pointer ${look} ${className}`}
+      className={`inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium transition duration-200 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-vis)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a] disabled:cursor-default disabled:opacity-40 cursor-pointer ${look} ${className}`}
       {...rest}
     >
       {children}
@@ -76,17 +131,17 @@ export function Heart({ selected, onToggle, label, size = 36, disabled = false }
         e.stopPropagation()
         onToggle()
       }}
-      whileTap={{ scale: 0.82 }}
+      whileTap={{ scale: 0.86 }}
       aria-pressed={selected}
       aria-label={label}
-      className={`relative flex items-center justify-center rounded-full transition-colors duration-300 cursor-pointer before:absolute before:-inset-1.5 before:content-[''] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent-ring)] disabled:cursor-default ${
-        selected ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-[0_6px_18px_-6px_var(--accent-ring)]' : 'bg-white/85 text-ink backdrop-blur hover:bg-white'
+      className={`relative flex items-center justify-center rounded-full transition-colors duration-200 cursor-pointer before:absolute before:-inset-1.5 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-vis)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a] disabled:cursor-default ${
+        selected ? 'bg-[var(--accent-vis)] text-[var(--accent-vis-ink)] shadow-[0_6px_18px_-6px_var(--accent-glow)]' : 'bg-[rgba(10,10,10,0.5)] text-[#fff] ring-1 ring-inset ring-[rgba(255,255,255,0.35)] backdrop-blur hover:bg-[rgba(10,10,10,0.7)]'
       }`}
       style={{ width: size, height: size }}
     >
       <AnimatePresence>
         {selected && (
-          <motion.span key="burst" className="absolute inset-0 rounded-full border-2 border-[var(--accent)]" initial={{ scale: 1, opacity: 0.9 }} animate={{ scale: 1.9, opacity: 0 }} transition={{ duration: 0.6, ease: EASE }} />
+          <motion.span key="burst" className="absolute inset-0 rounded-full border-2 border-[var(--accent-vis)] motion-reduce:hidden" initial={{ scale: 1, opacity: 0.9 }} animate={{ scale: 1.9, opacity: 0 }} transition={{ duration: 0.6, ease: EASE }} />
         )}
       </AnimatePresence>
       <Icon name="heart" size={Math.round(size * 0.45)} strokeWidth={1.8} className={selected ? 'fill-current' : ''} />
@@ -114,13 +169,13 @@ export function QuotaRing({ ratio, over, size = 56, dark = false, children }: { 
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeWidth={stroke} className={dark ? 'text-white/10' : 'text-ink/10'} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeWidth={stroke} className={dark ? 'text-[rgba(255,255,255,0.1)]' : 'text-ink/10'} />
         <motion.circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
-          stroke={over ? '#d97706' : 'var(--accent)'}
+          stroke={over ? '#f59e0b' : 'var(--accent-vis)'}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
@@ -164,14 +219,17 @@ export function LangToggle({ onPick, dark = false }: { onPick?: (l: Lang) => voi
   )
 }
 
-export function Notice({ icon, title, body, children }: { icon: IconName; title: string; body?: string; children?: ReactNode }) {
+/** One centred card on the stage: icon, one headline, one sentence, optional action. `icon` may be left out (not found). */
+export function Notice({ icon, title, body, children }: { icon?: IconName; title: string; body?: string; children?: ReactNode }) {
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center px-6 py-16 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
-        <Icon name={icon} size={24} />
-      </span>
-      <h1 className="mt-6 font-display text-[28px] font-medium leading-tight">{title}</h1>
-      {body && <p className="mt-3 text-[14.5px] leading-relaxed text-ink/60">{body}</p>}
+    <div className="mx-5 my-10 flex w-full max-w-md flex-col items-center rounded-[20px] border border-ink/10 bg-[#111111] px-6 py-10 text-center md:px-10 md:py-12">
+      {icon && (
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent-vis-soft)] text-[var(--accent-vis-text)]">
+          <Icon name={icon} size={24} />
+        </span>
+      )}
+      <h1 className={`${icon ? 'mt-6' : ''} text-balance font-display text-[26px] font-normal leading-tight tracking-[-0.01em] md:text-[30px]`}>{title}</h1>
+      {body && <p className="mt-3 text-[15px] leading-relaxed text-ink/60">{body}</p>}
       {children && <div className="mt-7 flex flex-wrap justify-center gap-2.5">{children}</div>}
     </div>
   )

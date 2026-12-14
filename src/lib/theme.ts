@@ -1,36 +1,60 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import { useLocation } from 'react-router'
+import { useInRouterContext, useLocation } from 'react-router'
 
 /**
- * Light / dark theme. Light by default, whatever the device uses (the client's call,
- * Dec 2026); dark only when the visitor puts out the vilakku. The pick is remembered
- * on this device. The colours themselves live in src/index.css (the --c-* variables
- * under :root[data-theme='dark']).
+ * Light / dark theme, one rule per kind of page (Shotcut, Dec 2026):
  *
- * Pages that carry their own design stay as designed and never go dark:
- * e-invitations and the photographers' white-label customer pages.
+ * - Studio pages (/studio, /studio/*, /for-photographers/*): the Shotcut skin with a
+ *   light / dark switch. Light by default, whatever the device uses; the pick is
+ *   remembered on this device under its own key, so it never changes the admin.
+ * - Customer pages (/gallery/:slug, /s/:code, /p/:code, /poses/:code, /shots/:code):
+ *   the Shotcut skin, always dark (the stage the photos sit on).
+ * - /admin: TTC's own light look; dark only when the visitor puts out the vilakku
+ *   (remembered under 'ttc-theme').
+ * - The holding page at / ("coming soon"): always light, on white (owner, 15 Dec 2026).
+ * - Everything else (other public pages): the Shotcut skin, dark, as before.
+ *
+ * The colours live in src/index.css (the --c-* variables under :root[data-theme='dark']
+ * and the data-skin='studio' blocks). Keep this file in step with the inline script in
+ * index.html, which paints the same rule before first paint.
  */
 export type ThemePref = 'light' | 'dark'
+export type ThemeScope = 'admin' | 'studio' | 'customer' | 'site'
 
-const KEY = 'ttc-theme'
-/** Keep in step with the inline script in index.html. */
-const OWN_DESIGN = /^\/(i|s|p|poses)\/[^/]+|^\/gallery\/[^/]+/
+const KEYS = { admin: 'ttc-theme', studio: 'shotcut-theme' } as const
+type Switchable = keyof typeof KEYS
+
+/** Keep these four in step with the inline script in index.html. */
+const ADMIN = /^\/admin(\/|$)/
+const STUDIO = /^\/(studio|for-photographers)(\/|$)/
+const CUSTOMER = /^\/(gallery|s|p|poses|shots)\/[^/]+/
+
+export function scopeOf(pathname: string): ThemeScope {
+  if (ADMIN.test(pathname)) return 'admin'
+  if (STUDIO.test(pathname)) return 'studio'
+  if (CUSTOMER.test(pathname)) return 'customer'
+  return 'site'
+}
+
+/** Pages that wear the Shotcut skin: everything except the TTC admin. */
+export const skinned = (pathname: string) => scopeOf(pathname) !== 'admin'
 
 const hasDom = typeof window !== 'undefined'
 
-function readPref(): ThemePref {
+function readPref(key: string): ThemePref {
   try {
-    return hasDom && window.localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light'
+    return hasDom && window.localStorage.getItem(key) === 'dark' ? 'dark' : 'light'
   } catch {
     return 'light'
   }
 }
 
-let pref: ThemePref = readPref()
+const prefs: Record<Switchable, ThemePref> = { admin: readPref(KEYS.admin), studio: readPref(KEYS.studio) }
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach(l => l())
 
-const isDark = () => pref === 'dark'
+/** One string so useSyncExternalStore sees a change in either pick. */
+const snapshot = () => `${prefs.admin}|${prefs.studio}`
 
 function subscribe(l: () => void) {
   listeners.add(l)
@@ -39,45 +63,53 @@ function subscribe(l: () => void) {
   }
 }
 
+/** Whether a page shows dark, given the two remembered picks. */
+function darkOn(pathname: string) {
+  const scope = scopeOf(pathname)
+  if (scope === 'admin') return prefs.admin === 'dark'
+  if (scope === 'studio') return prefs.studio === 'dark'
+  if (pathname === '/') return false
+  return true
+}
+
 /** Where the last press landed, so the theme change can ripple out from the button. */
 let lastPress: { x: number; y: number } | null = null
 if (hasDom) {
   window.addEventListener('pointerdown', e => (lastPress = { x: e.clientX, y: e.clientY }), { capture: true, passive: true })
 }
 
-/**
- * The studio skin (Dec 2026): every page outside the TTC admin wears one dark look,
- * black and ruby with Lora and DM Sans, whatever the visitor's own pick. The admin
- * keeps the light theme and its vilakku switch. Keep in step with index.html.
- */
-const ADMIN = /^\/admin(\/|$)/
-export const skinned = (pathname: string) => !ADMIN.test(pathname)
-const darkOn = (pathname: string, dark: boolean) => skinned(pathname) || (dark && !OWN_DESIGN.test(pathname))
-
-function paint(root: HTMLElement, pathname: string, dark: boolean) {
-  if (darkOn(pathname, dark)) root.setAttribute('data-theme', 'dark')
+function paint(root: HTMLElement, pathname: string) {
+  const dark = darkOn(pathname)
+  if (dark) root.setAttribute('data-theme', 'dark')
   else root.removeAttribute('data-theme')
   if (skinned(pathname)) root.setAttribute('data-skin', 'studio')
   else root.removeAttribute('data-skin')
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', dark ? 'dark' : 'light')
+  // The browser bar follows the studio page; customer pages set their own (useBrandHead).
+  if (scopeOf(pathname) === 'studio' || pathname === '/') document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0a0a0a' : '#ffffff')
 }
 
 /** Writes the theme onto <html> now (ThemeSync does the same after React renders). */
 function applyNow() {
-  paint(document.documentElement, window.location.pathname, pref === 'dark')
+  paint(document.documentElement, window.location.pathname)
 }
 
-export function setTheme(next: ThemePref) {
-  if (next === pref) return
+/** Sets the pick for the admin or the studio pages (default: whichever the current page is). */
+export function setTheme(next: ThemePref, scope: Switchable = currentSwitchable()) {
+  if (next === prefs[scope]) return
   const doc = hasDom ? (document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } }) : null
   const reduce = hasDom && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (!doc?.startViewTransition || reduce) return commit(next)
+  if (!doc?.startViewTransition || reduce) {
+    commit(next, scope)
+    return applyNow()
+  }
 
   // A small circular reveal from the press point (centre of the screen for keyboard use).
   const { x, y } = lastPress ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 }
   lastPress = null
   const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
   const vt = doc.startViewTransition(() => {
-    commit(next)
+    commit(next, scope)
     applyNow()
   })
   vt.ready
@@ -90,32 +122,51 @@ export function setTheme(next: ThemePref) {
     .catch(() => {})
 }
 
-function commit(next: ThemePref) {
-  pref = next
+function commit(next: ThemePref, scope: Switchable) {
+  prefs[scope] = next
   try {
-    if (pref === 'light') window.localStorage.removeItem(KEY)
-    else window.localStorage.setItem(KEY, pref)
+    if (next === 'light') window.localStorage.removeItem(KEYS[scope])
+    else window.localStorage.setItem(KEYS[scope], next)
   } catch {
     // Private mode: the choice lasts for this visit only.
   }
   emit()
 }
 
-/** The visitor's theme, whether or not the current page shows it. */
-export function useTheme() {
-  const dark = useSyncExternalStore(subscribe, isDark, () => false)
-  return { dark, toggle: () => setTheme(dark ? 'light' : 'dark') }
+function currentSwitchable(): Switchable {
+  return hasDom && scopeOf(window.location.pathname) === 'admin' ? 'admin' : 'studio'
 }
 
-/** Mount once inside the router: writes the theme onto <html> for pages that support it. */
+/**
+ * The theme of the page being shown. `dark` is what the page actually wears (customer and
+ * public pages are always dark); `toggle` flips the pick for this kind of page (the admin's
+ * own, or the studio's). `canSwitch` is false where the page is fixed dark.
+ */
+export function useTheme() {
+  useSyncExternalStore(subscribe, snapshot, () => 'light|light')
+  const pathname = usePathname()
+  const scope = scopeOf(pathname)
+  const dark = darkOn(pathname)
+  const target: Switchable = scope === 'admin' ? 'admin' : 'studio'
+  return { dark, scope, canSwitch: scope === 'admin' || scope === 'studio', toggle: () => setTheme(dark ? 'light' : 'dark', target) }
+}
+
+/** The router's pathname when inside one, else the address bar's. */
+function usePathname() {
+  const inRouter = useInRouterContext()
+  // The branch is fixed for a given mount point (a component is either inside the router or not).
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  return inRouter ? useLocation().pathname : hasDom ? window.location.pathname : '/'
+}
+
+/** Mount once inside the router: writes the theme onto <html>. */
 export function ThemeSync() {
-  const { dark } = useTheme()
+  const key = useSyncExternalStore(subscribe, snapshot, () => 'light|light')
   const { pathname } = useLocation()
-  const on = darkOn(pathname, dark)
+  const on = darkOn(pathname)
   useEffect(() => {
-    paint(document.documentElement, pathname, dark)
-    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', on ? 'dark' : 'light')
-  }, [on, pathname, dark])
+    paint(document.documentElement, pathname)
+  }, [on, pathname, key])
   // Paper is white: print every page (invoices, shot lists, legal) in the light theme.
   useEffect(() => {
     if (!on) return
@@ -124,13 +175,13 @@ export function ThemeSync() {
       root.removeAttribute('data-theme')
       root.removeAttribute('data-skin')
     }
-    const after = () => paint(root, pathname, dark)
+    const after = () => paint(root, pathname)
     window.addEventListener('beforeprint', before)
     window.addEventListener('afterprint', after)
     return () => {
       window.removeEventListener('beforeprint', before)
       window.removeEventListener('afterprint', after)
     }
-  }, [on, pathname, dark])
+  }, [on, pathname, key])
   return null
 }

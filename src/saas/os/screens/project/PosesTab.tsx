@@ -34,7 +34,7 @@ const copy = {
   stale: { en: 'Overview changed since this list was filled. Refill to match it (your own reordering is lost).', ta: 'பட்டியல் நிரப்பிய பின் மேலோட்டம் மாறியுள்ளது. பொருந்த மீண்டும் நிரப்புங்கள் (உங்கள் வரிசை மாற்றம் போய்விடும்).' },
   refill: { en: 'Refill', ta: 'மீண்டும் நிரப்பு' },
   msgLabel: { en: 'Poses message for your client', ta: 'வாடிக்கையாளருக்கான போஸ் செய்தி' },
-  msgHint: { en: 'Copy it and paste it into WhatsApp, SMS or email.', ta: 'நகலெடுத்து WhatsApp, SMS அல்லது மின்னஞ்சலில் ஒட்டுங்கள்.' },
+  msgHint: { en: 'Copy it and paste it into an SMS or email.', ta: 'நகலெடுத்து SMS அல்லது மின்னஞ்சலில் ஒட்டுங்கள்.' },
   copyMsg: { en: 'Copy message', ta: 'செய்தியை நகலெடு' },
   copied: { en: 'Copied', ta: 'நகலெடுக்கப்பட்டது' },
   fill: { en: 'Fill from library', ta: 'நூலகத்திலிருந்து நிரப்பு' },
@@ -112,7 +112,7 @@ export default function PosesTab({ p }: { p: Project }) {
     <div className="space-y-8">
       <section>
         <SectionTitle>{t.setup}</SectionTitle>
-        <div className="rounded-[22px] border border-ink/[0.08] bg-white p-4 md:p-5">
+        <div className="rounded-[20px] border border-ink/[0.08] bg-white p-5 md:p-6">
           <p className="mb-4 text-[13px] text-ink/55">{t.setupB}</p>
           <dl className={`grid gap-3 ${askReligion ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
             <Fact label={t.event} value={eventByKey(eventKey)?.name[lang] ?? p.type} />
@@ -142,7 +142,7 @@ export default function PosesTab({ p }: { p: Project }) {
             ))}
           </div>
         )}
-        <div className="mt-4 rounded-[22px] border border-ink/[0.08] bg-white p-4">
+        <div className="mt-4 rounded-[20px] border border-ink/[0.08] bg-white p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <p className="text-[13.5px] font-semibold text-ink">{t.own}</p>
@@ -166,7 +166,7 @@ export default function PosesTab({ p }: { p: Project }) {
           )}
         </div>
         {library.length > 0 && (
-          <details className="mt-4 rounded-[22px] border border-ink/[0.08] bg-white p-4">
+          <details className="mt-4 rounded-[20px] border border-ink/[0.08] bg-white p-5">
             <summary className="cursor-pointer text-[13.5px] font-semibold text-ink">{t.addMore} · {library.length}</summary>
             <div className="mt-3 flex flex-wrap gap-2">
               {library.map(x => (
@@ -181,8 +181,8 @@ export default function PosesTab({ p }: { p: Project }) {
 
       {plan.sentAt && (
         <section>
-          <SectionTitle action={<Pill tone={plan.submittedAt ? 'green' : 'amber'}>{plan.submittedAt ? `${t.submitted} ${formatDate(plan.submittedAt, lang)}` : t.waiting}</Pill>}>{t.answers}</SectionTitle>
-          <div className="rounded-[22px] border border-ink/[0.08] bg-white p-4 md:p-5">
+          <SectionTitle action={<Pill tone={plan.submittedAt ? 'green' : 'blue'}>{plan.submittedAt ? `${t.submitted} ${formatDate(plan.submittedAt, lang)}` : t.waiting}</Pill>}>{t.answers}</SectionTitle>
+          <div className="rounded-[20px] border border-ink/[0.08] bg-white p-5 md:p-6">
             <p className="text-[14px] font-medium text-ink">{fill(t.progress, { n: prog.answered, total: prog.total, yes: prog.yes, no: prog.no })}</p>
             {plan.submittedAt && (
               <>
@@ -204,7 +204,7 @@ export default function PosesTab({ p }: { p: Project }) {
       )}
       <section>
         <SectionTitle action={plan.sentAt ? <Pill tone="green">{t.sentOn} {formatDate(plan.sentAt, lang)}</Pill> : undefined}>{t.send}</SectionTitle>
-        <div className="rounded-[22px] border border-ink/[0.08] bg-white p-4 md:p-5">
+        <div className="rounded-[20px] border border-ink/[0.08] bg-white p-5 md:p-6">
           <p className="text-[12.5px] text-ink/50">{plan.sentAt ? t.sendB : t.notSent}</p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="flex min-w-0 flex-1 items-center gap-1 rounded-2xl bg-fg/[0.04] py-1 pl-3.5 pr-1">
@@ -235,7 +235,7 @@ function PoseTile({ pose, answer, labels, children }: { pose: PoseDef; answer?: 
     <figure className="overflow-hidden rounded-2xl border border-ink/[0.08] bg-white">
       <div className="relative">
         <PoseImage pose={pose} />
-        {answer && <span className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-semibold ${answer === 'yes' ? 'bg-emerald-600 text-white' : 'bg-ink/75 text-white'}`}>{answer === 'yes' ? labels.yes : labels.no}</span>}
+        {answer && <span className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-semibold ${answer === 'yes' ? 'bg-ruby text-white' : 'bg-ink/75 text-white'}`}>{answer === 'yes' ? labels.yes : labels.no}</span>}
       </div>
       <figcaption className="p-2.5">
         <p className="line-clamp-2 text-[12.5px] font-medium leading-snug text-ink">{pose.title[lang]}</p>

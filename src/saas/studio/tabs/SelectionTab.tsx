@@ -12,10 +12,11 @@ import { ProofThumb } from '../ProofThumb'
 import { downloadText, fileSafe } from '../shared'
 import { OriginalsFlow } from '../../drives/OriginalsFlow'
 import { Step, StepList } from '../../drives/steps'
+import { EASE } from '../../brand/index'
 
 const copy = {
   none: { en: 'No photos chosen yet', ta: 'இன்னும் படங்கள் தேர்வு செய்யப்படவில்லை' },
-  noneB: { en: 'When your client hearts photos they appear here.', ta: 'வாடிக்கையாளர் படங்களைத் தேர்ந்ததும் இங்கே தோன்றும்.' },
+  noneB: { en: 'When your client picks photos they appear here.', ta: 'வாடிக்கையாளர் படங்களைத் தேர்ந்ததும் இங்கே தோன்றும்.' },
   getTitle: { en: 'Get the chosen photos', ta: 'தேர்ந்த படங்களைப் பெறுங்கள்' },
   getSub: { en: (x: number) => (x === 1 ? '1 photo chosen. Pick how you want it.' : `${x} photos chosen. Pick how you want them.`), ta: (x: number) => `${x} படங்கள் தேர்வாகியுள்ளன. எப்படிப் பெற வேண்டும் என்று தேருங்கள்.` },
   rCopy: { en: 'Copy the originals into a folder', ta: 'மூலக் கோப்புகளை ஒரு கோப்புறைக்கு நகலெடு' },
@@ -118,10 +119,10 @@ export function SelectionTab({ event: ev }: { event: StudioEvent }) {
     <div className="grid grid-cols-1 gap-6 [&>*]:min-w-0">
       {/* The job after a submit: the chosen photos, as originals in a folder or as a Lightroom filter. */}
       {selected.length > 0 && (
-        <Panel title={t.getTitle} subtitle={t.getSub(selected.length)} icon="inbox">
-          <div role="radiogroup" aria-label={t.getTitle} className="grid gap-2 sm:grid-cols-2">
-            <RouteCard active={route === 'copy'} onClick={() => pickRoute('copy')} title={t.rCopy} body={t.rCopyB} />
-            <RouteCard active={route === 'lightroom'} onClick={() => pickRoute('lightroom')} title={t.rLr} body={t.rLrB} />
+        <Panel className="rounded-[20px]! shadow-none!" title={t.getTitle} subtitle={t.getSub(selected.length)} icon="inbox">
+          <div role="radiogroup" aria-label={t.getTitle} className="grid gap-4 sm:grid-cols-2">
+            <RouteCard n="01" active={route === 'copy'} onClick={() => pickRoute('copy')} title={t.rCopy} body={t.rCopyB} />
+            <RouteCard n="02" active={route === 'lightroom'} onClick={() => pickRoute('lightroom')} title={t.rLr} body={t.rLrB} />
           </div>
 
           {/* Kept mounted so a chosen folder and a running copy survive a look at the other way. */}
@@ -132,18 +133,18 @@ export function SelectionTab({ event: ev }: { event: StudioEvent }) {
           {route === 'lightroom' && (
             <StepList className="mt-6">
               <Step n={1} state={listCopied ? 'done' : 'now'} title={t.lr1}>
-                {groups.length > 1 && <p className="flex items-start gap-2 rounded-xl bg-sky-50 px-3 py-2 text-[13px] leading-relaxed text-sky-950"><Icon name="info" size={14} className="mt-0.5 shrink-0" />{t.split}</p>}
+                {groups.length > 1 && <p className="flex items-start gap-2 rounded-[12px] border border-ink/[0.08] px-3 py-2 text-[13px] leading-relaxed text-ink/70"><Icon name="info" size={14} className="mt-0.5 shrink-0" />{t.split}</p>}
                 {groups.map(g => (
                   <div key={g.label}>
                     {groups.length > 1 && <p className="mb-1.5 text-[13px] font-medium text-ink">{g.label}<span className="font-normal text-ink/45"> · {g.proofs.length} {t.photos}</span></p>}
-                    <p className="max-h-28 overflow-y-auto break-words rounded-xl bg-fg/[0.04] px-3 py-2 font-mono text-[12px] leading-relaxed text-ink/80" data-lenis-prevent>{g.line}</p>
+                    <p className="max-h-28 overflow-y-auto break-words rounded-[12px] bg-fg/[0.04] px-3 py-2 font-mono text-[12px] leading-relaxed text-ink/80" data-lenis-prevent>{g.line}</p>
                     <div className="mt-2.5">
                       <Button size={groups.length > 1 ? 'sm' : 'md'} variant={listCopied ? 'outline' : 'ink'} iconLeft="copy" onClick={() => copyLine(g.line)}>{t.lr}</Button>
                     </div>
                   </div>
                 ))}
                 {spaced.length > 0 && (
-                  <p className="rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] leading-relaxed text-amber-950">{t.spaces} <span className="font-mono">{spaced.map(p => p.filename).join(' · ')}</span></p>
+                  <p className="rounded-[12px] border border-amber-600/30 bg-amber-500/[0.08] px-3 py-2 text-[12.5px] leading-relaxed text-amber-900 dark:text-amber-300">{t.spaces} <span className="font-mono">{spaced.map(p => p.filename).join(' · ')}</span></p>
                 )}
               </Step>
               <Step n={2} state={listCopied ? 'now' : 'todo'} title={t.lr2} note={t.lr2B} />
@@ -160,7 +161,7 @@ export function SelectionTab({ event: ev }: { event: StudioEvent }) {
       )}
 
       {/* Gallery actions */}
-      <Panel title={t.actions} icon="settings">
+      <Panel className="rounded-[20px]! shadow-none!" title={t.actions} icon="settings">
         {ev.status === 'archived' ? (
           <p className="text-[13.5px] text-ink/60">{t.archivedNote}</p>
         ) : (
@@ -190,7 +191,7 @@ export function SelectionTab({ event: ev }: { event: StudioEvent }) {
       </Panel>
 
       {/* Chosen proofs */}
-      <Panel title={t.chosen} subtitle={`${selected.length} / ${ev.quota}`} icon="heart">
+      <Panel className="rounded-[20px]! shadow-none!" title={t.chosen} subtitle={`${selected.length} / ${ev.quota}`} icon="heart">
         {selected.length === 0 ? (
           <div className="py-6 text-center"><p className="text-[15px] font-medium text-ink">{t.none}</p><p className="mt-1 text-[13px] text-ink/50">{t.noneB}</p></div>
         ) : (
@@ -203,7 +204,7 @@ export function SelectionTab({ event: ev }: { event: StudioEvent }) {
                   {(pk?.by || pk?.note) && (
                     <div className="mt-1 px-1 text-[11.5px] leading-snug">
                       {pk.by && <p className="text-ink/50">{t.by} {pk.by}</p>}
-                      {pk.note && <p className="mt-0.5 rounded-lg bg-[var(--accent-soft)] px-2 py-1 text-ink/80">“{pk.note}”</p>}
+                      {pk.note && <p className="mt-0.5 border-l-2 border-ruby pl-2 italic text-ink/75">“{pk.note}”</p>}
                     </div>
                   )}
                 </div>
@@ -218,15 +219,16 @@ export function SelectionTab({ event: ev }: { event: StudioEvent }) {
   )
 }
 
-/** One of the two ways to get the chosen photos, as a radio card. */
-function RouteCard({ active, onClick, title, body }: { active: boolean; onClick: () => void; title: string; body: string }) {
+/** One of the two ways to get the chosen photos, as a large radio card. */
+function RouteCard({ n, active, onClick, title, body }: { n: string; active: boolean; onClick: () => void; title: string; body: string }) {
   return (
-    <button type="button" role="radio" aria-checked={active} onClick={onClick} className={`flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${active ? 'border-ink bg-fg/[0.03]' : 'border-ink/10 hover:border-ink/30'}`}>
-      <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${active ? 'border-ink' : 'border-ink/25'}`}>{active && <span className="h-2 w-2 rounded-full bg-ink" />}</span>
-      <span className="min-w-0">
-        <span className="block text-[14px] font-semibold leading-snug text-ink">{title}</span>
-        <span className="mt-1 block text-[12.5px] leading-relaxed text-ink/55">{body}</span>
+    <button type="button" role="radio" aria-checked={active} onClick={onClick} style={{ transitionTimingFunction: EASE }} className={`flex min-h-11 cursor-pointer flex-col rounded-[20px] border p-5 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ruby sm:p-6 ${active ? 'border-ink' : 'border-ink/[0.08] hover:border-ink/30'}`}>
+      <span className="flex items-center justify-between gap-3">
+        <span className="t-label text-ink/45">{n}</span>
+        <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${active ? 'border-ink' : 'border-ink/25'}`}>{active && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}</span>
       </span>
+      <span className="mt-4 block font-display text-[20px] font-normal leading-snug text-ink">{title}</span>
+      <span className="mt-2 block text-[13px] leading-relaxed text-ink/55">{body}</span>
     </button>
   )
 }

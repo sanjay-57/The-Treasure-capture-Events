@@ -4,20 +4,23 @@ import { Icon } from '../../../components/Icon'
 import { Button, EmptyState, Modal } from '../../../components/ui'
 import { pick, useLang, useT } from '../../../lib/i18n'
 import { toast, useTitle } from '../../../lib/ui'
-import { FormSelect, MiniSelect, PageHeader, SearchInput, TextInput } from '../../../pages/admin/kit'
+import { FormSelect, MiniSelect, SearchInput, TextInput } from '../../../pages/admin/kit'
 import { eventTypeOptions } from '../../poses/logic'
 import { useStudioStore } from '../../store'
 import { downloadText, StatusBadge } from '../../studio/shared'
 import { parseProjectCsv, toCsv, type ImportError, type ImportRow } from '../csv'
 import { useOsStore } from '../store'
-import { WORK_STAGES, type Project, type ProjectStatus, type WorkStage } from '../types'
+import type { Project, ProjectStatus } from '../types'
 import { STAGE_LABEL } from '../WorkStepper'
 import { PROJECT_STATUS, PROJECT_STATUSES } from './copy'
 import { Pill, useProjects, useStudioId, type Tone } from './parts'
+import { ScreenHeader, StageDots } from './project/look'
 
 const copy = {
   title: { en: 'Events', ta: 'நிகழ்வுகள்' },
   eyebrow: { en: 'Bookings', ta: 'முன்பதிவுகள்' },
+  titleA: { en: 'Every booking,', ta: 'ஒவ்வொரு முன்பதிவும்,' },
+  titleB: { en: 'one line.', ta: 'ஒரே வரியில்.' },
   new: { en: 'New Event', ta: 'புதிய நிகழ்வு' },
   import: { en: 'Import CSV', ta: 'CSV இறக்குமதி' },
   search: { en: 'Search event, client, phone…', ta: 'நிகழ்வு, வாடிக்கையாளர், எண் தேடு…' },
@@ -26,7 +29,7 @@ const copy = {
   all: { en: 'All', ta: 'அனைத்தும்' },
   type: { en: 'Type', ta: 'வகை' },
   client: { en: 'Client', ta: 'வாடிக்கையாளர்' },
-  album: { en: 'Album selection', ta: 'ஆல்பத் தேர்வு' },
+  album: { en: 'Select', ta: 'தேர்வு' },
   poses: { en: 'Poses', ta: 'போஸ்கள்' },
   noGallery: { en: 'No gallery', ta: 'காட்சியகம் இல்லை' },
   posesOff: { en: 'Not sent', ta: 'அனுப்பவில்லை' },
@@ -58,8 +61,6 @@ const copy = {
   imported: { en: '{n} events imported', ta: '{n} நிகழ்வுகள் இறக்குமதி ஆனது' },
 }
 
-const stageTone = (s: WorkStage | undefined): Tone => (s === 'delivered' ? 'green' : WORK_STAGES.indexOf(s ?? 'booked') >= WORK_STAGES.indexOf('selection_received') ? 'ink' : s === 'selection_sent' ? 'amber' : 'muted')
-
 const STATUS_TONE: Record<ProjectStatus, Tone> = { active: 'blue', on_hold: 'amber', post_production: 'ink', delivered: 'green', completed: 'muted', cancelled: 'muted' }
 
 /** Only the client details are imported; a gallery is made for each project as it is created. */
@@ -67,7 +68,7 @@ const IMPORT_COLUMNS = ['name', 'type', 'client', 'phone', 'email'] as const
 
 function posesState(p: Project, t: { posesOff: string; posesSent: string; posesDone: string }) {
   if (p.poses?.submittedAt) return { label: t.posesDone, tone: 'green' as Tone }
-  if (p.poses?.sentAt) return { label: t.posesSent, tone: 'amber' as Tone }
+  if (p.poses?.sentAt) return { label: t.posesSent, tone: 'blue' as Tone }
   return { label: t.posesOff, tone: 'muted' as Tone }
 }
 
@@ -97,13 +98,14 @@ export default function Projects() {
 
   return (
     <div>
-      <PageHeader
-        eyebrow={t.eyebrow}
-        title={t.title}
+      <ScreenHeader
+        eyebrow={`${t.title} · ${t.eyebrow}`}
+        title={t.titleA}
+        em={t.titleB}
         actions={
           <>
             <Button variant="outline" iconLeft="refresh" onClick={() => setImporting(true)}>{t.import}</Button>
-            <Button iconLeft="plus" onClick={() => setShowNew(true)}>{t.new}</Button>
+            <Button variant="ink" iconLeft="plus" onClick={() => setShowNew(true)}>{t.new}</Button>
           </>
         }
       />
@@ -119,32 +121,33 @@ export default function Projects() {
         <EmptyState icon="search" title={t.noMatch} />
       ) : (
         <>
-          <div className="hidden overflow-x-auto rounded-[22px] border border-ink/[0.08] bg-white md:block">
+          <div className="hidden overflow-x-auto rounded-[20px] border border-ink/[0.08] bg-white md:block">
             <table className="w-full min-w-[760px] text-left text-[13.5px]">
-              <thead className="text-[11.5px] uppercase tracking-wide text-ink/40">
+              <thead className="text-[11px] uppercase tracking-[0.2em] text-ink/45">
                 <tr className="border-b border-ink/[0.06]">
-                  <th className="px-4 py-3 font-medium">{t.name}</th>
-                  <th className="px-3 py-3 font-medium">{t.type}</th>
-                  <th className="px-3 py-3 font-medium">{t.status}</th>
-                  <th className="px-3 py-3 font-medium">{t.stage}</th>
-                  <th className="px-3 py-3 font-medium">{t.album}</th>
-                  <th className="px-4 py-3 font-medium">{t.poses}</th>
+                  <th className="px-5 py-3.5 font-medium">{t.name}</th>
+                  <th className="px-3 py-3.5 font-medium">{t.type}</th>
+                  <th className="px-3 py-3.5 font-medium">{t.stage}</th>
+                  <th className="px-3 py-3.5 font-medium">{t.album}</th>
+                  <th className="px-5 py-3.5 font-medium">{t.poses}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map(({ p, gallery }) => {
                   const ps = posesState(p, t)
                   return (
-                    <tr key={p.id} onClick={() => navigate(`/studio/events/${p.id}`)} className="cursor-pointer border-b border-ink/[0.04] transition last:border-0 hover:bg-fg/[0.02]">
-                      <td className="px-4 py-3">
-                        <Link to={`/studio/events/${p.id}`} onClick={e => e.stopPropagation()} className="font-medium text-ink hover:underline">{p.name}</Link>
-                        <p className="text-[12px] text-ink/50">{p.clientNames}</p>
+                    <tr key={p.id} onClick={() => navigate(`/studio/events/${p.id}`)} className="cursor-pointer border-b border-ink/[0.05] transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] last:border-0 hover:bg-fg/[0.025]">
+                      <td className="px-5 py-3.5">
+                        <Link to={`/studio/events/${p.id}`} onClick={e => e.stopPropagation()} className="font-display text-[16px] text-ink hover:underline">{p.name}</Link>
+                        <p className="mt-0.5 flex items-center gap-2 text-[12.5px] text-ink/50">
+                          <span className="truncate">{p.clientNames}</span>
+                          {p.status !== 'active' && <Pill tone={STATUS_TONE[p.status]}>{pick(lang, PROJECT_STATUS[p.status])}</Pill>}
+                        </p>
                       </td>
-                      <td className="px-3 py-3 text-ink/70">{p.type}</td>
-                      <td className="px-3 py-3"><Pill tone={STATUS_TONE[p.status]}>{pick(lang, PROJECT_STATUS[p.status])}</Pill></td>
-                      <td className="px-3 py-3"><Pill tone={stageTone(p.stage)}>{pick(lang, STAGE_LABEL[p.stage ?? 'booked'])}</Pill></td>
-                      <td className="px-3 py-3">{gallery ? <StatusBadge status={gallery.status} /> : <Pill>{t.noGallery}</Pill>}</td>
-                      <td className="px-4 py-3"><Pill tone={ps.tone}>{ps.label}</Pill></td>
+                      <td className="px-3 py-3.5 text-ink/70">{p.type}</td>
+                      <td className="px-3 py-3.5"><StageDots stage={p.stage} label={pick(lang, STAGE_LABEL[p.stage ?? 'booked'])} /></td>
+                      <td className="px-3 py-3.5">{gallery ? <StatusBadge status={gallery.status} /> : <Pill>{t.noGallery}</Pill>}</td>
+                      <td className="px-5 py-3.5"><Pill tone={ps.tone}>{ps.label}</Pill></td>
                     </tr>
                   )
                 })}
@@ -157,18 +160,17 @@ export default function Projects() {
               const ps = posesState(p, t)
               return (
                 <li key={p.id}>
-                  <Link to={`/studio/events/${p.id}`} className="block rounded-[20px] border border-ink/[0.08] bg-white p-4">
+                  <Link to={`/studio/events/${p.id}`} className="block rounded-[20px] border border-ink/[0.08] bg-white p-4 transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:bg-fg/[0.03]">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-[15px] font-semibold text-ink">{p.name}</p>
-                        <p className="text-[12.5px] text-ink/50">{p.type} · {p.clientNames}</p>
+                        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-ink/45">{p.type}</p>
+                        <p className="mt-1 truncate font-display text-[18px] text-ink">{p.name}</p>
+                        <p className="text-[12.5px] text-ink/50">{p.clientNames}</p>
                       </div>
-                      <span className="flex flex-col items-end gap-1">
-                        <Pill tone={STATUS_TONE[p.status]}>{pick(lang, PROJECT_STATUS[p.status])}</Pill>
-                        <Pill tone={stageTone(p.stage)}>{pick(lang, STAGE_LABEL[p.stage ?? 'booked'])}</Pill>
-                      </span>
+                      {p.status !== 'active' && <Pill tone={STATUS_TONE[p.status]}>{pick(lang, PROJECT_STATUS[p.status])}</Pill>}
                     </div>
-                    <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[12px] text-ink/55">
+                    <div className="mt-3"><StageDots stage={p.stage} label={pick(lang, STAGE_LABEL[p.stage ?? 'booked'])} /></div>
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-ink/[0.06] pt-3 text-[12px] text-ink/55">
                       {t.album}: {gallery ? <StatusBadge status={gallery.status} /> : <Pill>{t.noGallery}</Pill>}
                       <span className="ml-2">{t.poses}:</span> <Pill tone={ps.tone}>{ps.label}</Pill>
                     </div>
@@ -207,7 +209,7 @@ function NewProjectModal({ open, onClose, studioId, onCreated }: { open: boolean
   return (
     <Modal open={open} onClose={onClose} label={t.new}>
       <div className="p-6 pt-8">
-        <h2 className="mb-5 text-[20px] font-semibold tracking-tight text-ink">{t.new}</h2>
+        <h2 className="mb-5 font-display text-[24px] font-normal tracking-[-0.01em] text-ink">{t.new}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <TextInput className="sm:col-span-2" label={t.name} value={f.name} onChange={set('name')} placeholder={t.namePh} required autoFocus />
           <FormSelect label={t.type} value={f.type} onChange={set('type')} options={eventTypeOptions(f.type, lang)} />
@@ -265,9 +267,9 @@ function ImportModal({ open, onClose, studioId }: { open: boolean; onClose: () =
   return (
     <Modal open={open} onClose={close} label={t.impTitle} className="sm:max-w-2xl">
       <div className="p-6 pt-8">
-        <h2 className="pr-10 text-[20px] font-semibold tracking-tight text-ink">{t.impTitle}</h2>
+        <h2 className="pr-10 font-display text-[24px] font-normal tracking-[-0.01em] text-ink">{t.impTitle}</h2>
         <p className="mt-3 text-[13.5px] text-ink/60">{t.impHelp}</p>
-        <p className="mt-1.5 rounded-xl bg-fg/[0.04] px-3 py-2 font-mono text-[12.5px] text-ink/75">{IMPORT_COLUMNS.join(',')}</p>
+        <p className="mt-1.5 rounded-[12px] border border-ink/[0.08] px-3 py-2 font-mono text-[12.5px] text-ink/75">{IMPORT_COLUMNS.join(',')}</p>
         <p className="mt-2 text-[12.5px] leading-relaxed text-ink/50">{t.impReq}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button variant="ink" iconLeft="plus" onClick={() => input.current?.click()}>{t.choose}</Button>
@@ -281,7 +283,7 @@ function ImportModal({ open, onClose, studioId }: { open: boolean; onClose: () =
             {parsed.rows.length > 0 && (
               <div>
                 <p className="t-label mb-2 text-ink/50">{t.preview} · {parsed.rows.length}</p>
-                <div className="max-h-64 overflow-auto rounded-2xl border border-ink/[0.08] bg-white" data-lenis-prevent>
+                <div className="max-h-64 overflow-auto rounded-[12px] border border-ink/[0.08] bg-white" data-lenis-prevent>
                   <table className="w-full min-w-[520px] text-left text-[12.5px]">
                     <thead className="sticky top-0 bg-white text-ink/45">
                       <tr><th className="px-3 py-2">{t.line}</th><th className="px-3 py-2">{t.name}</th><th className="px-3 py-2">{t.client}</th><th className="px-3 py-2">{t.type}</th></tr>
@@ -301,9 +303,9 @@ function ImportModal({ open, onClose, studioId }: { open: boolean; onClose: () =
               </div>
             )}
             {parsed.errors.length > 0 && (
-              <div className="rounded-2xl bg-ruby/[0.06] px-4 py-3">
+              <div className="rounded-[12px] border border-ruby/30 px-4 py-3">
                 <p className="t-label mb-1.5 text-ruby">{t.errors} · {parsed.errors.length}</p>
-                <ul className="space-y-1 text-[12.5px] text-ruby-deep">
+                <ul className="space-y-1 text-[12.5px] text-ruby">
                   {parsed.errors.map(e => <li key={e.line}>{t.line} {e.line}: {e.message}</li>)}
                 </ul>
               </div>

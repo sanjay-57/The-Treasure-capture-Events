@@ -203,6 +203,27 @@ const PATHS = {
   download: <path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14" />,
   pendrive: <path d="M8.5 9.5h7a1 1 0 0 1 1 1V20a1.5 1.5 0 0 1-1.5 1.5H9A1.5 1.5 0 0 1 7.5 20v-9.5a1 1 0 0 1 1-1ZM9.5 9.5V3h5v6.5M11 5.5h.01M13 5.5h.01" />,
   quote: <path d="M9.5 7C6.5 8 5 10.5 5 14v3h5v-5H7.5c0-2 .8-3.4 2.5-4L9.5 7Zm9 0c-3 1-4.5 3.5-4.5 7v3h5v-5h-2.5c0-2 .8-3.4 2.5-4l-.5-1Z" />,
+  /* Shotcut tools (Dec 2026). */
+  scissors: (
+    <>
+      <circle cx="6" cy="6" r="2.6" />
+      <circle cx="6" cy="18" r="2.6" />
+      <path d="M8.2 7.4 20 17M8.2 16.6 20 7M12.6 12h.01" />
+    </>
+  ),
+  poseCheck: (
+    <>
+      <circle cx="10" cy="4.2" r="1.7" />
+      <path d="M9.6 8.2 8 13.4l3 2.3V21M6.2 11.4l3.4-3.2 3.1 2.6M8 13.4 5.6 20.5" />
+      <path d="m14.6 17.4 2.1 2.1 4.1-4.3" />
+    </>
+  ),
+  driveCheck: (
+    <>
+      <rect x="2.5" y="7" width="19" height="10" rx="3" />
+      <path d="m6.5 12 2 2 3.5-3.6M16.5 12h.01" />
+    </>
+  ),
 } as const
 
 export type IconName = keyof typeof PATHS

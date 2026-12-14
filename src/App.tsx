@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
+import { BACKEND } from './api/mode'
 import { ReactLenis } from 'lenis/react'
 import { MotionConfig } from 'motion/react'
 import { LangSync, RequireAdmin, Toaster } from './components/layout/Shell'
@@ -41,6 +42,9 @@ const OsPostProduction = lazy(() => import('./saas/os/screens/PostProduction'))
 const OsProfile = lazy(() => import('./saas/os/screens/Profile'))
 const OsPoseGallery = lazy(() => import('./saas/os/screens/PoseGallery'))
 const OsHow = lazy(() => import('./saas/os/screens/How'))
+// Preview board (docs/shotcut-design-plan.md 7.1): dev builds or VITE_PREVIEW=true, browser-only backend only.
+const SHOW_PREVIEW = (import.meta.env.DEV || import.meta.env.VITE_PREVIEW === 'true') && BACKEND === 'mock'
+const PreviewBoard = SHOW_PREVIEW ? lazy(() => import('./saas/preview/PreviewBoard')) : null
 
 // The studio's customers: white-labelled pages opened from links the studio shares.
 const ClientGallery = lazy(() => import('./saas/client/ClientGallery'))
@@ -70,6 +74,7 @@ export default function App() {
           <Route path="shots/:code" element={<Lazy><ShotList /></Lazy>} />
           <Route path="p/:code/*" element={<Lazy><ClientPortal /></Lazy>} />
 
+          {PreviewBoard && <Route path="studio/preview" element={<Lazy><PreviewBoard /></Lazy>} />}
           <Route path="studio/login" element={<Lazy><StudioLogin /></Lazy>} />
           <Route path="studio" element={<Lazy><StudioLayout /></Lazy>}>
             <Route index element={<Lazy><OsDashboard /></Lazy>} />

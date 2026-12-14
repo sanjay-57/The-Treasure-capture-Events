@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Icon } from '../../components/Icon'
 import { BackLink, EmptyState } from '../../components/ui'
-import { PageHeader, Panel, Tabs } from '../../pages/admin/kit'
+import { Tabs } from '../../pages/admin/kit'
 import { formatDate, useLang, useT } from '../../lib/i18n'
 import { useTitle } from '../../lib/ui'
 import { useOsStore } from '../os/store'
@@ -14,6 +14,7 @@ import { catalogueOnServer, serverFolders } from './catalogue'
 import { DRV } from './copy'
 import { eventCopies, type EventCopies, type EventLink } from './copies'
 import { useDriveAssets } from './data'
+import { CARD, DrvHeader, EASE_CLS, RuleBoxes } from './parts'
 
 type Filter = 'all' | 'risk' | 'under'
 
@@ -67,7 +68,7 @@ export default function EventsView() {
       <div className="mb-5">
         <BackLink to="/studio/drives">{t.back}</BackLink>
       </div>
-      <PageHeader eyebrow={t.eyebrow} title={t.evTitle} subtitle={t.evSub} />
+      <DrvHeader eyebrow={t.eyebrow} title={t.evTitle} em={t.evEm} subtitle={t.evSub} />
 
       {stats === 'error' ? (
         <EmptyState icon="info" title={t.searchFailed} />
@@ -91,11 +92,11 @@ export default function EventsView() {
           {shown.length === 0 ? (
             <EmptyState icon="check" title={t.evNone} />
           ) : (
-            <Panel bodyClass="divide-y hairline">
+            <div className={`${CARD} divide-y divide-ink/[0.08] overflow-hidden`}>
               {shown.slice(0, 500).map(e => (
                 <Row key={e.key} e={e} label={id => drives.find(d => d.id === id)?.label ?? id} range={(a, b) => (a ? (formatDate(a, lang) === formatDate(b, lang) ? formatDate(a, lang) : `${formatDate(a, lang)} – ${formatDate(b, lang)}`) : '')} />
               ))}
-            </Panel>
+            </div>
           )}
         </>
       )}
@@ -109,13 +110,14 @@ function Row({ e, label, range }: { e: EventCopies; label: (driveId: string) => 
     <div className="px-5 py-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0">
-          <p className="truncate text-[14.5px] font-medium text-ink">{e.name}</p>
+          <p className="truncate font-display text-[16px] text-ink">{e.name}</p>
           <p className="text-[12.5px] text-ink/45">{[range(e.from, e.to), t.mediaCount(e.media), formatBytes(e.bytes)].filter(Boolean).join(' · ')}</p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <RuleTag e={e} />
+          <RuleBoxes copies={e.copies} drives={e.copies} offsite={e.offsite} />
+          <span className="sr-only">{ruleText(e, t)}</span>
           {e.link && (
-            <Link to={e.link.to} className="inline-flex h-6 max-w-[16rem] items-center gap-1 truncate rounded-full border border-ink/15 px-2.5 text-[11.5px] font-semibold text-ink/70 hover:border-ink/40 hover:text-ink">
+            <Link to={e.link.to} className={`inline-flex h-11 max-w-[16rem] items-center gap-1 truncate rounded-full border border-ink/15 px-3.5 text-[12px] font-medium text-ink/70 transition-colors duration-200 ${EASE_CLS} hover:border-ink/40 hover:text-ink`}>
               {e.link.kind === 'gallery' ? t.evGallery : t.evProject}: <span className="truncate font-normal">{e.link.title}</span>
             </Link>
           )}
@@ -130,7 +132,7 @@ function Row({ e, label, range }: { e: EventCopies; label: (driveId: string) => 
             <Link
               to={`/studio/drives/${h.driveId}`}
               title={h.folder}
-              className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] transition ${h.counts ? 'bg-fg/[0.06] text-ink hover:bg-fg/[0.1]' : 'border border-dashed border-ink/20 text-ink/50 hover:text-ink'}`}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[12px] transition-colors duration-200 ${EASE_CLS} ${h.counts ? 'border-ink/20 text-ink hover:border-ink/45' : 'border-dashed border-ink/20 text-ink/50 hover:text-ink'}`}
             >
               {h.offsite && <Icon name="home" size={12} className="shrink-0" />}
               <span className="max-w-[12rem] truncate font-medium">{label(h.driveId)}</span>
@@ -143,14 +145,7 @@ function Row({ e, label, range }: { e: EventCopies; label: (driveId: string) => 
   )
 }
 
-function RuleTag({ e }: { e: EventCopies }) {
-  const t = useT(DRV)
-  const text = e.rule === 'ok' ? t.rule_ok : e.rule === 'thin' ? t.rule_thin : e.copies === 0 ? t.rule_none : t.rule_risk
-  const tone = e.rule === 'ok' ? 'bg-fg/[0.08] text-ink' : e.rule === 'thin' ? 'border border-ink/15 text-ink/60' : 'bg-ruby-soft text-ruby-deep'
-  return (
-    <span className={`inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-semibold ${tone}`}>
-      {e.rule === 'ok' && <Icon name="check" size={12} />}
-      {text}
-    </span>
-  )
+/** Spoken text for the 3-2-1 boxes. */
+function ruleText(e: EventCopies, t: ReturnType<typeof useT<typeof DRV>>) {
+  return e.rule === 'ok' ? t.rule_ok : e.rule === 'thin' ? t.rule_thin : e.copies === 0 ? t.rule_none : t.rule_risk
 }

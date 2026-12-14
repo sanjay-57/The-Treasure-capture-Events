@@ -27,10 +27,8 @@ export function ReopenAsks({ studioId }: { studioId: string }) {
   return (
     <Modal open onClose={dismiss} label={t.label} className="max-w-md">
       <div className="p-6 md:p-8">
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink/5">
-          <Icon name="refresh" size={20} />
-        </span>
-        <h2 className="mt-4 text-[19px] font-semibold leading-snug">{t.title}</h2>
+        <p className="t-label flex items-center gap-2 text-ink/45"><Icon name="refresh" size={13} />{t.label}</p>
+        <h2 className="mt-3 font-display text-[24px] font-normal leading-snug text-ink">{t.title}</h2>
         <p className="mt-2 text-[14.5px] leading-relaxed text-ink/65">{t.body.replace('{names}', ev.clientNames || '—').replace('{title}', ev.title)}</p>
         <p className="mt-1 text-[12.5px] text-ink/45">
           {t.asked} {formatDate(ev.reopenAskedAt!, lang)}

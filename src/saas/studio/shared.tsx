@@ -6,12 +6,13 @@ import { useStore } from '../../lib/store'
 import { useLang, useT, type Bi } from '../../lib/i18n'
 import { requestLang, toast } from '../../lib/ui'
 import { StudioMark, accentInk } from '../theme'
+import { Stage } from '../brand/index'
 import type { EventStatus, Studio, StudioEvent } from '../types'
 
 /** Shared bits of the photographer panel: status labels, small helpers, the branding form. */
 
 /** TTC's own WhatsApp for studio support and payments. Placeholder number until TTC gives the real one. */
-export const TTC_SUPPORT_WA = '+91 90000 00000'
+export const TTC_SUPPORT_WA = '+91 84890 11010'
 
 const payCopy = {
   title: { en: 'Pay to', ta: 'செலுத்த வேண்டிய கணக்கு' },
@@ -29,7 +30,7 @@ export function PayToTTC({ className = '' }: { className?: string }) {
   const bank = useStore(s => s.cms.bank)
   const rows: [string, string, boolean][] = [[t.upi, bank.upi, true], [t.name, bank.name, false], [t.acc, bank.acc, true], [t.ifsc, bank.ifsc, true]]
   return (
-    <div className={`rounded-2xl border border-ink/[0.08] bg-white px-4 py-2 text-left ${className}`}>
+    <div className={`rounded-[20px] border border-ink/[0.08] bg-white px-4 py-2 text-left ${className}`}>
       <p className="t-label pt-1.5 text-ink/45">{t.title}</p>
       <dl className="divide-y divide-ink/[0.06]">
         {rows.filter(([, v]) => v).map(([label, value, mono]) => (
@@ -56,18 +57,26 @@ export const STATUS_LABEL: Record<EventStatus, Bi> = {
   archived: { en: 'Archived', ta: 'காப்பகம்' },
 }
 
+/** Shotcut status pills (plan 3.1): status differs by fill, outline and icon, never by a second hue. */
 const STATUS_TONE: Record<EventStatus, string> = {
-  draft: 'bg-fg/[0.06] text-ink/60',
-  uploading: 'bg-amber-100 text-amber-900',
-  open: 'bg-emerald-100 text-emerald-900',
-  submitted: 'bg-sky-100 text-sky-900',
-  closed: 'bg-ink text-white',
-  archived: 'bg-fg/[0.04] text-ink/45',
+  draft: 'border border-dashed border-ink/30 text-ink/55',
+  uploading: 'border border-ink/25 text-ink/80',
+  open: 'border border-ink/30 text-ink',
+  submitted: 'border border-transparent bg-ruby text-white',
+  closed: 'border border-transparent bg-ink text-white',
+  archived: 'border border-transparent text-ink/40',
 }
 
 export function StatusBadge({ status }: { status: EventStatus }) {
   const lang = useLang()
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-medium ${STATUS_TONE[status]}`}>{STATUS_LABEL[status][lang]}</span>
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium leading-none ${STATUS_TONE[status]}`}>
+      {status === 'uploading' && <span aria-hidden className="h-2.5 w-2.5 animate-spin rounded-full border-[1.5px] border-current border-t-transparent motion-reduce:animate-none" />}
+      {status === 'submitted' && <Icon name="heart" size={11} />}
+      {status === 'closed' && <Icon name="check" size={11} />}
+      {STATUS_LABEL[status][lang]}
+    </span>
+  )
 }
 
 const DAY = 86_400_000
@@ -111,14 +120,14 @@ export function LangToggle({ className = '' }: { className?: string }) {
 
 /** Small white card used across the panel. */
 export function Box({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-[22px] border border-ink/[0.08] bg-white p-5 shadow-[0_1px_2px_rgba(10,10,11,0.04)] ${className}`}>{children}</div>
+  return <div className={`rounded-[20px] border border-ink/[0.08] bg-white p-5 ${className}`}>{children}</div>
 }
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
     <div className="min-w-0">
       <p className="t-label text-ink/45">{label}</p>
-      <p className="mt-1 truncate text-[20px] font-semibold tabular-nums tracking-tight text-ink">{value}</p>
+      <p className="mt-1 truncate font-display text-[24px] font-normal tabular-nums leading-tight tracking-tight text-ink">{value}</p>
       {hint && <p className="mt-0.5 text-[12px] text-ink/45">{hint}</p>}
     </div>
   )
@@ -150,11 +159,47 @@ const bcopy = {
   quota: { en: 'Default photos to pick', ta: 'தேர்வு செய்ய வேண்டிய படங்கள் (இயல்பு)' },
   window: { en: 'Days to choose', ta: 'தேர்வுக்கான நாட்கள்' },
   lang: { en: 'Client language', ta: 'வாடிக்கையாளர் மொழி' },
-  preview: { en: 'Preview', ta: 'முன்னோட்டம்' },
-  sample: { en: 'Divya & Rahul · Wedding', ta: 'திவ்யா & ராகுல் · திருமணம்' },
-  selected: { en: '24 of 40 chosen', ta: '40-ல் 24 தேர்வு' },
-  submit: { en: 'Submit selection', ta: 'தேர்வைச் சமர்ப்பி' },
+  preview: { en: 'What your customer sees', ta: 'உங்கள் வாடிக்கையாளர் பார்ப்பது' },
 }
+
+const gcopy = {
+  caption: { en: 'Your customer’s gate', ta: 'வாடிக்கையாளர் நுழைவு' },
+  sample: { en: 'Divya & Rahul', ta: 'திவ்யா & ராகுல்' },
+  sampleSub: { en: 'Wedding · choose your album photos', ta: 'திருமணம் · ஆல்பப் படங்களைத் தேர்ந்தெடுங்கள்' },
+  pin: { en: 'Enter your 4-digit PIN', ta: 'உங்கள் 4 இலக்க PIN' },
+  open: { en: 'Open gallery', ta: 'காட்சியகத்தைத் திற' },
+}
+
+/**
+ * The customer's PIN gate in the studio's own logo, name and colour, on the always-dark
+ * Shotcut stage. The only place in the panel where the studio's accent shows (plan 5.4).
+ */
+export function GatePreview({ studio, className = '' }: { studio: Pick<Studio, 'name' | 'accent' | 'watermark'> & { logoUrl?: string }; className?: string }) {
+  const t = useT(gcopy)
+  return (
+    <Stage caption={t.caption} glow={studio.accent} className={className}>
+      <div className="mx-auto flex w-full max-w-[260px] flex-col items-center px-2 pb-8 pt-14 text-center text-white">
+        <StudioMark studio={studio} size={48} />
+        <p className="mt-3 max-w-full truncate text-[13px] font-medium text-white/70">{studio.name || '—'}</p>
+        <p className="mt-4 font-display text-[24px] leading-tight text-white">{t.sample}</p>
+        <p className="mt-1 text-[12px] text-white/55">{t.sampleSub}</p>
+        <p className="mt-6 text-[10.5px] font-medium uppercase tracking-[0.2em] text-white/45">{t.pin}</p>
+        <div aria-hidden className="mt-2.5 flex gap-2">
+          {[0, 1, 2, 3].map(i => (
+            <span key={i} className="flex h-10 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04]">
+              {i < 2 && <span className="h-2 w-2 rounded-full bg-white/80" />}
+            </span>
+          ))}
+        </div>
+        <div aria-hidden className="mt-5 flex h-10 w-full items-center justify-center rounded-full text-[13px] font-medium" style={{ background: studio.accent, color: accentInk(studio.accent) }}>
+          {t.open}
+        </div>
+        {studio.watermark && <p className="mt-4 max-w-full truncate text-[10px] text-white/35">© {studio.watermark}</p>}
+      </div>
+    </Stage>
+  )
+}
+
 
 function readAsDataUrl(blob: Blob): Promise<string> {
   return new Promise((res, rej) => {
@@ -265,31 +310,7 @@ export function BrandingForm({ value, onChange, hideLogo = false }: { value: Bra
 
       <div>
         <p className="t-label mb-1.5 text-ink/50">{t.preview}</p>
-        <div className="overflow-hidden rounded-[22px] border border-ink/[0.08] bg-mist">
-          <div className="flex items-center gap-3 border-b border-ink/[0.06] px-4 py-3">
-            <StudioMark studio={value} size={32} />
-            <span className="truncate text-[14px] font-semibold text-ink">{value.name || '—'}</span>
-          </div>
-          <div className="p-4">
-            <p className="text-[13px] font-medium text-ink">{t.sample}</p>
-            <div className="mt-3 grid grid-cols-3 gap-1.5">
-              {[0, 1, 2, 3, 4, 5].map(i => (
-                <div key={i} className="relative aspect-[4/5] rounded-lg bg-gradient-to-br from-ink/[0.10] to-ink/[0.04]">
-                  {i % 2 === 0 && (
-                    <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full" style={{ background: value.accent, color: accentInk(value.accent) }}>
-                      <Icon name="heart" size={12} />
-                    </span>
-                  )}
-                  <span className="absolute bottom-1 right-1.5 max-w-[90%] truncate text-[7px] font-semibold text-white/90 [text-shadow:0_1px_2px_rgba(0,0,0,0.5)]">{value.watermark}</span>
-                </div>
-              ))}
-            </div>
-            <p className="mt-3 text-[12px] text-ink/55">{t.selected}</p>
-            <div className="mt-2 flex h-10 items-center justify-center rounded-full text-[13px] font-medium" style={{ background: value.accent, color: accentInk(value.accent) }}>
-              {t.submit}
-            </div>
-          </div>
-        </div>
+        <GatePreview studio={value} />
       </div>
     </div>
   )

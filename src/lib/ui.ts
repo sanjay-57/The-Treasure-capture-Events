@@ -5,6 +5,7 @@ import { useStore } from './store'
 import { useLocation } from 'react-router'
 import { langUrl } from './seo'
 import { morphLanguage } from './langMorph'
+import { isShotcutPath, shotcutTitle, useShotcutIcon } from '../saas/brand-head'
 
 /** Transient UI state that must never be persisted. */
 interface UiState {
@@ -55,9 +56,12 @@ export function requestLang(target: Lang) {
 /** Sets the document title for the page in the current language. */
 export function useTitle(title: { en: string; ta: string }) {
   const lang = useLang()
+  // Studio routes are Shotcut's (plan 2.4): Shotcut title and the `mark` favicon, restored on leaving.
+  const { pathname } = useLocation()
+  useShotcutIcon(pathname)
   useEffect(() => {
-    document.title = `${title[lang]} · The Treasure Captures Events`
-  }, [lang, title.en, title.ta])
+    document.title = isShotcutPath(pathname) ? shotcutTitle(pathname, title[lang]) : `${title[lang]} · The Treasure Captures Events`
+  }, [lang, title.en, title.ta, pathname])
 }
 
 /**

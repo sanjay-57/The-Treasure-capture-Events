@@ -98,7 +98,7 @@ export function MessageBox({ text, label, hint, copyLabel, copiedLabel }: { text
           {ok ? copiedLabel : copyLabel}
         </Button>
       </div>
-      <p className="whitespace-pre-wrap break-words rounded-2xl bg-fg/[0.04] px-4 py-3.5 text-[14px] leading-relaxed text-ink/85">{text}</p>
+      <p className="whitespace-pre-wrap break-words rounded-[12px] bg-fg/[0.04] px-4 py-3.5 text-[14px] leading-relaxed text-ink/85">{text}</p>
     </div>
   )
 }

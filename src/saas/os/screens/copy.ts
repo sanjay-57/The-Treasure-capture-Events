@@ -17,5 +17,5 @@ export const PROJECT_STATUSES = Object.keys(PROJECT_STATUS) as ProjectStatus[]
 export const TAB_LABEL: Record<ProjectTab, Bi> = {
   overview: { en: 'Overview', ta: 'மேலோட்டம்' },
   poses: { en: 'Poses', ta: 'போஸ்கள்' },
-  gallery: { en: 'Album selection', ta: 'ஆல்பத் தேர்வு' },
+  gallery: { en: 'Select', ta: 'தேர்வு' },
 }

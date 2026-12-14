@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../../components/Icon'
-import { Button, Modal, Steps } from '../../components/ui'
+import { Button, Modal } from '../../components/ui'
 import { Progress, Switch, TextInput } from '../../pages/admin/kit'
 import { useT } from '../../lib/i18n'
 import { toast } from '../../lib/ui'
@@ -12,6 +12,7 @@ import {
 } from '../scan'
 import type { Drive } from '../types'
 import { DRV } from './copy'
+import { EASE_CLS, NOTE_BOX, StopHeader } from './parts'
 import { acceptFingerprints, downloadText, invalidateAssets, nf, parseCapacity } from './data'
 import { catalogueOnServer, readStamp, requestPersist, serverSink, writeStamp } from './catalogue'
 
@@ -211,13 +212,13 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
   return (
     <Modal open={open} onClose={close} label={stepTitle}>
       <div className="p-6 pt-7 md:p-8">
-        <span className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-fg/[0.06] text-ink">
+        <span className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl border border-ink/[0.08] text-ink">
           <Icon name={step === 'done' ? 'check' : verify ? 'eye' : 'refresh'} size={20} />
         </span>
-        <h2 className="pr-10 text-[20px] font-semibold tracking-tight text-ink">{stepTitle}</h2>
+        <h2 className="pr-10 font-display text-[24px] font-normal leading-tight text-ink">{stepTitle}</h2>
         {at >= 0 && (
           <div className="mt-5">
-            <Steps steps={stops} current={at} />
+            <StopHeader steps={stops} current={at} />
           </div>
         )}
 
@@ -225,7 +226,7 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
           <div className="mt-3 space-y-4 text-[14px] leading-relaxed text-ink/60">
             <p>{t.pickBody}</p>
             {verify && <p>{t.verifyHint}</p>}
-            <p className="rounded-2xl bg-mist px-4 py-3 text-[13px]">{fsa ? t.pickWrite : t.pickInput}</p>
+            <p className={`${NOTE_BOX} text-[13px]`}>{fsa ? t.pickWrite : t.pickInput}</p>
             <input
               ref={el => {
                 inputRef.current = el
@@ -256,7 +257,7 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
               {t.folder}: <span className="font-medium text-ink">{src.rootName}</span>
             </p>
             {known ? (
-              <div className="rounded-2xl bg-mist px-4 py-3">
+              <div className={NOTE_BOX}>
                 <p className="text-[14px] font-semibold text-ink">{t.recognised(known.label)}</p>
                 <p className="mt-0.5 text-[13px] text-ink/55">{t.recognisedBody}</p>
                 {expected && expected.id !== known.id && <p className="mt-2 text-[13px] font-medium text-ruby">{t.mismatch(known.label, expected.label)}</p>}
@@ -410,12 +411,12 @@ function VerifyList({ items, drive, changed }: { items: VerifyItem[]; drive: Dri
   return (
     <div className="space-y-3">
       <p className="text-[14px] font-medium text-ruby">{t.verifyList(items.length)}</p>
-      <div className="max-h-64 overflow-y-auto rounded-2xl border hairline" data-lenis-prevent>
+      <div className="max-h-64 overflow-y-auto rounded-xl border border-ink/[0.08]" data-lenis-prevent>
         {VERIFY_KINDS.map(k => {
           const list = items.filter(i => i.kind === k)
           if (!list.length) return null
           return (
-            <div key={k} className="border-b hairline px-4 py-2.5 last:border-b-0">
+            <div key={k} className="border-b border-ink/[0.08] px-4 py-2.5 last:border-b-0">
               <p className="text-[12.5px] font-semibold text-ink">
                 {t[`vk_${k}`]} · {nf(list.length)}
               </p>
@@ -427,7 +428,7 @@ function VerifyList({ items, drive, changed }: { items: VerifyItem[]; drive: Dri
                 ))}
               </ul>
               {list.length > limit && (
-                <button type="button" onClick={() => setLimit(l => l + 200)} className="mt-1 cursor-pointer text-[12.5px] font-medium text-ruby">
+                <button type="button" onClick={() => setLimit(l => l + 200)} className="mt-1 min-h-11 cursor-pointer text-[12.5px] font-medium text-ruby">
                   {t.showMore(list.length - limit)}
                 </button>
               )}
@@ -446,7 +447,7 @@ function VerifyList({ items, drive, changed }: { items: VerifyItem[]; drive: Dri
 
 function Choice({ active, onClick, title, sub }: { active: boolean; onClick: () => void; title: string; sub?: string }) {
   return (
-    <button type="button" onClick={onClick} className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${active ? 'border-ink bg-fg/[0.03]' : 'border-ink/10 hover:border-ink/30'}`}>
+    <button type="button" onClick={onClick} className={`flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors duration-200 ${EASE_CLS} ${active ? 'border-ink bg-fg/[0.03]' : 'border-ink/10 hover:border-ink/30'}`}>
       <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${active ? 'border-ink' : 'border-ink/25'}`}>{active && <span className="h-2 w-2 rounded-full bg-ink" />}</span>
       <span className="min-w-0">
         <span className="block truncate text-[14px] font-medium text-ink">{title}</span>
@@ -468,7 +469,7 @@ function Summary({ p1, behind }: { p1: Pass1Result; behind?: boolean }) {
   ].filter(Boolean)
   return (
     <>
-      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-mist p-4 text-[13px] sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 rounded-xl border border-ink/[0.08] p-4 text-[13px] sm:grid-cols-4">
         <Stat v={nf(p1.counts.fileCount)} l={t.files} />
         <Stat v={`+${nf(s.added)}`} l={t.added} />
         <Stat v={`−${nf(s.removed)}`} l={t.removed} />
@@ -487,7 +488,7 @@ function Summary({ p1, behind }: { p1: Pass1Result; behind?: boolean }) {
 
 const Stat = ({ v, l }: { v: string; l: string }) => (
   <div>
-    <p className="text-[16px] font-semibold tabular-nums text-ink">{v}</p>
+    <p className="font-display text-[19px] tabular-nums text-ink">{v}</p>
     <p className="text-ink/50">{l}</p>
   </div>
 )

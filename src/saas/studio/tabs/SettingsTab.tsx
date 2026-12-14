@@ -81,7 +81,7 @@ export function SettingsTab({ event: ev, inProject = false }: { event: StudioEve
 
   return (
     <div className="grid max-w-3xl gap-6">
-      <Panel title={t.details} icon="edit">
+      <Panel className="rounded-[20px]! shadow-none!" title={t.details} icon="edit">
         <form className="grid gap-4 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); save() }}>
           <TextInput className="sm:col-span-2" label={t.name} value={f.title} onChange={v => set('title', v)} required />
           <TextInput label={t.clients} value={f.clientNames} onChange={v => set('clientNames', v)} required />
@@ -98,7 +98,7 @@ export function SettingsTab({ event: ev, inProject = false }: { event: StudioEve
           <div className="flex items-end justify-end sm:col-span-2"><Button type="submit">{t.save}</Button></div>
         </form>
       </Panel>
-      <Panel title={t.danger} icon="trash">
+      <Panel className="rounded-[20px]! shadow-none!" title={t.danger} icon="trash">
         <p className="text-[13.5px] text-ink/60">{t.dangerB}</p>
         <div className="mt-4"><Button variant="outline" iconLeft="trash" onClick={() => setConfirm(true)}>{t.delete}</Button></div>
       </Panel>

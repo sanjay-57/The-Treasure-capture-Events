@@ -2,23 +2,29 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Icon } from '../../components/Icon'
 import { Button, EmptyState } from '../../components/ui'
-import { MiniSelect, PageHeader, Progress, SearchInput, relTime } from '../../pages/admin/kit'
+import { MiniSelect, SearchInput, relTime } from '../../pages/admin/kit'
 import { formatDate, useLang, useT } from '../../lib/i18n'
 import { useCurrentStudio, useStudioStore } from '../store'
-import type { EventStatus } from '../types'
+import type { EventStatus, Proof } from '../types'
 import { daysLeft as termDaysLeft, formatBytes, monthKey, planOf } from '../usage'
-import { STATUS_LABEL, StatusBadge, daysLeft } from './shared'
+import { STATUS_LABEL, daysLeft } from './shared'
 import { eventsOf } from '../scope'
+import { useProofSrc } from '../blobs'
+import { EASE, StatusPill } from '../brand/index'
 
 const copy = {
   // Same name as the studio nav item.
-  title: { en: 'Post Production', ta: 'பின்தயாரிப்பு' },
+  title: { en: 'Select', ta: 'தேர்வு' },
+  eyebrow: { en: 'Photo selection', ta: 'படத் தேர்வு' },
+  lead: { en: 'Every gallery,', ta: 'ஒவ்வொரு காட்சியகமும்,' },
+  leadEm: { en: 'one look.', ta: 'ஒரே பார்வையில்.' },
   new: { en: 'New event', ta: 'புதிய நிகழ்வு' },
   search: { en: 'Search couple, title, phone…', ta: 'தம்பதி, தலைப்பு, தொலைபேசி தேடு…' },
   status: { en: 'Status', ta: 'நிலை' },
   all: { en: 'All', ta: 'அனைத்தும்' },
   usage: { en: 'galleries opened this month', ta: 'இந்த மாதம் திறந்த காட்சியகங்கள்' },
   daysLeft: { en: 'days left in your plan', ta: 'திட்டத்தில் மீதமுள்ள நாட்கள்' },
+  noProofs: { en: 'No proofs yet', ta: 'இன்னும் படங்கள் இல்லை' },
   plan: { en: 'plan', ta: 'திட்டம்' },
   proofs: { en: 'proofs', ta: 'படங்கள்' },
   chosen: { en: 'chosen', ta: 'தேர்வு' },
@@ -57,6 +63,14 @@ export default function Events() {
     for (const a of activity) if ((last.get(a.eventId) ?? '') < a.at) last.set(a.eventId, a.at)
     return { m, last }
   }, [proofs, activity])
+  const covers = useMemo(() => {
+    const c = new Map<string, Proof[]>()
+    for (const p of proofs) {
+      const list = c.get(p.eventId) ?? []
+      if (list.length < 3) c.set(p.eventId, [...list, p])
+    }
+    return c
+  }, [proofs])
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase()
@@ -73,16 +87,23 @@ export default function Events() {
 
   return (
     <div>
-      <PageHeader title={t.title} actions={<Button to="/studio/galleries/new" iconLeft="plus">{t.new}</Button>} />
-
-      <div className="mb-6 rounded-[20px] border border-ink/[0.08] bg-white px-5 py-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 text-[13.5px]">
-          <span className="text-ink/60"><span className="text-[17px] font-semibold tabular-nums text-ink">{used}</span> {t.usage}</span>
-          <Link to="/studio/account" className="text-ink/50 hover:text-ink">{plan.name} {t.plan}</Link>
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="t-label text-ink/45">{t.eyebrow}</p>
+          <h1 className="mt-2 font-display text-[28px] font-normal leading-[1.1] tracking-[-0.01em] text-ink md:text-[36px]">
+            {t.lead} <em className="text-ruby">{t.leadEm}</em>
+          </h1>
         </div>
-        <Progress value={Math.min(1, left / (plan.months * 30.4))} className="mt-3" />
-        <p className="mt-1.5 text-[12px] tabular-nums text-ink/45">{left} {t.daysLeft}</p>
-      </div>
+        <Button to="/studio/galleries/new" variant="ink" iconLeft="plus">{t.new}</Button>
+      </header>
+
+      <p className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink/55">
+        <span><b className="font-display text-[17px] font-normal tabular-nums text-ink">{used}</b> {t.usage}</span>
+        <span aria-hidden className="text-ink/25">·</span>
+        <span className={left <= 7 ? 'text-amber-700 dark:text-amber-400' : ''}><b className={`font-display text-[17px] font-normal tabular-nums ${left <= 7 ? '' : 'text-ink'}`}>{left}</b> {t.daysLeft}</span>
+        <span aria-hidden className="text-ink/25">·</span>
+        <Link to="/studio/account" className="inline-flex min-h-11 items-center font-medium text-ink/55 underline-offset-4 hover:text-ink hover:underline">{plan.name} {t.plan}</Link>
+      </p>
 
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
         <SearchInput value={q} onChange={setQ} placeholder={t.search} className="sm:max-w-sm sm:flex-1" />
@@ -90,7 +111,7 @@ export default function Events() {
       </div>
 
       {events.length === 0 ? (
-        <EmptyState icon="image" title={t.none} body={t.noneB} action={<Button to="/studio/galleries/new" iconLeft="plus">{t.new}</Button>} />
+        <EmptyState icon="image" title={t.none} body={t.noneB} action={<Button to="/studio/galleries/new" variant="ink" iconLeft="plus">{t.new}</Button>} />
       ) : shown.length === 0 ? (
         <EmptyState icon="search" title={t.noMatch} />
       ) : (
@@ -101,29 +122,60 @@ export default function Events() {
             const dl = daysLeft(e.deadline)
             const live = e.status === 'open'
             return (
-              <Link key={e.id} to={`/studio/galleries/${e.id}`} className="group flex flex-col rounded-[22px] border border-ink/[0.08] bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(10,10,11,0.35)]">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-[16px] font-semibold text-ink">{e.title}</p>
-                    <p className="mt-0.5 text-[12.5px] text-ink/50">{formatDate(e.date, lang)}</p>
+              <Link key={e.id} to={`/studio/galleries/${e.id}`} style={{ transitionTimingFunction: EASE }} className="group flex flex-col overflow-hidden rounded-[20px] border border-ink/[0.08] bg-white transition-colors duration-200 hover:border-ink/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ruby">
+                <CoverStrip proofs={covers.get(e.id) ?? []} empty={t.noProofs} />
+                <div className="flex flex-1 flex-col p-4 sm:p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-display text-[19px] leading-tight text-ink">{e.title}</p>
+                      <p className="mt-1 truncate text-[12.5px] text-ink/50">{formatDate(e.date, lang)} · {s.count} {t.proofs} · {formatBytes(s.bytes)}</p>
+                    </div>
+                    <StatusPill status={e.status} className="shrink-0" />
                   </div>
-                  <StatusBadge status={e.status} />
-                </div>
-                <div className="mt-5 grid grid-cols-3 gap-3 text-[12px] text-ink/50">
-                  <div><p className="text-[17px] font-semibold tabular-nums text-ink">{s.count}</p>{t.proofs}</div>
-                  <div><p className="text-[17px] font-semibold tabular-nums text-ink">{chosen}<span className="text-ink/35">/{e.quota}</span></p>{t.chosen}</div>
-                  <div><p className="text-[17px] font-semibold tabular-nums text-ink">{formatBytes(s.bytes)}</p>&nbsp;</div>
-                </div>
-                <Progress value={chosen / Math.max(1, e.quota)} className="mt-4" />
-                <div className="mt-4 flex items-center justify-between gap-2 border-t border-ink/[0.06] pt-3 text-[12px] text-ink/50">
-                  <span className="flex items-center gap-1.5"><Icon name="clock" size={13} />{t.last}: {relTime(stats.last.get(e.id), lang)}</span>
-                  {live && <span className={dl < 0 ? 'font-medium text-ruby' : 'text-ink/70'}>{dl < 0 ? t.overdue : `${dl} ${t.left}`}</span>}
+                  <div className="mt-4 flex items-baseline justify-between gap-2 text-[12px] text-ink/50">
+                    <span className="t-label text-ink/45">{t.chosen}</span>
+                    <span className="tabular-nums"><b className="font-display text-[17px] font-normal text-ink">{chosen}</b> / {e.quota}</span>
+                  </div>
+                  <QuotaBar value={chosen / Math.max(1, e.quota)} />
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-ink/[0.06] pt-3 text-[12px] text-ink/50">
+                    <span className="flex min-w-0 items-center gap-1.5"><Icon name="clock" size={13} className="shrink-0" /><span className="truncate">{t.last}: {relTime(stats.last.get(e.id), lang)}</span></span>
+                    {live && <span className={`shrink-0 tabular-nums ${dl < 0 ? 'font-medium text-ruby' : dl <= 2 ? 'text-amber-700 dark:text-amber-400' : 'text-ink/70'}`}>{dl < 0 ? t.overdue : `${dl} ${t.left}`}</span>}
+                  </div>
                 </div>
               </Link>
             )
           })}
         </div>
       )}
+    </div>
+  )
+}
+
+/** The first three proofs as a cover strip; empty frames until the upload starts. */
+function CoverStrip({ proofs, empty }: { proofs: Proof[]; empty: string }) {
+  return (
+    <div className="relative grid aspect-[3/1] grid-cols-3 gap-px bg-ink/[0.06]">
+      {[0, 1, 2].map(i => <Cover key={i} proof={proofs[i]} />)}
+      {proofs.length === 0 && <span className="absolute inset-0 flex items-center justify-center text-[12px] text-ink/40">{empty}</span>}
+    </div>
+  )
+}
+
+function Cover({ proof }: { proof?: Proof }) {
+  const src = useProofSrc(proof, 'thumb')
+  return (
+    <div className="overflow-hidden bg-fg/[0.04]">
+      {src && <img src={src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" style={{ transitionTimingFunction: EASE }} />}
+    </div>
+  )
+}
+
+/** Chosen against quota: crimson while choosing, ink once the quota is met. */
+function QuotaBar({ value }: { value: number }) {
+  const v = Math.max(0, Math.min(1, value))
+  return (
+    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-fg/[0.07]">
+      <div className={`h-full rounded-full transition-[width] duration-700 ${v >= 1 ? 'bg-ink' : 'bg-ruby'}`} style={{ width: `${v * 100}%`, transitionTimingFunction: EASE }} />
     </div>
   )
 }

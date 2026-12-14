@@ -7,7 +7,8 @@ import { useLang, useT } from '../../../lib/i18n'
 import { POSE_EVENTS, type PoseDef } from '../../../lib/poses'
 import { POSE_REF_ACCEPT } from '../../../lib/poseRefs'
 import { toast, useTitle } from '../../../lib/ui'
-import { ConfirmModal, PageHeader } from '../../../pages/admin/kit'
+import { ConfirmModal } from '../../../pages/admin/kit'
+import { ScreenHeader } from './project/look'
 import { addGalleryPhotos, deleteGalleryPose, saveGalleryPose } from '../../poses/gallery'
 import { useCurrentStudio } from '../../store'
 import { useOsSettings } from '../store'
@@ -20,7 +21,9 @@ import { fill } from './parts'
  */
 
 export const galleryCopy = {
-  title: { en: 'Pose gallery', ta: 'போஸ் தொகுப்பகம்' },
+  title: { en: 'Poses', ta: 'போஸ்கள்' },
+  titleA: { en: 'Your own', ta: 'உங்கள் சொந்த' },
+  titleB: { en: 'poses.', ta: 'போஸ்கள்.' },
   eyebrow: { en: 'Your poses', ta: 'உங்கள் போஸ்கள்' },
   sub: { en: 'Your own pose photos. Add them to any customer’s pose list from the event’s Poses tab.', ta: 'உங்கள் சொந்த போஸ் படங்கள். நிகழ்வின் போஸ்கள் பகுதியில் எந்த வாடிக்கையாளர் பட்டியலிலும் சேர்க்கலாம்.' },
   upload: { en: 'Upload photos', ta: 'படங்களைப் பதிவேற்று' },
@@ -92,21 +95,26 @@ export default function PoseGallery() {
 
   return (
     <div>
-      <PageHeader eyebrow={t.eyebrow} title={t.title} subtitle={t.sub} actions={<Button variant="ink" iconLeft="plus" disabled={up.busy} onClick={up.open}>{up.label}</Button>} />
+      <ScreenHeader eyebrow={`${t.title} · ${t.eyebrow}`} title={t.titleA} em={t.titleB} sub={t.sub} actions={<Button variant="ink" iconLeft="plus" disabled={up.busy} onClick={up.open}>{up.label}</Button>} />
       {up.picker}
       {poses.length === 0 ? (
-        <button type="button" onClick={up.open} disabled={up.busy} className="flex w-full cursor-pointer flex-col items-center gap-3 rounded-[22px] border border-dashed border-ink/15 bg-white px-6 py-14 text-center text-[13.5px] text-ink/55 hover:bg-fg/[0.02]">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-fg/[0.05] text-ink/50"><Icon name="camera" size={22} /></span>
+        <button type="button" onClick={up.open} disabled={up.busy} className="flex w-full cursor-pointer flex-col items-center gap-3 rounded-[20px] border border-dashed border-ink/20 bg-white px-6 py-14 text-center text-[15px] text-ink/60 transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-ink/40">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full border border-ink/15 text-ink/55"><Icon name="camera" size={22} /></span>
           {up.busy ? t.uploading : t.empty}
         </button>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           {poses.map(x => (
-            <button key={x.id} type="button" onClick={() => setEditing(x)} className="cursor-pointer overflow-hidden rounded-2xl border border-ink/[0.08] bg-white text-left transition hover:border-ink/20">
+            <button key={x.id} type="button" onClick={() => setEditing(x)} className="cursor-pointer overflow-hidden rounded-[20px] border border-ink/[0.08] bg-white text-left transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ruby">
               <PoseImage pose={x} />
-              <span className="block p-2.5">
-                <span className="line-clamp-2 text-[12.5px] font-medium leading-snug text-ink">{x.title[lang]}</span>
-                <span className="mt-0.5 block truncate text-[11.5px] text-ink/45">{x.events.length ? x.events.map(e => eventByKey(e)?.name[lang] ?? e).join(', ') : t.anyEvent}</span>
+              <span className="block p-3">
+                <span className="line-clamp-2 text-[13px] font-medium leading-snug text-ink">{x.title[lang]}</span>
+                <span className="mt-2 flex flex-wrap gap-1">
+                  {(x.events.length ? x.events.map(e => eventByKey(e)?.name[lang] ?? e) : [t.anyEvent]).slice(0, 2).map(n => (
+                    <span key={n} className="max-w-full truncate rounded-full border border-ink/15 px-2 py-0.5 text-[11px] text-ink/60">{n}</span>
+                  ))}
+                  {x.events.length > 2 && <span className="rounded-full border border-ink/15 px-2 py-0.5 text-[11px] text-ink/60">+{x.events.length - 2}</span>}
+                </span>
               </span>
             </button>
           ))}
@@ -140,9 +148,9 @@ function PoseEdit({ pose, onClose }: { pose: PoseDef; onClose: () => void }) {
     <>
       <Modal open={!del} onClose={onClose} label={t.edit} className="sm:max-w-2xl">
         <div className="p-6 pt-8">
-          <h2 className="mb-5 pr-10 text-[20px] font-semibold tracking-tight text-ink">{t.edit}</h2>
+          <h2 className="mb-5 pr-10 font-display text-[24px] font-normal tracking-[-0.01em] text-ink">{t.edit}</h2>
           <div className="grid gap-5 sm:grid-cols-[180px_minmax(0,1fr)]">
-            <div className="mx-auto w-40 overflow-hidden rounded-2xl sm:w-full"><PoseImage pose={pose} eager /></div>
+            <div className="mx-auto w-40 overflow-hidden rounded-[12px] sm:w-full"><PoseImage pose={pose} eager /></div>
             <div className="grid content-start gap-4">
               <Field label={t.name} value={en} onChange={setEn} required maxLength={80} />
               <Field label={t.nameTa} value={ta} onChange={setTa} maxLength={80} hint={t.optional} />
@@ -150,7 +158,7 @@ function PoseEdit({ pose, onClose }: { pose: PoseDef; onClose: () => void }) {
             </div>
           </div>
           <div className="mt-6">
-            <p className="t-label mb-2 text-ink/55">{t.events}</p>
+            <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.22em] text-ink/50">{t.events}</p>
             <div className="flex flex-wrap gap-2">
               {POSE_EVENTS.map(e => (
                 <Chip key={e} active={events.includes(e)} onClick={() => setEvents(list => (list.includes(e) ? list.filter(x => x !== e) : [...list, e]))}>

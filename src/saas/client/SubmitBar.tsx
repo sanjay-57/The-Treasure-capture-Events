@@ -18,15 +18,15 @@ export function SaveIndicator({ state }: { state: SyncState }) {
   if (state === 'idle') return null
   if (state === 'offline')
     return (
-      <span role="status" aria-live="polite" title={t.notSavedHint} className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11.5px] font-medium text-amber-900">
+      <span role="status" aria-live="polite" title={t.notSavedHint} className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-[12px] font-medium text-amber-200">
         <Icon name="info" size={12} />
         {t.notSaved}
       </span>
     )
   const label = state === 'saving' ? t.saving : state === 'error' ? t.offline : t.saved
   return (
-    <span role="status" aria-live="polite" className="inline-flex items-center gap-1 text-[11.5px] text-ink/45">
-      {state === 'saving' ? <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--accent)]" /> : <Icon name={state === 'error' ? 'info' : 'check'} size={12} />}
+    <span role="status" aria-live="polite" className="inline-flex items-center gap-1 text-[12px] text-ink/50">
+      {state === 'saving' ? <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--accent-vis)] motion-reduce:animate-none" /> : <Icon name={state === 'error' ? 'info' : 'check'} size={12} />}
       {label}
     </span>
   )
@@ -40,7 +40,7 @@ export function PickerChips({ picks }: { picks: ProofPick[] }) {
     <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
       <span className="text-ink/45">{t.whoPicked}</span>
       {who.map(w => (
-        <span key={w.name} className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-1 font-medium text-ink/75">
+        <span key={w.name} className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-vis-soft)] px-2.5 py-1 font-medium text-ink/80">
           {w.name} <span className="tabular-nums text-ink/45">{w.count}</span>
         </span>
       ))}
@@ -60,15 +60,15 @@ export function SubmitBar({ count, quota, status, sync, onSubmit, inPortal = fal
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.7, ease: EASE, delay: 0.3 }}
     >
-      <div className="pointer-events-auto flex w-full max-w-lg items-center gap-3 rounded-full border border-ink/[0.06] bg-white/95 py-2 pl-2 pr-2 shadow-[0_20px_50px_-20px_rgba(10,10,11,0.35)] backdrop-blur-xl">
-        <QuotaRing ratio={q.ratio} over={q.kind === 'over'} size={44}>
-          <Icon name="heart" size={14} className={count ? 'fill-[var(--accent)] text-[var(--accent)]' : 'text-ink/30'} />
+      <div className="pointer-events-auto flex w-full max-w-lg items-center gap-3 rounded-full border border-ink/10 bg-[rgba(17,17,17,0.92)] py-2 pl-2 pr-2 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+        <QuotaRing ratio={q.ratio} over={q.kind === 'over'} size={44} dark>
+          <Icon name="heart" size={14} className={count ? (q.kind === 'over' ? 'fill-amber-400 text-amber-400' : 'fill-[var(--accent-vis)] text-[var(--accent-vis)]') : 'text-ink/30'} />
         </QuotaRing>
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="text-[15px] font-semibold">
-            <AnimatedCount value={count} /> <span className="font-normal text-ink/45">/ {quota}</span>
+          <p className="font-display text-[18px] tabular-nums">
+            <AnimatedCount value={count} /> <span className="text-ink/45">/ {quota}</span>
           </p>
-          <p className={`truncate text-[11.5px] ${q.kind === 'over' ? 'font-medium text-amber-700' : 'text-ink/50'}`}>{status}</p>
+          <p className={`truncate text-[12px] ${q.kind === 'over' ? 'font-medium text-amber-300' : q.kind === 'reached' ? 'text-[var(--accent-vis-text)]' : 'text-ink/55'}`}>{status}</p>
         </div>
         <span className="hidden sm:inline">
           <SaveIndicator state={sync} />
@@ -89,19 +89,29 @@ export function SubmitModal({ open, onClose, onConfirm, picks, proofs, quota, st
   const notes = picks.filter(p => p.note).length
   const over = count > quota
   const preview = picks.map(p => proofs.get(p.proofId)).filter((p): p is Proof => !!p).slice(0, 5)
+  const mid = (preview.length - 1) / 2
   return (
     <Modal open={open} onClose={onClose} label={t.confirmTitle}>
       <div className="p-7 md:p-9">
-        <div className="flex -space-x-3">
-          {preview.map((p, i) => (
-            <span key={p.id} className="relative h-14 w-14 overflow-hidden rounded-2xl border-2 border-white shadow" style={{ zIndex: 5 - i, rotate: `${(i - 2) * 3}deg` }}>
-              <ProofImg proof={p} className="h-full w-full object-cover" />
-            </span>
-          ))}
-        </div>
-        <h3 className="mt-6 font-display text-[26px] font-medium">{t.confirmTitle}</h3>
-        <p className="mt-2 font-display text-[28px] font-semibold text-[var(--accent)]">
-          {count} <span className="text-[18px] font-medium text-ink/50">{t.photos}</span>
+        {preview.length > 0 && (
+          <div className="relative mx-auto flex h-36 items-end justify-center" aria-hidden="true">
+            {preview.map((p, i) => (
+              <motion.span
+                key={p.id}
+                className="relative -mx-4 h-32 w-24 overflow-hidden rounded-[12px] border-2 border-[#0a0a0a] bg-[#111111] shadow-[0_14px_30px_-12px_rgba(0,0,0,0.8)]"
+                style={{ zIndex: 10 - Math.round(Math.abs(i - mid) * 2), transformOrigin: '50% 120%' }}
+                initial={{ rotate: 0, y: 12, opacity: 0 }}
+                animate={{ rotate: (i - mid) * 8, y: Math.abs(i - mid) * 6, opacity: 1 }}
+                transition={{ duration: 0.7, ease: EASE, delay: 0.04 * i }}
+              >
+                <ProofImg proof={p} className="h-full w-full object-cover" />
+              </motion.span>
+            ))}
+          </div>
+        )}
+        <h3 className="mt-6 font-display text-[26px] font-normal tracking-[-0.01em]">{t.confirmTitle}</h3>
+        <p className="mt-2 font-display text-[30px] tabular-nums text-[var(--accent-vis-text)]">
+          {count} <span className="text-[18px] text-ink/55">{t.photos}</span>
           {notes > 0 && (
             <span className="ml-2 text-[14px] font-normal text-ink/45">
               · {notes} {t.withNotes}
@@ -109,7 +119,7 @@ export function SubmitModal({ open, onClose, onConfirm, picks, proofs, quota, st
           )}
         </p>
         <p className="mt-3 text-[14.5px] leading-relaxed text-ink/60">{t.confirmBody}</p>
-        <p className={`mt-3 text-[13px] ${over ? 'font-medium text-amber-700' : 'text-ink/50'}`}>{status}</p>
+        <p className={`mt-3 text-[13.5px] ${over ? 'font-medium text-amber-300' : 'text-ink/55'}`}>{status}</p>
         <div className="mt-7 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
           <AccentButton variant="outline" onClick={onClose}>
             {t.keepChoosing}
@@ -130,15 +140,15 @@ export function Submitted({ studio, event, count }: { studio: Studio; event: Stu
   const askReopen = useStudioStore(s => s.askReopen)
   const asked = !!event.reopenAskedAt
   return (
-    <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="mt-4 flex flex-col gap-4 rounded-[24px] bg-[var(--accent-soft)] p-6 md:flex-row md:items-center md:justify-between md:p-8">
+    <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="mt-6 flex flex-col gap-5 rounded-[24px] border border-[var(--accent-vis-ring)] bg-[#111111] bg-[radial-gradient(120%_120%_at_0%_0%,var(--accent-vis-soft),transparent_60%)] p-6 md:flex-row md:items-center md:justify-between md:p-8">
       <div className="flex items-start gap-4">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)]">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--accent-vis)] text-[var(--accent-vis-ink)]">
           <Icon name="check" size={22} strokeWidth={2.2} />
         </span>
         <div>
-          <h2 className="font-display text-[24px] font-medium leading-tight">{fill(t.thanksTitle, { studio: studio.name })}</h2>
-          <p className="mt-1.5 text-[14px] text-ink/60">{t.thanksBody}</p>
-          <p className="mt-1 text-[12.5px] text-ink/45">
+          <h2 className="text-balance font-display text-[24px] font-normal leading-tight tracking-[-0.01em] md:text-[28px]">{fill(t.thanksTitle, { studio: studio.name })}</h2>
+          <p className="mt-1.5 text-[15px] text-ink/60">{t.thanksBody}</p>
+          <p className="mt-1.5 text-[13px] tabular-nums text-ink/50">
             {count} {t.photos}
             {event.submittedAt && ` · ${t.submittedOn} ${formatDate(event.submittedAt, lang)}`}
           </p>
@@ -148,7 +158,7 @@ export function Submitted({ studio, event, count }: { studio: Studio; event: Stu
         type="button"
         onClick={() => askReopen(event.id)}
         disabled={asked}
-        className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-ink/15 bg-white px-5 text-[14px] font-semibold transition cursor-pointer hover:border-ink/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent-ring)] disabled:cursor-default disabled:hover:border-ink/15 disabled:text-ink/55"
+        className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-ink/15 bg-transparent px-5 text-[15px] font-medium transition duration-200 cursor-pointer hover:border-ink/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-vis)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a] disabled:cursor-default disabled:hover:border-ink/15 disabled:text-ink/55"
       >
         {asked && <Icon name="check" size={16} />}
         {asked ? t.askReopenSent : t.askReopen}

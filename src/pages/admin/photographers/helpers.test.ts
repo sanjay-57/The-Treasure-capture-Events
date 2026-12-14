@@ -4,7 +4,7 @@ import { paidText, filterRows, lastMonths, monthLabel, reminderText, sortRows, s
 
 const NOW = new Date(2026, 10, 15, 12) // 15 Nov 2026
 const plans: Plan[] = [
-  { key: 'm1', name: '1 month', months: 1, pricePerMonth: 1300 },
+  { key: 'm1', name: '1 month', months: 1, pricePerMonth: 1299 },
   { key: 'm6', name: '6 months', months: 6, pricePerMonth: 999 },
 ]
 const PAID: Subscription = { plan: 'm1', payment: 'paid', startedAt: '2026-11-01T00:00:00.000Z', endsAt: '2026-12-01T00:00:00.000Z', changedAt: '2026-11-01T00:00:00.000Z' }
@@ -72,7 +72,7 @@ describe('rows', () => {
     expect(r.storage).toBe(1000)
     expect(r.due).toBe(0)
     expect(rows[1].status).toBe('paused')
-    expect(rows[1].due).toBe(1300) // revoked: renewal due
+    expect(rows[1].due).toBe(1299) // revoked: renewal due
     expect(rows[2].due).toBe(5994) // pending: first term due
     expect(rows[3].status).toBe('cancelled')
     expect(rows[3].due).toBe(0)
@@ -91,7 +91,7 @@ describe('rows', () => {
   it('totals the wing, leaving cancelled studios out of dues and storage', () => {
     const t = wingTotals({ ...data, terms: [{ id: 't', studioId: 's1', plan: 'm6', amount: 5994, from: '', to: '', paidAt: '', mode: 'upi', note: '' }] }, NOW)
     expect(t).toMatchObject({ active: 1, pending: 1, paused: 1, expiringSoon: 0, galleriesThisMonth: 2, awaitingSelection: 2, storage: 1500, collected: 5994 })
-    expect(t.dues).toBe(1300 + 5994)
+    expect(t.dues).toBe(1299 + 5994)
     expect(studiosPerPlan(studios)).toEqual({ m6: 2, m1: 1 })
   })
 })
@@ -99,13 +99,13 @@ describe('rows', () => {
 describe('messages', () => {
   const s = studio('s1', { name: 'Lens & Light' })
   it('quotes the term, monthly price and total', () => {
-    const txt = paidText(s, plans[1], '2027-05-01T00:00:00.000Z', 'TC Studio')
+    const txt = paidText(s, plans[1], '2027-05-01T00:00:00.000Z', 'Shotcut')
     expect(txt).toContain('Hi Arun')
     expect(txt).toContain('₹999/month')
     expect(txt).toContain('₹5,994')
     expect(txt).toMatch(/2027/)
   })
   it('writes a reminder with the amount due', () => {
-    expect(reminderText(s, plans[0], 'TC Studio')).toContain('₹1,300')
+    expect(reminderText(s, plans[0], 'Shotcut')).toContain('₹1,299')
   })
 })

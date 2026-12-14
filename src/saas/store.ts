@@ -34,9 +34,9 @@ export const DEFAULT_CHAPTERS: Chapter[] = [
   { key: 'reception', name: 'Reception', sort: 4 },
 ]
 
-/** Prepaid terms, prices confirmed by the client. Totals: ₹1300 / ₹5994 / ₹10788. */
+/** Prepaid terms, prices confirmed by the client. Totals: ₹1299 / ₹5994 / ₹10788 (monthly moved from ₹1300 to ₹1299, 15 Dec 2026). */
 export const DEFAULT_PLANS: Plan[] = [
-  { key: 'm1', name: '1 month', months: 1, pricePerMonth: 1300 },
+  { key: 'm1', name: '1 month', months: 1, pricePerMonth: 1299 },
   { key: 'm6', name: '6 months', months: 6, pricePerMonth: 999 },
   { key: 'm12', name: '12 months', months: 12, pricePerMonth: 899 },
 ]
@@ -136,7 +136,7 @@ function seed() {
   ]
   const terms: StudioTerm[] = [
     { id: 'tm1', studioId: 'st_lens', plan: 'm12', amount: 10788, from: LENS_FROM, to: '2027-10-01T00:00:00.000Z', paidAt: LENS_FROM, mode: 'upi', note: '' },
-    { id: 'tm2', studioId: 'st_kural', plan: 'm1', amount: 1300, from: daysAgo(40), to: daysAgo(10), paidAt: daysAgo(40), mode: 'cash', note: '' },
+    { id: 'tm2', studioId: 'st_kural', plan: 'm1', amount: 1299, from: daysAgo(40), to: daysAgo(10), paidAt: daysAgo(40), mode: 'cash', note: '' },
   ]
   return { studios, events, proofs, picks, activity, drives, scans: [] as Scan[], terms, messages: [] as StudioMessage[], plans: DEFAULT_PLANS }
 }
@@ -421,7 +421,7 @@ export const useStudioStore = create<State>()(
     },
     {
       name: 'ttc-studio-v2',
-      version: 3,
+      version: 4,
       storage: createJSONStorage(() => localStorage),
       // v2 → v3: studios gain pickerVersion, featureDefaults, portalBanner; seed gains the Meera gallery.
       migrate: (persisted, version) => {
@@ -430,6 +430,8 @@ export const useStudioStore = create<State>()(
           s.studios = (s.studios ?? []).map(x => ({ ...STUDIO_DEFAULTS(), ...x }))
           if (s.events && !s.events.some(e => e.id === 'ev_meera')) s.events = [...s.events, ...seed().events.filter(e => e.id === 'ev_meera')]
         }
+        // v3 → v4: monthly price ₹1300 → ₹1299. Only when the admin had not already changed it.
+        if (version < 4 && s.plans) s.plans = s.plans.map(p => (p.key === 'm1' && p.pricePerMonth === 1300 ? { ...p, pricePerMonth: 1299 } : p))
         return s as State
       },
     },

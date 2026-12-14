@@ -17,12 +17,14 @@ import { MessageBox, clientMessage } from './project/ClientMessage'
 import GalleryTab from './project/GalleryTab'
 import PosesTab from './project/PosesTab'
 import OverviewTab from './project/OverviewTab'
+import { Stage } from '@/saas/brand/index'
 
 const copy = {
   title: { en: 'Event', ta: 'நிகழ்வு' },
   back: { en: 'All events', ta: 'அனைத்து நிகழ்வுகள்' },
   status: { en: 'Status', ta: 'நிலை' },
   share: { en: 'Share with your client', ta: 'வாடிக்கையாளருடன் பகிருங்கள்' },
+  caption: { en: 'What your client gets', ta: 'வாடிக்கையாளருக்குக் கிடைப்பது' },
   shareB: { en: 'Your client opens this link and types the PIN to pick their album photos and choose poses.', ta: 'வாடிக்கையாளர் இந்த இணைப்பைத் திறந்து PIN-ஐ உள்ளிட்டு ஆல்பப் படங்களையும் போஸ்களையும் தேர்வு செய்யலாம்.' },
   copy: { en: 'Copy link', ta: 'இணைப்பை நகலெடு' },
   pin: { en: 'PIN', ta: 'PIN' },
@@ -87,25 +89,25 @@ function Editor({ p, studioName }: { p: Project; studioName: string }) {
       <div className="mb-4"><BackLink to="/studio/events">{t.back}</BackLink></div>
       <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
-          <p className="t-label text-ink/45">{p.type} · {p.clientNames}</p>
-          <h1 className="mt-1.5 break-words font-display text-[28px] font-medium leading-tight text-ink md:text-[38px]">{p.name || '—'}</h1>
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-ink/50 sm:text-[12px]">{p.type} · {p.clientNames}</p>
+          <h1 className="mt-2 break-words font-display text-[26px] font-normal leading-[1.12] tracking-[-0.01em] text-ink md:text-[36px]">{p.name || '—'}</h1>
         </div>
         <FormSelect className="md:w-56" label={t.status} value={p.status} onChange={s => setProjectStatus(p.id, s)} options={PROJECT_STATUSES.map(s => ({ value: s, label: pick(lang, PROJECT_STATUS[s]) }))} />
       </div>
 
-      <section className="mb-6 rounded-[22px] border border-ink/[0.08] bg-white p-4 md:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+      <Stage caption={t.caption} className="mb-6 px-5 pb-5 pt-12 sm:px-6 sm:pb-6">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end">
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-2 text-[14.5px] font-semibold text-ink"><Icon name="share" size={16} />{t.share}</p>
-            <p className="mt-1 text-[12.5px] text-ink/50">{t.shareB}</p>
-            <div className="mt-3 flex items-center gap-1 rounded-2xl bg-fg/[0.04] py-1 pl-3.5 pr-1">
-              <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink/80">{link}</span>
+            <p className="flex items-center gap-2 font-display text-[20px] text-white"><Icon name="share" size={17} />{t.share}</p>
+            <p className="mt-1 text-[13px] leading-[1.6] text-white/55">{t.shareB}</p>
+            <div className="mt-3 flex items-center gap-1 rounded-[12px] border border-white/15 bg-white/[0.04] py-1 pl-3.5 pr-1">
+              <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-white/85">{link}</span>
               <CopyButton text={link} label={t.copy} />
             </div>
           </div>
           <div className="flex flex-wrap items-end gap-2">
             <div>
-              <label className="t-label mb-1.5 block text-ink/50" htmlFor="pin">{t.pin}</label>
+              <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.22em] text-white/50" htmlFor="pin">{t.pin}</label>
               <input
                 id="pin"
                 inputMode="numeric"
@@ -115,23 +117,23 @@ function Editor({ p, studioName }: { p: Project; studioName: string }) {
                 onBlur={commitPin}
                 onKeyDown={e => e.key === 'Enter' && commitPin()}
                 aria-invalid={!pinOk}
-                className={`h-11 w-24 rounded-2xl border bg-white text-center font-mono text-[18px] tracking-[0.3em] outline-none focus:ring-4 ${pinOk ? 'border-ink/10 focus:border-ruby focus:ring-ruby/10' : 'border-ruby focus:ring-ruby/10'}`}
+                className={`h-11 w-24 rounded-[12px] border bg-white/[0.04] text-center font-mono text-[18px] tracking-[0.3em] text-white outline-none focus:ring-4 ${pinOk ? 'border-white/15 focus:border-ruby focus:ring-ruby/20' : 'border-ruby focus:ring-ruby/20'}`}
               />
             </div>
-            <Button variant="ghost" size="sm" iconLeft="refresh" onClick={() => regeneratePin(p.id)}>{t.regen}</Button>
-            <Button variant="outline" size="sm" iconLeft="external" href={`/p/${p.code}`}>{t.open}</Button>
+            <Button variant="ghost" iconLeft="refresh" onClick={() => regeneratePin(p.id)}>{t.regen}</Button>
+            <Button variant="outline" iconLeft="external" href={`/p/${p.code}`}>{t.open}</Button>
           </div>
         </div>
         {!pinOk && <p className="mt-2 text-[12.5px] text-ruby">{t.pinBad}</p>}
-      </section>
+      </Stage>
 
       <div role="tablist" className="no-scrollbar -mx-4 mb-6 flex gap-1 overflow-x-auto px-4 md:mx-0 md:px-0" data-lenis-prevent>
         {PROJECT_TABS.map((x, n) => {
           const on = x === tab
           const done = tabDone(p, x, { galleryStatus })
           return (
-            <button key={x} type="button" role="tab" aria-selected={on} onClick={() => setTab(x)} className={`flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3.5 text-[13.5px] font-medium transition ${on ? 'bg-ink text-white' : 'text-ink/60 hover:bg-fg/[0.05] hover:text-ink'}`}>
-              <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10.5px] font-semibold ${done ? (on ? 'bg-white text-ink' : 'bg-emerald-600 text-white') : on ? 'bg-white/20' : 'bg-fg/[0.07]'}`}>
+            <button key={x} type="button" role="tab" aria-selected={on} onClick={() => setTab(x)} className={`flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-[14px] font-medium transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${on ? 'border-ink bg-ink text-white' : 'border-ink/10 text-ink/60 hover:border-ink/30 hover:text-ink'}`}>
+              <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10.5px] font-semibold ${done ? 'bg-ruby text-white' : on ? 'bg-white/20' : 'bg-fg/[0.07]'}`}>
                 {done ? <Icon name="check" size={11} strokeWidth={2.6} /> : n + 1}
               </span>
               {pick(lang, TAB_LABEL[x])}
@@ -143,12 +145,12 @@ function Editor({ p, studioName }: { p: Project; studioName: string }) {
       <div className="min-h-[40vh]">{body}</div>
 
       {message && (
-        <section className="mt-6 rounded-[22px] border border-ink/[0.08] bg-white p-4 md:p-5">
+        <section className="mt-6 rounded-[20px] border border-ink/[0.08] bg-white p-5 md:p-6">
           <MessageBox text={message.text} label={message.label} hint={t.msgHint} copyLabel={t.copyMsg} copiedLabel={t.copied} />
         </section>
       )}
 
-      <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-20 mt-8 flex items-center justify-between gap-3 rounded-full border border-ink/[0.08] bg-white/95 py-2 pl-4 pr-2 shadow-[0_10px_30px_-18px_rgba(10,10,11,0.35)] backdrop-blur md:bottom-4">
+      <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-20 mt-8 flex items-center justify-between gap-3 rounded-full border border-ink/[0.08] bg-white/95 py-2 pl-4 pr-2 backdrop-blur md:bottom-4">
         <span className={`text-[12.5px] text-ink/45 ${next ? 'hidden sm:block' : 'py-2.5 pr-2'}`}>{t.live}</span>
         {next && <Button variant="outline" size="sm" icon="arrowRight" className="ml-auto" onClick={() => setTab(next)}>{t.next}: {pick(lang, TAB_LABEL[next])}</Button>}
       </div>

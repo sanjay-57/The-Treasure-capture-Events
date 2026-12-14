@@ -6,7 +6,7 @@ import type { MilestoneState } from '../os/money'
 import type { DeliverableStatus, Project, RequestStatus } from '../os/types'
 import type { Studio } from '../types'
 
-/** Shared pieces of the client portal, all in the studio's accent (never TTC ruby). */
+/** Shared pieces of the client portal, always on the dark stage, lit in the studio's accent (no product brand). */
 
 export interface PortalCtx {
   project: Project
@@ -24,14 +24,15 @@ export function usePortal(): PortalCtx {
   return v
 }
 
+/** A card on the stage: radius 20, one hairline, no shadow. */
 export function PCard({ children, className = '', title, icon, action }: { children: ReactNode; className?: string; title?: string; icon?: IconName; action?: ReactNode }) {
   return (
-    <section className={`rounded-3xl border border-ink/[0.07] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6 print:border-ink/20 print:shadow-none ${className}`}>
+    <section className={`rounded-[20px] border border-ink/10 bg-[#111111] p-5 sm:p-6 print:border-ink/20 ${className}`}>
       {(title || action) && (
         <header className="mb-4 flex items-center justify-between gap-3">
           {title && (
-            <h2 className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.12em] text-ink/55">
-              {icon && <Icon name={icon} size={16} className="text-[var(--accent)]" />}
+            <h2 className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-ink/55">
+              {icon && <Icon name={icon} size={15} className="text-[var(--accent-vis-text)]" />}
               {title}
             </h2>
           )}
@@ -43,12 +44,16 @@ export function PCard({ children, className = '', title, icon, action }: { child
   )
 }
 
-export function PageTitle({ title, sub, action }: { title: string; sub?: string; action?: ReactNode }) {
+/** Lora heading; `accent` is the one phrase set in the studio colour, italic. */
+export function PageTitle({ title, accent, sub, action }: { title: string; accent?: string; sub?: string; action?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="font-display text-[28px] font-medium leading-tight sm:text-[34px]">{title}</h1>
-        {sub && <p className="mt-1.5 text-[14px] text-ink/55">{sub}</p>}
+        <h1 className="text-balance font-display text-[32px] font-normal leading-[1.08] tracking-[-0.01em] sm:text-[44px]">
+          {title}
+          {accent && <em className="text-[var(--accent-vis-text)]">{accent}</em>}
+        </h1>
+        {sub && <p className="mt-2 text-[15px] text-ink/60">{sub}</p>}
       </div>
       {action}
     </div>
@@ -57,11 +62,11 @@ export function PageTitle({ title, sub, action }: { title: string; sub?: string;
 
 type Tone = 'good' | 'warn' | 'bad' | 'accent' | 'muted'
 const TONE: Record<Tone, string> = {
-  good: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
-  warn: 'bg-amber-50 text-amber-800 ring-amber-600/20',
-  bad: 'bg-red-50 text-red-700 ring-red-600/15',
-  accent: 'bg-[var(--accent-soft)] text-[var(--accent)] ring-[var(--accent-ring)]',
-  muted: 'bg-fg/[0.04] text-ink/60 ring-ink/10',
+  good: 'bg-[rgba(16,185,129,0.12)] text-emerald-300 ring-[rgba(16,185,129,0.3)]',
+  warn: 'bg-[rgba(245,158,11,0.12)] text-amber-300 ring-[rgba(245,158,11,0.35)]',
+  bad: 'bg-[rgba(239,68,68,0.12)] text-red-300 ring-[rgba(239,68,68,0.35)]',
+  accent: 'bg-[var(--accent-vis-soft)] text-[var(--accent-vis-text)] ring-[var(--accent-vis-ring)]',
+  muted: 'bg-[rgba(255,255,255,0.05)] text-ink/60 ring-[rgba(255,255,255,0.1)]',
 }
 
 export function Chip({ tone = 'muted', children }: { tone?: Tone; children: ReactNode }) {
@@ -92,8 +97,8 @@ export const REQUEST_CHIP: Record<RequestStatus, { tone: Tone; label: Bi }> = {
 export function Bar({ ratio, className = '' }: { ratio: number; className?: string }) {
   const pct = Math.round(Math.max(0, Math.min(1, ratio)) * 100)
   return (
-    <div className={`h-2 overflow-hidden rounded-full bg-fg/[0.07] ${className}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-      <div className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-700" style={{ width: `${pct}%` }} />
+    <div className={`h-1.5 overflow-hidden rounded-full bg-[rgba(255,255,255,0.1)] ${className}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+      <div className="h-full rounded-full bg-[var(--accent-vis)] transition-[width] duration-700 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none" style={{ width: `${pct}%` }} />
     </div>
   )
 }
@@ -104,13 +109,13 @@ export function PillLink({ href, icon, children, external = true, tone = 'outlin
     tone === 'accent'
       ? 'bg-[var(--accent)] text-[var(--accent-ink)] hover:brightness-110'
       : tone === 'wa'
-        ? 'bg-[#25D366] text-white hover:brightness-105'
-        : 'border border-ink/12 text-ink/80 hover:bg-fg/[0.04]'
+        ? 'bg-[#25D366] text-[#fff] hover:brightness-105'
+        : 'border border-ink/15 text-ink/80 hover:bg-[rgba(255,255,255,0.06)]'
   return (
     <a
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent-ring)] print:hidden ${look}`}
+      className={`inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-vis)] print:hidden ${look}`}
     >
       <Icon name={icon} size={15} />
       {children}

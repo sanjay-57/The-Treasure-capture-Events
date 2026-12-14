@@ -137,7 +137,7 @@ export function Lightbox({ proofs, index, onIndex, picks, picked, readOnly, onTo
         >
           {/* Top bar */}
           <div className="relative z-10 flex items-center justify-between gap-2 p-3 pt-[calc(0.75rem+env(safe-area-inset-top))] md:p-5">
-            <span className="inline-flex min-w-0 items-center gap-3 rounded-full bg-white/10 px-4 py-2 text-[13px]">
+            <span className="inline-flex min-w-0 items-center gap-3 rounded-full bg-[rgba(255,255,255,0.1)] px-4 py-2 text-[13px]">
               <span className="truncate font-mono text-white/90">{proofName(proof)}</span>
               <span className="tabular-nums text-white/40">
                 {i + 1} / {proofs.length}
@@ -155,7 +155,7 @@ export function Lightbox({ proofs, index, onIndex, picks, picked, readOnly, onTo
                   type="button"
                   onClick={toggleCompare}
                   aria-pressed={!!compare}
-                  className={`flex h-11 items-center gap-1.5 rounded-full px-4 text-[13px] font-medium transition cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/30 ${compare ? 'bg-white text-ink' : 'bg-white/10 hover:bg-white/15'}`}
+                  className={`flex h-11 items-center gap-1.5 rounded-full px-4 text-[13px] font-medium transition cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[rgba(255,255,255,0.3)] ${compare ? 'bg-[#fff] text-ink' : 'bg-[rgba(255,255,255,0.1)] hover:bg-[rgba(255,255,255,0.15)]'}`}
                 >
                   <Icon name="rows" size={15} className="rotate-90" />
                   {compare ? t.exitCompare : t.compare}
@@ -217,11 +217,11 @@ export function Lightbox({ proofs, index, onIndex, picks, picked, readOnly, onTo
                     whileTap={{ scale: 0.95 }}
                     onClick={() => onToggle(proof.id)}
                     aria-pressed={picked.has(proof.id)}
-                    className={`inline-flex h-12 items-center gap-2.5 rounded-full px-6 text-[14px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/30 ${picked.has(proof.id) ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'bg-white/10 hover:bg-white/15'}`}
+                    className={`inline-flex h-12 items-center gap-2.5 rounded-full px-6 text-[14px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[rgba(255,255,255,0.3)] ${picked.has(proof.id) ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'bg-[rgba(255,255,255,0.1)] hover:bg-[rgba(255,255,255,0.15)]'}`}
                   >
                     <Icon name="heart" size={18} className={picked.has(proof.id) ? 'fill-current' : ''} />
                     {picked.has(proof.id) ? t.selected : t.select}
-                    <span className="rounded-full bg-white/15 px-2 py-0.5 text-[11px] tabular-nums">{picked.size}</span>
+                    <span className="rounded-full bg-[rgba(255,255,255,0.15)] px-2 py-0.5 text-[11px] tabular-nums">{picked.size}</span>
                   </motion.button>
                 ))}
               <RoundBtn icon="chevronRight" label={t.next} onClick={() => go(1)} className="md:hidden" size={48} />
@@ -322,7 +322,7 @@ function ZoomStage({ proof, selected, zoom, setZoom, onSwipe }: { proof: Proof; 
           transition: pts.current.size ? 'none' : 'transform 0.25s cubic-bezier(0.16,1,0.3,1)',
         }}
       >
-        <ProofImg proof={proof} size="full" alt={proofName(proof)} className={`pointer-events-none h-full w-full rounded-lg object-contain ${selected ? 'shadow-[0_0_0_3px_var(--accent)]' : ''}`} />
+        <ProofImg proof={proof} size="full" alt={proofName(proof)} className={`pointer-events-none h-full w-full rounded-lg object-contain ${selected ? 'shadow-[0_0_0_3px_var(--accent-vis)]' : ''}`} />
       </div>
     </div>
   )
@@ -333,19 +333,19 @@ function ComparePane({ proof, selected, readOnly, onToggle, labels }: { proof: P
     <div className="relative flex min-h-0 min-w-0 flex-col items-center justify-center gap-2">
       {/* Tapping the photo itself also selects it (the button below stays for keyboard users). */}
       <div className="relative flex min-h-0 w-full flex-1 items-center justify-center" onClick={readOnly ? undefined : e => { if (e.target instanceof HTMLImageElement) onToggle() }}>
-        <ProofImg proof={proof} size="full" alt={proofName(proof)} className={`${readOnly ? 'pointer-events-none' : 'cursor-pointer'} max-h-full max-w-full rounded-lg object-contain ${selected ? 'shadow-[0_0_0_3px_var(--accent)]' : ''}`} />
+        <ProofImg proof={proof} size="full" alt={proofName(proof)} className={`${readOnly ? 'pointer-events-none' : 'cursor-pointer'} max-h-full max-w-full rounded-lg object-contain ${selected ? 'shadow-[0_0_0_3px_var(--accent-vis)]' : ''}`} />
       </div>
       <div className="flex items-center gap-2">
         <span className="font-mono text-[12px] text-white/60">{proofName(proof)}</span>
         {readOnly ? (
-          selected && <Icon name="heart" size={15} className="fill-[var(--accent)] text-[var(--accent)]" />
+          selected && <Icon name="heart" size={15} className="fill-[var(--accent-vis)] text-[var(--accent-vis)]" />
         ) : (
           <button
             type="button"
             onClick={onToggle}
             aria-pressed={selected}
             aria-label={`${selected ? labels.selected : labels.select}: ${proofName(proof)}`}
-            className={`flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/30 ${selected ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'bg-white/10 hover:bg-white/15'}`}
+            className={`flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[rgba(255,255,255,0.3)] ${selected ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'bg-[rgba(255,255,255,0.1)] hover:bg-[rgba(255,255,255,0.15)]'}`}
           >
             <Icon name="heart" size={14} className={selected ? 'fill-current' : ''} />
             {selected ? labels.selected : labels.select}
@@ -375,7 +375,7 @@ function CompareStrip({ proofs, current, value, onPick, label }: { proofs: Proof
             data-id={p.id}
             onClick={() => onPick(p.id)}
             aria-label={`${label}: ${proofName(p)}`}
-            className={`relative h-12 shrink-0 overflow-hidden rounded-md transition cursor-pointer ${p.id === value ? 'ring-2 ring-white' : 'opacity-55 hover:opacity-100'}`}
+            className={`relative h-12 shrink-0 overflow-hidden rounded-md transition cursor-pointer ${p.id === value ? 'ring-2 ring-[#fff]' : 'opacity-55 hover:opacity-100'}`}
             style={{ aspectRatio: `${p.w} / ${p.h}` }}
           >
             <ProofImg proof={p} className="h-full w-full object-cover" />
@@ -412,7 +412,7 @@ function NoteBox({ proofId, pick, readOnly, onNote, labels }: { proofId: string;
         }}
         onBlur={() => save(value)}
         placeholder={`${labels.note}: ${labels.notePlaceholder}`}
-        className="block w-full resize-none rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-2.5 text-[13.5px] text-white placeholder:text-white/35 focus:border-white/30 focus:outline-none focus:ring-4 focus:ring-white/10"
+        className="block w-full resize-none rounded-2xl border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.06)] px-4 py-2.5 text-[13.5px] text-white placeholder:text-white/35 focus:border-[rgba(255,255,255,0.3)] focus:outline-none focus:ring-4 focus:ring-[rgba(255,255,255,0.1)]"
       />
     </label>
   )
@@ -426,7 +426,7 @@ function RoundBtn({ icon, label, onClick, disabled, className = '', size = 44 }:
       disabled={disabled}
       aria-label={label}
       style={{ width: size, height: size }}
-      className={`flex shrink-0 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/15 disabled:opacity-30 cursor-pointer disabled:cursor-default focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/30 ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-full bg-[rgba(255,255,255,0.1)] transition hover:bg-[rgba(255,255,255,0.15)] disabled:opacity-30 cursor-pointer disabled:cursor-default focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[rgba(255,255,255,0.3)] ${className}`}
     >
       <Icon name={icon} size={19} />
     </button>

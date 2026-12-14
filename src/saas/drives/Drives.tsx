@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Icon } from '../../components/Icon'
 import { Button } from '../../components/ui'
-import { PageHeader, Panel, relTime } from '../../pages/admin/kit'
+import { relTime } from '../../pages/admin/kit'
 import { useLang, useT } from '../../lib/i18n'
 import { useTitle } from '../../lib/ui'
 import { supportsFsa } from '../scan'
 import { useCurrentStudio, useStudioStore } from '../store'
 import { DRV } from './copy'
-import { CapacityBar, Counts, NotSeenTag, OffsiteTag, StaleTag, StatusTag } from './parts'
+import { CalmNote, CapacityBar, CARD, CARD_LINK, Counts, DrvHeader, EASE_CLS, Eyebrow, NotSeenTag, OffsiteTag, StaleTag, StatusTag } from './parts'
 import { lastSeenOf, useCatalogueUpload } from './data'
 import { ScanFlow } from './ScanFlow'
 import { drivesOf } from '../scope'
@@ -20,7 +20,7 @@ const ORDER = { ok: 0, missing: 1, retired: 2 } as const
 export default function Drives() {
   const t = useT(DRV)
   const lang = useLang()
-  useTitle({ en: 'Drives', ta: 'டிரைவ்கள்' })
+  useTitle({ en: 'Files & Backup', ta: 'கோப்புகள் & காப்பு' })
   const studio = useCurrentStudio()
   const all = useStudioStore(s => s.drives)
   const drives = drivesOf(all, studio?.id).sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.label.localeCompare(b.label, undefined, { numeric: true }))
@@ -32,9 +32,10 @@ export default function Drives() {
 
   return (
     <div>
-      <PageHeader
+      <DrvHeader
         eyebrow={t.eyebrow}
         title={t.title}
+        em={t.titleEm}
         subtitle={t.subtitle}
         actions={
           <>
@@ -46,14 +47,16 @@ export default function Drives() {
       />
 
       {fsa === false && (
-        <p className="mb-6 flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[13px] leading-relaxed text-ink/60">
-          <Icon name="info" size={16} className="mt-0.5 shrink-0 text-ink/40" />
+        <CalmNote icon="pendrive" className="mb-6">
           {t.fsaNo}
-        </p>
+        </CalmNote>
       )}
 
       {drives.length === 0 ? (
-        <Panel title={t.suTitle} subtitle={t.suBody} icon="inbox">
+        <section className={`${CARD} p-6 md:p-8`}>
+          <Eyebrow>{t.add}</Eyebrow>
+          <h2 className="mt-2 font-display text-[22px] font-normal leading-tight text-ink md:text-[26px]">{t.suTitle}</h2>
+          <p className="mb-6 mt-2 max-w-xl text-[14px] leading-relaxed text-ink/60">{t.suBody}</p>
           <StepList>
             <Step n={1} state="plain" title={t.su1} note={t.su1b} />
             <Step n={2} state="plain" title={t.su2} note={t.su2b} />
@@ -62,28 +65,28 @@ export default function Drives() {
           <div className="mt-6">
             <Button variant="ink" iconLeft="plus" onClick={() => setAdding(true)}>{t.add}</Button>
           </div>
-        </Panel>
+        </section>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {drives.map(d => (
             <Link
               key={d.id}
               to={`/studio/drives/${d.id}`}
-              className={`group flex flex-col gap-4 rounded-[26px] border hairline bg-white p-5 shadow-[0_1px_2px_rgba(10,10,11,0.04),0_10px_30px_-18px_rgba(10,10,11,0.18)] transition hover:border-ink/25 ${d.status === 'retired' ? 'opacity-70' : ''}`}
+              className={`group flex min-h-11 flex-col gap-4 p-5 ${CARD_LINK} ${d.status === 'retired' ? 'opacity-70' : ''}`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="truncate text-[16px] font-semibold tracking-tight text-ink">{d.label}</h2>
-                  <p className="mt-0.5 flex items-center gap-1.5 truncate text-[13px] text-ink/50">
+                  <h2 className="truncate font-display text-[19px] font-normal leading-tight text-ink">{d.label}</h2>
+                  <p className="mt-1 flex items-center gap-1.5 truncate text-[12px] font-medium uppercase tracking-[0.12em] text-ink/45">
                     <Icon name="mapPin" size={13} className="shrink-0" />
                     {d.kept || '—'}
                   </p>
                 </div>
-                <Icon name="arrowRight" size={16} className="mt-1 shrink-0 text-ink/30 transition group-hover:translate-x-0.5 group-hover:text-ink" />
+                <Icon name="arrowRight" size={16} className={`mt-1 shrink-0 text-ink/30 transition duration-200 ${EASE_CLS} group-hover:translate-x-0.5 group-hover:text-ruby`} />
               </div>
               <CapacityBar drive={d} />
               <Counts drive={d} />
-              <div className="mt-auto flex flex-wrap items-center gap-2 border-t hairline pt-3">
+              <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-ink/[0.08] pt-3">
                 <StatusTag drive={d} />
                 <StaleTag drive={d} />
                 <NotSeenTag drive={d} />

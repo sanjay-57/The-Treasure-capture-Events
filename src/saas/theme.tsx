@@ -24,13 +24,84 @@ export function accentInk(hex: string): string {
   return L > 0.4 ? '#0a0a0b' : '#ffffff'
 }
 
+/** The customer pages' stage colour: every lifted accent is measured against it. */
+export const STAGE_BG = '#0a0a0a'
+
+function luminance([r, g, b]: [number, number, number]): number {
+  const [R, G, B] = [r, g, b].map(v => {
+    const c = v / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * R + 0.7152 * G + 0.0722 * B
+}
+
+/** WCAG contrast ratio between two hex colours. */
+export function contrast(a: string, b: string): number {
+  const [x, y] = [luminance(hexToRgb(a)), luminance(hexToRgb(b))].sort((m, n) => n - m)
+  return (x + 0.05) / (y + 0.05)
+}
+
+function rgbToHsl([r, g, b]: [number, number, number]): [number, number, number] {
+  const [R, G, B] = [r / 255, g / 255, b / 255]
+  const max = Math.max(R, G, B)
+  const min = Math.min(R, G, B)
+  const l = (max + min) / 2
+  const d = max - min
+  if (d === 0) return [0, 0, l]
+  const s = d / (1 - Math.abs(2 * l - 1))
+  const h = max === R ? ((G - B) / d + 6) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4
+  return [h * 60, s, l]
+}
+
+function hslToHex(h: number, s: number, l: number): string {
+  const c = (1 - Math.abs(2 * l - 1)) * s
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1))
+  const m = l - c / 2
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]
+  return '#' + [r, g, b].map(v => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('')
+}
+
+/** Chroma (max − min channel, 0..1) under this reads as grey: lifting it only makes a flat grey, so white is used. */
+const GREY_CHROMA = 0.08
+
+/**
+ * The accent made visible on the stage (#0a0a0a): keeps its hue and saturation,
+ * raises lightness just until the contrast reaches `min`. Near-grey accents
+ * (the sign-up default #1f1f22, black, white) become white.
+ */
+export function visibleAccent(hex: string, min: number, bg = STAGE_BG): string {
+  const rgb = hexToRgb(hex)
+  if ((Math.max(...rgb) - Math.min(...rgb)) / 255 < GREY_CHROMA) return '#ffffff'
+  const norm = '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('')
+  if (contrast(norm, bg) >= min) return norm
+  const [h, s, l] = rgbToHsl(rgb)
+  // Contrast grows with lightness towards white (≈19.8:1), so a binary search finds the smallest lift.
+  let lo = l
+  let hi = 1
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2
+    if (contrast(hslToHex(h, s, mid), bg) >= min) hi = mid
+    else lo = mid
+  }
+  return hslToHex(h, s, hi)
+}
+
 export function accentVars(accent: string): CSSProperties {
   const [r, g, b] = hexToRgb(accent)
+  const vis = visibleAccent(accent, 3)
+  const [vr, vg, vb] = hexToRgb(vis)
   return {
     ['--accent' as string]: accent,
     ['--accent-ink' as string]: accentInk(accent),
     ['--accent-soft' as string]: `rgba(${r}, ${g}, ${b}, 0.1)`,
     ['--accent-ring' as string]: `rgba(${r}, ${g}, ${b}, 0.28)`,
+    // Stage-safe versions for the always-dark customer pages: fills/rings (3:1) and text (4.5:1).
+    ['--accent-vis' as string]: vis,
+    ['--accent-vis-text' as string]: visibleAccent(accent, 4.5),
+    ['--accent-vis-soft' as string]: `rgba(${vr}, ${vg}, ${vb}, 0.14)`,
+    ['--accent-vis-ring' as string]: `rgba(${vr}, ${vg}, ${vb}, 0.45)`,
+    ['--accent-vis-ink' as string]: accentInk(vis),
+    ['--accent-glow' as string]: `rgba(${vr}, ${vg}, ${vb}, 0.32)`,
   }
 }
 

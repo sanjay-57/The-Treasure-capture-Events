@@ -25,6 +25,8 @@ interface Props {
   readOnly: boolean
   onToggle: (proofId: string) => void
   onNote: (proofId: string, note: string) => void
+  /** Height of the sticky bar above (the workspace's studio bar), so the toolbar sticks under it. */
+  barOffset?: number
 }
 
 /** Shortest-column masonry: earlier photos never move when a new page is appended. */
@@ -40,7 +42,7 @@ function columnsOf(proofs: Proof[], n: number): Proof[][] {
   return cols
 }
 
-export function Gallery({ event, proofs, picks, picked, readOnly, onToggle, onNote }: Props) {
+export function Gallery({ event, proofs, picks, picked, readOnly, onToggle, onNote, barOffset = 0 }: Props) {
   const t = useT(galleryCopy)
   const lenis = useLenis()
   const md = useMinWidth(768)
@@ -91,7 +93,7 @@ export function Gallery({ event, proofs, picks, picked, readOnly, onToggle, onNo
     const el = document.getElementById(`ch-${jump}`)
     setJump(null)
     if (!el) return
-    if (lenis) lenis.scrollTo(el, { offset: -76 })
+    if (lenis) lenis.scrollTo(el, { offset: -(112 + barOffset) })
     else el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [jump, lenis])
 
@@ -105,7 +107,7 @@ export function Gallery({ event, proofs, picks, picked, readOnly, onToggle, onNo
   return (
     <div>
       {/* Toolbar: chapter jump list + filters */}
-      <div className="sticky top-0 z-30 -mx-4 border-b border-ink/[0.06] bg-white/90 px-4 py-2.5 backdrop-blur-xl md:-mx-8 md:px-8">
+      <div className="sticky z-30 -mx-5 mt-4 border-b border-ink/[0.06] bg-[rgba(10,10,10,0.82)] px-5 py-2.5 backdrop-blur-xl sm:-mx-8 sm:px-8" style={{ top: barOffset }}>
         <nav aria-label={t.chapters} className="no-scrollbar flex gap-1.5 overflow-x-auto" data-lenis-prevent>
           {allGroups.map(g => {
             const n = g.proofs.length
@@ -117,28 +119,27 @@ export function Gallery({ event, proofs, picks, picked, readOnly, onToggle, onNo
                 type="button"
                 onClick={() => goChapter(g.chapter.key)}
                 disabled={!shown}
-                className="flex h-9 shrink-0 items-center gap-2 rounded-full border border-ink/10 px-3.5 text-[13px] text-ink/75 transition hover:border-ink/25 disabled:opacity-35 cursor-pointer disabled:cursor-default focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent-ring)]"
+                className="flex h-10 shrink-0 items-center gap-2 rounded-full border border-ink/10 bg-[#111111] px-4 text-[14px] text-ink/80 transition duration-200 hover:border-ink/25 disabled:opacity-35 cursor-pointer disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-vis)]"
               >
                 {g.chapter.name}
-                <span className="tabular-nums text-[11.5px] text-ink/40">
-                  {k > 0 && <span className="text-[var(--accent)]">{k}/</span>}
-                  {n}
+                <span className="tabular-nums text-[12px] text-ink/45">
+                  <span className={k > 0 ? 'text-[var(--accent-vis-text)]' : ''}>{k}</span>/{n}
                 </span>
               </button>
             )
           })}
         </nav>
         <div className="mt-2 flex items-center justify-between gap-3">
-          <div role="group" aria-label={t.selected} className="inline-flex rounded-full bg-fg/[0.05] p-1 text-[12.5px] font-medium">
+          <div role="group" aria-label={t.selected} className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-full border border-ink/10 bg-[#111111] p-1 text-[13.5px] font-medium">
             {filters.map(f => (
               <button
                 key={f.key}
                 type="button"
                 onClick={() => setFilter(f.key)}
                 aria-pressed={filter === f.key}
-                className={`h-8 rounded-full px-3 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)] ${filter === f.key ? 'bg-white text-ink shadow-sm' : 'text-ink/55 hover:text-ink'}`}
+                className={`h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 transition duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-vis)] ${filter === f.key ? 'bg-[#f2f2f2] text-[#0a0a0a]' : 'text-ink/60 hover:text-ink'}`}
               >
-                {f.label} <span className="tabular-nums text-ink/40">{counts[f.key]}</span>
+                {f.label} <span className={`tabular-nums ${filter === f.key ? 'text-[rgba(10,10,10,0.5)]' : 'text-ink/40'}`}>{counts[f.key]}</span>
               </button>
             ))}
           </div>
@@ -147,7 +148,7 @@ export function Gallery({ event, proofs, picks, picked, readOnly, onToggle, onNo
               type="button"
               onClick={() => setSelectMode(m => !m)}
               aria-pressed={selectMode}
-              className={`hidden h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition sm:inline-flex cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent-ring)] ${selectMode ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'border border-ink/10 text-ink/70 hover:border-ink/25'}`}
+              className={`hidden h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium transition duration-200 sm:inline-flex cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-vis)] ${selectMode ? 'bg-[var(--accent-vis)] text-[var(--accent-vis-ink)]' : 'border border-ink/10 bg-[#111111] text-ink/75 hover:border-ink/25'}`}
             >
               <Icon name={selectMode ? 'check' : 'grid'} size={15} />
               {selectMode ? t.done : t.selectSeveral}
@@ -157,9 +158,9 @@ export function Gallery({ event, proofs, picks, picked, readOnly, onToggle, onNo
       </div>
 
       {selectMode && (
-        <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-[var(--accent-soft)] px-4 py-2.5 text-[13px] text-ink/75" role="status">
+        <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} className="mt-3 flex items-center justify-between gap-3 rounded-[12px] border border-[var(--accent-vis-ring)] bg-[var(--accent-vis-soft)] px-4 py-2.5 text-[14px] text-ink/80" role="status">
           <span>{t.selectMode}</span>
-          <button type="button" onClick={() => setSelectMode(false)} className="h-9 shrink-0 rounded-full bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--accent-ink)] cursor-pointer">
+          <button type="button" onClick={() => setSelectMode(false)} className="h-11 shrink-0 rounded-full bg-[var(--accent-vis)] px-4 text-[14px] font-medium text-[var(--accent-vis-ink)] cursor-pointer">
             {t.done}
           </button>
         </motion.div>
@@ -182,8 +183,8 @@ export function Gallery({ event, proofs, picks, picked, readOnly, onToggle, onNo
             const shown = g.proofs.slice(0, budget)
             budget -= shown.length
             return (
-              <section key={g.chapter.key} id={`ch-${g.chapter.key}`} className="scroll-mt-28 pb-8" aria-label={g.chapter.name}>
-                <h2 className="flex items-baseline gap-3 py-3 font-display text-[22px] font-medium md:text-[26px]">
+              <section key={g.chapter.key} id={`ch-${g.chapter.key}`} className="scroll-mt-44 pb-8" aria-label={g.chapter.name}>
+                <h2 className="flex items-baseline gap-3 py-3 font-display text-[22px] font-normal tracking-[-0.01em] md:text-[26px]">
                   {g.chapter.name}
                   <span className="font-sans text-[12.5px] font-normal tabular-nums text-ink/40">{g.proofs.length}</span>
                 </h2>
@@ -269,7 +270,7 @@ function Tile({ proof, selected, readOnly, selectMode, labels, onToggle, onOpen,
 
   return (
     <figure className="group relative">
-      <div className={`relative overflow-hidden rounded-md bg-fg/[0.05] transition-[box-shadow] duration-300 ${selected ? 'ring-[3px] ring-[var(--accent)] ring-offset-2 ring-offset-white' : ''}`} style={{ aspectRatio: `${proof.w} / ${proof.h}` }}>
+      <div className={`relative overflow-hidden rounded-[12px] bg-[#111111] transition-[box-shadow] duration-200 ${selected ? 'ring-[3px] ring-[var(--accent-vis)] ring-offset-2 ring-offset-[#0a0a0a]' : ''}`} style={{ aspectRatio: `${proof.w} / ${proof.h}` }}>
         <button
           type="button"
           onClick={onClick}
@@ -281,16 +282,16 @@ function Tile({ proof, selected, readOnly, selectMode, labels, onToggle, onOpen,
           onContextMenu={e => e.preventDefault()}
           aria-label={selectMode && !readOnly ? `${selected ? labels.unselect : labels.select}: ${name}` : `${labels.view}: ${name}`}
           aria-pressed={selectMode && !readOnly ? selected : undefined}
-          className={`absolute inset-0 block h-full w-full select-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--accent-ring)] ${selectMode && !readOnly ? 'cursor-pointer' : 'cursor-zoom-in'}`}
+          className={`absolute inset-0 block h-full w-full select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-vis)] ${selectMode && !readOnly ? 'cursor-pointer' : 'cursor-zoom-in'}`}
           style={{ WebkitTouchCallout: 'none' }}
         >
-          <ProofImg proof={proof} className={`h-full w-full object-cover transition-transform duration-500 ${selected && selectMode ? 'scale-[0.94]' : 'group-hover:scale-[1.03]'}`} />
+          <ProofImg proof={proof} className={`h-full w-full object-cover transition-transform duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${selected && selectMode ? 'scale-[0.94] motion-reduce:scale-100' : 'group-hover:scale-[1.03] motion-reduce:group-hover:scale-100'}`} />
         </button>
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-ink/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:opacity-100" />
-        <span className="pointer-events-none absolute left-2 top-2 max-w-[calc(100%-3.5rem)] truncate font-mono text-[11px] text-white/85 opacity-0 transition-opacity group-hover:opacity-100 md:text-[10.5px] [@media(hover:none)]:opacity-100">{name}</span>
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[rgba(0,0,0,0.45)] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:opacity-100" />
+        <span className="pointer-events-none absolute left-2.5 top-3 max-w-[calc(100%-4rem)] truncate font-mono text-[11px] text-[rgba(255,255,255,0.85)] opacity-0 transition-opacity group-hover:opacity-100 md:text-[10.5px] [@media(hover:none)]:opacity-100">{name}</span>
         {(!readOnly || selected) && (
-          <div className="absolute right-1.5 top-1.5">
-            <Heart selected={selected} onToggle={onToggle} disabled={readOnly} label={`${selected ? labels.unselect : labels.select}: ${name}`} size={32} />
+          <div className="absolute right-1 top-1 p-1">
+            <Heart selected={selected} onToggle={onToggle} disabled={readOnly} label={`${selected ? labels.unselect : labels.select}: ${name}`} size={36} />
           </div>
         )}
       </div>

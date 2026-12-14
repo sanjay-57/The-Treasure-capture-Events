@@ -1,10 +1,10 @@
 import { Navigate, useParams, useSearchParams } from 'react-router'
 import { BackLink } from '../../components/ui'
-import { PageHeader, Tabs } from '../../pages/admin/kit'
+import { Tabs } from '../../pages/admin/kit'
 import { formatDate, useLang, useT } from '../../lib/i18n'
 import { useOsStore } from '../os/store'
 import { useCurrentStudio, useStudioStore } from '../store'
-import { StatusBadge } from './shared'
+import { StatusPill } from '../brand/index'
 import { UploadTab } from './tabs/UploadTab'
 import { ShareTab } from './tabs/ShareTab'
 import { ProgressTab } from './tabs/ProgressTab'
@@ -14,7 +14,7 @@ import { SettingsTab } from './tabs/SettingsTab'
 export { SelectionTab }
 
 const copy = {
-  back: { en: 'Post Production', ta: 'பின்தயாரிப்பு' },
+  back: { en: 'Select', ta: 'தேர்வு' },
   upload: { en: 'Upload', ta: 'பதிவேற்றம்' },
   share: { en: 'Share', ta: 'பகிர்' },
   progress: { en: 'Progress', ta: 'முன்னேற்றம்' },
@@ -48,7 +48,13 @@ export default function EventDetail() {
   return (
     <div>
       <div className="mb-4"><BackLink to="/studio/galleries">{t.back}</BackLink></div>
-      <PageHeader title={ev.title} subtitle={`${ev.clientNames} · ${formatDate(ev.date, lang)}`} actions={<StatusBadge status={ev.status} />} />
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="t-label truncate text-ink/45">{ev.clientNames} · {formatDate(ev.date, lang)}</p>
+          <h1 className="mt-2 font-display text-[26px] font-normal leading-[1.1] tracking-[-0.01em] text-ink md:text-[36px]">{ev.title}</h1>
+        </div>
+        <StatusPill status={ev.status} />
+      </header>
       <Tabs
         className="mb-6"
         value={tab}

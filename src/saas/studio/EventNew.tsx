@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Icon } from '../../components/Icon'
 import { Button } from '../../components/ui'
-import { FormSelect, PageHeader, TextInput } from '../../pages/admin/kit'
+import { FormSelect, TextInput } from '../../pages/admin/kit'
 import { useT } from '../../lib/i18n'
 import { toast, useTitle } from '../../lib/ui'
 import { DEFAULT_CHAPTERS, useCurrentStudio, useStudioStore } from '../store'
@@ -12,7 +12,9 @@ import { endOfDayIso, isoDate } from './shared'
 
 const copy = {
   title: { en: 'New event', ta: 'புதிய நிகழ்வு' },
-  eyebrow: { en: 'Post Production', ta: 'பின்தயாரிப்பு' },
+  eyebrow: { en: 'Select', ta: 'தேர்வு' },
+  lead: { en: 'A new gallery,', ta: 'புதிய காட்சியகம்,' },
+  leadEm: { en: 'ready to fill.', ta: 'நிரப்பத் தயார்.' },
   name: { en: 'Event title', ta: 'நிகழ்வுத் தலைப்பு' },
   namePh: { en: 'Divya & Rahul · Wedding', ta: 'திவ்யா & ராகுல் · திருமணம்' },
   date: { en: 'Event date', ta: 'நிகழ்வு தேதி' },
@@ -88,8 +90,13 @@ export default function EventNew() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader eyebrow={t.eyebrow} title={t.title} />
-      <form className="grid gap-5 rounded-[26px] border border-ink/[0.08] bg-white p-5 md:p-8" onSubmit={e => { e.preventDefault(); submit() }}>
+      <header className="mb-6">
+        <p className="t-label text-ink/45">{t.eyebrow} · {t.title}</p>
+        <h1 className="mt-2 font-display text-[28px] font-normal leading-[1.1] tracking-[-0.01em] text-ink md:text-[36px]">
+          {t.lead} <em className="text-ruby">{t.leadEm}</em>
+        </h1>
+      </header>
+      <form className="grid gap-5 rounded-[20px] border border-ink/[0.08] bg-white p-5 md:p-8" onSubmit={e => { e.preventDefault(); submit() }}>
         <TextInput label={t.name} value={f.title} onChange={v => set('title', v)} placeholder={t.namePh} required autoFocus />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextInput label={t.clients} value={f.clientNames} onChange={v => set('clientNames', v)} required />
@@ -106,15 +113,15 @@ export default function EventNew() {
           <ul className="grid gap-2">
             {chapters.map((c, i) => (
               <li key={c.key} className="flex items-center gap-2">
-                <input value={c.name} onChange={e => setChapters(chapters.map(x => (x.key === c.key ? { ...x, name: e.target.value } : x)))} className="h-10 min-w-0 flex-1 rounded-xl border border-ink/10 px-3 text-[15px] outline-none focus:border-ruby md:text-[14px]" />
-                <button type="button" aria-label={t.up} disabled={i === 0} onClick={() => setChapters(moveChapter(chapters, c.key, -1))} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] disabled:opacity-30"><Icon name="chevronDown" size={15} className="rotate-180" /></button>
-                <button type="button" aria-label={t.down} disabled={i === chapters.length - 1} onClick={() => setChapters(moveChapter(chapters, c.key, 1))} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] disabled:opacity-30"><Icon name="chevronDown" size={15} /></button>
-                <button type="button" aria-label={t.remove} onClick={() => setChapters(chapters.filter(x => x.key !== c.key))} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] hover:text-ruby"><Icon name="x" size={15} /></button>
+                <input value={c.name} onChange={e => setChapters(chapters.map(x => (x.key === c.key ? { ...x, name: e.target.value } : x)))} className="h-11 min-w-0 flex-1 rounded-[12px] bg-transparent border border-ink/10 px-3 text-[15px] outline-none focus:border-ruby md:text-[14px]" />
+                <button type="button" aria-label={t.up} disabled={i === 0} onClick={() => setChapters(moveChapter(chapters, c.key, -1))} className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] disabled:opacity-30"><Icon name="chevronDown" size={15} className="rotate-180" /></button>
+                <button type="button" aria-label={t.down} disabled={i === chapters.length - 1} onClick={() => setChapters(moveChapter(chapters, c.key, 1))} className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] disabled:opacity-30"><Icon name="chevronDown" size={15} /></button>
+                <button type="button" aria-label={t.remove} onClick={() => setChapters(chapters.filter(x => x.key !== c.key))} className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] hover:text-ruby"><Icon name="x" size={15} /></button>
               </li>
             ))}
           </ul>
           <div className="mt-2 flex gap-2">
-            <input value={newChapter} onChange={e => setNewChapter(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addChapter() } }} placeholder={t.addChapter} className="h-10 min-w-0 flex-1 rounded-xl border border-dashed border-ink/15 px-3 text-[15px] outline-none focus:border-ruby md:text-[14px]" />
+            <input value={newChapter} onChange={e => setNewChapter(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addChapter() } }} placeholder={t.addChapter} className="h-11 min-w-0 flex-1 rounded-[12px] bg-transparent border border-dashed border-ink/15 px-3 text-[15px] outline-none focus:border-ruby md:text-[14px]" />
             <Button size="sm" variant="outline" iconLeft="plus" onClick={addChapter}>{t.addChapter}</Button>
           </div>
           <p className="mt-1.5 text-xs text-ink/45">{t.chaptersHint}</p>

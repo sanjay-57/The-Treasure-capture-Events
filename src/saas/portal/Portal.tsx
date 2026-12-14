@@ -3,18 +3,20 @@ import { isLan } from '../../api/mode'
 import { checkPin, gateOpen } from '../../api/auth'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from 'react-router'
 import { Icon, type IconName } from '../../components/Icon'
-import { Modal } from '../../components/ui'
+import { useScrollLock } from '../../components/ui'
 import { useLang, useT, type Bi } from '../../lib/i18n'
 import { pinCopy, pinMessage } from '../client/copy'
 import { GateFrame, WaButton } from '../client/Gate'
 import { waLink } from '../client/logic'
-import { AccentButton, LangToggle, Notice } from '../client/ui'
+import { AccentButton, Notice, Stage } from '../client/ui'
+import { useNeutralHead } from '../brand-head'
 import { useOsStore } from '../os/store'
 import type { Project } from '../os/types'
 import { useStudioStore } from '../store'
 import { StudioMark, StudioTheme, useBrandHead } from '../theme'
 import type { Studio } from '../types'
 import { linkOpen } from '../usage'
+import { MADE_WITH_BANNER } from './banner'
 import { bannerKey, PIN_RE, pinKey } from './helpers'
 import { PortalProvider, usePortal } from './ui'
 import Dashboard from './sections/Dashboard'
@@ -33,15 +35,14 @@ const copy = {
   paused: { en: 'This portal is paused', ta: 'இந்தப் பக்கம் இடைநிறுத்தப்பட்டுள்ளது' },
   pausedBody: { en: 'Please contact the studio to get access again.', ta: 'மீண்டும் அணுக ஸ்டுடியோவைத் தொடர்பு கொள்ளவும்.' },
   contactStudio: { en: 'Contact the studio', ta: 'ஸ்டுடியோவைத் தொடர்பு கொள்ளுங்கள்' },
-  yourPortal: { en: 'Your event portal', ta: 'உங்கள் நிகழ்வுப் பக்கம்' },
-  enterPin: { en: 'Enter the 4-digit PIN from your studio', ta: 'ஸ்டுடியோ அனுப்பிய 4 இலக்க PIN-ஐ உள்ளிடவும்' },
+  yourPortal: { en: 'Your event page', ta: 'உங்கள் நிகழ்வுப் பக்கம்' },
+  close: { en: 'Close', ta: 'மூடு' },
+  enterPin: { en: 'The PIN from your studio', ta: 'ஸ்டுடியோ அனுப்பிய PIN' },
   pin: { en: 'PIN', ta: 'PIN' },
   open: { en: 'Open portal', ta: 'பக்கத்தைத் திற' },
   wrongPin: { en: 'That PIN is not right. Please try again.', ta: 'PIN தவறு. மீண்டும் முயற்சிக்கவும்.' },
   offTitle: { en: 'This page isn’t switched on', ta: 'இந்தப் பக்கம் இயக்கப்படவில்லை' },
   offBody: { en: 'Your photographer hasn’t turned on the event page for your booking.', ta: 'உங்கள் முன்பதிவுக்குப் புகைப்படக் கலைஞர் நிகழ்வுப் பக்கத்தை இயக்கவில்லை.' },
-  banner: { en: 'Curious to try this for your business?', ta: 'உங்கள் தொழிலுக்கு இதை முயற்சிக்க விருப்பமா?' },
-  bannerCta: { en: 'Sign up as a photographer', ta: 'புகைப்படக் கலைஞராகப் பதிவு செய்யுங்கள்' },
   dismiss: { en: 'Dismiss', ta: 'மூடு' },
   menu: { en: 'Menu', ta: 'பட்டியல்' },
   more: { en: 'More', ta: 'மேலும்' },
@@ -95,6 +96,7 @@ export default function Portal() {
     setUnlocked(project ? (isLan() ? gateOpen('project', project.id) : ssGet(pinKey(code)) === project.pin) : false)
   }, [code, project?.pin]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  useNeutralHead(!project || !studio ? 'Portal' : undefined)
   useBrandHead(project ? studio : undefined, project && studio ? `${project.name} · ${studio.name}` : '')
 
   useEffect(() => {
@@ -103,8 +105,10 @@ export default function Portal() {
 
   if (!project || !studio)
     return (
-      <StudioTheme studio={NEUTRAL} className="min-h-svh bg-paper text-ink">
-        <Notice icon="lock" title={t.notFound} body={t.notFoundBody} />
+      <StudioTheme studio={NEUTRAL}>
+        <GateFrame>
+          <Notice title={t.notFound} body={t.notFoundBody} />
+        </GateFrame>
       </StudioTheme>
     )
 
@@ -133,8 +137,9 @@ export default function Portal() {
   const base = `/p/${project.code}`
 
   return (
-    <StudioTheme studio={studio} className="min-h-svh bg-paper text-ink">
-      {studio.portalBanner && <SignupBanner />}
+    <StudioTheme studio={studio}>
+      <Stage>
+      {studio.portalBanner && <MadeWithBanner />}
       {unlocked ? (
         <PortalProvider value={{ project, studio, base, lang }}>
           <Shell
@@ -154,22 +159,21 @@ export default function Portal() {
           }}
         />
       )}
+      </Stage>
     </StudioTheme>
   )
 }
 
-function SignupBanner() {
+/** Admin-controlled line (studio.portalBanner): the only place the product's name shows on customer pages. */
+function MadeWithBanner() {
   const t = useT(copy)
   const [hidden, setHidden] = useState(() => ssGet(bannerKey) === '1')
   if (hidden) return null
   return (
-    <div className="relative z-40 flex items-center justify-center gap-2 bg-ink px-10 py-2 text-center text-[12.5px] text-white/85 print:hidden">
-      <span>
-        {t.banner}{' '}
-        <Link to="/studio" className="font-semibold text-white underline decoration-white/40 underline-offset-2 hover:decoration-white">
-          {t.bannerCta} →
-        </Link>
-      </span>
+    <div className="relative z-40 flex min-h-11 items-center justify-center border-b border-[rgba(255,255,255,0.08)] px-12 py-2 text-center text-[12px] tracking-[0.02em] text-[rgba(255,255,255,0.55)] print:hidden">
+      <Link to="/studio" className="rounded-full px-2 py-1 transition-colors hover:text-[#fff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(255,255,255,0.3)]">
+        {MADE_WITH_BANNER}
+      </Link>
       <button
         type="button"
         aria-label={t.dismiss}
@@ -177,7 +181,7 @@ function SignupBanner() {
           ssSet(bannerKey, '1')
           setHidden(true)
         }}
-        className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
+        className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[rgba(255,255,255,0.5)] hover:bg-[rgba(255,255,255,0.08)] hover:text-[#fff]"
       >
         <Icon name="x" size={14} />
       </button>
@@ -206,17 +210,16 @@ function PinGate({ project, studio, onOk }: { project: Project; studio: Studio; 
   }
 
   return (
-    <main className="relative mx-auto flex min-h-[85svh] max-w-sm flex-col items-center justify-center px-6 py-12 text-center">
-      <div className="absolute right-4 top-4">
-        {/* Tamil switched off for now: <LangToggle /> */}
-      </div>
-      <StudioMark studio={studio} size={64} />
-      <p className="mt-4 text-[13px] font-semibold uppercase tracking-[0.14em] text-ink/50">{studio.name}</p>
-      <h1 className="mt-6 font-display text-[30px] font-medium leading-tight">{project.name}</h1>
-      <p className="mt-1 text-[14px] text-ink/55">{t.yourPortal}</p>
+    <main className="relative mx-auto flex min-h-[90svh] max-w-sm flex-col items-center justify-center px-6 py-12 text-center">
+      <StudioMark studio={studio} size={96} className="rounded-full" />
+      <p className="mt-5 text-[11px] font-medium uppercase tracking-[0.2em] text-ink/55">{studio.name}</p>
+      <h1 className="mt-6 text-balance font-display text-[34px] font-normal leading-[1.08] tracking-[-0.01em] md:text-[40px]">
+        <em className="text-[var(--accent-vis-text)]">{project.name}</em>
+      </h1>
+      <p className="mt-2 text-[15px] text-ink/60">{t.yourPortal}</p>
       <form onSubmit={submit} className="mt-10 w-full">
-        <label htmlFor="portal-pin" className="block text-[13.5px] text-ink/65">
-          {t.enterPin}
+        <label htmlFor="portal-pin" className="block text-[11px] font-medium uppercase tracking-[0.2em] text-ink/55">
+          {t.pin}
         </label>
         <input
           id="portal-pin"
@@ -227,20 +230,20 @@ function PinGate({ project, studio, onOk }: { project: Project; studio: Studio; 
           maxLength={4}
           value={pin}
           aria-invalid={error}
-          aria-describedby={error ? 'portal-pin-err' : undefined}
+          aria-describedby="portal-pin-err"
           onChange={e => {
             const v = e.target.value.replace(/\D/g, '').slice(0, 4)
             setPin(v)
             setProblem('')
             if (v.length === 4) check(v)
           }}
-          className={`mt-3 h-16 w-full rounded-2xl border bg-white text-center font-mono text-[28px] tracking-[0.6em] outline-none transition focus:ring-4 focus:ring-[var(--accent-ring)] ${error ? 'border-red-400' : 'border-ink/12 focus:border-[var(--accent)]'}`}
+          className={`mt-3 h-16 w-full rounded-[12px] border bg-[#111111] text-center font-display text-[28px] tracking-[0.6em] text-ink outline-none transition-colors duration-200 placeholder:text-ink/25 focus:ring-2 focus:ring-[var(--accent-vis-ring)] ${error ? 'border-amber-400/70' : 'border-ink/12 focus:border-[var(--accent-vis)]'}`}
           placeholder="••••"
         />
-        <p id="portal-pin-err" role="alert" className="mt-2 min-h-5 text-[13px] text-red-600">
-          {problem}
+        <p id="portal-pin-err" role={error ? 'alert' : undefined} className={`mt-3 min-h-5 text-[13px] ${error ? 'text-amber-300' : 'text-ink/50'}`}>
+          {problem || t.enterPin}
         </p>
-        <AccentButton type="submit" disabled={!PIN_RE.test(pin)} className="mt-3 w-full" icon="arrowRight">
+        <AccentButton type="submit" disabled={!PIN_RE.test(pin)} className="mt-4 w-full" icon="arrowRight">
           {t.open}
         </AccentButton>
       </form>
@@ -254,7 +257,7 @@ function useNav(project: Project) {
 }
 
 function navCls(active: boolean) {
-  return `flex h-11 items-center gap-3 rounded-2xl px-3.5 text-[14px] font-medium transition ${active ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'text-ink/70 hover:bg-fg/[0.04] hover:text-ink'}`
+  return `flex min-h-11 items-center gap-3 rounded-full px-4 text-[14.5px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-vis)] ${active ? 'bg-[var(--accent-vis-soft)] text-[var(--accent-vis-text)]' : 'text-ink/70 hover:bg-[rgba(255,255,255,0.05)] hover:text-ink'}`
 }
 
 const selectionLabel: Bi = { en: 'Photo selection', ta: 'புகைப்படத் தேர்வு' }
@@ -277,10 +280,10 @@ function NavList({ project, base, onPick }: { project: Project; base: string; on
           {selectionLabel[lang]}
         </NavLink>
       )}
-      {(project.documents.length > 0 || project.whatsappGroup) && <div className="my-3 h-px bg-fg/[0.07]" />}
+      {(project.documents.length > 0 || project.whatsappGroup) && <div className="my-3 h-px bg-[rgba(255,255,255,0.08)]" />}
       {project.documents.length > 0 && (
         <>
-          <p className="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/40">{t.documents}</p>
+          <p className="px-4 pb-1 pt-1 text-[11px] font-medium uppercase tracking-[0.2em] text-ink/45">{t.documents}</p>
           {project.documents.map(d => (
             <a key={d.id} href={d.url} target="_blank" rel="noopener noreferrer" className={navCls(false)}>
               <Icon name="external" size={17} />
@@ -299,50 +302,64 @@ function NavList({ project, base, onPick }: { project: Project; base: string; on
   )
 }
 
+function tabCls(active: boolean) {
+  return `flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-vis)] ${active ? 'text-[var(--accent-vis-text)]' : 'text-ink/50'}`
+}
+
 function Shell({ onLock }: { onLock: () => void }) {
   const { project, studio, base, lang } = usePortal()
   const t = useT(copy)
   const [menu, setMenu] = useState(false)
+  useScrollLock(menu)
   const { pathname } = useLocation()
   // The photo picker needs the full width, and its own toolbar sticks to the top on phones.
   const picker = pathname.startsWith(`${base}/selection`)
   const { selection } = useNav(project)
 
+  useEffect(() => {
+    if (!menu) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menu])
+
   const brand = (
-    <div className="flex items-center gap-3">
-      <StudioMark studio={studio} size={36} />
+    <div className="flex min-w-0 items-center gap-3">
+      <StudioMark studio={studio} size={36} className="rounded-full" />
       <div className="min-w-0">
-        <p className="truncate text-[14px] font-semibold">{studio.name}</p>
-        <p className="truncate text-[12px] text-ink/50">{project.name}</p>
+        <p className="truncate font-display text-[16px] leading-tight">{studio.name}</p>
+        <p className="truncate text-[12.5px] text-ink/50">{project.name}</p>
       </div>
     </div>
   )
 
+  const lockBtn = (
+    <button
+      type="button"
+      onClick={onLock}
+      className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-[13.5px] text-ink/55 transition-colors hover:bg-[rgba(255,255,255,0.05)] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-vis)]"
+    >
+      <Icon name="lock" size={15} />
+      {t.lock}
+    </button>
+  )
+
   return (
     <div className="lg:flex">
-      {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-svh w-72 shrink-0 flex-col overflow-y-auto border-r border-ink/[0.07] bg-white px-4 py-6 lg:flex print:hidden">
+      {/* Desktop left rail */}
+      <aside className="sticky top-0 hidden h-svh w-72 shrink-0 flex-col overflow-y-auto border-r border-[rgba(255,255,255,0.08)] px-4 py-6 lg:flex print:hidden">
         <div className="px-2">{brand}</div>
         <div className="mt-8 flex-1">
           <NavList project={project} base={base} />
         </div>
-        <div className="mt-6 flex items-center justify-between px-2">
-          {/* Tamil switched off for now: <LangToggle /> */}
-          <button type="button" onClick={onLock} aria-label={t.lock} title={t.lock} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] hover:text-ink">
-            <Icon name="lock" size={16} />
-          </button>
-        </div>
+        {/* Tamil switched off for now: <LangToggle dark /> */}
+        <div className="mt-6">{lockBtn}</div>
       </aside>
 
-      {/* Mobile header */}
-      <header className={`${picker ? '' : 'sticky top-0'} z-30 flex items-center justify-between gap-3 border-b border-ink/[0.07] bg-white/90 px-4 py-3 backdrop-blur lg:hidden print:hidden`}>
-        {brand}
-        <button type="button" onClick={() => setMenu(true)} aria-label={t.menu} className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-fg/[0.05]">
-          <Icon name="menu" size={18} />
-        </button>
-      </header>
+      {/* Phone header */}
+      <header className={`${picker ? '' : 'sticky top-0'} z-30 flex min-h-16 items-center border-b border-[rgba(255,255,255,0.08)] bg-[rgba(10,10,10,0.88)] px-5 py-3 backdrop-blur lg:hidden print:hidden`}>{brand}</header>
 
-      <main className={`min-w-0 flex-1 px-4 pb-28 pt-6 lg:pb-16 lg:pt-10 print:p-0 ${picker ? 'md:px-8' : 'sm:px-6 lg:px-10'}`}>
+      <main className={`min-w-0 flex-1 px-5 pb-28 pt-8 lg:pb-16 lg:pt-12 print:p-0 ${picker ? 'md:px-8' : 'sm:px-8 lg:px-12'}`}>
         <div className={`mx-auto ${picker ? 'max-w-[1400px]' : 'max-w-4xl'}`}>
           <SectionBoundary key={pathname}>
             <Routes>
@@ -361,39 +378,45 @@ function Shell({ onLock }: { onLock: () => void }) {
         </div>
       </main>
 
-      {/* Mobile bottom tabs */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-ink/[0.07] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden">
+      {/* Phone bottom tabs */}
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-[rgba(255,255,255,0.08)] bg-[rgba(10,10,10,0.92)] pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden">
         {NAV.filter(n => n.tab).map(n => (
-          <NavLink key={n.to} to={n.to ? `${base}/${n.to}` : base} end className={({ isActive }) => `flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[10.5px] font-semibold ${isActive ? 'text-[var(--accent)]' : 'text-ink/50'}`}>
+          <NavLink key={n.to} to={n.to ? `${base}/${n.to}` : base} end className={({ isActive }) => tabCls(isActive)}>
             <Icon name={n.icon} size={20} />
             <span className="max-w-full truncate px-1">{(n.short ?? n.label)[lang]}</span>
           </NavLink>
         ))}
         {selection && (
-          <NavLink to={`${base}/selection`} className={({ isActive }) => `flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[10.5px] font-semibold ${isActive ? 'text-[var(--accent)]' : 'text-ink/50'}`}>
+          <NavLink to={`${base}/selection`} className={({ isActive }) => tabCls(isActive)}>
             <Icon name="heart" size={20} />
             <span className="max-w-full truncate px-1">{selectionLabel[lang]}</span>
           </NavLink>
         )}
-        <button type="button" onClick={() => setMenu(true)} className="flex h-16 flex-1 cursor-pointer flex-col items-center justify-center gap-1 text-[10.5px] font-semibold text-ink/50">
+        <button type="button" onClick={() => setMenu(true)} aria-expanded={menu} className={`${tabCls(menu)} cursor-pointer`}>
           <Icon name="menu" size={20} />
           {t.more}
         </button>
       </nav>
 
-      <Modal open={menu} onClose={() => setMenu(false)} label={t.menu}>
-        <div className="p-5 pt-8">
-          <div className="mb-5 px-2">{brand}</div>
-          <NavList project={project} base={base} onPick={() => setMenu(false)} />
-          <div className="mt-5 flex items-center justify-between px-2">
-            {/* Tamil switched off for now: <LangToggle /> */}
-            <button type="button" onClick={onLock} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3 text-[13px] font-semibold text-ink/60 hover:bg-fg/[0.05]">
-              <Icon name="lock" size={15} />
-              {t.lock}
-            </button>
+      {/* "More" sheet on phones: drawn on the stage itself so it keeps the studio skin. */}
+      {menu && (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t.menu}>
+          <button type="button" aria-label={t.close} onClick={() => setMenu(false)} className="sc-fade-in absolute inset-0 cursor-default bg-[rgba(0,0,0,0.6)]" />
+          <div
+            data-lenis-prevent
+            className="sc-sheet-up absolute inset-x-0 bottom-0 max-h-[85svh] overflow-y-auto rounded-t-[20px] border-t border-[rgba(255,255,255,0.1)] bg-[#111111] px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-5"
+          >
+            <div className="mb-5 flex items-center justify-between gap-3 px-2">
+              {brand}
+              <button type="button" onClick={() => setMenu(false)} aria-label={t.close} className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink/60 hover:bg-[rgba(255,255,255,0.06)]">
+                <Icon name="x" size={18} />
+              </button>
+            </div>
+            <NavList project={project} base={base} onPick={() => setMenu(false)} />
+            <div className="mt-4 border-t border-[rgba(255,255,255,0.08)] pt-3">{lockBtn}</div>
           </div>
         </div>
-      </Modal>
+      )}
     </div>
   )
 }
@@ -416,7 +439,7 @@ function SectionError() {
   const t = useT(copy)
   return (
     <Notice icon="info" title={t.crashTitle} body={t.crashBody}>
-      <button type="button" onClick={() => window.location.reload()} className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-ink/15 px-5 text-[14px] font-semibold">
+      <button type="button" onClick={() => window.location.reload()} className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-ink/15 px-5 text-[14px] font-medium hover:bg-[rgba(255,255,255,0.06)]">
         {t.reload}
       </button>
     </Notice>

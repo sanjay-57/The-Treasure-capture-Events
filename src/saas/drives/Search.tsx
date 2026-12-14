@@ -2,7 +2,8 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Icon } from '../../components/Icon'
 import { BackLink, Button, EmptyState } from '../../components/ui'
-import { FormSelect, PageHeader, Panel, SearchInput, TextInput } from '../../pages/admin/kit'
+import { FormSelect, SearchInput, TextInput } from '../../pages/admin/kit'
+import { CARD, DrvHeader, Eyebrow } from './parts'
 import { formatDate, useLang, useT } from '../../lib/i18n'
 import { useTitle } from '../../lib/ui'
 import { assetsCsv, dateOf, searchAssets, type AssetQuery, type StoredAsset } from '../scan'
@@ -83,9 +84,9 @@ export default function Search() {
       <div className="mb-5">
         <BackLink to="/studio/drives">{t.back}</BackLink>
       </div>
-      <PageHeader eyebrow={t.eyebrow} title={t.searchTitle} subtitle={t.searchSub} actions={result && result.total > 0 ? <Button variant="outline" iconLeft="receipt" onClick={exportCsv}>{t.exportCsv}</Button> : undefined} />
+      <DrvHeader eyebrow={t.eyebrow} title={t.searchTitle} em={t.searchEm} subtitle={t.searchSub} actions={result && result.total > 0 ? <Button variant="outline" iconLeft="receipt" onClick={exportCsv}>{t.exportCsv}</Button> : undefined} />
 
-      <Panel className="mb-5" bodyClass="space-y-3 p-4 md:p-5">
+      <section className={`${CARD} mb-5 space-y-3 p-4 md:p-5`}>
         <SearchInput value={q.text ?? ''} onChange={v => setQ({ ...q, text: v })} placeholder={t.searchPh} autoFocus />
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           <TextInput className="col-span-2 md:col-span-1" label={t.folder} value={q.folder ?? ''} onChange={v => setQ({ ...q, folder: v })} placeholder={t.folderPh} />
@@ -100,7 +101,7 @@ export default function Search() {
             options={(['all', 'raw', 'photo', 'video', 'other'] as const).map(k => ({ value: k, label: t[`kind_${k}`] }))}
           />
         </div>
-      </Panel>
+      </section>
 
       {drives.length === 0 ? (
         <EmptyState icon="inbox" title={t.noDrivesSearch} action={<Button variant="ink" to="/studio/drives">{t.add}</Button>} />
@@ -112,12 +113,12 @@ export default function Search() {
         <EmptyState icon="search" title={t.noResults} />
       ) : (
         <>
-          <p className="mb-3 text-[13px] tabular-nums text-ink/55">{t.results(result.rows.length, result.total)}</p>
-          <Panel bodyClass="divide-y hairline">
+          <Eyebrow className="mb-3 tabular-nums">{t.results(result.rows.length, result.total)}</Eyebrow>
+          <div className={`${CARD} divide-y divide-ink/[0.08] overflow-hidden`}>
             {result.rows.map(a => {
               const d = byId.get(a.driveId)
               return (
-                <div key={a.id} className="px-4 py-3 md:px-5">
+                <div key={a.id} className="px-4 py-3.5 md:px-5">
                   <p className="flex items-baseline gap-2">
                     <span className="truncate text-[14px] font-medium text-ink">
                       {a.filename}
@@ -143,7 +144,7 @@ export default function Search() {
                 </div>
               )
             })}
-          </Panel>
+          </div>
           {result.rows.length < result.total && (
             <div className="mt-4 flex justify-center">
               <Button variant="outline" onClick={() => setCap(c => c + PAGE)}>{t.showMore(Math.min(PAGE, result.total - result.rows.length))}</Button>

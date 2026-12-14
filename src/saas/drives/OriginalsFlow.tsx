@@ -8,7 +8,7 @@ import { useStudioStore } from '../store'
 import { DRV } from './copy'
 import { copyFiles, copyPlan, findRoot, pickFolder, selectionSig, type CopyGroup, type CopyResult } from './copyOut'
 import { capacityText, nf, useDriveAssets } from './data'
-import { StatusTag } from './parts'
+import { CalmNote, EASE_CLS, NOTE_BOX, StatusTag, WARN_BOX } from './parts'
 import { ScanFlow } from './ScanFlow'
 import { Step, StepList, type StepState } from './steps'
 
@@ -198,7 +198,7 @@ export function OriginalsFlow({
     <>
       <p className="text-[14px] font-medium leading-snug text-ink">{found === 0 ? t.locNone : found === wanted ? t.locAllFound(found) : t.locSome(found, wanted)}</p>
       {byDrive.length > 0 && (
-        <ul className="divide-y hairline rounded-2xl border hairline">
+        <ul className="divide-y divide-ink/[0.08] rounded-xl border border-ink/[0.08]">
           {byDrive.map(g => {
             const d = driveOf(g.driveId)
             const showAll = open.has(g.driveId)
@@ -240,13 +240,13 @@ export function OriginalsFlow({
         <p className="text-[12.5px] leading-relaxed text-ink/50">{m.alsoOn.map(b => t.alsoOn(label(b.driveId), b.count)).join(' · ')}</p>
       )}
       {m.missing.length > 0 && (
-        <div className="rounded-2xl bg-ruby-soft px-4 py-3">
-          <p className="flex items-center gap-1 text-[13px] font-semibold text-ruby-deep">
+        <div className={WARN_BOX}>
+          <p className="flex items-center gap-1 text-[13px] font-semibold">
             {t.missing(m.missing.length)}
             <CopyButton text={m.missing.join('\n')} label={t.copyMissing} />
           </p>
-          <p className="max-h-24 overflow-y-auto break-words font-mono text-[12px] leading-relaxed text-ruby-deep/80" data-lenis-prevent>{m.missing.join(', ')}</p>
-          <p className="mb-3 mt-2 text-[12.5px] leading-relaxed text-ruby-deep/80">{t.missingWhy}</p>
+          <p className="max-h-24 overflow-y-auto break-words font-mono text-[12px] leading-relaxed opacity-80" data-lenis-prevent>{m.missing.join(', ')}</p>
+          <p className="mb-3 mt-2 text-[12.5px] leading-relaxed opacity-80">{t.missingWhy}</p>
           {scanBtn(found === 0)}
         </div>
       )}
@@ -290,7 +290,7 @@ export function OriginalsFlow({
           <Step n={3} state={s3} title={plan.length === 1 ? t.st3(label(plan[0].driveId)) : t.st3()} note={s3 === 'todo' ? t.st3Hint : before ? t.finWhen(formatDate(before.at, lang)) : undefined}>
             {dest && canCopy && (
               <>
-                <ul className="divide-y hairline rounded-2xl border hairline">
+                <ul className="divide-y divide-ink/[0.08] rounded-xl border border-ink/[0.08]">
                   {plan.map(g => {
                     const d = driveOf(g.driveId)
                     const name = label(g.driveId)
@@ -330,8 +330,8 @@ export function OriginalsFlow({
                         )}
                         {r?.state === 'running' && (
                           <div>
-                            <div className="h-1.5 overflow-hidden rounded-full bg-fg/10">
-                              <div className="h-full rounded-full bg-ruby transition-[width]" style={{ width: `${(r.done / Math.max(1, r.total)) * 100}%` }} />
+                            <div className="h-1.5 overflow-hidden rounded-full bg-fg/[0.08]">
+                              <div className={`h-full rounded-full bg-ink transition-[width] duration-500 ${EASE_CLS}`} style={{ width: `${(r.done / Math.max(1, r.total)) * 100}%` }} />
                             </div>
                             <p className="mt-1.5 text-[12.5px] tabular-nums text-ink/60">{t.cpRunning(r.done, r.total)}</p>
                           </div>
@@ -354,10 +354,10 @@ export function OriginalsFlow({
         )}
       </StepList>
 
-      {fsa === false && found > 0 && <p className="mt-5 rounded-2xl bg-mist px-4 py-3 text-[13px] leading-relaxed text-ink/60">{t.cpNoFsa}</p>}
+      {fsa === false && found > 0 && <CalmNote className="mt-5">{t.cpNoFsa}</CalmNote>}
 
       {(allDone || before) && (
-        <div className="mt-6 flex gap-3 rounded-2xl bg-mist px-4 py-4" role="status">
+        <div className={`mt-6 flex gap-3 ${NOTE_BOX} py-4`} role="status">
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink text-white"><Icon name="check" size={14} strokeWidth={2.2} /></span>
           <div className="min-w-0 space-y-1.5 pt-[3px]">
             <p className="break-words text-[14.5px] font-semibold leading-snug text-ink">{doneCopied >= doneTotal ? t.finAll(doneCopied, doneWhere) : t.finSome(doneCopied, doneTotal, doneWhere)}</p>

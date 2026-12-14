@@ -9,7 +9,7 @@
 export type StudioStatus = 'pending' | 'active' | 'paused' | 'cancelled'
 export type PlanKey = 'm1' | 'm6' | 'm12'
 
-/** A prepaid term. Prices confirmed by the client: ₹1300 / ₹999 / ₹899 per month. */
+/** A prepaid term. Prices confirmed by the client: ₹1299 / ₹999 / ₹899 per month. */
 export interface Plan {
   key: PlanKey
   name: string

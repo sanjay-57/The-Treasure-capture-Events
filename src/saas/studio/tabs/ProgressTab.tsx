@@ -48,7 +48,7 @@ export function ProgressTab({ event: ev }: { event: StudioEvent }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <Panel title={t.timeline} icon="clock">
+      <Panel className="rounded-[20px]! shadow-none!" title={t.timeline} icon="clock">
         {activity.length === 0 ? (
           <p className="text-[13.5px] text-ink/50">{t.none}</p>
         ) : (
@@ -64,7 +64,7 @@ export function ProgressTab({ event: ev }: { event: StudioEvent }) {
         )}
       </Panel>
       <div className="grid content-start gap-6">
-        <Panel>
+        <Panel className="rounded-[20px]! shadow-none!">
           <div className="grid grid-cols-2 gap-4">
             <Stat label={t.daysLeft} value={ev.status === 'open' ? Math.max(0, dl) : '—'} hint={ev.status === 'open' ? (dl < 0 ? t.past : undefined) : t.notOpen} />
             <Stat label={t.deadline} value={formatDate(ev.deadline, lang, { day: 'numeric', month: 'short' })} />
@@ -74,7 +74,7 @@ export function ProgressTab({ event: ev }: { event: StudioEvent }) {
             <Progress value={chosen / Math.max(1, ev.quota)} className="mt-2" />
           </div>
         </Panel>
-        <Panel title={t.people} icon="users">
+        <Panel className="rounded-[20px]! shadow-none!" title={t.people} icon="users">
           {byPerson.length === 0 ? (
             <p className="text-[13.5px] text-ink/50">{t.none}</p>
           ) : (
@@ -82,7 +82,7 @@ export function ProgressTab({ event: ev }: { event: StudioEvent }) {
               {byPerson.map(([name, n]) => (
                 <li key={name} className="flex items-center justify-between text-[14px]">
                   <span className={name ? 'text-ink' : 'text-ink/50'}>{name || t.unnamed}</span>
-                  <span className="font-semibold tabular-nums text-ink">{n}</span>
+                  <span className="font-display text-[17px] tabular-nums text-ink">{n}</span>
                 </li>
               ))}
             </ul>

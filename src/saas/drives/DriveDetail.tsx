@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Icon } from '../../components/Icon'
 import { BackLink, Button, EmptyState, Modal } from '../../components/ui'
-import { ConfirmModal, FormSelect, PageHeader, Panel, Switch, Tabs, TextInput, relTime } from '../../pages/admin/kit'
+import { ConfirmModal, FormSelect, Switch, Tabs, TextInput, relTime } from '../../pages/admin/kit'
 import { formatDate, useLang, useT } from '../../lib/i18n'
 import { toast, useTitle } from '../../lib/ui'
 import { assetsCsv, dateOf, deleteDriveAssets, dirOf, duplicateGroups, eventsFromAssets, folderTree, needsMeta, readScanNote, verifyCsv, type DupPage, type StoredAsset, type TreeNode } from '../scan'
@@ -13,7 +13,7 @@ import { DRV } from './copy'
 import { acceptFingerprints, capacityText, downloadText, invalidateAssets, lastSeenOf, nf, parseCapacity, useDriveAssets } from './data'
 import { onlyHere } from './copies'
 import { catalogueOnServer, serverDuplicates, writeStamp } from './catalogue'
-import { CapacityBar, Counts, NotSeenTag, OffsiteTag, StaleTag, StatusTag } from './parts'
+import { CapacityBar, CARD, Counts, DrvHeader, NOTE_BOX, NotSeenTag, OffsiteTag, StaleTag, StatusTag } from './parts'
 import { ScanFlow } from './ScanFlow'
 
 type Tab = 'folders' | 'events' | 'dupes' | 'history'
@@ -65,7 +65,7 @@ export default function DriveDetail() {
       <div className="mb-5">
         <BackLink to="/studio/drives">{t.back}</BackLink>
       </div>
-      <PageHeader
+      <DrvHeader
         eyebrow={t.eyebrow}
         title={drive.label}
         subtitle={
@@ -100,27 +100,27 @@ export default function DriveDetail() {
             {t.lastSeen}: {lastSeenOf(drive) ? relTime(lastSeenOf(drive)!, lang) : t.never}
           </span>
         </div>
-      </PageHeader>
+      </DrvHeader>
 
       <div className="mb-6 grid gap-4 md:grid-cols-2">
-        <Panel bodyClass="p-5">
+        <div className={`${CARD} p-5`}>
           <CapacityBar drive={drive} />
-        </Panel>
-        <Panel bodyClass="p-5">
+        </div>
+        <div className={`${CARD} p-5`}>
           <Counts drive={drive} />
-        </Panel>
+        </div>
       </div>
 
       {(note || pending > 0) && (
-        <p className="mb-6 flex items-start gap-2.5 rounded-2xl bg-ruby-soft px-4 py-3 text-[13px] leading-relaxed text-ruby-deep">
-          <Icon name="info" size={16} className="mt-0.5 shrink-0" />
+        <p className={`mb-6 flex items-start gap-2.5 ${NOTE_BOX} text-[13px] leading-relaxed text-ink/70`}>
+          <Icon name="info" size={16} className="mt-0.5 shrink-0 text-ruby" />
           {note?.phase === 'walk' ? t.interrupted : t.pendingMeta(pending)}
         </p>
       )}
       {fpChanged.length > 0 && (
-        <div className="mb-6 rounded-2xl bg-ruby-soft px-4 py-3 text-[13px] leading-relaxed text-ruby-deep">
+        <div className={`mb-6 ${NOTE_BOX} text-[13px] leading-relaxed text-ink/70`}>
           <p className="flex items-start gap-2.5">
-            <Icon name="info" size={16} className="mt-0.5 shrink-0" />
+            <Icon name="info" size={16} className="mt-0.5 shrink-0 text-ruby" />
             {t.fpPending(fpChanged.length)}
           </p>
           <ul className="mt-1.5 space-y-0.5 pl-[26px]">
@@ -194,7 +194,7 @@ export default function DriveDetail() {
         icon="trash"
       >
         {assets && assets.length > 0 && (
-          <div className="rounded-2xl bg-mist px-4 py-3">
+          <div className={NOTE_BOX}>
             <p className="text-[13px] text-ink/60">{t.delCsvHint}</p>
             <Button className="mt-2" variant="outline" size="sm" iconLeft="download" onClick={exportCsv}>{t.delCsv}</Button>
           </div>
@@ -226,12 +226,12 @@ function Folders({ assets }: { assets: StoredAsset[] }) {
   }, [assets])
   const rootFiles = tree.files - tree.children.reduce((n, c) => n + c.files, 0)
   return (
-    <Panel bodyClass="p-2 md:p-3">
+    <div className={`${CARD} p-2 md:p-3`}>
       <ul>
         {rootFiles > 0 && <Node node={{ name: '/', path: '', files: rootFiles, bytes: tree.bytes - tree.children.reduce((n, c) => n + c.bytes, 0), children: [] }} depth={0} filesIn={filesIn} />}
         <Children nodes={tree.children} depth={0} filesIn={filesIn} />
       </ul>
-    </Panel>
+    </div>
   )
 }
 
@@ -309,7 +309,7 @@ function Row({ name, files, bytes, depth, open, onToggle }: { name: string; file
       type="button"
       onClick={onToggle}
       disabled={!onToggle}
-      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left transition enabled:cursor-pointer enabled:hover:bg-fg/[0.035] disabled:cursor-default"
+      className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] enabled:cursor-pointer enabled:hover:bg-fg/[0.035] disabled:cursor-default"
       style={{ paddingLeft: 12 + depth * 18 }}
     >
       <Icon name={onToggle ? (open ? 'chevronDown' : 'chevronRight') : 'minus'} size={14} className="shrink-0 text-ink/35" />
@@ -340,7 +340,7 @@ function Events({ assets }: { assets: StoredAsset[] }) {
           {t.copiesLink} →
         </Link>
       </p>
-      <Panel bodyClass="divide-y hairline">
+      <div className={`${CARD} divide-y divide-ink/[0.08] overflow-hidden`}>
         {events.slice(0, 500).map(e => (
           <div key={e.folder} className="flex flex-col gap-1 px-5 py-3.5 sm:flex-row sm:items-center sm:gap-4">
             <div className="min-w-0 flex-1">
@@ -352,7 +352,7 @@ function Events({ assets }: { assets: StoredAsset[] }) {
             </p>
           </div>
         ))}
-      </Panel>
+      </div>
     </>
   )
 }
@@ -415,7 +415,7 @@ function Dupes({ drive, assets, studioDriveIds }: { drive: Drive; assets: Stored
         <EmptyState icon="copy" title={t.noDupes} />
       ) : (
         <>
-          <Panel bodyClass="divide-y hairline">
+          <div className={`${CARD} divide-y divide-ink/[0.08] overflow-hidden`}>
             {shown.map(g => {
               const first = g.rows[0]
               return (
@@ -439,7 +439,7 @@ function Dupes({ drive, assets, studioDriveIds }: { drive: Drive; assets: Stored
                 </div>
               )
             })}
-          </Panel>
+          </div>
           {shown.length < view.total && (
             <div className="flex justify-center">
               <Button variant="outline" onClick={() => setCap(c => c + DUP_PAGE)}>{t.showMore(Math.min(DUP_PAGE, view.total - shown.length))}</Button>
@@ -458,7 +458,7 @@ function History({ scans }: { scans: { id: string; at: string; added: number; re
   const lang = useLang()
   if (!scans.length) return <EmptyState icon="clock" title={t.noScans} />
   return (
-    <Panel bodyClass="divide-y hairline">
+    <div className={`${CARD} divide-y divide-ink/[0.08] overflow-hidden`}>
       {scans.map(s => (
         <div key={s.id} className="flex flex-col gap-1 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[14px] font-medium text-ink">
@@ -470,7 +470,7 @@ function History({ scans }: { scans: { id: string; at: string; added: number; re
           </p>
         </div>
       ))}
-    </Panel>
+    </div>
   )
 }
 
@@ -492,7 +492,7 @@ function EditDrive({ open, onClose, drive }: { open: boolean; onClose: () => voi
   return (
     <Modal open={open} onClose={onClose} label={t.editTitle}>
       <div className="space-y-3 p-6 pt-7 md:p-8">
-        <h2 className="pr-10 text-[20px] font-semibold tracking-tight text-ink">{t.editTitle}</h2>
+        <h2 className="pr-10 font-display text-[24px] font-normal leading-tight text-ink">{t.editTitle}</h2>
         <TextInput label={t.label} value={f.label} onChange={v => setF({ ...f, label: v })} required />
         {renamed && f.label.trim() && <p className="text-[12px] text-ink/50">{t.markerRename}</p>}
         <TextInput label={t.kept} value={f.kept} onChange={v => setF({ ...f, kept: v })} placeholder={t.keptPh} />

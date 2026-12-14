@@ -63,6 +63,10 @@ function ArtComing({ pose, className }: { pose: PoseDef; className: string }) {
   )
 }
 
+/**
+ * Colours come from --howto-accent (who-does-what labels) and --howto-tip (props icon), falling
+ * back to TTC ruby and gold. White-label pose pages set both on their wrapper.
+ */
 export function HowToPose({ pose, compact = false, dark = false }: { pose: PoseDef; compact?: boolean; dark?: boolean }) {
   const lang = useLang()
   const muted = dark ? 'text-white/45' : 'text-ink/45'
@@ -75,7 +79,7 @@ export function HowToPose({ pose, compact = false, dark = false }: { pose: PoseD
       <dl className={`mt-3 ${compact ? 'space-y-2.5' : 'space-y-3.5'}`}>
         {pose.steps.map((s, i) => (
           <div key={i} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 sm:grid-cols-[7.5rem_minmax(0,1fr)]">
-            <dt className={`pt-px text-[11.5px] font-semibold uppercase tracking-[0.08em] ${dark ? 'text-ruby-bright' : 'text-ruby'}`}>{WHO[s.who][lang]}</dt>
+            <dt className={`pt-px text-[11.5px] font-semibold uppercase tracking-[0.08em] ${dark ? 'text-[var(--howto-accent,var(--c-ruby-bright-text))]' : 'text-[var(--howto-accent,var(--c-ruby-text))]'}`}>{WHO[s.who][lang]}</dt>
             <dd className={`${compact ? 'text-[13.5px]' : 'text-[14.5px]'} leading-relaxed ${body}`}>{s.text[lang]}</dd>
           </div>
         ))}
@@ -83,7 +87,7 @@ export function HowToPose({ pose, compact = false, dark = false }: { pose: PoseD
       </>}
       {pose.props && (
         <div className={`${pose.steps.length ? 'mt-4' : ''} flex items-start gap-2.5 rounded-2xl px-3.5 py-3 ${dark ? 'bg-white/[0.06]' : 'bg-fg/[0.035]'}`}>
-          <Icon name="sparkle" size={15} className={`mt-0.5 shrink-0 ${dark ? 'text-gold-bright' : 'text-gold'}`} />
+          <Icon name="sparkle" size={15} className={`mt-0.5 shrink-0 ${dark ? 'text-[var(--howto-tip,var(--color-gold-bright))]' : 'text-[var(--howto-tip,var(--color-gold))]'}`} />
           <p className={`text-[13px] leading-relaxed ${body}`}>
             <span className={`font-semibold ${dark ? 'text-white' : 'text-ink'}`}>{ITEMS[lang]}: </span>
             {pose.props[lang]}
