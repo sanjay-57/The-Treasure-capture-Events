@@ -59,7 +59,7 @@ export function useClientSession(code: string, event: StudioEvent | undefined) {
   useEffect(() => {
     if (!event || get(ls, k('lang'))) return
     put(ls, k('lang'), event.lang)
-    useStore.getState().setLang(event.lang)
+    // Tamil switched off for now: useStore.getState().setLang(event.lang)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event?.id])
 

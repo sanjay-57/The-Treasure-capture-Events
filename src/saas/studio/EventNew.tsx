@@ -83,7 +83,7 @@ export default function EventNew() {
     })
     busy.current = false
     if (!ev) return
-    navigate(`/studio/events/${ev.id}?tab=upload`, { replace: true })
+    navigate(`/studio/galleries/${ev.id}?tab=upload`, { replace: true })
   }
 
   return (
@@ -98,7 +98,7 @@ export default function EventNew() {
           <TextInput label={t.deadline} type="date" value={f.deadline} onChange={v => set('deadline', v)} />
           <TextInput label={t.quota} inputMode="numeric" value={f.quota} onChange={v => set('quota', v.replace(/\D/g, ''))} />
           <TextInput label={t.pin} inputMode="numeric" value={f.pin} onChange={v => set('pin', v.replace(/\D/g, '').slice(0, 4))} />
-          <FormSelect label={t.lang} value={f.lang} onChange={v => set('lang', v)} options={[{ value: 'en', label: 'English' }, { value: 'ta', label: 'தமிழ்' }]} />
+          <FormSelect label={t.lang} value={f.lang} onChange={v => set('lang', v)} options={[{ value: 'en', label: 'English' }/* Tamil switched off for now: , { value: 'ta', label: 'தமிழ்' } */]} />
         </div>
 
         <div>

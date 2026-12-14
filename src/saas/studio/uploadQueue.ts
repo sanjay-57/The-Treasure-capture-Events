@@ -189,8 +189,10 @@ async function run(eventId: string, itemId: string) {
     if (overStorage(studioBytes(studio.id), size, capNow)) throw new UploadError(storageFullMessage(studioBytes(studio.id), capNow!))
     sending.set(itemId, size)
     const proofId = uid('pf')
-    const keys = await sendPreview(eventId, proofId, preview, thumb)
     const { stem, ext } = splitName(file.name)
+    // Names the storage folder after the chapter as the studio sees it (Reception), not its key.
+    const chapterName = useStudioStore.getState().events.find(e => e.id === eventId)?.chapters.find(c => c.key === item.chapter)?.name ?? item.chapter
+    const keys = await sendPreview(eventId, proofId, preview, thumb, { chapter: chapterName, name: stem })
     const proof: Proof = {
       id: proofId,
       eventId,

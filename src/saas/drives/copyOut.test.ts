@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { matchSelection, type FsDirHandle, type FsFileHandle } from '../scan'
 import type { Asset } from '../types'
-import { copyFiles, copyPlan, looksLikeRoot } from './copyOut'
+import { copyFiles, copyPlan, findRoot, looksLikeRoot, selectionSig } from './copyOut'
 
 const asset = (driveId: string, path: string, bytes = 100): Asset => {
   const base = path.slice(path.lastIndexOf('/') + 1)
@@ -96,6 +96,17 @@ describe('copyPlan', () => {
     m.best.set('img_2', { ...a[1], path: 'y/IMG_1.CR3' })
     expect(copyPlan(m, a)[0].items.map(i => i.name)).toEqual(['IMG_1.CR3', 'IMG_1 (2).CR3'])
   })
+  it('keeps names apart across drives too: every drive copies into the same folder', () => {
+    const a = [asset('A', 'cam1/DSC_7.NEF'), asset('B', 'cam2/DSC_7.NEF'), asset('B', 'cam2/DSC_7.xmp')]
+    const m = matchSelection([{ filename: 'DSC_7', serial: '1' }, { filename: 'DSC_7', serial: '2' }], [{ ...a[0], serial: '1' }, { ...a[1], serial: '2' }, a[2]])
+    const names = copyPlan(m, a).flatMap(g => g.items.map(i => i.name))
+    expect(new Set(names.map(n => n.toLowerCase())).size).toBe(names.length)
+    expect(names).toContain('DSC_7 (2).NEF')
+  })
+  it('marks sidecars so they are not counted as chosen files', () => {
+    const plan = copyPlan(matchSelection(['DSC_1'], assets), assets)
+    expect(plan[0].items.map(i => !!i.sidecar)).toEqual([false, true])
+  })
 })
 
 describe('copyFiles', () => {
@@ -110,7 +121,7 @@ describe('copyFiles', () => {
     const out: Tree = new Map()
     const seen: number[] = []
     const r = await copyFiles(dirHandle('B', drive()), dirHandle('out', out), items, { onProgress: d => seen.push(d) })
-    expect(r).toMatchObject({ copied: 2, skipped: 0, stopped: false, failed: [{ path: 'Sharma/RAW/DSC_404.NEF', reason: 'missing' }] })
+    expect(r).toMatchObject({ copied: 2, skipped: 0, originals: 2, stopped: false, failed: [{ path: 'Sharma/RAW/DSC_404.NEF', reason: 'missing' }] })
     expect(out.get('DSC_2.NEF')).toBe('raw-2')
     expect(seen).toEqual([1, 2, 3])
   })
@@ -139,5 +150,36 @@ describe('copyFiles', () => {
     const root = dirHandle('B', drive())
     expect(await looksLikeRoot(root, items)).toBe(true)
     expect(await looksLikeRoot(await root.getDirectoryHandle!('Sharma'), items)).toBe(false)
+  })
+
+  it('finds the files when a folder inside the drive was picked, and copies from there', async () => {
+    const root = dirHandle('B', drive())
+    const inner = await (await root.getDirectoryHandle!('Sharma')).getDirectoryHandle!('RAW')
+    expect(await findRoot(root, items)).toBe('')
+    expect(await findRoot(inner, items)).toBe('Sharma/RAW')
+    const out: Tree = new Map()
+    const r = await copyFiles(inner, dirHandle('out', out), [...items.slice(0, 2), { path: 'Other/DSC_9.NEF', name: 'DSC_9.NEF', bytes: 5 }], { strip: 'Sharma/RAW' })
+    expect(r).toMatchObject({ copied: 2, originals: 2, failed: [{ path: 'Other/DSC_9.NEF', reason: 'outside' }] })
+    expect(out.get('DSC_1.NEF')).toBe('raw-1')
+  })
+
+  it('does not take another shoot for the drive: inside a folder the size must match the scan', async () => {
+    const other = dirHandle('X', tree({ RAW: { 'DSC_1.NEF': 'a different photo' } }))
+    expect(await findRoot(other, items)).toBe(null)
+    expect(await findRoot(dirHandle('E', new Map()), items)).toBe(null)
+  })
+
+  it('does not count sidecars as chosen files', async () => {
+    const d = tree({ a: { 'DSC_1.NEF': 'raw-1', 'DSC_1.xmp': 'x' } })
+    const r = await copyFiles(dirHandle('B', d), dirHandle('out', new Map()), [{ path: 'a/DSC_1.NEF', name: 'DSC_1.NEF', bytes: 5 }, { path: 'a/DSC_1.xmp', name: 'DSC_1.xmp', bytes: 1, sidecar: true }])
+    expect(r).toMatchObject({ copied: 2, originals: 1 })
+  })
+})
+
+describe('selectionSig', () => {
+  it('is the same for the same choice in any order and changes with the choice', () => {
+    expect(selectionSig(['b', 'a'])).toBe(selectionSig(['a', 'b']))
+    expect(selectionSig(['a', 'b'])).not.toBe(selectionSig(['a', 'c']))
+    expect(selectionSig(['a'])).not.toBe(selectionSig(['a', 'a']))
   })
 })

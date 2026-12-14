@@ -673,6 +673,9 @@ export async function prepareFile(
     const sh = swap ? w : h
     const canvas = makeCanvas(w, h)
     const ctx = ctxOf(canvas)
+    // JPEG has no alpha: without this, a transparent PNG/WebP would turn black.
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, w, h)
     ctx.setTransform(...orientationMatrix(manualOrientation, sw, sh))
     ctx.drawImage(bitmap, 0, 0, sw, sh)
     ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -694,10 +697,10 @@ export async function prepareFile(
  * The one "send preview to server" step. Mock mode: IndexedDB in this browser.
  * LAN mode: both JPEGs go to the studio server, which serves them back by URL.
  */
-export async function sendPreview(eventId: string, proofId: string, preview: Blob, thumb: Blob): Promise<{ previewKey?: string; thumbKey?: string; url?: string; thumbUrl?: string }> {
+export async function sendPreview(eventId: string, proofId: string, preview: Blob, thumb: Blob, hints: { chapter?: string; name?: string } = {}): Promise<{ previewKey?: string; thumbKey?: string; url?: string; thumbUrl?: string }> {
   if (isLan()) {
     try {
-      const r = await uploadProofFiles(eventId, proofId, preview, thumb)
+      const r = await uploadProofFiles(eventId, proofId, preview, thumb, hints)
       return { url: r.url, thumbUrl: r.thumbUrl }
     } catch (e) {
       const transient = !(e instanceof ApiError) || e.status === 0 || e.status >= 500 || e.status === 429

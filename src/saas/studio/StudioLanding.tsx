@@ -10,7 +10,7 @@ import { useStudioStore } from '../store'
 import { planTotal } from '../types'
 import { GRACE_DAYS } from '../usage'
 import { STUDIO_SERVICES, type ServiceSlug } from './services'
-import { LangToggle } from './shared'
+// import { LangToggle } from './shared' // Tamil switched off on the studio side for now
 
 /**
  * The product's own front door: what a signed-out visitor sees on /studio
@@ -75,7 +75,7 @@ const copy = {
 /** One line per step; the full walk-through of each service is on its own page. */
 const STEPS: Record<ServiceSlug, Bi[]> = {
   gallery: [
-    { en: 'Drag the RAW card folder or JPG export into the project.', ta: 'RAW கார்டு கோப்புறை அல்லது JPG ஏற்றுமதியைத் திட்டத்தில் இழுத்து விடுங்கள்.' },
+    { en: 'Drag the RAW card folder or JPG export into the event.', ta: 'RAW கார்டு கோப்புறை அல்லது JPG ஏற்றுமதியை நிகழ்வில் இழுத்து விடுங்கள்.' },
     { en: 'Send one link with the PIN and QR on WhatsApp, in English or Tamil.', ta: 'PIN, QR-உடன் ஒரே இணைப்பை வாட்ஸ்அப்பில் ஆங்கிலம் அல்லது தமிழில் அனுப்புங்கள்.' },
     { en: 'They heart photos within the quota and leave notes like “crop tighter”.', ta: 'அளவுக்குள் படங்களைத் தேர்ந்து, “நெருக்கமாக வெட்டுங்கள்” போன்ற குறிப்புகள் சேர்ப்பார்கள்.' },
     { en: 'Paste the filename list into Lightroom and start editing.', ta: 'கோப்புப் பெயர் பட்டியலை Lightroom-ல் ஒட்டி, திருத்தத் தொடங்குங்கள்.' },
@@ -134,7 +134,7 @@ export default function StudioLanding() {
             <a href="#rates" onClick={jump('rates')} className="py-3 text-ink/75 transition-colors hover:text-ruby">{t.navRates}</a>
             <a href="#covers" onClick={jump('covers')} className="py-3 text-ink/75 transition-colors hover:text-ruby">{t.navCovers}</a>
             <Link to="/studio/login" className="py-3 font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-ruby">{t.signIn}</Link>
-            <LangToggle />
+            {/* Tamil switched off on the studio side for now: <LangToggle /> */}
           </nav>
         </header>
       </div>

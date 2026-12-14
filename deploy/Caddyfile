@@ -1,0 +1,10 @@
+# /etc/caddy/Caddyfile on the VPS (copied by setup-server.sh). Caddy gets and renews the HTTPS certificate itself.
+www.thetreasurecapturesevents.com {
+	redir https://thetreasurecapturesevents.com{uri} permanent
+}
+
+thetreasurecapturesevents.com {
+	encode zstd gzip
+	# The Node server (tce.service) on this machine only; it serves the site, /api and /media.
+	reverse_proxy 127.0.0.1:8080
+}

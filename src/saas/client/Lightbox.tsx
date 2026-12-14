@@ -39,8 +39,8 @@ export function Lightbox({ proofs, index, onIndex, picks, picked, readOnly, onTo
   const [dir, setDir] = useState(0)
   const [compareId, setCompareId] = useState<string | null>(null)
   const [zoom, setZoom] = useState({ s: 1, x: 0, y: 0 })
-  // If browsing lands on the compared photo, compare against its neighbour instead.
-  const compare = compareId ? (compareId === proof?.id ? proofs[(i + 1) % proofs.length] : proofs.find(p => p.id === compareId)) : undefined
+  // Compare keeps the current photo on the left; browsing changes only the right one.
+  const compare = compareId && compareId !== proof?.id ? proofs.find(p => p.id === compareId) : undefined
 
   useScrollLock(open)
   useEffect(() => {
@@ -56,15 +56,28 @@ export function Lightbox({ proofs, index, onIndex, picks, picked, readOnly, onTo
   const go = useCallback(
     (d: number) => {
       if (index === null || !proofs.length) return
+      if (compare) {
+        // Step the right-hand photo, skipping the one held on the left.
+        let j = proofs.findIndex(p => p.id === compare.id)
+        do j = (j + d + proofs.length) % proofs.length
+        while (proofs[j].id === proof?.id)
+        setCompareId(proofs[j].id)
+        return
+      }
       setDir(d)
       onIndex((index + d + proofs.length) % proofs.length)
     },
-    [index, proofs.length, onIndex],
+    [index, proofs, proof?.id, compare, onIndex],
   )
 
+  // Turning compare off keeps the right-hand photo on screen.
   const toggleCompare = useCallback(() => {
-    setCompareId(c => (c ? null : proofs.length > 1 ? proofs[(i + 1) % proofs.length].id : null))
-  }, [proofs, i])
+    if (compare) {
+      setDir(0)
+      onIndex(proofs.findIndex(p => p.id === compare.id))
+      setCompareId(null)
+    } else if (proofs.length > 1) setCompareId(proofs[(i + 1) % proofs.length].id)
+  }, [compare, proofs, i, onIndex])
 
   const zoomBy = (f: number) => setZoom(z => (z.s * f <= 1.01 ? { s: 1, x: 0, y: 0 } : { ...z, s: clamp(z.s * f, 1, MAX_ZOOM) }))
 
@@ -75,7 +88,7 @@ export function Lightbox({ proofs, index, onIndex, picks, picked, readOnly, onTo
     const typing = (e.target as HTMLElement).closest('input, textarea, [contenteditable="true"]')
     if (e.key === 'Escape') {
       if (typing) return (e.target as HTMLElement).blur()
-      if (compareId) setCompareId(null)
+      if (compare) toggleCompare()
       else onIndex(null)
       return
     }
@@ -310,8 +323,9 @@ function ZoomStage({ proof, selected, zoom, setZoom, onSwipe }: { proof: Proof; 
 function ComparePane({ proof, selected, readOnly, onToggle, labels }: { proof: Proof; selected: boolean; readOnly: boolean; onToggle: () => void; labels: { select: string; selected: string } }) {
   return (
     <div className="relative flex min-h-0 min-w-0 flex-col items-center justify-center gap-2">
-      <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
-        <ProofImg proof={proof} size="full" alt={proofName(proof)} className={`pointer-events-none max-h-full max-w-full rounded-lg object-contain ${selected ? 'shadow-[0_0_0_3px_var(--accent)]' : ''}`} />
+      {/* Tapping the photo itself also selects it (the button below stays for keyboard users). */}
+      <div className="relative flex min-h-0 w-full flex-1 items-center justify-center" onClick={readOnly ? undefined : e => { if (e.target instanceof HTMLImageElement) onToggle() }}>
+        <ProofImg proof={proof} size="full" alt={proofName(proof)} className={`${readOnly ? 'pointer-events-none' : 'cursor-pointer'} max-h-full max-w-full rounded-lg object-contain ${selected ? 'shadow-[0_0_0_3px_var(--accent)]' : ''}`} />
       </div>
       <div className="flex items-center gap-2">
         <span className="font-mono text-[12px] text-white/60">{proofName(proof)}</span>

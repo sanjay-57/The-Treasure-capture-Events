@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../../components/Icon'
-import { Button, Modal } from '../../components/ui'
+import { Button, Modal, Steps } from '../../components/ui'
 import { Progress, Switch, TextInput } from '../../pages/admin/kit'
 import { useT } from '../../lib/i18n'
 import { toast } from '../../lib/ui'
@@ -22,7 +22,7 @@ type Step = 'pick' | 'identify' | 'walk' | 'confirm' | 'meta' | 'done' | 'error'
  * pass 1 (names, sizes, dates) → optional pass 2 (EXIF, video headers,
  * fingerprints; pausable) → summary.
  */
-export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onDone }: { open: boolean; onClose: () => void; studioId: string; driveId?: string; verify?: boolean; onDone?: (driveId: string) => void }) {
+export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onDone, inline = false }: { open: boolean; onClose: () => void; studioId: string; driveId?: string; verify?: boolean; onDone?: (driveId: string) => void; /** Opened from inside another task: the last step returns there instead of offering the drive's page. */ inline?: boolean }) {
   const t = useT(DRV)
   const allDrives = useStudioStore(s => s.drives)
   const drives = allDrives.filter(d => d.studioId === studioId)
@@ -203,6 +203,10 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
   }
 
   const stepTitle = verify ? t.verifyTitle : t.scanTitle
+  // Where the photographer is in the scan: the same four stops for a new drive, a rescan and a verify.
+  const stops = [t.sfPick, verify || driveId ? t.sfConfirm : t.sfName, t.sfRead, verify ? t.sfCheck : t.sfMeta]
+  const at = { pick: 0, identify: 1, walk: 2, confirm: 2, meta: 3, done: 4, error: -1 }[step]
+  const listed = target ? (allDrives.find(d => d.id === target.id) ?? target) : null
 
   return (
     <Modal open={open} onClose={close} label={stepTitle}>
@@ -211,6 +215,11 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
           <Icon name={step === 'done' ? 'check' : verify ? 'eye' : 'refresh'} size={20} />
         </span>
         <h2 className="pr-10 text-[20px] font-semibold tracking-tight text-ink">{stepTitle}</h2>
+        {at >= 0 && (
+          <div className="mt-5">
+            <Steps steps={stops} current={at} />
+          </div>
+        )}
 
         {step === 'pick' && (
           <div className="mt-3 space-y-4 text-[14px] leading-relaxed text-ink/60">
@@ -356,9 +365,16 @@ export function ScanFlow({ open, onClose, studioId, driveId, verify = false, onD
             <p className="text-[14px] font-semibold text-ink">{t.doneTitle}</p>
             {p1 && <Summary p1={p1} behind={!!sink.current?.failed} />}
             {verify && p1 && target && <VerifyList items={verifyReport(p1, checked, p1.assets)} drive={target} changed={checked?.changed ?? []} />}
+            {!verify && listed && <p className="text-[13.5px] leading-relaxed text-ink/60">{t.doneNext(listed.label, listed.kept)}</p>}
             <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-              <Button variant="ghost" onClick={close}>{t.close}</Button>
-              {target && !driveId && <Button variant="ink" to={`/studio/drives/${target.id}`} onClick={onClose}>{t.viewDrive}</Button>}
+              {target && !driveId && !inline ? (
+                <>
+                  <Button variant="ghost" onClick={close}>{t.close}</Button>
+                  <Button variant="ink" to={`/studio/drives/${target.id}`} onClick={onClose}>{t.viewDrive}</Button>
+                </>
+              ) : (
+                <Button variant="ink" onClick={close}>{t.close}</Button>
+              )}
             </div>
           </div>
         )}

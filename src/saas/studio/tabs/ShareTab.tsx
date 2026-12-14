@@ -1,7 +1,8 @@
+import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../../../components/Icon'
 import { Qr } from '../../../components/Qr'
 import { Button } from '../../../components/ui'
-import { CopyButton, Panel, waHref } from '../../../pages/admin/kit'
+import { CopyButton, Panel } from '../../../pages/admin/kit'
 import { formatDate, useLang, useT } from '../../../lib/i18n'
 import { useStudioStore } from '../../store'
 import type { Studio, StudioEvent } from '../../types'
@@ -21,17 +22,18 @@ const copy = {
   copyPin: { en: 'Copy PIN', ta: 'PIN நகலெடு' },
   qr: { en: 'QR code', ta: 'QR குறியீடு' },
   qrB: { en: 'Show it on your phone or print it on the delivery envelope.', ta: 'உங்கள் கைப்பேசியில் காட்டுங்கள் அல்லது ஒப்படைப்பு உறையில் அச்சிடுங்கள்.' },
-  wa: { en: 'Send on WhatsApp', ta: 'வாட்ஸ்அப்பில் அனுப்பு' },
-  waB: { en: 'Message in the client’s language', ta: 'வாடிக்கையாளர் மொழியில் செய்தி' },
+  wa: { en: 'Message for your client', ta: 'வாடிக்கையாளருக்கான செய்தி' },
+  waB: { en: 'Copy it and paste into WhatsApp, SMS or email. Language', ta: 'நகலெடுத்து WhatsApp, SMS அல்லது மின்னஞ்சலில் ஒட்டுங்கள். மொழி' },
   copyMsg: { en: 'Copy message', ta: 'செய்தியை நகலெடு' },
-  noPhone: { en: 'Add the client’s WhatsApp number in Settings.', ta: 'அமைப்புகளில் வாடிக்கையாளர் வாட்ஸ்அப் எண்ணைச் சேர்க்கவும்.' },
+  copied: { en: 'Copied', ta: 'நகலெடுக்கப்பட்டது' },
   quotaDefault: { en: 'The number of photos to pick is still your studio default ({n}). Set it for this customer under Quota & deadline; until then the message asks for their favourites without a number.', ta: 'தேர்வு செய்ய வேண்டிய படங்களின் எண்ணிக்கை இன்னும் உங்கள் ஸ்டுடியோ இயல்புநிலை ({n}). எண்ணிக்கை & காலக்கெடு பகுதியில் இந்த வாடிக்கையாளருக்கு அமையுங்கள்; அதுவரை செய்தியில் எண் இருக்காது.' },
   closedNote: { en: 'The client can still view the gallery but cannot change their selection.', ta: 'வாடிக்கையாளர் காட்சியகத்தைப் பார்க்கலாம், ஆனால் தேர்வை மாற்ற முடியாது.' },
 }
 
 function message(ev: StudioEvent, studio: Studio, link: string): string {
-  const due = formatDate(ev.deadline, ev.lang, { day: 'numeric', month: 'long' })
-  if (ev.lang === 'ta') {
+  const due = formatDate(ev.deadline, 'en' /* Tamil switched off for now: ev.lang */, { day: 'numeric', month: 'long' })
+  // Tamil switched off for now: if (ev.lang === 'ta') {
+  if (false as boolean) {
     return [
       `வணக்கம் ${ev.clientNames}!`,
       // A quota nobody chose for this customer (the studio default) is not promised in the message.
@@ -50,6 +52,27 @@ function message(ev: StudioEvent, studio: Studio, link: string): string {
     `Please submit by ${due}.`,
     `— ${studio.name}`,
   ].filter(Boolean).join('\n')
+}
+
+function CopyMessageButton({ text, label, doneLabel, onCopy }: { text: string; label: string; doneLabel: string; onCopy: () => void }) {
+  const [done, setDone] = useState(false)
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        navigator.clipboard?.writeText(text).catch(() => {})
+        if (!done) onCopy()
+        setDone(true)
+        window.clearTimeout(timer.current)
+        timer.current = window.setTimeout(() => setDone(false), 1600)
+      }}
+      className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-3"
+    >
+      <Icon name={done ? 'check' : 'copy'} size={16} />{done ? doneLabel : label}
+    </button>
+  )
 }
 
 /** `link` overrides the /s/<code> link (a project's gallery uses /gallery/<project code>). */
@@ -95,16 +118,10 @@ export function ShareTab({ event: ev, studio, link: linkOverride }: { event: Stu
             </div>
             {ev.status === 'open' && <p className="mt-3 text-[12.5px] text-ink/50">{formatDate(ev.deadline, lang)} · {dl >= 0 ? `${dl}` : '0'} d</p>}
           </Panel>
-          <Panel title={t.wa} subtitle={`${t.waB}: ${ev.lang === 'ta' ? 'தமிழ்' : 'English'}`} icon="whatsapp" action={<CopyButton text={msg} label={t.copyMsg} />}>
+          <Panel title={t.wa} subtitle={`${t.waB}: English${'' /* Tamil switched off for now: ev.lang === 'ta' ? 'தமிழ்' : 'English' */}`} icon="copy">
             <pre className="whitespace-pre-wrap rounded-2xl bg-[#e7fbe0] px-4 py-3 font-sans text-[13.5px] leading-relaxed text-ink">{msg}</pre>
             <div className="mt-4">
-              {ev.clientPhone ? (
-                <a href={waHref(ev.clientPhone, msg)} target="_blank" rel="noreferrer" onClick={() => logActivity(ev.id, 'shared', 'WhatsApp')} className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-3">
-                  <Icon name="whatsapp" size={17} />{t.wa}
-                </a>
-              ) : (
-                <p className="flex items-center gap-2 text-[13px] text-ink/55"><Icon name="info" size={14} />{t.noPhone}</p>
-              )}
+              <CopyMessageButton text={msg} label={t.copyMsg} doneLabel={t.copied} onCopy={() => logActivity(ev.id, 'shared', 'Copied message')} />
             </div>
           </Panel>
         </div>

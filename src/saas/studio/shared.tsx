@@ -103,7 +103,7 @@ export function LangToggle({ className = '' }: { className?: string }) {
       onChange={v => requestLang(v)}
       options={[
         { value: 'en', label: 'EN' },
-        { value: 'ta', label: 'தமிழ்' },
+        // Tamil switched off for now: { value: 'ta', label: 'தமிழ்' },
       ]}
     />
   )
@@ -258,7 +258,7 @@ export function BrandingForm({ value, onChange, hideLogo = false }: { value: Bra
           <p className="mt-1.5 text-xs text-ink/45">{t.watermarkHint}</p>
         </div>
         <TextInput label={t.whatsapp} type="tel" inputMode="tel" value={value.whatsapp} onChange={v => set('whatsapp', v)} />
-        <FormSelect label={t.lang} value={value.lang} onChange={v => set('lang', v)} options={[{ value: 'en', label: 'English' }, { value: 'ta', label: 'தமிழ்' }]} />
+        <FormSelect label={t.lang} value={value.lang} onChange={v => set('lang', v)} options={[{ value: 'en', label: 'English' }/* Tamil switched off for now: , { value: 'ta', label: 'தமிழ்' } */]} />
         <TextInput label={t.quota} inputMode="numeric" value={String(value.defaultQuota)} onChange={v => set('defaultQuota', num(v, 1, 5000))} />
         <TextInput label={t.window} inputMode="numeric" value={String(value.defaultWindowDays)} onChange={v => set('defaultWindowDays', num(v, 1, 90))} />
       </div>

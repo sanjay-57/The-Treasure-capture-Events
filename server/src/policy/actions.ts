@@ -185,6 +185,12 @@ const STUDIO: Record<string, Policy> = {
     load: (s, c) => s.proof(c.args[0]),
   },
 
+  // The couple (through the gate) asks once a gallery is submitted; only the owning studio dismisses it.
+  askReopen: {
+    allow: c => (c.scope.ownsEvent(c.args[0]) || c.scope.gateEvent(c.args[0])) && ['submitted', 'closed'].includes(c.scope.event(c.args[0])?.status ?? ''),
+    load: (s, c) => s.event(c.args[0]),
+  },
+  seeReopenAsk: studioEvent,
   togglePick: picker,
   setPicks: studioEvent,
   setPickNote: picker,

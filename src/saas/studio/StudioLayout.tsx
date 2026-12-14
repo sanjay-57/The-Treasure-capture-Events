@@ -12,13 +12,15 @@ import { planTotal } from '../types'
 import { daysLeft, deriveStatus, expiredOn, graceLeftDays, planOf } from '../usage'
 import { anyUploadActive } from './uploadQueue'
 import { isHouse } from '../house'
-import { LangToggle, PayToTTC, TTC_SUPPORT_WA } from './shared'
+import { PayToTTC, TTC_SUPPORT_WA } from './shared'
+import { ReopenAsks } from './ReopenAsks'
 
 const copy = {
   title: { en: 'Studio', ta: 'ஸ்டுடியோ' },
   dashboard: { en: 'Dashboard', ta: 'முகப்பு' },
-  projects: { en: 'Projects', ta: 'திட்டங்கள்' },
+  projects: { en: 'Events', ta: 'நிகழ்வுகள்' },
   post: { en: 'Post Production', ta: 'பின்தயாரிப்பு' },
+  poses: { en: 'Pose gallery', ta: 'போஸ் தொகுப்பகம்' },
   data: { en: 'Data', ta: 'தரவு' },
   account: { en: 'Account', ta: 'கணக்கு' },
   subscription: { en: 'Subscription', ta: 'சந்தா' },
@@ -64,9 +66,10 @@ interface NavItem { to: string; label: keyof typeof copy; short?: keyof typeof c
 
 const MAIN: NavItem[] = [
   { to: '/studio', label: 'dashboard', icon: 'dashboard', end: true },
-  { to: '/studio/projects', label: 'projects', icon: 'book' },
-  { to: '/studio/galleries', label: 'post', icon: 'image', also: ['/studio/events'] },
+  { to: '/studio/events', label: 'projects', icon: 'book' },
+  { to: '/studio/galleries', label: 'post', icon: 'image' },
   { to: '/studio/drives', label: 'data', icon: 'gem' },
+  { to: '/studio/poses', label: 'poses', icon: 'camera' },
 ]
 const ACCOUNT: NavItem[] = [
   { to: '/studio/account', label: 'subscription', icon: 'receipt' },
@@ -228,7 +231,7 @@ function StudioPanel() {
             </span>
           </Link>
           <div className="ml-auto flex items-center gap-2">
-            <LangToggle />
+            {/* Tamil switched off on the studio side for now: <LangToggle /> */}
             <button type="button" onClick={signOut} aria-label={t.signOut} title={t.signOut} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/55 hover:bg-fg/[0.05] hover:text-ink">
               <Icon name="logout" size={17} />
             </button>
@@ -256,6 +259,7 @@ function StudioPanel() {
             <Outlet />
           </PageBoundary>
         </main>
+        <ReopenAsks studioId={studio.id} />
       </div>
 
       <Modal open={more} onClose={() => setMore(false)} label={t.menu}>

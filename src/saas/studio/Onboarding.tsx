@@ -6,7 +6,7 @@ import { toast, useTitle } from '../../lib/ui'
 import { PRODUCT } from '../brand'
 import { brandLogo, initialsLogo, useCurrentStudio, useStudioStore } from '../store'
 import { StudioTheme } from '../theme'
-import { BrandingForm, LangToggle, brandingOf, type BrandingDraft } from './shared'
+import { BrandingForm, brandingOf, type BrandingDraft } from './shared'
 
 const copy = {
   title: { en: 'Set up your studio', ta: 'உங்கள் ஸ்டுடியோவை அமையுங்கள்' },
@@ -40,7 +40,7 @@ export default function Onboarding() {
     <StudioTheme studio={draft} className="min-h-[100svh] bg-[#f6f5f2]">
       <header className="flex items-center justify-between px-5 py-4 md:px-8">
         <span className="text-[14px] font-semibold text-ink">{PRODUCT.name}</span>
-        <LangToggle />
+        {/* Tamil switched off on the studio side for now: <LangToggle /> */}
       </header>
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-4 md:px-8">
         <h1 className="text-[28px] font-semibold tracking-tight text-ink md:text-[34px]">{t.h}</h1>

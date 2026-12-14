@@ -15,10 +15,20 @@ export function isAdminPath(pathname: string): boolean {
   return pathname === '/admin' || pathname.startsWith('/admin/')
 }
 
+/** Studio side (/studio, /for-photographers): English-only for now. Tamil is commented out, not deleted. */
+export function isStudioPath(pathname: string): boolean {
+  return pathname === '/studio' || pathname.startsWith('/studio/') || pathname.startsWith('/for-photographers')
+}
+
 export function useLang(): Lang {
   const lang = useStore(s => s.lang)
   const { pathname } = useLocation()
-  return isAdminPath(pathname) ? 'en' : lang
+  // Tamil is switched off everywhere on the paid branch (studio + client pages: poses, gallery, portal).
+  // To bring it back, restore the line below and un-comment every "Tamil switched off" comment in src/saas.
+  // return isAdminPath(pathname) || isStudioPath(pathname) ? 'en' : lang
+  void lang
+  void pathname
+  return 'en'
 }
 
 /** Resolve a bilingual value for the given language. */

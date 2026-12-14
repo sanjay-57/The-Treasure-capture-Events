@@ -73,7 +73,7 @@ export default function Events() {
 
   return (
     <div>
-      <PageHeader title={t.title} actions={<Button to="/studio/events/new" iconLeft="plus">{t.new}</Button>} />
+      <PageHeader title={t.title} actions={<Button to="/studio/galleries/new" iconLeft="plus">{t.new}</Button>} />
 
       <div className="mb-6 rounded-[20px] border border-ink/[0.08] bg-white px-5 py-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2 text-[13.5px]">
@@ -90,7 +90,7 @@ export default function Events() {
       </div>
 
       {events.length === 0 ? (
-        <EmptyState icon="image" title={t.none} body={t.noneB} action={<Button to="/studio/events/new" iconLeft="plus">{t.new}</Button>} />
+        <EmptyState icon="image" title={t.none} body={t.noneB} action={<Button to="/studio/galleries/new" iconLeft="plus">{t.new}</Button>} />
       ) : shown.length === 0 ? (
         <EmptyState icon="search" title={t.noMatch} />
       ) : (
@@ -101,7 +101,7 @@ export default function Events() {
             const dl = daysLeft(e.deadline)
             const live = e.status === 'open'
             return (
-              <Link key={e.id} to={`/studio/events/${e.id}`} className="group flex flex-col rounded-[22px] border border-ink/[0.08] bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(10,10,11,0.35)]">
+              <Link key={e.id} to={`/studio/galleries/${e.id}`} className="group flex flex-col rounded-[22px] border border-ink/[0.08] bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(10,10,11,0.35)]">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-[16px] font-semibold text-ink">{e.title}</p>

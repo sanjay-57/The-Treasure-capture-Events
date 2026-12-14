@@ -468,17 +468,27 @@ export interface SelectionMatch {
   locations: Location[]
   /** Per other drive: how many requested names also have a copy there (backups). */
   alsoOn: { driveId: string; count: number }[]
+  /** Per drive holding chosen copies: how many of them have a copy just as good (same kind or better) on a drive that costs nothing. */
+  spare: Map<string, number>
 }
+
+/** Drive cost for a retired drive: outweighs the file kind, so it's used only when no drive in use has the file. */
+export const LAST_RESORT = 10
+/** Drive cost for a drive that isn't at hand: smaller than a step in file kind, so an equal copy elsewhere wins but a RAW here still beats a JPEG there. */
+export const NOT_AT_HAND = 0.5
 
 /**
  * Matches selected proof filenames (no extension) against drive assets,
  * case-insensitively. Prefers RAW, then photo; among equal kinds it picks the
  * folder holding the most matches so the summary reads "all 28 are in X".
- * `retired` drives are only used when nothing else has the file.
+ * `last` says which drives to hold back: a Set of retired drives (used only
+ * when nothing else has the file), or a cost per drive (0 = use freely,
+ * NOT_AT_HAND, LAST_RESORT; lowest cost plus kind wins).
  */
 export type WantedFile = string | { filename: string; serial?: string }
 
-export function matchSelection(filenames: WantedFile[], assets: Asset[], retired: Set<string> = new Set()): SelectionMatch {
+export function matchSelection(filenames: WantedFile[], assets: Asset[], last: Set<string> | ((driveId: string) => number) = new Set()): SelectionMatch {
+  const cost = typeof last === 'function' ? last : (id: string) => (last.has(id) ? LAST_RESORT : 0)
   const items = filenames
     .map(f => (typeof f === 'string' ? { filename: f.trim(), serial: undefined } : { filename: f.filename.trim(), serial: f.serial || undefined }))
     .filter(f => f.filename)
@@ -500,7 +510,7 @@ export function matchSelection(filenames: WantedFile[], assets: Asset[], retired
     if (g) g.push(a)
     else cands.set(k, [a])
   }
-  const rank = (a: Asset) => (retired.has(a.driveId) ? 10 : 0) + KIND_RANK[a.kind]
+  const rank = (a: Asset) => cost(a.driveId) + KIND_RANK[a.kind]
   const locKey = (a: Asset) => `${a.driveId}\u0000${dirOf(a.path)}`
   // How many names each location could serve at its best rank.
   const pool = new Map<string, number>()
@@ -511,6 +521,7 @@ export function matchSelection(filenames: WantedFile[], assets: Asset[], retired
   const best = new Map<string, Asset>()
   const locs = new Map<string, Location>()
   const backups = new Map<string, Set<string>>()
+  const spare = new Map<string, number>()
   for (const [k, g] of cands) {
     const top = Math.min(...g.map(rank))
     const pickA = g.filter(a => rank(a) === top).sort((a, b) => (pool.get(locKey(b)) ?? 0) - (pool.get(locKey(a)) ?? 0) || a.path.localeCompare(b.path))[0]
@@ -519,6 +530,7 @@ export function matchSelection(filenames: WantedFile[], assets: Asset[], retired
     const l = locs.get(lk)
     if (l) l.count++
     else locs.set(lk, { driveId: pickA.driveId, dir: dirOf(pickA.path), count: 1 })
+    if (g.some(a => a.driveId !== pickA.driveId && cost(a.driveId) === 0 && KIND_RANK[a.kind] <= KIND_RANK[pickA.kind])) spare.set(pickA.driveId, (spare.get(pickA.driveId) ?? 0) + 1)
     for (const a of g) {
       if (a.driveId === pickA.driveId) continue
       const s = backups.get(a.driveId) ?? new Set<string>()
@@ -531,6 +543,7 @@ export function matchSelection(filenames: WantedFile[], assets: Asset[], retired
     missing: [...wanted].filter(([k]) => !cands.has(k)).map(([, v]) => v),
     locations: [...locs.values()].sort((a, b) => b.count - a.count || a.dir.localeCompare(b.dir)),
     alsoOn: [...backups].map(([driveId, s]) => ({ driveId, count: s.size })).sort((a, b) => b.count - a.count),
+    spare,
   }
 }
 

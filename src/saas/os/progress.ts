@@ -4,7 +4,7 @@ import { WORK_STAGES, type Project, type WorkStage } from './types'
 /** Which editor tabs count as finished (the ✓ on each tab). Pure, shared by panel and tests. */
 export type ProjectTab = 'overview' | 'gallery' | 'poses'
 
-export const PROJECT_TABS: ProjectTab[] = ['overview', 'gallery', 'poses']
+export const PROJECT_TABS: ProjectTab[] = ['overview', 'poses', 'gallery']
 
 /** Facts from other stores a tab's ✓ depends on. */
 export interface TabCtx {

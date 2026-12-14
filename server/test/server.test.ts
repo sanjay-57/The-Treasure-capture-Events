@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { isPrivate } from '../src/lan'
+import { proofKey } from '../src/storage/media'
 import { EMPTY_DRAFT } from '../../src/lib/store'
 import { STORES } from '../src/engine/stores'
 import { boot } from './helpers'
@@ -200,6 +201,25 @@ describe('photographer flow', () => {
     expect((await cust.act('studio', 'reopenEvent', eventId, 3)).status).toBe(403)
   })
 
+  it('stores photos as studio/event/chapter folders and still serves them by the short URL', async () => {
+    const { p, studioId } = await paidStudio()
+    const created = await p.act('os', 'createProject', studioId, { name: 'Priya & Arun', type: 'Wedding', clientNames: 'Priya & Arun', greetName: 'Priya', phone: '9876500002' })
+    const eventId = created.body.changes.find((c: any) => c.coll === 'projects').doc.galleryEventId as string
+    const form = multipart({ preview: jpeg(), thumb: jpeg() })
+    const up = await t.app.inject({ method: 'POST', url: `/api/upload/proof/${eventId}/pf_one?chapter=Reception&name=DSC_4003`, remoteAddress: '192.168.1.20', headers: { cookie: p.cookie, 'content-type': form.type }, payload: form.body })
+    expect(up.statusCode).toBe(200)
+    const { url } = up.json()
+    expect(url).toBe(`/media/proofs/${eventId}/pf_one.jpg`)
+    const preview = t.ctx.paths.resolve(proofKey(eventId, 'pf_one.jpg'))
+    const thumb = t.ctx.paths.resolve(proofKey(eventId, 'pf_one.t.jpg'))
+    expect(preview).toMatch(new RegExp(`^studios/[^/]+_${studioId}/[^/]+_${eventId}/Reception/DSC_4003_pf_one\\.jpg$`))
+    expect(thumb).toMatch(new RegExp(`_${eventId}/_thumbs/DSC_4003_pf_one\\.t\\.jpg$`))
+    expect(await t.ctx.media.exists(preview)).toBe(true)
+    const got = await t.app.inject({ method: 'GET', url, remoteAddress: '192.168.1.20', headers: { cookie: p.cookie } })
+    expect(got.statusCode).toBe(200)
+    expect(got.headers['content-type']).toBe('image/jpeg')
+  })
+
   it('archiving deletes the preview files but keeps the proof records', async () => {
     const { p, studioId } = await paidStudio()
     const created = await p.act('os', 'createProject', studioId, { name: 'Old', type: 'Wedding', clientNames: 'Old', greetName: 'Old', phone: '9876500001' })
@@ -209,10 +229,11 @@ describe('photographer flow', () => {
     const { url, thumbUrl } = up.json()
     const proof = { id: 'pf_old', eventId, chapter: 'all', filename: 'DSC_0009', ext: 'NEF', source: 'raw', w: 2048, h: 1365, bytes: 10, originalBytes: 100, url, thumbUrl, sort: 0 }
     expect((await p.act('studio', 'addProofs', eventId, [proof])).status).toBe(200)
-    const file = t.ctx.media.proofFile(eventId, 'pf_old.jpg')
-    expect(t.ctx.media.exists(file)).toBe(true)
+    const file = t.ctx.paths.resolve(proofKey(eventId, 'pf_old.jpg'))
+    expect(file).toMatch(/^studios\/.+_st_.+\/.+_ev_.+\/photos\/pf_old\.jpg$/)
+    expect(await t.ctx.media.exists(file)).toBe(true)
     expect((await p.act('studio', 'archiveEvent', eventId)).status).toBe(200)
-    expect(t.ctx.media.exists(file)).toBe(false)
+    expect(await t.ctx.media.exists(file)).toBe(false)
     expect(t.ctx.docs.get('proofs', 'pf_old')?.filename).toBe('DSC_0009')
   })
 

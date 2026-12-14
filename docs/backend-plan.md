@@ -428,7 +428,7 @@ Keep every store's **action signatures** so no screen changes. In `lan` mode:
 | **L8** | Wire stores in `lan` mode (section 6): `src/lib/store.ts`, `src/saas/store.ts`, `src/saas/os/store.ts`, `upload.ts sendPreview`, `blobs.ts`, Login screens, secure-context swaps; TTC orders get a gallery event (S4) so `/dashboard/photos` uses real uploads | files owned by chat 21 | **only after** chat 21's Phases 3–8 are done and they agree |
 | **L9** | Ops: `docs/lan-setup.md` runbook, launchd autostart, nightly backup job, `--empty` production start, a load test (20 phones picking at once on one event) | `server/**`, `docs/` | after L5 |
 | **L9b** | Optional local HTTPS (mkcert) for staff devices | `server/**`, `docs/` | on request |
-| **L10** | VPS move: `B2Storage`, WhatsApp OTP, `LAN_ONLY=false`, Caddy TLS, Postgres if wanted (`album-selection-plan.md` S3) | `server/**` | later |
+| **L10** | VPS move: `B2Storage`, WhatsApp OTP, `LAN_ONLY=false`, Caddy TLS, Postgres if wanted (`album-selection-plan.md` S3) | `server/**` | **14 Dec 2026:** `B2Media` (`server/src/storage/media.ts`, on when `B2_*` set; server streams bytes, no presigned URLs; bucket laid out `studios/<Studio>_<id>/<Event>_<id>/<Chapter>/<DSC_…>_<proofId>.jpg` + `_thumbs/`, `_files/`, `site/`, path remembered per URL in `media_objects` by `server/src/storage/paths.ts`), `TRUST_PROXY`, `deploy/` (Caddyfile, tce.service, env.example, setup-server.sh, deploy.sh). WhatsApp OTP still open. |
 
 L3 and L4 can run as two parallel agents; L6 alongside L5.
 

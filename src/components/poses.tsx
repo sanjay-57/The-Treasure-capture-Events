@@ -1,20 +1,17 @@
 import { Icon } from './Icon'
-import { formatINR, useLang } from '../lib/i18n'
-import { WHO, isFeatured, poseMinutes, posePrice, poseSrc, type PoseDef } from '../lib/poses'
+import { useLang } from '../lib/i18n'
+import { WHO, isFeatured, poseSrc, type PoseDef } from '../lib/poses'
 import { useStoredUrl } from '../lib/idbUrl'
 
 /*
  * Pose pieces shared by the client's pose guide and the admin library /
- * shot list: the photo, its price and time, and the "how to pose" notes.
+ * shot list: the photo and the "how to pose" notes.
  */
 
 const HOW = { en: 'How to pose', ta: 'எப்படி போஸ் கொடுப்பது' }
 const ITEMS = { en: 'Useful items', ta: 'தேவையான பொருட்கள்' }
 const NO_PHOTO = { en: 'Studio photo coming soon', ta: 'ஸ்டுடியோ படம் விரைவில்' }
 const ART_SOON = { en: 'Photo coming soon', ta: 'படம் விரைவில்' }
-const INCLUDED = { en: 'Included', ta: 'தொகுப்பில் உள்ளது' }
-const SIGNATURE = { en: 'Signature', ta: 'சிறப்பு போஸ்' }
-const MIN = { en: 'min', ta: 'நிமி' }
 
 export function PoseImage({ pose, className = '', eager = false }: { pose: PoseDef; className?: string; eager?: boolean }) {
   const lang = useLang()
@@ -62,20 +59,6 @@ function ArtComing({ pose, className }: { pose: PoseDef; className: string }) {
         <span className="block font-display text-[clamp(15px,11cqw,26px)] leading-[1.15] text-white text-balance">{pose.title[lang]}</span>
         <span className="mt-2 block text-[clamp(9px,5.2cqw,12px)] font-medium uppercase tracking-[0.14em] text-gold-bright/80">{ART_SOON[lang]}</span>
       </span>
-    </span>
-  )
-}
-
-/** "Included · 5 min" or "Signature · ₹2,000 · 15 min". `hidePrice` drops the ₹ amount (public pages). */
-export function PosePriceTag({ pose, dark = false, hidePrice = false, className = '' }: { pose: PoseDef; dark?: boolean; hidePrice?: boolean; className?: string }) {
-  const lang = useLang()
-  const price = posePrice(pose)
-  return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${price ? 'bg-gold-soft text-gold-deep ring-1 ring-gold/30' : dark ? 'bg-white/10 text-white/75' : 'bg-fg/[0.05] text-ink/60'} ${className}`}>
-      <Icon name={price ? 'gem' : 'check'} size={12} strokeWidth={2.2} />
-      {price ? (hidePrice ? SIGNATURE[lang] : `${SIGNATURE[lang]} · ${formatINR(price)}`) : INCLUDED[lang]}
-      <span className="opacity-50">·</span>
-      {poseMinutes(pose)} {MIN[lang]}
     </span>
   )
 }

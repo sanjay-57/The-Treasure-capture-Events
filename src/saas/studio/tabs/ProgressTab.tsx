@@ -28,6 +28,7 @@ const KIND: Record<ActivityKind, { label: Bi; icon: IconName }> = {
   reopened: { label: { en: 'Reopened', ta: 'மீண்டும் திறக்கப்பட்டது' }, icon: 'refresh' },
   closed: { label: { en: 'Closed', ta: 'மூடப்பட்டது' }, icon: 'lock' },
   exported: { label: { en: 'List copied for Lightroom', ta: 'Lightroom-க்குப் பட்டியல் நகலெடுக்கப்பட்டது' }, icon: 'copy' },
+  originals: { label: { en: 'Originals copied to a folder', ta: 'மூலக் கோப்புகள் ஒரு கோப்புறைக்கு நகலெடுக்கப்பட்டன' }, icon: 'inbox' },
   archived: { label: { en: 'Archived', ta: 'காப்பகப்படுத்தப்பட்டது' }, icon: 'inbox' },
 }
 

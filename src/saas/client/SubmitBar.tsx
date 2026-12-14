@@ -6,7 +6,8 @@ import { EASE } from '../../components/motion'
 import { formatDate, useLang, useT } from '../../lib/i18n'
 import type { Pick as ProofPick, Proof, Studio, StudioEvent } from '../types'
 import { fill, submitCopy } from './copy'
-import { pickers, quotaState, waLink } from './logic'
+import { pickers, quotaState } from './logic'
+import { useStudioStore } from '../store'
 import type { SyncState } from './syncQueue'
 import { AccentButton, AnimatedCount, ProofImg, QuotaRing } from './ui'
 
@@ -126,7 +127,8 @@ export function SubmitModal({ open, onClose, onConfirm, picks, proofs, quota, st
 export function Submitted({ studio, event, count }: { studio: Studio; event: StudioEvent; count: number }) {
   const t = useT(submitCopy)
   const lang = useLang()
-  const href = waLink(studio.whatsapp, fill(t.reopenMsg, { title: event.title, count }))
+  const askReopen = useStudioStore(s => s.askReopen)
+  const asked = !!event.reopenAskedAt
   return (
     <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="mt-4 flex flex-col gap-4 rounded-[24px] bg-[var(--accent-soft)] p-6 md:flex-row md:items-center md:justify-between md:p-8">
       <div className="flex items-start gap-4">
@@ -142,15 +144,15 @@ export function Submitted({ studio, event, count }: { studio: Studio; event: Stu
           </p>
         </div>
       </div>
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-ink/15 bg-white px-5 text-[14px] font-semibold transition hover:border-ink/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent-ring)]"
+      <button
+        type="button"
+        onClick={() => askReopen(event.id)}
+        disabled={asked}
+        className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-ink/15 bg-white px-5 text-[14px] font-semibold transition cursor-pointer hover:border-ink/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent-ring)] disabled:cursor-default disabled:hover:border-ink/15 disabled:text-ink/55"
       >
-        <Icon name="whatsapp" size={17} />
-        {t.askReopen}
-      </a>
+        {asked && <Icon name="check" size={16} />}
+        {asked ? t.askReopenSent : t.askReopen}
+      </button>
     </motion.section>
   )
 }

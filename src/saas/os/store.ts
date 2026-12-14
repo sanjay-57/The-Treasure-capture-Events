@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import type { Faith } from '../../lib/poses'
+import type { Faith, PoseDef } from '../../lib/poses'
 import { DEFAULT_CHAPTERS, shareCode, studioById, uid, useStudioStore } from '../store'
 import { DEFAULT_FEATURES, type FeatureFlags, type Studio } from '../types'
 import { defaultMilestones } from './money'
@@ -105,6 +105,8 @@ export interface OsSettings {
   deliverables: Omit<Deliverable, 'id'>[]
   contractBody: string
   whatsappGroup: string
+  /** The studio's own pose gallery: photos it uploaded, to add to any customer's pose list. */
+  poses?: PoseDef[]
 }
 
 export const DEFAULT_SETTINGS: OsSettings = {

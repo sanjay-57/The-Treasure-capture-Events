@@ -17,7 +17,7 @@ const copy = {
   clients: { en: 'Client names', ta: 'வாடிக்கையாளர் பெயர்கள்' },
   phone: { en: 'Client WhatsApp', ta: 'வாடிக்கையாளர் வாட்ஸ்அப்' },
   pin: { en: 'PIN (optional, 4 digits)', ta: 'PIN (விருப்பம், 4 இலக்கம்)' },
-  projectPin: { en: 'The customer opens this gallery with the project PIN, shown at the top of the project.', ta: 'திட்டத்தின் மேலே உள்ள திட்ட PIN-உடன் வாடிக்கையாளர் இந்தக் காட்சியகத்தைத் திறப்பார்.' },
+  projectPin: { en: 'The customer opens this gallery with the event PIN, shown at the top of the event.', ta: 'நிகழ்வின் மேலே உள்ள நிகழ்வு PIN-உடன் வாடிக்கையாளர் இந்தக் காட்சியகத்தைத் திறப்பார்.' },
   quota: { en: 'Photos to pick', ta: 'தேர்வு செய்ய வேண்டிய படங்கள்' },
   deadline: { en: 'Choose by', ta: 'தேர்வுக்கான கடைசி நாள்' },
   lang: { en: 'Client language', ta: 'வாடிக்கையாளர் மொழி' },
@@ -94,7 +94,7 @@ export function SettingsTab({ event: ev, inProject = false }: { event: StudioEve
           ) : (
             <TextInput label={t.pin} inputMode="numeric" value={f.pin} onChange={v => set('pin', v.replace(/\D/g, '').slice(0, 4))} />
           )}
-          <FormSelect label={t.lang} value={f.lang} onChange={v => set('lang', v)} options={[{ value: 'en', label: 'English' }, { value: 'ta', label: 'தமிழ்' }]} />
+          <FormSelect label={t.lang} value={f.lang} onChange={v => set('lang', v)} options={[{ value: 'en', label: 'English' }/* Tamil switched off for now: , { value: 'ta', label: 'தமிழ்' } */]} />
           <div className="flex items-end justify-end sm:col-span-2"><Button type="submit">{t.save}</Button></div>
         </form>
       </Panel>

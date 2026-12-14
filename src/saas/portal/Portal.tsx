@@ -39,7 +39,7 @@ const copy = {
   open: { en: 'Open portal', ta: 'பக்கத்தைத் திற' },
   wrongPin: { en: 'That PIN is not right. Please try again.', ta: 'PIN தவறு. மீண்டும் முயற்சிக்கவும்.' },
   offTitle: { en: 'This page isn’t switched on', ta: 'இந்தப் பக்கம் இயக்கப்படவில்லை' },
-  offBody: { en: 'Your photographer hasn’t turned on the project page for your booking.', ta: 'உங்கள் முன்பதிவுக்குப் புகைப்படக் கலைஞர் திட்டப் பக்கத்தை இயக்கவில்லை.' },
+  offBody: { en: 'Your photographer hasn’t turned on the event page for your booking.', ta: 'உங்கள் முன்பதிவுக்குப் புகைப்படக் கலைஞர் நிகழ்வுப் பக்கத்தை இயக்கவில்லை.' },
   banner: { en: 'Curious to try this for your business?', ta: 'உங்கள் தொழிலுக்கு இதை முயற்சிக்க விருப்பமா?' },
   bannerCta: { en: 'Sign up as a photographer', ta: 'புகைப்படக் கலைஞராகப் பதிவு செய்யுங்கள்' },
   dismiss: { en: 'Dismiss', ta: 'மூடு' },
@@ -208,7 +208,7 @@ function PinGate({ project, studio, onOk }: { project: Project; studio: Studio; 
   return (
     <main className="relative mx-auto flex min-h-[85svh] max-w-sm flex-col items-center justify-center px-6 py-12 text-center">
       <div className="absolute right-4 top-4">
-        <LangToggle />
+        {/* Tamil switched off for now: <LangToggle /> */}
       </div>
       <StudioMark studio={studio} size={64} />
       <p className="mt-4 text-[13px] font-semibold uppercase tracking-[0.14em] text-ink/50">{studio.name}</p>
@@ -327,7 +327,7 @@ function Shell({ onLock }: { onLock: () => void }) {
           <NavList project={project} base={base} />
         </div>
         <div className="mt-6 flex items-center justify-between px-2">
-          <LangToggle />
+          {/* Tamil switched off for now: <LangToggle /> */}
           <button type="button" onClick={onLock} aria-label={t.lock} title={t.lock} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-fg/[0.05] hover:text-ink">
             <Icon name="lock" size={16} />
           </button>
@@ -386,7 +386,7 @@ function Shell({ onLock }: { onLock: () => void }) {
           <div className="mb-5 px-2">{brand}</div>
           <NavList project={project} base={base} onPick={() => setMenu(false)} />
           <div className="mt-5 flex items-center justify-between px-2">
-            <LangToggle />
+            {/* Tamil switched off for now: <LangToggle /> */}
             <button type="button" onClick={onLock} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3 text-[13px] font-semibold text-ink/60 hover:bg-fg/[0.05]">
               <Icon name="lock" size={15} />
               {t.lock}

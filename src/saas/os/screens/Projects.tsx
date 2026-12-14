@@ -4,7 +4,8 @@ import { Icon } from '../../../components/Icon'
 import { Button, EmptyState, Modal } from '../../../components/ui'
 import { pick, useLang, useT } from '../../../lib/i18n'
 import { toast, useTitle } from '../../../lib/ui'
-import { MiniSelect, PageHeader, SearchInput, TextInput } from '../../../pages/admin/kit'
+import { FormSelect, MiniSelect, PageHeader, SearchInput, TextInput } from '../../../pages/admin/kit'
+import { eventTypeOptions } from '../../poses/logic'
 import { useStudioStore } from '../../store'
 import { downloadText, StatusBadge } from '../../studio/shared'
 import { parseProjectCsv, toCsv, type ImportError, type ImportRow } from '../csv'
@@ -15,11 +16,11 @@ import { PROJECT_STATUS, PROJECT_STATUSES } from './copy'
 import { Pill, useProjects, useStudioId, type Tone } from './parts'
 
 const copy = {
-  title: { en: 'Projects', ta: 'திட்டங்கள்' },
+  title: { en: 'Events', ta: 'நிகழ்வுகள்' },
   eyebrow: { en: 'Bookings', ta: 'முன்பதிவுகள்' },
-  new: { en: 'New Project', ta: 'புதிய திட்டம்' },
+  new: { en: 'New Event', ta: 'புதிய நிகழ்வு' },
   import: { en: 'Import CSV', ta: 'CSV இறக்குமதி' },
-  search: { en: 'Search project, client, phone…', ta: 'திட்டம், வாடிக்கையாளர், எண் தேடு…' },
+  search: { en: 'Search event, client, phone…', ta: 'நிகழ்வு, வாடிக்கையாளர், எண் தேடு…' },
   status: { en: 'Status', ta: 'நிலை' },
   stage: { en: 'Stage', ta: 'கட்டம்' },
   all: { en: 'All', ta: 'அனைத்தும்' },
@@ -31,10 +32,10 @@ const copy = {
   posesOff: { en: 'Not sent', ta: 'அனுப்பவில்லை' },
   posesSent: { en: 'Waiting for client', ta: 'பதிலுக்குக் காத்திருப்பு' },
   posesDone: { en: 'Chosen', ta: 'தேர்வானது' },
-  none: { en: 'No projects yet', ta: 'இன்னும் திட்டங்கள் இல்லை' },
-  noneB: { en: 'Create a project or import your bookings from a spreadsheet.', ta: 'ஒரு திட்டத்தை உருவாக்கவும் அல்லது விரிதாளிலிருந்து இறக்குமதி செய்யவும்.' },
+  none: { en: 'No events yet', ta: 'இன்னும் நிகழ்வுகள் இல்லை' },
+  noneB: { en: 'Create an event or import your bookings from a spreadsheet.', ta: 'ஒரு நிகழ்வை உருவாக்கவும் அல்லது விரிதாளிலிருந்து இறக்குமதி செய்யவும்.' },
   noMatch: { en: 'Nothing matches', ta: 'பொருந்துவது இல்லை' },
-  name: { en: 'Project name', ta: 'திட்டப் பெயர்' },
+  name: { en: 'Event name', ta: 'நிகழ்வுப் பெயர்' },
   names: { en: 'Client names', ta: 'வாடிக்கையாளர் பெயர்கள்' },
   namePh: { en: 'Divya & Rahul Wedding', ta: 'திவ்யா & ராகுல் திருமணம்' },
   namesPh: { en: 'Divya & Rahul', ta: 'திவ்யா & ராகுல்' },
@@ -43,18 +44,18 @@ const copy = {
   phone: { en: 'Phone', ta: 'தொலைபேசி' },
   email: { en: 'Email', ta: 'மின்னஞ்சல்' },
   create: { en: 'Create and open', ta: 'உருவாக்கித் திற' },
-  need: { en: 'Add a project name, client names and a 10-digit phone', ta: 'திட்டப் பெயர், வாடிக்கையாளர் பெயர், 10 இலக்க எண் சேர்க்கவும்' },
+  need: { en: 'Add an event name, client names and a 10-digit phone', ta: 'நிகழ்வுப் பெயர், வாடிக்கையாளர் பெயர், 10 இலக்க எண் சேர்க்கவும்' },
   cancel: { en: 'Cancel', ta: 'ரத்து' },
-  impTitle: { en: 'Import projects from CSV', ta: 'CSV-இலிருந்து திட்டங்களை இறக்குமதி' },
-  impHelp: { en: 'One row per project. Columns (header row needed, any order):', ta: 'ஒரு திட்டத்துக்கு ஒரு வரி. நெடுவரிசைகள் (தலைப்பு வரி தேவை, எந்த வரிசையிலும்):' },
+  impTitle: { en: 'Import events from CSV', ta: 'CSV-இலிருந்து நிகழ்வுகளை இறக்குமதி' },
+  impHelp: { en: 'One row per event. Columns (header row needed, any order):', ta: 'ஒரு நிகழ்வுக்கு ஒரு வரி. நெடுவரிசைகள் (தலைப்பு வரி தேவை, எந்த வரிசையிலும்):' },
   impReq: { en: 'name, client and phone are required.', ta: 'பெயர் (name), வாடிக்கையாளர் (client), தொலைபேசி (phone) அவசியம்.' },
   sample: { en: 'Download sample', ta: 'மாதிரியைப் பதிவிறக்கு' },
   choose: { en: 'Choose CSV file', ta: 'CSV கோப்பைத் தேர்ந்தெடு' },
   preview: { en: 'Ready to import', ta: 'இறக்குமதிக்குத் தயார்' },
   errors: { en: 'Rows skipped', ta: 'தவிர்க்கப்பட்ட வரிகள்' },
   line: { en: 'Line', ta: 'வரி' },
-  doImport: { en: 'Import {n} projects', ta: '{n} திட்டங்களை இறக்குமதி செய்' },
-  imported: { en: '{n} projects imported', ta: '{n} திட்டங்கள் இறக்குமதி ஆனது' },
+  doImport: { en: 'Import {n} events', ta: '{n} நிகழ்வுகளை இறக்குமதி செய்' },
+  imported: { en: '{n} events imported', ta: '{n} நிகழ்வுகள் இறக்குமதி ஆனது' },
 }
 
 const stageTone = (s: WorkStage | undefined): Tone => (s === 'delivered' ? 'green' : WORK_STAGES.indexOf(s ?? 'booked') >= WORK_STAGES.indexOf('selection_received') ? 'ink' : s === 'selection_sent' ? 'amber' : 'muted')
@@ -134,9 +135,9 @@ export default function Projects() {
                 {rows.map(({ p, gallery }) => {
                   const ps = posesState(p, t)
                   return (
-                    <tr key={p.id} onClick={() => navigate(`/studio/projects/${p.id}`)} className="cursor-pointer border-b border-ink/[0.04] transition last:border-0 hover:bg-fg/[0.02]">
+                    <tr key={p.id} onClick={() => navigate(`/studio/events/${p.id}`)} className="cursor-pointer border-b border-ink/[0.04] transition last:border-0 hover:bg-fg/[0.02]">
                       <td className="px-4 py-3">
-                        <Link to={`/studio/projects/${p.id}`} onClick={e => e.stopPropagation()} className="font-medium text-ink hover:underline">{p.name}</Link>
+                        <Link to={`/studio/events/${p.id}`} onClick={e => e.stopPropagation()} className="font-medium text-ink hover:underline">{p.name}</Link>
                         <p className="text-[12px] text-ink/50">{p.clientNames}</p>
                       </td>
                       <td className="px-3 py-3 text-ink/70">{p.type}</td>
@@ -156,7 +157,7 @@ export default function Projects() {
               const ps = posesState(p, t)
               return (
                 <li key={p.id}>
-                  <Link to={`/studio/projects/${p.id}`} className="block rounded-[20px] border border-ink/[0.08] bg-white p-4">
+                  <Link to={`/studio/events/${p.id}`} className="block rounded-[20px] border border-ink/[0.08] bg-white p-4">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate text-[15px] font-semibold text-ink">{p.name}</p>
@@ -179,7 +180,7 @@ export default function Projects() {
         </>
       )}
 
-      <NewProjectModal open={showNew} onClose={() => setShowNew(false)} studioId={studioId} onCreated={id => navigate(`/studio/projects/${id}`, { replace: true })} />
+      <NewProjectModal open={showNew} onClose={() => setShowNew(false)} studioId={studioId} onCreated={id => navigate(`/studio/events/${id}`, { replace: true })} />
       <ImportModal open={importing} onClose={() => setImporting(false)} studioId={studioId} />
     </div>
   )
@@ -187,6 +188,7 @@ export default function Projects() {
 
 function NewProjectModal({ open, onClose, studioId, onCreated }: { open: boolean; onClose: () => void; studioId: string; onCreated: (id: string) => void }) {
   const t = useT(copy)
+  const lang = useLang()
   const createProject = useOsStore(s => s.createProject)
   const [f, setF] = useState({ name: '', type: 'Wedding', clientNames: '', greetName: '', phone: '', email: '' })
   const set = (k: keyof typeof f) => (v: string) => setF(x => ({ ...x, [k]: v }))
@@ -194,7 +196,7 @@ function NewProjectModal({ open, onClose, studioId, onCreated }: { open: boolean
   const [busy, setBusy] = useState(false)
   const submit = async () => {
     if (busy) return
-    if (!f.name.trim() || !f.clientNames.trim() || f.phone.replace(/\D/g, '').length < 10) return toast(t.need, 'ruby')
+    if (!f.name.trim() || !f.clientNames.trim() || f.phone.length !== 10) return toast(t.need, 'ruby')
     setBusy(true)
     const p = await createProject(studioId, { name: f.name.trim(), type: f.type.trim() || 'Wedding', clientNames: f.clientNames.trim(), greetName: f.greetName.trim(), phone: f.phone.trim(), email: f.email.trim() || undefined })
     setBusy(false)
@@ -208,11 +210,11 @@ function NewProjectModal({ open, onClose, studioId, onCreated }: { open: boolean
         <h2 className="mb-5 text-[20px] font-semibold tracking-tight text-ink">{t.new}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <TextInput className="sm:col-span-2" label={t.name} value={f.name} onChange={set('name')} placeholder={t.namePh} required autoFocus />
-          <TextInput label={t.type} value={f.type} onChange={set('type')} />
+          <FormSelect label={t.type} value={f.type} onChange={set('type')} options={eventTypeOptions(f.type, lang)} />
           <TextInput label={t.names} value={f.clientNames} onChange={set('clientNames')} placeholder={t.namesPh} required />
           <TextInput label={t.greet} value={f.greetName} onChange={set('greetName')} placeholder={f.clientNames.split(/\s*&\s*|\s+/)[0] || t.greetHint} />
-          <TextInput label={t.phone} value={f.phone} onChange={set('phone')} inputMode="tel" required />
-          <TextInput className="sm:col-span-2" label={t.email} value={f.email} onChange={set('email')} inputMode="email" />
+          <TextInput label={t.phone} type="tel" inputMode="numeric" prefix="+91" value={f.phone} onChange={v => set('phone')(v.replace(/\D/g, '').replace(/^(91|0)(?=\d{10})/, '').slice(0, 10))} placeholder="98765 43210" required />
+          <TextInput className="sm:col-span-2" label={t.email} value={f.email} onChange={set('email')} type="email" inputMode="email" placeholder="divya@example.com" optional />
         </div>
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>{t.cancel}</Button>

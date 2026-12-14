@@ -7,7 +7,9 @@ import { ThemeSync } from './lib/theme'
 import { LampLoader } from './components/Lamp'
 
 // This build is the photographer product only: the studio app, its customers'
-// pages and the admin that runs it. The studio landing at /studio is the front door.
+// pages and the admin that runs it. The studio is reached only at /studio; the
+// plain address shows a holding page for the full website until that site returns.
+const ComingSoon = lazy(() => import('./pages/ComingSoon'))
 
 // Admin is for staff only, so it's split out of the studio bundle.
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'))
@@ -37,11 +39,13 @@ const OsProjects = lazy(() => import('./saas/os/screens/Projects'))
 const OsProjectEditor = lazy(() => import('./saas/os/screens/ProjectEditor'))
 const OsPostProduction = lazy(() => import('./saas/os/screens/PostProduction'))
 const OsProfile = lazy(() => import('./saas/os/screens/Profile'))
+const OsPoseGallery = lazy(() => import('./saas/os/screens/PoseGallery'))
 const OsHow = lazy(() => import('./saas/os/screens/How'))
 
 // The studio's customers: white-labelled pages opened from links the studio shares.
 const ClientGallery = lazy(() => import('./saas/client/ClientGallery'))
 const PoseChooser = lazy(() => import('./saas/poses/PoseChooser'))
+const ShotList = lazy(() => import('./saas/poses/ShotList'))
 const ClientPortal = lazy(() => import('./saas/portal/Portal'))
 
 /** Blank placeholder while a lazy page loads. */
@@ -56,32 +60,36 @@ export default function App() {
         <LangSync />
         <ThemeSync />
         <Routes>
+          <Route index element={<Lazy><ComingSoon /></Lazy>} />
           <Route path="for-photographers" element={<Navigate to="/studio" replace />} />
           <Route path="for-photographers/:service" element={<Lazy><StudioService /></Lazy>} />
 
           <Route path="gallery/:slug" element={<Lazy><ClientGallery /></Lazy>} />
           <Route path="s/:code" element={<Lazy><ClientGallery /></Lazy>} />
           <Route path="poses/:code" element={<Lazy><PoseChooser /></Lazy>} />
+          <Route path="shots/:code" element={<Lazy><ShotList /></Lazy>} />
           <Route path="p/:code/*" element={<Lazy><ClientPortal /></Lazy>} />
 
           <Route path="studio/login" element={<Lazy><StudioLogin /></Lazy>} />
           <Route path="studio" element={<Lazy><StudioLayout /></Lazy>}>
             <Route index element={<Lazy><OsDashboard /></Lazy>} />
             <Route path="welcome" element={<Lazy><StudioOnboarding /></Lazy>} />
-            <Route path="projects" element={<Lazy><OsProjects /></Lazy>} />
-            <Route path="projects/:id" element={<Lazy><OsProjectEditor /></Lazy>} />
+            <Route path="events" element={<Lazy><OsProjects /></Lazy>} />
+            <Route path="events/:id" element={<Lazy><OsProjectEditor /></Lazy>} />
             <Route path="galleries" element={<Lazy><OsPostProduction /></Lazy>} />
-            <Route path="events" element={<Navigate to="/studio/galleries" replace />} />
-            <Route path="events/new" element={<Lazy><StudioEventNew /></Lazy>} />
-            <Route path="events/:id" element={<Lazy><StudioEventDetail /></Lazy>} />
+            <Route path="galleries/new" element={<Lazy><StudioEventNew /></Lazy>} />
+            <Route path="galleries/:id" element={<Lazy><StudioEventDetail /></Lazy>} />
+            <Route path="projects" element={<Navigate to="/studio/events" replace />} />
             <Route path="drives" element={<Lazy><StudioDrives /></Lazy>} />
             <Route path="drives/search" element={<Lazy><StudioDriveSearch /></Lazy>} />
             <Route path="drives/events" element={<Lazy><StudioDriveEvents /></Lazy>} />
             <Route path="drives/:id" element={<Lazy><StudioDriveDetail /></Lazy>} />
             <Route path="account" element={<Lazy><StudioAccount /></Lazy>} />
+            <Route path="poses" element={<Lazy><OsPoseGallery /></Lazy>} />
             <Route path="profile" element={<Lazy><OsProfile /></Lazy>} />
             <Route path="settings" element={<Navigate to="/studio" replace />} />
             <Route path="how" element={<Lazy><OsHow /></Lazy>} />
+            <Route path="*" element={<Navigate to="/studio" replace />} />
           </Route>
 
           <Route path="admin/login" element={<Suspense fallback={adminFallback}><AdminLogin /></Suspense>} />
@@ -96,8 +104,8 @@ export default function App() {
             <Route path="server" element={<AdminServer />} />
           </Route>
 
-          {/* Everything else, including the old main-site pages, opens the studio landing. */}
-          <Route path="*" element={<Navigate to="/studio" replace />} />
+          {/* Everything else, including the old main-site pages, opens the Coming soon page. */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <Toaster />
       </MotionConfig>

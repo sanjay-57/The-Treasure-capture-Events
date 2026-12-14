@@ -19,7 +19,7 @@ const copy = {
   work: { en: 'Where your work is', ta: 'உங்கள் வேலை நிலை' },
   nothing: { en: 'Your studio will share your photos and poses here soon.', ta: 'உங்கள் ஸ்டுடியோ விரைவில் படங்களையும் போஸ்களையும் இங்கே பகிரும்.' },
   poses: { en: 'Poses for your shoot', ta: 'படப்பிடிப்புக்கான போஸ்கள்' },
-  posesAnswered: { en: 'answered', ta: 'பதிலளிக்கப்பட்டது' },
+  posesAnswered: { en: 'liked so far', ta: 'இதுவரை பிடித்தவை' },
   posesDone: { en: 'Sent to the studio. Thank you!', ta: 'ஸ்டுடியோவுக்கு அனுப்பப்பட்டது. நன்றி!' },
   openPoses: { en: 'Choose poses', ta: 'போஸ்களைத் தேர்வு செய்' },
   viewPoses: { en: 'View poses', ta: 'போஸ்களைப் பார்' },
@@ -51,7 +51,6 @@ export default function Dashboard() {
           {t.welcome}, {project.greetName}
         </h1>
         <p className="mt-1.5 text-[14px] text-ink/55">{t.sub}</p>
-        {project.theme && <p className="mt-1 text-[14px] font-medium text-[var(--accent)]">{project.theme}</p>}
       </div>
 
       <PCard title={t.work} icon="clock" className="mb-4">
@@ -102,9 +101,9 @@ export default function Dashboard() {
             ) : (
               <>
                 <p className="font-display text-[32px] font-medium leading-none">
-                  {pp.answered} <span className="text-ink/40">/ {pp.total}</span>
+                  {pp.yes} <span className="text-ink/40">/ {pp.total}</span>
                 </p>
-                <Bar ratio={pp.total ? pp.answered / pp.total : 0} className="mt-4" />
+                <Bar ratio={pp.total ? pp.yes / pp.total : 0} className="mt-4" />
                 <p className="mt-2 text-[13px] text-ink/60">{t.posesAnswered}</p>
               </>
             )}

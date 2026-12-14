@@ -11,7 +11,8 @@ import { openDb } from './db'
 import { Docs } from './docs'
 import { Engine } from './engine/engine'
 import { Hub } from './live/hub'
-import { Media } from './storage/media'
+import { B2Media, Media, legacyEventPrefix, proofRefs } from './storage/media'
+import { MediaPaths } from './storage/paths'
 import { Attempts, COOKIE, Sessions } from './auth/sessions'
 import { hashPassword } from './auth/password'
 import { auditor, type Ctx } from './context'
@@ -37,22 +38,32 @@ export async function buildApp(cfg: Config, opts: { logger?: boolean; seed?: See
   const db = openDb(cfg.dataDir)
   const docs = new Docs(db)
   const sessions = new Sessions(db, docs)
-  const media = new Media(cfg.dataDir)
+  const media = cfg.b2 ? new B2Media(cfg.b2, cfg.dataDir) : new Media(cfg.dataDir)
+  const paths = new MediaPaths(db, docs)
+  const dropEvent = (eventId: string) => {
+    media.remove(paths.ofEvent(eventId))
+    media.removePrefix(legacyEventPrefix(eventId))
+    paths.forgetEvent(eventId)
+  }
   const hub = new Hub(sessions, docs)
   const engine = new Engine(docs, changes => {
     // Photos and catalogue rows follow their records.
     for (const c of changes) {
       const prev = c.prev as Record<string, string> | undefined
       // Archiving keeps the proof records (filenames for Lightroom) but deletes the previews, as the studio screen promises.
-      if (c.coll === 'events' && (c.doc as { status?: string } | null)?.status === 'archived' && prev?.status !== 'archived') media.removeEvent(c.id)
+      if (c.coll === 'events' && (c.doc as { status?: string } | null)?.status === 'archived' && prev?.status !== 'archived') dropEvent(c.id)
       if (c.doc !== null) continue
-      if (c.coll === 'proofs' && prev?.eventId) media.removeProof(prev.eventId, c.id)
-      if (c.coll === 'events') media.removeEvent(c.id)
+      if (c.coll === 'proofs' && prev?.eventId) {
+        const refs = proofRefs(prev.eventId, c.id)
+        media.remove([...refs.map(r => paths.resolve(r)), ...refs])
+        refs.forEach(r => paths.forget(r))
+      }
+      if (c.coll === 'events') dropEvent(c.id)
       if (c.coll === 'drives') db.prepare('DELETE FROM assets WHERE drive_id = ?').run(c.id)
     }
     hub.publish(changes)
   })
-  const ctx: Ctx = { cfg, db, docs, sessions, attempts: new Attempts(db), hub, engine, media, audit: auditor(db), wa: cfg.wa ? new WhatsApp(cfg.wa, opts.fetch) : null }
+  const ctx: Ctx = { cfg, db, docs, sessions, attempts: new Attempts(db), hub, engine, media, paths, audit: auditor(db), wa: cfg.wa ? new WhatsApp(cfg.wa, opts.fetch) : null }
 
   if (docs.count('cms') === 0) seed(engine, docs, opts.seed ?? 'demo')
   let firstAdmin: Built['firstAdmin']
@@ -62,7 +73,7 @@ export async function buildApp(cfg: Config, opts: { logger?: boolean; seed?: See
     firstAdmin = { name: cfg.adminName, password: cfg.adminPassword ? undefined : password }
   }
 
-  const app = Fastify({ logger: opts.logger ? { level: 'info', transport: undefined } : false, bodyLimit: 12 * 1024 * 1024, trustProxy: false })
+  const app = Fastify({ logger: opts.logger ? { level: 'info', transport: undefined } : false, bodyLimit: 12 * 1024 * 1024, trustProxy: cfg.trustProxy ? '127.0.0.1' : false })
 
   app.addHook('onRequest', async (req, reply) => {
     // Meta's webhook comes from the internet; it is checked by signature instead (routes/whatsapp.ts).

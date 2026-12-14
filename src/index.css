@@ -849,3 +849,10 @@ input[type='time']::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: p
 /* Theme switch: the new theme ripples in from the button (src/lib/theme.ts drives the circle). */
 ::view-transition-old(root),
 ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* Customer pose chooser: the heart pops when a photo is liked. */
+@keyframes heart-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}

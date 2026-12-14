@@ -173,7 +173,7 @@ export function Workspace({ studio, event, project, swipe, proofs, picks, name, 
             <StudioMark studio={studio} size={36} />
             <span className="truncate font-display text-[17px] font-medium">{studio.name}</span>
           </span>
-          <LangToggle onPick={onLang} />
+          {/* Tamil switched off for now: <LangToggle onPick={onLang} /> */}
         </header>
       )}
 
@@ -181,7 +181,6 @@ export function Workspace({ studio, event, project, swipe, proofs, picks, name, 
         <div className="flex flex-col gap-3 pb-2 pt-2 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">
             <h1 className="text-balance font-display text-[28px] font-medium leading-[1.1] md:text-[40px]">{event.title}</h1>
-            {project?.theme && <p className="mt-1 text-[14px] font-medium text-[var(--accent)]">{project.theme}</p>}
             <p className="mt-1.5 text-[13.5px] text-ink/55">
               {formatDate(event.date, lang)} · {proofs.length} {g.photos}
               {canChoose && event.deadline && (

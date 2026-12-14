@@ -126,7 +126,7 @@ export const submitCopy = {
   thanksBody: { en: 'They’ll start designing your album. Below are the photos you chose.', ta: 'அவர்கள் உங்கள் ஆல்பத்தை வடிவமைக்கத் தொடங்குவார்கள். நீங்கள் தேர்ந்த படங்கள் கீழே.' },
   submittedOn: { en: 'Submitted on', ta: 'சமர்ப்பித்த நாள்' },
   askReopen: { en: 'Ask the studio to reopen', ta: 'மீண்டும் திறக்க ஸ்டுடியோவிடம் கேளுங்கள்' },
-  reopenMsg: { en: 'Hello! This is about "{title}". We submitted {count} photos and would like to change our selection. Could you reopen the gallery?', ta: 'வணக்கம்! "{title}" பற்றிக் கேட்கிறோம். நாங்கள் {count} படங்களைச் சமர்ப்பித்தோம், தேர்வை மாற்ற விரும்புகிறோம். காட்சியகத்தை மீண்டும் திறக்க முடியுமா?' },
+  askReopenSent: { en: 'Request sent to the studio', ta: 'ஸ்டுடியோவுக்குக் கோரிக்கை அனுப்பப்பட்டது' },
   pausedMsg: { en: 'Hello! I tried to open our gallery "{title}" but it says paused. Could you help?', ta: 'வணக்கம்! "{title}" காட்சியகத்தைத் திறக்க முயன்றேன், இடைநிறுத்தப்பட்டுள்ளது என்கிறது. உதவ முடியுமா?' },
 }
 

@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { Button } from '../../../../components/ui'
-import { useT } from '../../../../lib/i18n'
+import { useLang, useT } from '../../../../lib/i18n'
 import { CopyButton, Tabs } from '../../../../pages/admin/kit'
-import { galleryLink, whatsappShare } from '../../../links'
-import { waLink } from '../../../portal/helpers'
+import { galleryLink } from '../../../links'
 import { useCurrentStudio, useStudioStore } from '../../../store'
 import { StatusBadge } from '../../../studio/shared'
 import { ProgressTab } from '../../../studio/tabs/ProgressTab'
@@ -14,6 +13,7 @@ import { UploadTab } from '../../../studio/tabs/UploadTab'
 import { useOsStore } from '../../store'
 import type { Project } from '../../types'
 import { SectionTitle } from '../parts'
+import { MessageBox, clientMessage } from './ClientMessage'
 
 /**
  * Project → Gallery: the album selector for this customer, inside the project.
@@ -24,23 +24,28 @@ import { SectionTitle } from '../parts'
 const copy = {
   title: { en: 'Album selection gallery', ta: 'ஆல்பத் தேர்வுக் காட்சியகம்' },
   off: { en: 'The gallery is switched off for this customer. Turn it on under Overview → Features.', ta: 'இந்த வாடிக்கையாளருக்குக் காட்சியகம் அணைக்கப்பட்டுள்ளது. மேலோட்டம் → வசதிகள் பகுதியில் இயக்குங்கள்.' },
-  none: { en: 'This project has no gallery yet.', ta: 'இந்தத் திட்டத்துக்கு இன்னும் காட்சியகம் இல்லை.' },
+  none: { en: 'This event has no gallery yet.', ta: 'இந்த நிகழ்வுக்கு இன்னும் காட்சியகம் இல்லை.' },
   create: { en: 'Set up the gallery', ta: 'காட்சியகத்தை அமை' },
   link: { en: 'Customer gallery link', ta: 'வாடிக்கையாளர் காட்சியக இணைப்பு' },
-  linkB: { en: 'Opens with the project PIN. Your customer sees only your studio name and logo.', ta: 'திட்ட PIN-உடன் திறக்கும். உங்கள் ஸ்டுடியோ பெயரும் லோகோவும் மட்டுமே தெரியும்.' },
+  linkB: { en: 'Opens with the event PIN. Your customer sees only your studio name and logo.', ta: 'நிகழ்வு PIN-உடன் திறக்கும். உங்கள் ஸ்டுடியோ பெயரும் லோகோவும் மட்டுமே தெரியும்.' },
   copy: { en: 'Copy gallery link', ta: 'காட்சியக இணைப்பை நகலெடு' },
-  wa: { en: 'Send on WhatsApp', ta: 'வாட்ஸ்அப்பில் அனுப்பு' },
   upload: { en: 'Upload', ta: 'பதிவேற்றம்' },
   share: { en: 'Share', ta: 'பகிர்' },
   progress: { en: 'Progress', ta: 'முன்னேற்றம்' },
   selection: { en: 'Selection', ta: 'தேர்வு' },
   settings: { en: 'Quota & deadline', ta: 'எண்ணிக்கை & காலக்கெடு' },
+  msg: { en: 'Album message for your client', ta: 'வாடிக்கையாளருக்கான ஆல்பச் செய்தி' },
+  msgHint: { en: 'Set the quota and deadline first, then copy it into WhatsApp, SMS or email.', ta: 'முதலில் எண்ணிக்கையும் காலக்கெடுவும் அமைத்து, பிறகு WhatsApp, SMS அல்லது மின்னஞ்சலில் ஒட்டுங்கள்.' },
+  msgWait: { en: 'Upload the photos first. The album message for your client appears here after that.', ta: 'முதலில் படங்களைப் பதிவேற்றுங்கள். அதன் பிறகு வாடிக்கையாளருக்கான ஆல்பச் செய்தி இங்கே தோன்றும்.' },
+  copyMsg: { en: 'Copy message', ta: 'செய்தியை நகலெடு' },
+  copied: { en: 'Copied', ta: 'நகலெடுக்கப்பட்டது' },
 }
 
 type Sub = 'upload' | 'share' | 'progress' | 'selection' | 'settings'
 
 export default function GalleryTab({ p }: { p: Project }) {
   const t = useT(copy)
+  const lang = useLang()
   const studio = useCurrentStudio()!
   const ensureGallery = useOsStore(s => s.ensureGallery)
   const raw = useStudioStore(s => (p.galleryEventId ? s.events.find(e => e.id === p.galleryEventId && e.studioId === p.studioId) : undefined))
@@ -75,7 +80,6 @@ export default function GalleryTab({ p }: { p: Project }) {
               <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink/80">{link}</span>
               <CopyButton text={link} label={t.copy} />
             </div>
-            <Button variant="ink" size="sm" iconLeft="whatsapp" href={waLink(p.phone, whatsappShare(studio, p, 'gallery'))}>{t.wa}</Button>
           </div>
         </div>
       </section>
@@ -96,6 +100,14 @@ export default function GalleryTab({ p }: { p: Project }) {
       {tab === 'progress' && <ProgressTab event={ev} />}
       {tab === 'selection' && <SelectionTab event={ev} />}
       {tab === 'settings' && <SettingsTab event={raw} inProject />}
+
+      <section className="rounded-[22px] border border-ink/[0.08] bg-white p-4 md:p-5">
+        {proofCount ? (
+          <MessageBox text={clientMessage('gallery', p, studio.name, link, lang, raw)} label={t.msg} hint={t.msgHint} copyLabel={t.copyMsg} copiedLabel={t.copied} />
+        ) : (
+          <p className="text-[13px] text-ink/55">{t.msgWait}</p>
+        )}
+      </section>
     </div>
   )
 }

@@ -5,7 +5,7 @@ import { useOsStore } from '../../../saas/os/store'
 import type { Project, WorkStage } from '../../../saas/os/types'
 import { WorkStepper } from '../../../saas/os/WorkStepper'
 import { DEFAULT_FEATURES, type FeatureFlags, type PickerVersion } from '../../../saas/types'
-import { FormSelect, Panel, Switch, TextInput } from '../kit'
+import { FormSelect, Panel, Switch } from '../kit'
 
 const copy = {
   title: { en: 'Customer settings', ta: 'வாடிக்கையாளர் அமைப்புகள்' },
@@ -66,7 +66,6 @@ export function CustomerControls({ value, onChange }: { value: ControlsValue; on
     <Panel title={t.title} subtitle={t.sub} icon="sparkle">
       <div className="space-y-5">
         <div className="grid gap-3 sm:grid-cols-2">
-          <TextInput label={t.theme} value={value.theme} onChange={v => onChange({ theme: v })} placeholder={t.themePh} />
           <FormSelect<Faith | ''>
             label={t.religion}
             value={value.religion ?? ''}

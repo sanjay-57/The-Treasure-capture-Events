@@ -206,6 +206,10 @@ interface State {
   openEvent: (id: string) => void
   /** POST /events/:id/reopen */
   reopenEvent: (id: string, extraDays: number) => void
+  /** The customer asks for a submitted gallery to be reopened. POST /s/:code/reopen-request */
+  askReopen: (id: string) => void
+  /** The studio dismisses the reopen-request popup. */
+  seeReopenAsk: (id: string) => void
   closeEvent: (id: string) => void
   /** Deletes previews from storage; the selection list stays. */
   archiveEvent: (id: string) => void
@@ -333,10 +337,12 @@ export const useStudioStore = create<State>()(
           // Reopening never shortens a deadline that is still further away.
           patchEvent(id, e => {
             const ext = daysAhead(extraDays)
-            return { ...e, status: 'open', submittedAt: undefined, closedAt: undefined, reopenedAt: now(), deadline: e.deadline && e.deadline > ext ? e.deadline : ext }
+            return { ...e, status: 'open', submittedAt: undefined, closedAt: undefined, reopenedAt: now(), reopenAskedAt: undefined, reopenAskSeenAt: undefined, deadline: e.deadline && e.deadline > ext ? e.deadline : ext }
           })
           log(id, 'reopened', `${extraDays} days`)
         },
+        askReopen: id => patchEvent(id, e => ((e.status === 'submitted' || e.status === 'closed') && !e.reopenAskedAt ? { ...e, reopenAskedAt: now(), reopenAskSeenAt: undefined } : e)),
+        seeReopenAsk: id => patchEvent(id, e => (e.reopenAskedAt ? { ...e, reopenAskSeenAt: now() } : e)),
         closeEvent: id => {
           patchEvent(id, e => ({ ...e, status: 'closed', closedAt: now() }))
           log(id, 'closed')

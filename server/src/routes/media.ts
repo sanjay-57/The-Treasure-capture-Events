@@ -1,8 +1,6 @@
-import fs from 'node:fs'
-import path from 'node:path'
 import type { FastifyInstance } from 'fastify'
 import { scopeOf, type Ctx } from '../context'
-import { EXT_FOR, MIME } from '../storage/media'
+import { EXT_FOR, MIME, fileKey, proofKey } from '../storage/media'
 import { HttpError, bad, forbid, id, notFound } from '../util'
 import { overStorage, storageCapBytes, storageFullMessage } from '../../../src/saas/usage'
 import { HOUSE_STUDIO_ID } from '../../../src/saas/house'
@@ -37,6 +35,8 @@ export default async function mediaRoutes(app: FastifyInstance, ctx: Ctx) {
 
   app.post('/api/upload/proof/:eventId/:proofId', { config: { rateLimit: false } }, async req => {
     const { eventId, proofId } = req.params as { eventId: string; proofId: string }
+    // Only to name the folder and file in storage (Reception/DSC_0001_…); the URL stays /media/proofs/<eventId>/<file>.
+    const hints = req.query as { chapter?: string; name?: string }
     if (!SAFE_ID.test(eventId) || !SAFE_ID.test(proofId)) throw bad('bad_id')
     const scope = scopeOf(ctx, req)
     if (!scope.admin && !scope.ownsEvent(eventId)) throw forbid()
@@ -51,7 +51,10 @@ export default async function mediaRoutes(app: FastifyInstance, ctx: Ctx) {
       }
       if (part.mimetype !== 'image/jpeg') throw bad('jpeg_only')
       const file = part.fieldname === 'preview' ? `${proofId}.jpg` : `${proofId}.t.jpg`
-      const bytes = await media.save(media.proofFile(eventId, file), part.file)
+      const ref = proofKey(eventId, file)
+      const where = ctx.paths.proofPath(eventId, file, { chapter: hints.chapter, name: hints.name })
+      const bytes = await media.save(where, part.file, 'image/jpeg')
+      ctx.paths.remember(ref, where, eventId)
       if (part.file.truncated) throw bad('file_too_big')
       out[part.fieldname === 'preview' ? 'url' : 'thumbUrl'] = `/media/proofs/${eventId}/${file}`
       if (part.fieldname === 'preview') out.bytes = bytes
@@ -70,7 +73,9 @@ export default async function mediaRoutes(app: FastifyInstance, ctx: Ctx) {
     const ext = EXT_FOR[part.mimetype]
     if (!ext) throw bad('type_not_allowed')
     const key = `${id('f').replace('_', '-')}.${ext}`
-    const bytes = await media.save(media.file(key), part.file)
+    const where = ctx.paths.filePath(key, g.studioId || undefined)
+    const bytes = await media.save(where, part.file, part.mimetype)
+    ctx.paths.remember(fileKey(key), where)
     if (part.file.truncated) throw bad('file_too_big')
     return { url: `/media/files/${key}`, bytes, type: part.mimetype }
   })
@@ -79,12 +84,12 @@ export default async function mediaRoutes(app: FastifyInstance, ctx: Ctx) {
     const { eventId, file } = req.params as { eventId: string; file: string }
     const scope = scopeOf(ctx, req)
     if (!scope.seesEvent(eventId) && !isCover(eventId, file)) throw notFound()
-    return send(reply, media.proofFile(eventId, file), 'private, max-age=604800, immutable')
+    return send(reply, proofKey(eventId, file), 'private, max-age=604800, immutable')
   })
 
   app.get('/media/files/:key', async (req, reply) => {
     const { key } = req.params as { key: string }
-    return send(reply, media.file(key), 'public, max-age=604800, immutable')
+    return send(reply, fileKey(key), 'public, max-age=604800, immutable')
   })
 
   /** The gallery's cover shows on the PIN screen, so it opens without the PIN. */
@@ -94,12 +99,14 @@ export default async function mediaRoutes(app: FastifyInstance, ctx: Ctx) {
     return !!cover && file.startsWith(`${cover}.`)
   }
 
-  function send(reply: any, file: string, cache: string) {
-    if (!fs.existsSync(file)) throw notFound()
-    const ext = path.extname(file).slice(1).toLowerCase()
+  async function send(reply: any, ref: string, cache: string) {
+    const key = ctx.paths.resolve(ref)
+    const found = await media.open(key)
+    if (!found) throw notFound()
+    const ext = key.slice(key.lastIndexOf('.') + 1).toLowerCase()
     reply.header('Content-Type', MIME[ext] ?? 'application/octet-stream')
     reply.header('Cache-Control', cache)
-    reply.header('Content-Length', fs.statSync(file).size)
-    return reply.send(fs.createReadStream(file))
+    if (found.size) reply.header('Content-Length', found.size)
+    return reply.send(found.body)
   }
 }

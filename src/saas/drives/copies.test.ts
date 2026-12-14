@@ -37,9 +37,9 @@ describe('events across drives (D6)', () => {
   })
   it('links a folder to its gallery or project, preferring the project', () => {
     const links = [
-      { kind: 'gallery' as const, id: 'g1', title: 'Sharma wedding', names: 'Priya & Arun', to: '/studio/events/g1' },
-      { kind: 'project' as const, id: 'p1', title: 'Sharma wedding', names: 'Priya & Arun', to: '/studio/projects/p1' },
-      { kind: 'gallery' as const, id: 'g2', title: 'Engagement', names: 'Divya & Karthik', to: '/studio/events/g2' },
+      { kind: 'gallery' as const, id: 'g1', title: 'Sharma wedding', names: 'Priya & Arun', to: '/studio/galleries/g1' },
+      { kind: 'project' as const, id: 'p1', title: 'Sharma wedding', names: 'Priya & Arun', to: '/studio/events/p1' },
+      { kind: 'gallery' as const, id: 'g2', title: 'Engagement', names: 'Divya & Karthik', to: '/studio/galleries/g2' },
     ]
     const rows = eventCopies([st('a', '2026/Sharma wedding'), st('a', '2026/Divya Karthik reception'), st('a', 'Misc')], drives, links)
     const by = Object.fromEntries(rows.map(r => [r.key, r.link?.id]))

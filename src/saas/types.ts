@@ -113,6 +113,10 @@ export interface StudioEvent {
   openedAt?: string
   submittedAt?: string
   reopenedAt?: string
+  /** The customer asked the studio to reopen a submitted gallery; cleared when it reopens. */
+  reopenAskedAt?: string
+  /** The studio closed the reopen-request popup ("Later"). */
+  reopenAskSeenAt?: string
   closedAt?: string
   archivedAt?: string
 }
@@ -154,7 +158,7 @@ export interface Pick {
   at: string
 }
 
-export type ActivityKind = 'created' | 'uploaded' | 'shared' | 'opened' | 'selected' | 'submitted' | 'reopened' | 'closed' | 'exported' | 'archived'
+export type ActivityKind = 'created' | 'uploaded' | 'shared' | 'opened' | 'selected' | 'submitted' | 'reopened' | 'closed' | 'exported' | 'originals' | 'archived'
 
 export interface Activity {
   id: string

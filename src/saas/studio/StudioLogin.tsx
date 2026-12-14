@@ -3,19 +3,23 @@ import { Link, useNavigate } from 'react-router'
 import { Button } from '../../components/ui'
 import { TextInput } from '../../pages/admin/kit'
 import { useT } from '../../lib/i18n'
+import { photoSrcSet, photoUrl, type ImgKey } from '../../lib/images'
 import { toast, useTitle } from '../../lib/ui'
 import { PRODUCT } from '../brand'
 import { DEMO_STUDIO_PHONE, useStudioStore } from '../store'
 import { StudioMark } from '../theme'
 import { planTotal, type PlanKey } from '../types'
-import { LangToggle, logoDataUrl } from './shared'
+import { logoDataUrl } from './shared'
 import { isLan, SKIP_OTP, TEST_CODE } from '../../api/mode'
 import { requestCode, verifyCode } from '../../api/auth'
+
+const LOGIN_BG: ImgKey = 'd_coimbatore_3'
 
 const copy = {
   title: { en: 'Photographer sign in', ta: 'புகைப்படக் கலைஞர் உள்நுழைவு' },
   h: { en: 'Sign in to your studio', ta: 'உங்கள் ஸ்டுடியோவில் உள்நுழையுங்கள்' },
   phone: { en: 'Mobile number', ta: 'கைப்பேசி எண்' },
+  phonePh: { en: 'Enter mobile number', ta: 'கைப்பேசி எண்ணை உள்ளிடுங்கள்' },
   send: { en: 'Send OTP', ta: 'OTP அனுப்பு' },
   otp: { en: '4-digit OTP', ta: '4 இலக்க OTP' },
   sentTo: { en: 'We sent a code to', ta: 'குறியீடு அனுப்பப்பட்டது:' },
@@ -28,7 +32,7 @@ const copy = {
   waOtp: { en: 'Check WhatsApp for your 4-digit code from The Treasure Captures Events.', ta: 'The Treasure Captures Events அனுப்பிய 4 இலக்கக் குறியீட்டை வாட்ஸ்அப்பில் பாருங்கள்.' },
   lanOtp: { en: 'Your 4-digit code appears on The Treasure Captures Events admin screen. Ask the team to read it out.', ta: 'உங்கள் 4 இலக்கக் குறியீடு The Treasure Captures Events நிர்வாகத் திரையில் தெரியும். குழுவிடம் கேளுங்கள்.' },
   newH: { en: 'New here? Set up your studio', ta: 'புதியவரா? உங்கள் ஸ்டுடியோவை அமையுங்கள்' },
-  newSub: { en: 'This number has no studio yet. Tell us about your studio and pick a plan; you can sign in as soon as our team confirms your payment.', ta: 'இந்த எண்ணுக்கு இன்னும் ஸ்டுடியோ இல்லை. உங்கள் ஸ்டுடியோ விவரமும் திட்டமும் தாருங்கள்; கட்டணத்தை எங்கள் குழு உறுதிசெய்ததும் உள்நுழையலாம்.' },
+  newSub: { en: 'This number has no studio yet. Tell us about your studio and pick a plan; you can sign in as soon as our team confirms your payment.', ta: 'இந்த எண்ணுக்கு இன்னும் ஸ்டுடியோ இல்லை. உங்கள் ஸ்டுடியோ விவரமும் திட்டம்ம் தாருங்கள்; கட்டணத்தை எங்கள் குழு உறுதிசெய்ததும் உள்நுழையலாம்.' },
   studio: { en: 'Studio name', ta: 'ஸ்டுடியோ பெயர்' },
   owner: { en: 'Your name', ta: 'உங்கள் பெயர்' },
   city: { en: 'City', ta: 'நகரம்' },
@@ -103,16 +107,26 @@ export default function StudioLogin() {
   }
 
   return (
-    <div className="flex min-h-[100svh] flex-col bg-[#f6f5f2]">
+    <div className="relative isolate flex min-h-[100svh] flex-col bg-[#2b3330]">
+      {/* Scenery behind the card: misty Western Ghats hills (stock photo, src/lib/images.ts). */}
+      <img
+        src={photoUrl(LOGIN_BG, 1600)}
+        srcSet={photoSrcSet(LOGIN_BG, [800, 1200, 1800, 2400])}
+        sizes="100vw"
+        alt=""
+        aria-hidden
+        className="absolute inset-0 -z-10 h-full w-full object-cover"
+      />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-black/50 via-black/10 to-black/35" />
       <header className="flex items-center justify-between px-5 py-4 md:px-8">
         <Link to="/studio" className="leading-tight">
-          <span className="block text-[15px] font-semibold text-ink">{PRODUCT.name}</span>
-          <span className="block text-[11.5px] text-ink/45">{PRODUCT.by}</span>
+          <span className="block text-[15px] font-semibold text-white">{PRODUCT.name}</span>
+          <span className="block text-[11.5px] text-white/70">{PRODUCT.by}</span>
         </Link>
-        <LangToggle />
+        {/* Tamil switched off on the studio side for now: <LangToggle /> */}
       </header>
       <main className="flex flex-1 items-start justify-center px-5 pb-16 pt-6 md:items-center md:pt-0">
-        <div className="w-full max-w-md rounded-[28px] border border-ink/[0.08] bg-white p-6 shadow-[0_20px_60px_-30px_rgba(10,10,11,0.35)] md:p-8">
+        <div className="w-full max-w-md rounded-[28px] border border-white/40 bg-white p-6 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)] md:p-8">
           {step !== 'signup' ? (
             <>
               <h1 className="text-[24px] font-semibold tracking-tight text-ink">{t.h}</h1>
@@ -125,7 +139,7 @@ export default function StudioLogin() {
                 }}
               >
                 {step === 'phone' ? (
-                  <TextInput label={t.phone} type="tel" inputMode="tel" value={phone} onChange={setPhone} placeholder="98765 43210" autoFocus />
+                  <TextInput label={t.phone} type="tel" inputMode="tel" prefix="+91" value={phone} onChange={v => setPhone(v.replace(/\D/g, '').replace(/^(91|0)(?=\d{10})/, '').slice(0, 10))} placeholder={t.phonePh} autoFocus />
                 ) : (
                   <>
                     <p className="text-[14px] text-ink/60">{t.sentTo} <span className="font-medium text-ink">{pretty}</span></p>
@@ -139,7 +153,7 @@ export default function StudioLogin() {
               </form>
               <div className="mt-6 rounded-2xl bg-fg/[0.04] px-4 py-3 text-[13px] text-ink/60">
                 {isLan() ? (via === 'whatsapp' ? t.waOtp : t.lanOtp) : <>{t.demo}{' '}
-                <button type="button" className="cursor-pointer font-medium text-ink underline underline-offset-2" onClick={() => { setPhone(DEMO_STUDIO_PHONE); setStep('phone') }}>{DEMO_STUDIO_PHONE}</button>{' '}
+                <button type="button" className="cursor-pointer font-medium text-ink underline underline-offset-2" onClick={() => { setPhone(DEMO_STUDIO_PHONE.replace(/\D/g, '').slice(-10)); setStep('phone') }}>{DEMO_STUDIO_PHONE}</button>{' '}
                 {t.demoOtp} {t.mock}</>}
               </div>
             </>

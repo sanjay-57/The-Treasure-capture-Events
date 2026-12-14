@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Icon } from '../../components/Icon'
-import { Button, EmptyState } from '../../components/ui'
-import { PageHeader, relTime } from '../../pages/admin/kit'
+import { Button } from '../../components/ui'
+import { PageHeader, Panel, relTime } from '../../pages/admin/kit'
 import { useLang, useT } from '../../lib/i18n'
 import { useTitle } from '../../lib/ui'
 import { supportsFsa } from '../scan'
@@ -12,6 +12,7 @@ import { CapacityBar, Counts, NotSeenTag, OffsiteTag, StaleTag, StatusTag } from
 import { lastSeenOf, useCatalogueUpload } from './data'
 import { ScanFlow } from './ScanFlow'
 import { drivesOf } from '../scope'
+import { Step, StepList } from './steps'
 
 const ORDER = { ok: 0, missing: 1, retired: 2 } as const
 
@@ -44,15 +45,24 @@ export default function Drives() {
         }
       />
 
-      {fsa !== null && (
+      {fsa === false && (
         <p className="mb-6 flex items-start gap-2.5 rounded-2xl bg-mist px-4 py-3 text-[13px] leading-relaxed text-ink/60">
           <Icon name="info" size={16} className="mt-0.5 shrink-0 text-ink/40" />
-          {fsa ? t.fsaYes : t.fsaNo}
+          {t.fsaNo}
         </p>
       )}
 
       {drives.length === 0 ? (
-        <EmptyState icon="inbox" title={t.emptyTitle} body={t.emptyBody} action={<Button variant="ink" iconLeft="plus" onClick={() => setAdding(true)}>{t.add}</Button>} />
+        <Panel title={t.suTitle} subtitle={t.suBody} icon="inbox">
+          <StepList>
+            <Step n={1} state="plain" title={t.su1} note={t.su1b} />
+            <Step n={2} state="plain" title={t.su2} note={t.su2b} />
+            <Step n={3} state="plain" title={t.su3} note={t.su3b} />
+          </StepList>
+          <div className="mt-6">
+            <Button variant="ink" iconLeft="plus" onClick={() => setAdding(true)}>{t.add}</Button>
+          </div>
+        </Panel>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {drives.map(d => (

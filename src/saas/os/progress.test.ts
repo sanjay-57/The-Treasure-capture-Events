@@ -23,6 +23,6 @@ describe('project progress', () => {
     expect(advanceStage(undefined, 'shoot_done')).toBe('shoot_done')
   })
   it('only the album and poses tabs besides overview', () => {
-    expect(PROJECT_TABS).toEqual(['overview', 'gallery', 'poses'])
+    expect(PROJECT_TABS).toEqual(['overview', 'poses', 'gallery'])
   })
 })

@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Icon, type IconName } from '../../components/Icon'
 import { Button, Modal } from '../../components/ui'
@@ -277,21 +278,183 @@ export function SearchInput({ value, onChange, placeholder, className = '', auto
 
 /** Compact pill-shaped native select for toolbars. */
 export function MiniSelect<T extends string>({ value, onChange, options, label, icon, className = '' }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; label: string; icon?: IconName; className?: string }) {
-  const id = useId()
   const active = options[0] && value !== options[0].value
   return (
-    <div className={`relative ${className}`}>
-      <label htmlFor={id} className="sr-only">{label}</label>
-      {icon && <Icon name={icon} size={15} className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 ${active ? 'text-ruby' : 'text-ink/40'}`} />}
-      <select
-        id={id}
-        value={value}
-        onChange={e => onChange(e.target.value as T)}
-        className={`h-11 w-full cursor-pointer appearance-none rounded-full border bg-white pr-9 text-[16px] font-medium md:pointer-fine:h-10 md:pointer-fine:text-[13.5px] outline-none transition focus:border-ruby focus:ring-4 focus:ring-ruby/10 ${icon ? 'pl-9' : 'pl-4'} ${active ? 'border-ruby/40 text-ink' : 'border-ink/10 text-ink/70'}`}
-      >
-        {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
-      <Icon name="chevronDown" size={14} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink/40" />
+    <SelectMenu
+      label={label}
+      value={value}
+      onChange={onChange}
+      options={options}
+      className={className}
+      triggerClass={`h-11 rounded-full border bg-white pr-9 text-[16px] font-medium md:pointer-fine:h-10 md:pointer-fine:text-[13.5px] ${icon ? 'pl-9' : 'pl-4'} ${active ? 'border-ruby/40 text-ink' : 'border-ink/10 text-ink/70'}`}
+      lead={icon && <Icon name={icon} size={15} className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 ${active ? 'text-ruby' : 'text-ink/40'}`} />}
+      labelHidden
+    />
+  )
+}
+
+/**
+ * Our own dropdown in place of the browser's: a button that opens a listbox
+ * in a portal (so modals can't clip it), flips upward when there is no room
+ * below, and keeps the full keyboard of a native select.
+ */
+function SelectMenu<T extends string>({ label, value, onChange, options, className = '', triggerClass, lead, labelHidden }: {
+  label: string; value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; className?: string; triggerClass: string; lead?: ReactNode; labelHidden?: boolean
+}) {
+  const id = useId()
+  const btn = useRef<HTMLButtonElement>(null)
+  const list = useRef<HTMLUListElement>(null)
+  const [open, setOpen] = useState(false)
+  const [hi, setHi] = useState(0)
+  const [pos, setPos] = useState<{ left: number; width: number; top?: number; bottom?: number; maxH: number } | null>(null)
+  const current = options.find(o => o.value === value)
+  const typed = useRef({ q: '', t: 0 })
+
+  const place = () => {
+    const r = btn.current?.getBoundingClientRect()
+    if (!r) return
+    const gap = 6, edge = 12
+    const below = window.innerHeight - r.bottom - gap - edge
+    const above = r.top - gap - edge
+    const want = Math.min(options.length * 40 + 12, 340)
+    const width = Math.max(r.width, 200)
+    const left = Math.min(Math.max(edge, r.left), window.innerWidth - width - edge)
+    setPos(below >= want || below >= above
+      ? { left, width, top: r.bottom + gap, maxH: Math.min(want, below) }
+      : { left, width, bottom: window.innerHeight - r.top + gap, maxH: Math.min(want, above) })
+  }
+
+  const show = () => {
+    setHi(Math.max(0, options.findIndex(o => o.value === value)))
+    place()
+    setOpen(true)
+  }
+  const close = (focus = true) => {
+    setOpen(false)
+    if (focus) btn.current?.focus()
+  }
+  const choose = (i: number) => {
+    const o = options[i]
+    if (o && o.value !== value) onChange(o.value)
+    close()
+  }
+
+  useLayoutEffect(() => {
+    if (!open) return
+    list.current?.querySelector<HTMLElement>(`[data-i="${hi}"]`)?.scrollIntoView({ block: 'nearest' })
+  }, [open, hi])
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node
+      if (!list.current?.contains(t) && !btn.current?.contains(t)) close(false)
+    }
+    const onScroll = (e: Event) => { if (!list.current?.contains(e.target as Node)) place() }
+    // Capture phase, so Escape closes the list before it can close the modal around it.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Tab') {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation() }
+        close(e.key === 'Escape')
+      }
+    }
+    document.addEventListener('pointerdown', onDown, true)
+    window.addEventListener('scroll', onScroll, true)
+    window.addEventListener('resize', place)
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true)
+      window.removeEventListener('scroll', onScroll, true)
+      window.removeEventListener('resize', place)
+      window.removeEventListener('keydown', onKey, true)
+    }
+  })
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const last = options.length - 1
+    const move = (i: number) => { e.preventDefault(); open ? setHi(Math.max(0, Math.min(last, i))) : show() }
+    switch (e.key) {
+      case 'ArrowDown': return move(hi + 1)
+      case 'ArrowUp': return move(hi - 1)
+      case 'Home': return move(0)
+      case 'End': return move(last)
+      case 'Enter':
+      case ' ':
+        e.preventDefault()
+        return open ? choose(hi) : show()
+      default:
+        if (e.key.length !== 1 || e.metaKey || e.ctrlKey) return
+        const now = Date.now()
+        typed.current = { q: (now - typed.current.t < 600 ? typed.current.q : '') + e.key.toLowerCase(), t: now }
+        const i = options.findIndex(o => o.label.toLowerCase().startsWith(typed.current.q))
+        if (i < 0) return
+        if (open) setHi(i)
+        else if (options[i].value !== value) onChange(options[i].value)
+    }
+  }
+
+  return (
+    <div className={className}>
+      <label id={`${id}-l`} htmlFor={id} className={labelHidden ? 'sr-only' : 't-label mb-1.5 block text-ink/50'}>{label}</label>
+      <div className="relative">
+        {lead}
+        <button
+          ref={btn}
+          id={id}
+          type="button"
+          role="combobox"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={`${id}-list`}
+          aria-labelledby={`${id}-l ${id}`}
+          aria-activedescendant={open ? `${id}-${hi}` : undefined}
+          onClick={() => (open ? close() : show())}
+          onKeyDown={onKeyDown}
+          className={`block w-full cursor-pointer truncate text-left outline-none transition focus-visible:border-ruby! focus-visible:ring-4 focus-visible:ring-ruby/10 ${open ? 'border-ruby! ring-4 ring-ruby/10' : ''} ${triggerClass}`}
+        >
+          {current?.label ?? '—'}
+        </button>
+        <Icon name="chevronDown" size={15} className={`pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-180 text-ruby' : 'text-ink/40'}`} />
+      </div>
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {open && pos && (
+            <motion.ul
+              ref={list}
+              id={`${id}-list`}
+              role="listbox"
+              aria-labelledby={`${id}-l`}
+              data-lenis-prevent
+              initial={{ opacity: 0, y: pos.top !== undefined ? -4 : 4, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.12 } }}
+              transition={{ duration: 0.18, ease: EASE }}
+              style={{ left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxH, transformOrigin: pos.top !== undefined ? 'top' : 'bottom' }}
+              className="fixed z-[95] overflow-y-auto overscroll-contain rounded-2xl border border-ink/[0.08] bg-white p-1.5 shadow-[0_1px_2px_rgba(10,10,11,0.06),0_8px_24px_-6px_rgba(10,10,11,0.16),0_24px_48px_-12px_rgba(10,10,11,0.12)]"
+            >
+              {options.map((o, i) => {
+                const sel = o.value === value
+                return (
+                  <li
+                    key={o.value}
+                    id={`${id}-${i}`}
+                    data-i={i}
+                    role="option"
+                    aria-selected={sel}
+                    onPointerMove={() => hi !== i && setHi(i)}
+                    onClick={() => choose(i)}
+                    className={`flex min-h-11 md:pointer-fine:min-h-9 cursor-pointer items-center gap-2.5 rounded-xl px-3 text-[15px] md:pointer-fine:text-[14px] transition-colors ${i === hi ? 'bg-ink/[0.05]' : ''} ${sel ? 'font-semibold text-ruby' : 'text-ink/80'}`}
+                  >
+                    <span className="flex-1 truncate">{o.label}</span>
+                    {sel && <Icon name="check" size={15} className="shrink-0" />}
+                  </li>
+                )
+              })}
+            </motion.ul>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </div>
   )
 }
@@ -518,25 +681,29 @@ export function Meta({ label, children, className = '' }: { label: string; child
 
 /** Compact text input for dense admin forms. */
 export function TextInput({
-  label, value, onChange, placeholder, type = 'text', inputMode, prefix, className = '', rows, autoFocus, required, lang,
+  label, value, onChange, placeholder, type = 'text', inputMode, prefix, className = '', rows, autoFocus, required, optional, lang,
 }: {
   label: string; value: string; onChange: (v: string) => void; placeholder?: string; type?: string; inputMode?: 'text' | 'tel' | 'numeric' | 'email' | 'url' | 'decimal'
   prefix?: string; className?: string; rows?: number; autoFocus?: boolean; required?: boolean; lang?: string
+  /** Shows a quiet "Optional" tag beside the label. */
+  optional?: boolean
 }) {
   const id = useId()
+  const ui = useLang()
   const base = 'w-full rounded-2xl border border-ink/10 bg-white text-[16px] text-ink md:pointer-fine:text-[14px] outline-none transition placeholder:text-ink/30 focus:border-ruby focus:ring-4 focus:ring-ruby/10'
   return (
     <div className={className}>
       <label htmlFor={id} className="t-label mb-1.5 flex items-center gap-1 text-ink/50">
         {label}
         {required && <span className="text-ruby">*</span>}
+        {optional && <span className="ml-1 rounded-full bg-ink/[0.05] px-2 py-0.5 text-[10.5px] font-medium normal-case tracking-normal text-ink/45">{ui === 'ta' ? 'விருப்பம்' : 'Optional'}</span>}
       </label>
       {rows ? (
         <textarea id={id} lang={lang} rows={rows} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} className={`${base} resize-none px-3.5 py-2.5 leading-relaxed`} />
       ) : (
         <div className="relative">
           {prefix && <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[14px] font-medium text-ink/40">{prefix}</span>}
-          <input id={id} lang={lang} type={type} inputMode={inputMode} value={value} autoFocus={autoFocus} required={required} onChange={e => onChange(e.target.value)} placeholder={placeholder} className={`${base} h-11 ${prefix ? 'pl-8' : 'pl-3.5'} pr-3.5`} />
+          <input id={id} lang={lang} type={type} inputMode={inputMode} value={value} autoFocus={autoFocus} required={required} onChange={e => onChange(e.target.value)} placeholder={placeholder} className={`${base} h-11 ${prefix ? (prefix.length > 1 ? 'pl-[52px]' : 'pl-8') : 'pl-3.5'} pr-3.5`} />
         </div>
       )}
     </div>
@@ -545,16 +712,14 @@ export function TextInput({
 
 /** Select matching TextInput's height and label style. */
 export function FormSelect<T extends string>({ label, value, onChange, options, className = '' }: { label: string; value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; className?: string }) {
-  const id = useId()
   return (
-    <div className={className}>
-      <label htmlFor={id} className="t-label mb-1.5 block text-ink/50">{label}</label>
-      <div className="relative">
-        <select id={id} value={value} onChange={e => onChange(e.target.value as T)} className="h-11 w-full cursor-pointer appearance-none rounded-2xl border border-ink/10 bg-white pl-3.5 pr-9 text-[16px] text-ink md:pointer-fine:text-[14px] outline-none transition focus:border-ruby focus:ring-4 focus:ring-ruby/10">
-          {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
-        <Icon name="chevronDown" size={15} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink/40" />
-      </div>
-    </div>
+    <SelectMenu
+      label={label}
+      value={value}
+      onChange={onChange}
+      options={options}
+      className={className}
+      triggerClass="h-11 rounded-2xl border border-ink/10 bg-white pl-3.5 pr-9 text-[16px] text-ink md:pointer-fine:text-[14px]"
+    />
   )
 }

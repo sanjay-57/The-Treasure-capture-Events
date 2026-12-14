@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 /**
  * Forms inside the project editor that keep typed values until their own Save (the gallery's
  * quota and deadline). The editor says "Changes save as you type", so leaving the form, by
- * Save & Close, Next or another tab, saves what was typed instead of dropping it.
+ * Next, another tab or another page, saves what was typed instead of dropping it.
  */
 
 type Flush = () => boolean

@@ -119,6 +119,16 @@ const MIGRATIONS: string[] = [
     PRIMARY KEY (studio_id, cycle, step)
   );
   `,
+  `
+  -- Where each upload lives in storage (storage/paths.ts): ref = the site URL after /media/,
+  -- path = studios/<studio>/<event>/<chapter>/<file> in the B2 bucket or on disk.
+  CREATE TABLE media_objects (
+    ref TEXT PRIMARY KEY,
+    path TEXT NOT NULL,
+    event_id TEXT
+  );
+  CREATE INDEX media_objects_event ON media_objects (event_id);
+  `,
 ]
 
 export function openDb(dataDir: string): DB {

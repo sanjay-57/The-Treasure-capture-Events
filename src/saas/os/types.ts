@@ -6,7 +6,7 @@
  */
 
 import type { EventKey } from '../../lib/data'
-import type { Faith } from '../../lib/poses'
+import type { Faith, PoseDef } from '../../lib/poses'
 import type { FeatureFlags, PickerVersion } from '../types'
 
 export type ProjectStatus = 'active' | 'on_hold' | 'post_production' | 'delivered' | 'completed' | 'cancelled'
@@ -132,11 +132,18 @@ export const WORK_STAGES: WorkStage[] = ['booked', 'shoot_done', 'culling', 'sel
 
 export type PoseAnswer = 'yes' | 'no'
 
-/** Poses the studio sends the client to rate before the shoot (/poses/<code>). Ids are lib/poses POSES ids, in the studio's order. */
+/**
+ * Poses the studio sends the client to rate before the shoot (/poses/<code>). Ids are lib/poses ids, or
+ * ids of the studio's own gallery poses, in the studio's order.
+ */
 export interface PosePlan {
   faiths: Faith[]
   eventKey: EventKey
+  /** Extra categories filled in with the main event, e.g. outdoor. Copied from Project.poseExtras at fill time. */
+  extras?: EventKey[]
   ids: string[]
+  /** Copies of the studio's own gallery poses in `ids`, so the client page can show them without the gallery. */
+  own?: PoseDef[]
   sentAt?: string
   picks: Record<string, PoseAnswer>
   submittedAt?: string
@@ -173,6 +180,8 @@ export interface Project {
   theme: string
   /** Drives posesFor() and the suggested invite themes. */
   religion?: Faith
+  /** Extra pose categories chosen in Overview (outdoor, couple shoot…), on top of the event type's poses. */
+  poseExtras?: EventKey[]
   /** Copied from studio.featureDefaults at creation. */
   features: FeatureFlags
   /** TTC admin only; undefined = use studio.pickerVersion. */

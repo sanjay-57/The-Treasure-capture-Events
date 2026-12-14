@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-import { acceptFingerprint, assetsCsv, cameraName, detectScope, diffAssets, duplicateGroups, eventsFromAssets, exifDate, exifToFields, fingerprintOf, folderOf, folderStats, folderTree, kindOf, markerFileIn, matchSelection, needsRemovalConfirm, parseMarker, pathSkipped, searchAssets, sourceFromFiles, splitName, takeFingerprint, toAsset, verifyCsv, verifyReport, type StoredAsset } from './scan'
+import { LAST_RESORT, NOT_AT_HAND, acceptFingerprint, assetsCsv, cameraName, detectScope, diffAssets, duplicateGroups, eventsFromAssets, exifDate, exifToFields, fingerprintOf, folderOf, folderStats, folderTree, kindOf, markerFileIn, matchSelection, needsRemovalConfirm, parseMarker, pathSkipped, searchAssets, sourceFromFiles, splitName, takeFingerprint, toAsset, verifyCsv, verifyReport, type StoredAsset } from './scan'
 
 const at = (d: string) => new Date(d).getTime()
 const A = (path: string, extra: Partial<StoredAsset> = {}, driveId = 'd1'): StoredAsset => ({ ...toAsset(driveId, { path, bytes: 100, modified: at('2026-02-01T10:00:00Z') }), ...extra })
@@ -141,6 +141,22 @@ describe('matchSelection', () => {
   it('only uses retired drives as a last resort', () => {
     const m = matchSelection(['DSC_1'], assets, new Set(['d1']))
     expect(m.best.get('dsc_1')?.driveId).toBe('d2')
+  })
+  it('counts the chosen files a drive could hand over to an equal copy elsewhere', () => {
+    const m = matchSelection(['DSC_1', 'DSC_2', 'DSC_3'], assets)
+    // DSC_1 and DSC_2 are RAW on d2 as well; DSC_3 is only on d1.
+    expect(m.spare.get('d1')).toBe(2)
+  })
+  it('a drive that is not at hand gives way to an equal copy, but its RAW still beats a JPEG elsewhere', () => {
+    const cost = (id: string) => (id === 'd1' ? NOT_AT_HAND : 0)
+    const m = matchSelection(['DSC_1', 'DSC_3'], [...assets, A('Proofs/DSC_3.NEF', {}, 'd1'), A('Jpegs/DSC_3.JPG', {}, 'd2')], cost)
+    expect(m.best.get('dsc_1')?.driveId).toBe('d2')
+    expect(m.best.get('dsc_3')).toMatchObject({ driveId: 'd1', ext: 'NEF' })
+    expect(m.spare.get('d1')).toBeUndefined()
+  })
+  it('a missing drive comes after a retired one', () => {
+    const cost = (id: string) => (id === 'd1' ? 2 * LAST_RESORT : id === 'd2' ? LAST_RESORT : 0)
+    expect(matchSelection(['DSC_1'], assets, cost).best.get('dsc_1')?.driveId).toBe('d2')
   })
 })
 

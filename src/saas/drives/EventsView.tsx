@@ -52,8 +52,8 @@ export default function EventsView() {
   const stats = useFolderStats(driveIds)
   const links = useMemo<EventLink[]>(
     () => [
-      ...eventsOf(allEvents, studio?.id).map(e => ({ kind: 'gallery' as const, id: e.id, title: e.title, names: e.clientNames, to: `/studio/events/${e.id}` })),
-      ...projectsOf(allProjects, studio?.id).map(p => ({ kind: 'project' as const, id: p.id, title: p.name, names: p.clientNames, to: `/studio/projects/${p.id}` })),
+      ...eventsOf(allEvents, studio?.id).map(e => ({ kind: 'gallery' as const, id: e.id, title: e.title, names: e.clientNames, to: `/studio/galleries/${e.id}` })),
+      ...projectsOf(allProjects, studio?.id).map(p => ({ kind: 'project' as const, id: p.id, title: p.name, names: p.clientNames, to: `/studio/events/${p.id}` })),
     ],
     [allEvents, allProjects, studio?.id],
   )

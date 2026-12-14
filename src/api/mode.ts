@@ -6,9 +6,10 @@ export const BACKEND: 'mock' | 'lan' = import.meta.env?.VITE_BACKEND === 'lan' ?
 export const isLan = () => BACKEND === 'lan'
 
 /**
- * TESTING: the 4-digit code screen is switched off for customers and photographers.
- * The phone number alone signs in. In LAN mode the server must run with FIXED_CODE
- * set to TEST_CODE (server/.env). Set SKIP_OTP to false to bring the code screen back.
+ * TESTING shortcut: no 4-digit code screen, the phone number alone signs in with TEST_CODE.
+ * On in the browser-only preview and for the local scripts (dev:lan, lan:start set VITE_SKIP_OTP=true;
+ * that server must run with FIXED_CODE=TEST_CODE). Off for the live VPS build (deploy/deploy.sh),
+ * where the real code from WhatsApp or the admin screen is typed in.
  */
-export const SKIP_OTP = true
+export const SKIP_OTP = BACKEND === 'mock' || import.meta.env?.VITE_SKIP_OTP === 'true'
 export const TEST_CODE = '1234'

@@ -1,0 +1,16 @@
+# /etc/systemd/system/tce.service on the VPS (copied by setup-server.sh).
+[Unit]
+Description=The Treasure Capture Events website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=thetce
+WorkingDirectory=/home/thetce/tce/server
+Environment=NODE_ENV=production
+ExecStart=/home/thetce/tce/server/node_modules/.bin/tsx src/index.ts
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

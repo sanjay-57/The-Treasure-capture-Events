@@ -24,7 +24,7 @@ export function GateFrame({ studio, children, onLang }: { studio?: Studio; child
         ) : (
           <span />
         )}
-        <LangToggle onPick={onLang} />
+        {/* Tamil switched off for now: <LangToggle onPick={onLang} /> */}
       </header>
       <main className="flex flex-1 items-center justify-center">{children}</main>
     </div>

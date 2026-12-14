@@ -39,7 +39,7 @@ export default function EventDetail() {
   if (!studio) return null
   if (!ev || ev.studioId !== studio.id) return <Navigate to="/studio/galleries" replace />
   // A project's gallery lives in the project editor now; standalone galleries keep this page.
-  if (project) return <Navigate to={`/studio/projects/${project.id}?tab=gallery`} replace />
+  if (project) return <Navigate to={`/studio/events/${project.id}?tab=gallery`} replace />
 
   const raw = params.get('tab') as DetailTab | null
   const tab: DetailTab = raw && TABS.includes(raw) ? raw : proofCount ? (ev.status === 'submitted' ? 'selection' : 'share') : 'upload'

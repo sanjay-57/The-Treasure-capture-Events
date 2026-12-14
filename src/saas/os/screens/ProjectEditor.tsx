@@ -1,25 +1,26 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Navigate, useParams, useSearchParams } from 'react-router'
 import { Icon } from '../../../components/Icon'
 import { BackLink, Button } from '../../../components/ui'
 import { pick, useLang, useT } from '../../../lib/i18n'
 import { toast, useTitle } from '../../../lib/ui'
 import { CopyButton, FormSelect } from '../../../pages/admin/kit'
-import { PIN_RE, waLink } from '../../portal/helpers'
+import { PIN_RE } from '../../portal/helpers'
 import { useCurrentStudio, useStudioStore } from '../../store'
 import { PROJECT_TABS, tabDone, type ProjectTab } from '../progress'
 import { useOsStore } from '../store'
-import { flushForms } from '../unsaved'
 import type { Project } from '../types'
 import { PROJECT_STATUS, PROJECT_STATUSES, TAB_LABEL } from './copy'
+import { portalLink as portalUrl } from '../../links'
 import { portalLink } from './parts'
+import { MessageBox, clientMessage } from './project/ClientMessage'
 import GalleryTab from './project/GalleryTab'
 import PosesTab from './project/PosesTab'
 import OverviewTab from './project/OverviewTab'
 
 const copy = {
-  title: { en: 'Project', ta: 'திட்டம்' },
-  back: { en: 'All projects', ta: 'அனைத்துத் திட்டங்கள்' },
+  title: { en: 'Event', ta: 'நிகழ்வு' },
+  back: { en: 'All events', ta: 'அனைத்து நிகழ்வுகள்' },
   status: { en: 'Status', ta: 'நிலை' },
   share: { en: 'Share with your client', ta: 'வாடிக்கையாளருடன் பகிருங்கள்' },
   shareB: { en: 'Your client opens this link and types the PIN to pick their album photos and choose poses.', ta: 'வாடிக்கையாளர் இந்த இணைப்பைத் திறந்து PIN-ஐ உள்ளிட்டு ஆல்பப் படங்களையும் போஸ்களையும் தேர்வு செய்யலாம்.' },
@@ -29,11 +30,11 @@ const copy = {
   pinSaved: { en: 'PIN updated', ta: 'PIN புதுப்பிக்கப்பட்டது' },
   regen: { en: 'New PIN', ta: 'புதிய PIN' },
   open: { en: 'Open portal', ta: 'பக்கத்தைத் திற' },
-  wa: { en: 'Send on WhatsApp', ta: 'வாட்ஸ்அப்பில் அனுப்பு' },
-  waMsg: { en: 'Hi {name}, your project page from {studio}: {link}\nPIN: {pin}', ta: 'வணக்கம் {name}, {studio} வழங்கும் உங்கள் திட்டப் பக்கம்: {link}\nPIN: {pin}' },
+  msgLabel: { en: 'Message for your client', ta: 'வாடிக்கையாளருக்கான செய்தி' },
+  msgHint: { en: 'Copy it and paste it into WhatsApp, SMS or email.', ta: 'நகலெடுத்து WhatsApp, SMS அல்லது மின்னஞ்சலில் ஒட்டுங்கள்.' },
+  copyMsg: { en: 'Copy message', ta: 'செய்தியை நகலெடு' },
+  copied: { en: 'Copied', ta: 'நகலெடுக்கப்பட்டது' },
   next: { en: 'Next', ta: 'அடுத்து' },
-  saveClose: { en: 'Save & Close', ta: 'சேமித்து மூடு' },
-  saved: { en: 'Project saved', ta: 'திட்டம் சேமிக்கப்பட்டது' },
   live: { en: 'Changes save as you type.', ta: 'தட்டச்சு செய்யும்போதே சேமிக்கப்படும்.' },
 }
 
@@ -41,7 +42,7 @@ export default function ProjectEditor() {
   const { id } = useParams()
   const studio = useCurrentStudio()!
   const p = useOsStore(s => s.projects.find(x => x.id === id))
-  if (!p || p.studioId !== studio.id) return <Navigate to="/studio/projects" replace />
+  if (!p || p.studioId !== studio.id) return <Navigate to="/studio/events" replace />
   return <Editor p={p} studioName={studio.name} />
 }
 
@@ -49,7 +50,6 @@ function Editor({ p, studioName }: { p: Project; studioName: string }) {
   const t = useT(copy)
   const lang = useLang()
   useTitle({ en: p.name || copy.title.en, ta: p.name || copy.title.ta })
-  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const tab = (PROJECT_TABS.includes(params.get('tab') as ProjectTab) ? params.get('tab') : 'overview') as ProjectTab
   const setTab = (x: ProjectTab) => setParams({ tab: x }, { replace: true })
@@ -71,19 +71,20 @@ function Editor({ p, studioName }: { p: Project; studioName: string }) {
       toast(t.pinSaved)
     }
   }
-  const msg = t.waMsg.replace('{name}', p.greetName || p.clientNames).replace('{studio}', studioName).replace('{link}', link).replace('{pin}', p.pin)
+  // Every client message sits at the bottom of its tab, after the studio has filled the tab in.
+  const message = tab === 'overview' ? { label: t.msgLabel, text: clientMessage('portal', p, studioName, portalUrl(p.code), lang) } : null
   const i = PROJECT_TABS.indexOf(tab)
   const next = PROJECT_TABS[i + 1]
 
   const body = {
     overview: <OverviewTab p={p} />,
-    gallery: <GalleryTab p={p} />,
     poses: <PosesTab p={p} />,
+    gallery: <GalleryTab p={p} />,
   }[tab]
 
   return (
     <div>
-      <div className="mb-4"><BackLink to="/studio/projects">{t.back}</BackLink></div>
+      <div className="mb-4"><BackLink to="/studio/events">{t.back}</BackLink></div>
       <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
           <p className="t-label text-ink/45">{p.type} · {p.clientNames}</p>
@@ -119,7 +120,6 @@ function Editor({ p, studioName }: { p: Project; studioName: string }) {
             </div>
             <Button variant="ghost" size="sm" iconLeft="refresh" onClick={() => regeneratePin(p.id)}>{t.regen}</Button>
             <Button variant="outline" size="sm" iconLeft="external" href={`/p/${p.code}`}>{t.open}</Button>
-            <Button variant="ink" size="sm" iconLeft="whatsapp" href={waLink(p.phone, msg)}>{t.wa}</Button>
           </div>
         </div>
         {!pinOk && <p className="mt-2 text-[12.5px] text-ruby">{t.pinBad}</p>}
@@ -142,25 +142,17 @@ function Editor({ p, studioName }: { p: Project; studioName: string }) {
 
       <div className="min-h-[40vh]">{body}</div>
 
+      {message && (
+        <section className="mt-6 rounded-[22px] border border-ink/[0.08] bg-white p-4 md:p-5">
+          <MessageBox text={message.text} label={message.label} hint={t.msgHint} copyLabel={t.copyMsg} copiedLabel={t.copied} />
+        </section>
+      )}
+
       <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-20 mt-8 flex items-center justify-between gap-3 rounded-full border border-ink/[0.08] bg-white/95 py-2 pl-4 pr-2 shadow-[0_10px_30px_-18px_rgba(10,10,11,0.35)] backdrop-blur md:bottom-4">
-        <span className="hidden text-[12.5px] text-ink/45 sm:block">{t.live}</span>
-        <div className="ml-auto flex gap-2">
-          {next && <Button variant="outline" size="sm" icon="arrowRight" onClick={() => setTab(next)}>{t.next}: {pick(lang, TAB_LABEL[next])}</Button>}
-          <Button
-            variant="ink"
-            size="sm"
-            iconLeft="check"
-            onClick={() => {
-              // A form still holding typed values (the gallery's quota and deadline) saves first; an invalid one keeps you here.
-              if (!flushForms()) return
-              toast(t.saved)
-              navigate('/studio/projects')
-            }}
-          >
-            {t.saveClose}
-          </Button>
-        </div>
+        <span className={`text-[12.5px] text-ink/45 ${next ? 'hidden sm:block' : 'py-2.5 pr-2'}`}>{t.live}</span>
+        {next && <Button variant="outline" size="sm" icon="arrowRight" className="ml-auto" onClick={() => setTab(next)}>{t.next}: {pick(lang, TAB_LABEL[next])}</Button>}
       </div>
     </div>
   )
 }
+
