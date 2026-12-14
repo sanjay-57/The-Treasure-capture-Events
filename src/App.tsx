@@ -13,6 +13,7 @@ import { LampLoader } from './components/Lamp'
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'))
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'))
 const AdminServer = lazy(() => import('./pages/admin/Server'))
+const AdminPoses = lazy(() => import('./pages/admin/Poses'))
 const AdminStudios = lazy(() => import('./pages/admin/photographers/Studios'))
 const AdminStudioDetail = lazy(() => import('./pages/admin/photographers/StudioDetail'))
 const AdminApprovals = lazy(() => import('./pages/admin/photographers/Approvals'))
@@ -91,6 +92,7 @@ export default function App() {
             <Route path="photographers/plans" element={<AdminPlans />} />
             <Route path="photographers/:id" element={<AdminStudioDetail />} />
             <Route path="photographers/:id/customers/:code" element={<AdminCustomerDetail />} />
+            <Route path="poses" element={<AdminPoses />} />
             <Route path="server" element={<AdminServer />} />
           </Route>
 

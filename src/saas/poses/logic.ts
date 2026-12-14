@@ -4,7 +4,7 @@ import type { PosePlan } from '../os/types'
 
 /** Pose ids from the library for an event: the common set plus the religion's ritual poses. */
 export function poseSetFor(eventKey: EventKey, religion?: Faith): string[] {
-  return posesFor(eventKey, religion ? [religion] : []).map(p => p.id)
+  return posesFor(eventKey, religion ? [religion] : [], true).map(p => p.id)
 }
 
 /** Library poses in the plan's order, skipping ids the library no longer has. */

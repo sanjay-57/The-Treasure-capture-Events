@@ -44,6 +44,7 @@ const copy = {
   studios: { en: 'Studios', ta: 'ஸ்டுடியோக்கள்' },
   approvals: { en: 'Approvals', ta: 'ஒப்புதல்கள்' },
   plans: { en: 'Plans', ta: 'திட்டங்கள்' },
+  poses: { en: 'Pose library', ta: 'போஸ் நூலகம்' },
   server: { en: 'Server & accounts', ta: 'சர்வர் & கணக்குகள்' },
 }
 
@@ -58,13 +59,15 @@ const PHOTOGRAPHERS_NAV: NavItem[] = [
   },
   { to: '/admin/photographers/approvals', label: copy.approvals, icon: 'check', count: 'approvals' },
   { to: '/admin/photographers/plans', label: copy.plans, icon: 'grid' },
+  { to: '/admin/poses', label: copy.poses, icon: 'image' },
 ]
 const NAV_GROUPS: { label?: Bi; items: NavItem[] }[] = [
   { label: copy.photographers, items: PHOTOGRAPHERS_NAV },
   { items: [{ to: '/admin/server', label: copy.server, icon: 'settings' }] },
 ]
 const NAV: NavItem[] = NAV_GROUPS.flatMap(g => g.items)
-const TABS = NAV
+// Phone tab bar: four tabs plus More (Server sits in More).
+const TABS = NAV.filter(n => n.to !== '/admin/server')
 
 function useCounts() {
   const studios = useStudioStore(s => s.studios)

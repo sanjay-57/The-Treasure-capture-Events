@@ -64,7 +64,7 @@ export default function PosesTab({ p }: { p: Project }) {
   const { setPosePlan, setReligion, togglePoseSend, reopenPoses } = useOsStore()
   const plan: PosePlan = p.poses ?? { faiths: p.religion ? [p.religion] : [], eventKey: guessEvent(p.type), ids: [], picks: {} }
   const poses = useMemo(() => planPoses(plan), [plan])
-  const library = useMemo(() => posesFor(plan.eventKey, plan.faiths).filter(x => !plan.ids.includes(x.id)), [plan.eventKey, plan.faiths, plan.ids])
+  const library = useMemo(() => posesFor(plan.eventKey, plan.faiths, true).filter(x => !plan.ids.includes(x.id)), [plan.eventKey, plan.faiths, plan.ids])
   const prog = poseProgress(plan)
   const link = posesLink(p.code)
 

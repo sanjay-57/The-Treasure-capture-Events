@@ -808,8 +808,8 @@ export const poseFitsEvent = (p: PoseDef, event: EventKey) => !p.events.length |
 /**
  * Poses the studio would send for an event: common ones plus the chosen ritual
  * sets. The main guests and the event's highlight moments come first; family
- * and group shots go last. `own` adds the studio's own poses: only the
- * studio's screens pass it, never the photographer platform (src/saas).
+ * and group shots go last. `own` adds the poses the admin added in the pose
+ * library (and drops the ones it took out); the studio screens pass it.
  */
 export function posesFor(event: EventKey, faiths: Faith[], own = false): PoseDef[] {
   const list = (own ? studioPoses() : POSES).filter(p => poseFitsEvent(p, event) && (!p.faith || faiths.includes(p.faith)))
