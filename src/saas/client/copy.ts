@@ -46,7 +46,7 @@ export const galleryCopy = {
   selectSeveral: { en: 'Select several', ta: 'பலவற்றைத் தேர்' },
   selectMode: { en: 'Tap photos to select or unselect them', ta: 'தேர்வு செய்ய அல்லது நீக்க படங்களைத் தொடுங்கள்' },
   done: { en: 'Done', ta: 'முடிந்தது' },
-  longPress: { en: 'Tip: press and hold a photo to select several at once.', ta: 'குறிப்பு: ஒரு படத்தை அழுத்திப் பிடித்தால் பலவற்றை ஒரே நேரத்தில் தேர்வு செய்யலாம்.' },
+  longPress: { en: 'Tip: double-tap a photo to select it, or press and hold to select several at once.', ta: 'குறிப்பு: ஒரு படத்தை இருமுறை தட்டினால் தேர்வாகும்; அழுத்திப் பிடித்தால் பலவற்றை ஒரே நேரத்தில் தேர்வு செய்யலாம்.' },
   emptySelected: { en: 'No photos selected yet', ta: 'இன்னும் படங்கள் தேர்வாகவில்லை' },
   emptySelectedBody: { en: 'Tap the heart on a photo to add it to your album.', ta: 'ஆல்பத்தில் சேர்க்க படத்தின் இதயத்தைத் தொடுங்கள்.' },
   emptyUnselected: { en: 'You’ve selected every photo', ta: 'எல்லாப் படங்களையும் தேர்வு செய்துவிட்டீர்கள்' },

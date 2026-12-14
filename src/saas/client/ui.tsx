@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
+import { useEffect, useRef, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Icon, type IconName } from '../../components/Icon'
 import { EASE } from '../../components/motion'
@@ -232,5 +232,48 @@ export function Notice({ icon, title, body, children }: { icon?: IconName; title
       {body && <p className="mt-3 text-[15px] leading-relaxed text-ink/60">{body}</p>}
       {children && <div className="mt-7 flex flex-wrap justify-center gap-2.5">{children}</div>}
     </div>
+  )
+}
+
+/** How long a single tap waits for a second one before it counts as a single tap. */
+export const DOUBLE_TAP_MS = 260
+
+/**
+ * One handler for a target that does one thing on a tap and another on a double tap
+ * (open vs like). The single tap waits DOUBLE_TAP_MS so a second tap can claim it.
+ */
+export function useTapOrDoubleTap(onSingle: () => void, onDouble: () => void) {
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const single = useRef(onSingle)
+  single.current = onSingle
+  useEffect(() => () => clearTimeout(timer.current), [])
+  return () => {
+    if (timer.current) {
+      clearTimeout(timer.current)
+      timer.current = undefined
+      onDouble()
+      return
+    }
+    timer.current = setTimeout(() => {
+      timer.current = undefined
+      single.current()
+    }, DOUBLE_TAP_MS)
+  }
+}
+
+/** The big heart that pops over a photo on a double tap. Bump `n` to play it again. */
+export function HeartBurst({ n, size = 96 }: { n: number; size?: number }) {
+  if (!n) return null
+  return (
+    <span key={n} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+      <motion.span
+        initial={{ scale: 0.4, opacity: 0 }}
+        animate={{ scale: [0.4, 1.15, 1, 1], opacity: [0, 1, 1, 0] }}
+        transition={{ duration: 0.9, times: [0, 0.3, 0.6, 1], ease: EASE }}
+        className="text-[var(--accent-vis)] drop-shadow-[0_6px_22px_rgba(0,0,0,0.5)]"
+      >
+        <Icon name="heart" size={size} strokeWidth={1.4} fill="currentColor" />
+      </motion.span>
+    </span>
   )
 }

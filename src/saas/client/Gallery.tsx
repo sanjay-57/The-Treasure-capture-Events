@@ -9,7 +9,7 @@ import type { Pick as ProofPick, Proof, StudioEvent } from '../types'
 import { galleryCopy } from './copy'
 import { filterCounts, filterProofs, groupByChapter, proofName, type Filter } from './logic'
 import { useMinWidth } from './hooks'
-import { Heart, ProofImg } from './ui'
+import { Heart, HeartBurst, ProofImg, useTapOrDoubleTap } from './ui'
 import { Lightbox } from './Lightbox'
 
 /** Editorial gallery: chapters, masonry at true aspect ratios, hearts, multi-select. */
@@ -200,6 +200,10 @@ export function Gallery({ event, proofs, picks, picked, readOnly, onToggle, onNo
                           selectMode={selectMode}
                           labels={t}
                           onToggle={() => onToggle(p.id)}
+                          onLike={() => {
+                            // Double tap only ever likes, never unlikes (as people expect from photo apps).
+                            if (!picked.has(p.id)) onToggle(p.id)
+                          }}
                           onOpen={() => {
                             // The lightbox keeps the list it opened with: in the "Selected" view an unpick
                             // would otherwise drop the photo and slide the next one under the same index.
@@ -234,11 +238,17 @@ export function Gallery({ event, proofs, picks, picked, readOnly, onToggle, onNo
 
 type TileLabels = { view: string; select: string; unselect: string }
 
-function Tile({ proof, selected, readOnly, selectMode, labels, onToggle, onOpen, onLongPress }: { proof: Proof; selected: boolean; readOnly: boolean; selectMode: boolean; labels: TileLabels; onToggle: () => void; onOpen: () => void; onLongPress: () => void }) {
+function Tile({ proof, selected, readOnly, selectMode, labels, onToggle, onLike, onOpen, onLongPress }: { proof: Proof; selected: boolean; readOnly: boolean; selectMode: boolean; labels: TileLabels; onToggle: () => void; onLike: () => void; onOpen: () => void; onLongPress: () => void }) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const start = useRef<{ x: number; y: number } | null>(null)
   const fired = useRef(false)
   const name = proofName(proof)
+  const [burst, setBurst] = useState(0)
+  // Tap opens the photo; double tap anywhere on it likes it.
+  const tap = useTapOrDoubleTap(onOpen, () => {
+    onLike()
+    setBurst(b => b + 1)
+  })
 
   const clear = () => {
     if (timer.current) clearTimeout(timer.current)
@@ -265,7 +275,8 @@ function Tile({ proof, selected, readOnly, selectMode, labels, onToggle, onOpen,
       return
     }
     if (selectMode && !readOnly) onToggle()
-    else onOpen()
+    else if (readOnly) onOpen()
+    else tap()
   }
 
   return (
@@ -282,11 +293,12 @@ function Tile({ proof, selected, readOnly, selectMode, labels, onToggle, onOpen,
           onContextMenu={e => e.preventDefault()}
           aria-label={selectMode && !readOnly ? `${selected ? labels.unselect : labels.select}: ${name}` : `${labels.view}: ${name}`}
           aria-pressed={selectMode && !readOnly ? selected : undefined}
-          className={`absolute inset-0 block h-full w-full select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-vis)] ${selectMode && !readOnly ? 'cursor-pointer' : 'cursor-zoom-in'}`}
+          className={`absolute inset-0 block h-full w-full touch-manipulation select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-vis)] ${selectMode && !readOnly ? 'cursor-pointer' : 'cursor-zoom-in'}`}
           style={{ WebkitTouchCallout: 'none' }}
         >
           <ProofImg proof={proof} className={`h-full w-full object-cover transition-transform duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${selected && selectMode ? 'scale-[0.94] motion-reduce:scale-100' : 'group-hover:scale-[1.03] motion-reduce:group-hover:scale-100'}`} />
         </button>
+        <HeartBurst n={burst} size={72} />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[rgba(0,0,0,0.45)] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:opacity-100" />
         <span className="pointer-events-none absolute left-2.5 top-3 max-w-[calc(100%-4rem)] truncate font-mono text-[11px] text-[rgba(255,255,255,0.85)] opacity-0 transition-opacity group-hover:opacity-100 md:text-[10.5px] [@media(hover:none)]:opacity-100">{name}</span>
         {(!readOnly || selected) && (

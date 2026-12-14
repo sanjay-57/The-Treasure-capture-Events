@@ -9,7 +9,7 @@ import { useT } from '../../lib/i18n'
 import type { Pick as ProofPick, Proof } from '../types'
 import { lightboxCopy } from './copy'
 import { proofName } from './logic'
-import { ProofImg } from './ui'
+import { HeartBurst, ProofImg } from './ui'
 import { preloadProof } from '../blobs'
 
 /**
@@ -188,7 +188,7 @@ export function Lightbox({ proofs, index, onIndex, picks, picked, readOnly, onTo
                   transition={{ duration: 0.35, ease: EASE }}
                   className="flex h-full w-full items-center justify-center"
                 >
-                  <ZoomStage proof={proof} selected={picked.has(proof.id)} zoom={zoom} setZoom={setZoom} onSwipe={go} />
+                  <ZoomStage proof={proof} selected={picked.has(proof.id)} zoom={zoom} setZoom={setZoom} onSwipe={go} onDoubleTap={readOnly ? undefined : () => { if (!picked.has(proof.id)) onToggle(proof.id) }} />
                 </motion.div>
               </AnimatePresence>
             )}
@@ -238,8 +238,12 @@ export function Lightbox({ proofs, index, onIndex, picks, picked, readOnly, onTo
 
 type Zoom = { s: number; x: number; y: number }
 
-/** One photo with pinch, double-tap and drag-to-pan zoom; horizontal swipe browses when not zoomed. */
-function ZoomStage({ proof, selected, zoom, setZoom, onSwipe }: { proof: Proof; selected: boolean; zoom: Zoom; setZoom: (z: Zoom | ((z: Zoom) => Zoom)) => void; onSwipe: (d: number) => void }) {
+/**
+ * One photo with pinch and drag-to-pan zoom; horizontal swipe browses when not zoomed.
+ * Double tap likes the photo (onDoubleTap); where there is nothing to like (read-only) it toggles zoom.
+ */
+function ZoomStage({ proof, selected, zoom, setZoom, onSwipe, onDoubleTap }: { proof: Proof; selected: boolean; zoom: Zoom; setZoom: (z: Zoom | ((z: Zoom) => Zoom)) => void; onSwipe: (d: number) => void; onDoubleTap?: () => void }) {
+  const [burst, setBurst] = useState(0)
   const pts = useRef(new Map<number, { x: number; y: number }>())
   const pinch = useRef<{ d: number; s: number } | null>(null)
   const pan = useRef<{ x: number; y: number; zx: number; zy: number } | null>(null)
@@ -296,11 +300,14 @@ function ZoomStage({ proof, selected, zoom, setZoom, onSwipe }: { proof: Proof; 
     }
     pan.current = null
     if (moved.current || pts.current.size) return
-    // Double tap (or double click) toggles zoom.
+    // Double tap (or double click) likes the photo; read-only views keep it as zoom.
     const now = Date.now()
     if (now - lastTap.current < 300) {
       lastTap.current = 0
-      setZoom(z => (z.s > 1 ? { s: 1, x: 0, y: 0 } : { s: 2.5, x: 0, y: 0 }))
+      if (onDoubleTap) {
+        onDoubleTap()
+        setBurst(b => b + 1)
+      } else setZoom(z => (z.s > 1 ? { s: 1, x: 0, y: 0 } : { s: 2.5, x: 0, y: 0 }))
     } else lastTap.current = now
   }
 
@@ -324,6 +331,7 @@ function ZoomStage({ proof, selected, zoom, setZoom, onSwipe }: { proof: Proof; 
       >
         <ProofImg proof={proof} size="full" alt={proofName(proof)} className={`pointer-events-none h-full w-full rounded-lg object-contain ${selected ? 'shadow-[0_0_0_3px_var(--accent-vis)]' : ''}`} />
       </div>
+      <HeartBurst n={burst} size={120} />
     </div>
   )
 }
