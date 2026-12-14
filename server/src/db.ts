@@ -104,6 +104,21 @@ const MIGRATIONS: string[] = [
   CREATE INDEX wa_messages_phone ON wa_messages (phone, at);
   CREATE INDEX wa_messages_at ON wa_messages (at);
   `,
+  `
+  -- Automatic payment reminders to studios: one row per reminder step, so none is sent twice.
+  -- cycle is the term end date or the revoke time (src/saas/reminders.ts).
+  CREATE TABLE reminders (
+    studio_id TEXT NOT NULL,
+    cycle TEXT NOT NULL,
+    step TEXT NOT NULL,
+    status TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    wamid TEXT,
+    error TEXT,
+    at TEXT NOT NULL,
+    PRIMARY KEY (studio_id, cycle, step)
+  );
+  `,
 ]
 
 export function openDb(dataDir: string): DB {

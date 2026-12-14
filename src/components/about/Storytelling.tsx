@@ -69,7 +69,7 @@ const PROMISES: { icon: IconName; title: Bi; tag?: Bi; body: Bi }[] = [
     title: { en: 'Honest pricing', ta: 'நேர்மையான கட்டணம்' },
     body: {
       en: 'An instant quote online, a clear invoice and no surprise add-ons on the day. Travel is shown before you book, not after.',
-      ta: 'உடனடி மதிப்பீடு, தெளிவான ரசீது, விழா நாளில் எதிர்பாராத கட்டணம் இல்லை. பயணக் கட்டணம் பதிவுக்கு முன்பே தெரியும்.',
+      ta: 'இணையத்தில் உடனடி மதிப்பீடு, தெளிவான விலைப்பட்டியல், விழா நாளில் எதிர்பாராத கட்டணம் இல்லை. பயணக் கட்டணம் முன்பதிவுக்கு முன்பே தெரியும்.',
     },
   },
   {
@@ -122,7 +122,7 @@ const STEPS: { icon: IconName; title: Bi; body: Bi }[] = [
   {
     icon: 'phone',
     title: { en: 'Inquiry & a call with the founder', ta: 'விசாரணையும் நிறுவனருடன் அழைப்பும்' },
-    body: { en: 'You enquire online, on WhatsApp or by phone, and one of our founders calls you within minutes to listen first.', ta: 'இணையம், வாட்ஸ்அப் அல்லது போனில் விசாரியுங்கள்; சில நிமிடங்களில் நிறுவனர் ஒருவர் அழைத்து முதலில் கேட்பார்.' },
+    body: { en: 'You enquire online, on WhatsApp or by phone, and one of our founders calls you within minutes to listen first.', ta: 'இணையம், வாட்ஸ்அப் அல்லது தொலைபேசியில் விசாரியுங்கள்; சில நிமிடங்களில் நிறுவனர் ஒருவர் அழைத்து முதலில் கேட்பார்.' },
   },
   {
     icon: 'users',
@@ -181,7 +181,7 @@ const VIDEOS: { src: string; poster: ImgKey; name: Bi; meta: Bi; line: Bi }[] = 
   { src: '', poster: 'm_couple_lights', name: { en: 'Priya & Karthik', ta: 'பிரியா & கார்த்திக்' }, meta: { en: 'Wedding · Madurai', ta: 'திருமணம் · மதுரை' }, line: { en: '“They knew our rituals better than our relatives.”', ta: '“எங்கள் சடங்குகள் அவர்களுக்கு நன்றாகத் தெரியும்.”' } },
   { src: '', poster: 'm_couple_garden', name: { en: 'The Fernandes family', ta: 'ஃபெர்னாண்டஸ் குடும்பம்' }, meta: { en: 'Church wedding · Tuticorin', ta: 'ஆலயத் திருமணம் · தூத்துக்குடி' }, line: { en: '“Calm, kind and everywhere at once.”', ta: '“அமைதியாக, அன்பாக, எல்லா இடத்திலும்.”' } },
   { src: '', poster: 'm_couple_field', name: { en: 'Ayesha & Imran', ta: 'ஆயிஷா & இம்ரான்' }, meta: { en: 'Nikah · Trichy', ta: 'நிக்காஹ் · திருச்சி' }, line: { en: '“They respected every custom of ours.”', ta: '“எங்கள் ஒவ்வொரு மரபையும் மதித்தார்கள்.”' } },
-  { src: '', poster: 'm_couple_dance', name: { en: 'Meena & family', ta: 'மீனா & குடும்பம்' }, meta: { en: 'Valaikaappu · Dindigul', ta: 'வளைகாப்பு · திண்டுக்கல்' }, line: { en: '“Amma watches the film every week.”', ta: '“அம்மா ஒவ்வொரு வாரமும் பார்க்கிறார்.”' } },
+  { src: '', poster: 'm_couple_dance', name: { en: 'Meena & family', ta: 'மீனா & குடும்பம்' }, meta: { en: 'Valaikaappu · Dindigul', ta: 'வளைகாப்பு · திண்டுக்கல்' }, line: { en: '“Amma watches the film every week.”', ta: '“அம்மா ஒவ்வொரு வாரமும் அந்த வீடியோவைப் பார்க்கிறார்.”' } },
 ]
 
 const vidCopy = {

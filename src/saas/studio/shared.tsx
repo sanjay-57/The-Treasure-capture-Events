@@ -14,7 +14,7 @@ import type { EventStatus, Studio, StudioEvent } from '../types'
 export const TTC_SUPPORT_WA = '+91 90000 00000'
 
 const payCopy = {
-  title: { en: 'Pay to', ta: 'செலுத்த வேண்டியது' },
+  title: { en: 'Pay to', ta: 'செலுத்த வேண்டிய கணக்கு' },
   upi: { en: 'UPI ID', ta: 'UPI முகவரி' },
   name: { en: 'Account name', ta: 'கணக்குப் பெயர்' },
   acc: { en: 'Account number', ta: 'கணக்கு எண்' },
@@ -146,7 +146,7 @@ const bcopy = {
   accentHint: { en: 'Buttons and hearts in your client galleries.', ta: 'உங்கள் வாடிக்கையாளர் காட்சியகத்தில் பொத்தான்கள், இதயங்கள்.' },
   watermark: { en: 'Watermark text', ta: 'நீர்க்குறி உரை' },
   watermarkHint: { en: 'Burned into every proof, bottom-right.', ta: 'ஒவ்வொரு படத்திலும் கீழ்-வலதில் பதிக்கப்படும்.' },
-  whatsapp: { en: 'WhatsApp number', ta: 'WhatsApp எண்' },
+  whatsapp: { en: 'WhatsApp number', ta: 'வாட்ஸ்அப் எண்' },
   quota: { en: 'Default photos to pick', ta: 'தேர்வு செய்ய வேண்டிய படங்கள் (இயல்பு)' },
   window: { en: 'Days to choose', ta: 'தேர்வுக்கான நாட்கள்' },
   lang: { en: 'Client language', ta: 'வாடிக்கையாளர் மொழி' },

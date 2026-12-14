@@ -18,10 +18,10 @@ import { COLOR, PRINT_ASPECT, PRINT_RADIUS, TRACK_SCREENS } from "./story"
 const copy = {
   invite: { en: "Together they invite you to their wedding", ta: "தங்கள் திருமணத்திற்கு அன்புடன் அழைக்கிறார்கள்" },
   and: { en: "and", ta: "மற்றும்" },
-  weds: { en: "weds", ta: "திருமணம்" },
+  weds: { en: "weds", ta: "&" },
   ceremony: { en: "Ceremony", ta: "நிகழ்வு" },
   rsvp: { en: "RSVP", ta: "வருகை" },
-  rsvpLong: { en: "RSVP on WhatsApp", ta: "WhatsApp-ல் வருகை" },
+  rsvpLong: { en: "RSVP on WhatsApp", ta: "வாட்ஸ்அப்பில் வருகை" },
   directions: { en: "Get directions", ta: "வழி காண்க" },
   blessing: { en: "A blessing", ta: "ஆசி" },
   couple: { en: "Two frames, one story", ta: "இரு சட்டகங்கள், ஒரே கதை" },

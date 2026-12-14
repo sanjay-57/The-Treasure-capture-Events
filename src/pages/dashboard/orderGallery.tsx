@@ -74,7 +74,7 @@ export function useOrderAlbumPhotos(order: Order | undefined, lang: Lang, min = 
 }
 
 const copy = {
-  eyebrow: { en: 'Proofing gallery', ta: 'தேர்வு கேலரி' },
+  eyebrow: { en: 'Proofing gallery', ta: 'தேர்வுக் காட்சியகம்' },
   title: { en: 'Choose the moments for your album.', ta: 'ஆல்பத்திற்கான தருணங்களைத் தேர்ந்தெடுங்கள்.' },
   lead: {
     en: 'Tap the heart on every photo you love. These are watermarked previews; your album and final files are full quality.',
@@ -83,7 +83,7 @@ const copy = {
   preparingTitle: { en: 'Your proofs are being prepared', ta: 'உங்கள் மாதிரிப் படங்கள் தயாராகின்றன' },
   preparingBody: {
     en: 'We are uploading and colour-grading your photos. You’ll get a WhatsApp the moment the gallery opens.',
-    ta: 'படங்களைப் பதிவேற்றி மெருகேற்றுகிறோம். கேலரி திறந்ததும் வாட்ஸ்அப்பில் சொல்வோம்.',
+    ta: 'படங்களைப் பதிவேற்றி மெருகேற்றுகிறோம். காட்சியகம் திறந்ததும் வாட்ஸ்அப்பில் சொல்வோம்.',
   },
   familyTitle: { en: 'Family can choose too', ta: 'குடும்பத்தினரும் தேர்வு செய்யலாம்' },
   familyBody: {
@@ -96,11 +96,11 @@ const copy = {
   copied: { en: 'Copied', ta: 'நகலெடுக்கப்பட்டது' },
   doneEyebrow: { en: 'Selection submitted', ta: 'தேர்வு சமர்ப்பிக்கப்பட்டது' },
   doneTitle: { en: 'Your favourites are with our designers.', ta: 'பிடித்தவை வடிவமைப்பாளர்களிடம் உள்ளன.' },
-  doneLead: { en: 'The gallery is now read-only. Need a change? Message the studio and we’ll reopen it.', ta: 'கேலரி இனி பார்வைக்கு மட்டும். மாற்றம் வேண்டுமெனில் எங்களிடம் சொல்லுங்கள்.' },
+  doneLead: { en: 'The gallery is now read-only. Need a change? Message the studio and we’ll reopen it.', ta: 'காட்சியகம் இனி பார்வைக்கு மட்டும். மாற்றம் வேண்டுமெனில் எங்களிடம் சொல்லுங்கள்.' },
   submittedOn: { en: 'Submitted', ta: 'சமர்ப்பித்தது' },
   photos: { en: 'photos', ta: 'படங்கள்' },
   designAlbum: { en: 'Design your album', ta: 'ஆல்பம் வடிவமை' },
-  watchAlbum: { en: 'Watch e-album', ta: 'இ-ஆல்பம் பார்க்க' },
+  watchAlbum: { en: 'Watch e-album', ta: 'மின் ஆல்பம் பார்க்க' },
 }
 
 const nameKey = (code: string) => `tcs:name:${code}`
@@ -256,12 +256,12 @@ const peekCopy = {
   photosLead: { en: 'Your proofs are uploaded. Pick your favourites for the album.', ta: 'படங்கள் தயார். ஆல்பத்துக்குப் பிடித்தவற்றைத் தேருங்கள்.' },
   photosLeadDone: { en: 'Your selection is with our album designers.', ta: 'உங்கள் தேர்வு வடிவமைப்பாளர்களிடம் உள்ளது.' },
   photosLeadDelivered: { en: 'Your album is delivered. Your full photos and videos come on a pendrive.', ta: 'ஆல்பம் ஒப்படைக்கப்பட்டது. முழுப் படங்களும் வீடியோக்களும் பென்டிரைவில் வரும்.' },
-  preparing: { en: 'Your proofs are being prepared. You’ll get a WhatsApp when the gallery opens.', ta: 'படங்கள் தயாராகின்றன. கேலரி திறந்ததும் வாட்ஸ்அப்பில் சொல்வோம்.' },
+  preparing: { en: 'Your proofs are being prepared. You’ll get a WhatsApp when the gallery opens.', ta: 'படங்கள் தயாராகின்றன. காட்சியகம் திறந்ததும் வாட்ஸ்அப்பில் சொல்வோம்.' },
   uploaded: { en: 'uploaded', ta: 'பதிவேற்றம்' },
   chosen: { en: 'selected', ta: 'தேர்ந்தவை' },
   more: { en: 'more', ta: 'மேலும்' },
   choose: { en: 'Select your photos', ta: 'படங்களைத் தேர்வு செய்க' },
-  viewGallery: { en: 'View gallery', ta: 'கேலரியைப் பார்க்க' },
+  viewGallery: { en: 'View gallery', ta: 'காட்சியகத்தைப் பார்க்க' },
   by: { en: 'Choose by', ta: 'கடைசி நாள்' },
 }
 

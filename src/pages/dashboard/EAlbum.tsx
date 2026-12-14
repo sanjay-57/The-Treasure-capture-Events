@@ -12,13 +12,13 @@ import { LockedPanel, PageIntro, TamilCorners, albumDefaults, albumUnlocked, sav
 import { useOrderAlbumPhotos } from './orderGallery'
 
 const copy = {
-  eyebrow: { en: 'E-album', ta: 'இ-ஆல்பம்' },
+  eyebrow: { en: 'E-album', ta: 'மின் ஆல்பம்' },
   title: { en: 'Watch your album come alive.', ta: 'உங்கள் ஆல்பம் உயிர் பெறுகிறது.' },
   lead: {
     en: 'Your chosen photos, laid out as a wedding album you can turn page by page — the cover lifts, the camera moves into every photo, and each leaf flips on its own.',
     ta: 'நீங்கள் தேர்ந்த படங்கள், பக்கம் தானே புரளும் ஆல்பமாக.',
   },
-  play: { en: 'Play the e-album', ta: 'இ-ஆல்பத்தை இயக்கு' },
+  play: { en: 'Play the e-album', ta: 'மின் ஆல்பத்தை இயக்கு' },
   photos: { en: 'photos', ta: 'படங்கள்' },
   spreads: { en: 'spreads', ta: 'பக்கங்கள்' },
   sample: { en: 'Sample layouts', ta: 'மாதிரி அமைப்புகள்' },
@@ -26,16 +26,16 @@ const copy = {
     en: 'The pages here follow the sample layouts from the album studio. The real design from our album makers will replace them, and this player will show that too.',
     ta: 'இவை மாதிரி அமைப்புகள்; உண்மையான வடிவமைப்பு வந்ததும் இங்கே தெரியும்.',
   },
-  designNote: { en: 'Change the cover, paper or layout in the album studio and the e-album follows.', ta: 'ஆல்பம் ஸ்டுடியோவில் மாற்றினால் இ-ஆல்பமும் மாறும்.' },
+  designNote: { en: 'Change the cover, paper or layout in the album studio and the e-album follows.', ta: 'ஆல்பம் ஸ்டுடியோவில் மாற்றினால் மின் ஆல்பமும் மாறும்.' },
   studio: { en: 'Open album studio', ta: 'ஆல்பம் ஸ்டுடியோ' },
   share: { en: 'Share with family', ta: 'குடும்பத்துடன் பகிர' },
   shareNote: {
     en: 'Send this link to parents and relatives. They can watch the e-album on any phone, no login needed. It updates when you send a new link after changing the album.',
-    ta: 'உறவினர்களுக்கு அனுப்புங்கள்; உள்நுழையாமலே எந்த ஃபோனிலும் பார்க்கலாம். ஆல்பத்தை மாற்றினால் புதிய இணைப்பை அனுப்புங்கள்.',
+    ta: 'உறவினர்களுக்கு அனுப்புங்கள்; உள்நுழையாமலே எந்தக் கைபேசியிலும் பார்க்கலாம். ஆல்பத்தை மாற்றினால் புதிய இணைப்பை அனுப்புங்கள்.',
   },
   shareNotePin: {
     en: 'Send this link and the PIN to parents and relatives. They can watch the e-album on any phone with the PIN. It updates when you send a new link after changing the album.',
-    ta: 'இணைப்பையும் PIN-ஐயும் உறவினர்களுக்கு அனுப்புங்கள்; PIN-உடன் எந்த ஃபோனிலும் பார்க்கலாம். ஆல்பத்தை மாற்றினால் புதிய இணைப்பை அனுப்புங்கள்.',
+    ta: 'இணைப்பையும் PIN-ஐயும் உறவினர்களுக்கு அனுப்புங்கள்; PIN-உடன் எந்தக் கைபேசியிலும் பார்க்கலாம். ஆல்பத்தை மாற்றினால் புதிய இணைப்பை அனுப்புங்கள்.',
   },
   privacyPin: { en: 'Only people with the link and the PIN can watch. Share both only with family.', ta: 'இணைப்பும் PIN-உம் உள்ளவர்கள் மட்டுமே பார்க்க முடியும்; குடும்பத்துடன் மட்டும் பகிருங்கள்.' },
   privacy: {
@@ -50,12 +50,12 @@ const copy = {
   lockedTitle: { en: 'Choose your photos first', ta: 'முதலில் படங்களைத் தேருங்கள்' },
   lockedBody: {
     en: 'The e-album plays your own selection — it opens as soon as you submit your photo picks.',
-    ta: 'படத் தேர்வைச் சமர்ப்பித்ததும் இ-ஆல்பம் திறக்கும்.',
+    ta: 'படத் தேர்வைச் சமர்ப்பித்ததும் மின் ஆல்பம் திறக்கும்.',
   },
 }
 
 export default function EAlbum() {
-  useTitle({ en: 'Your e-album', ta: 'உங்கள் இ-ஆல்பம்' })
+  useTitle({ en: 'Your e-album', ta: 'உங்கள் மின் ஆல்பம்' })
   const t = useT(copy)
   const lang = useLang()
   const order = useMyOrder()

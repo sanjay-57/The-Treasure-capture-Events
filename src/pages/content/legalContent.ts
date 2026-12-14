@@ -45,7 +45,7 @@ export const TERMS: LegalDoc = {
         {
           p: {
             en: 'Your quote and invoice form part of this agreement. Where they differ from these terms, the invoice prevails. The version of these terms in force on the day you confirm your booking applies to that booking.',
-            ta: 'உங்கள் மதிப்பீடும் ரசீதும் இந்த ஒப்பந்தத்தின் பகுதிகள். இவ்விதிமுறைகளிலிருந்து அவை வேறுபட்டால், ரசீதில் உள்ளதே செல்லும். நீங்கள் பதிவை உறுதி செய்த நாளில் நடைமுறையில் உள்ள விதிமுறைகளே அந்தப் பதிவுக்குப் பொருந்தும்.',
+            ta: 'உங்கள் மதிப்பீடும் விலைப்பட்டியலும் இந்த ஒப்பந்தத்தின் பகுதிகள். இவ்விதிமுறைகளிலிருந்து அவை வேறுபட்டால், விலைப்பட்டியலில் உள்ளதே செல்லும். நீங்கள் பதிவை உறுதி செய்த நாளில் நடைமுறையில் உள்ள விதிமுறைகளே அந்தப் பதிவுக்குப் பொருந்தும்.',
           },
         },
       ],
@@ -68,7 +68,7 @@ export const TERMS: LegalDoc = {
               en: 'Balance: the remaining 20%, plus any approved extras, before the album is dispatched and full-resolution files are released.',
               ta: 'மீதத் தொகை: மீதமுள்ள 20%, ஒப்புக்கொண்ட கூடுதல் சேவைகளுடன் — ஆல்பம் அனுப்புவதற்கும் முழுத் தெளிவுப் படங்களை வழங்குவதற்கும் முன்.',
             },
-            { en: 'Prices are in Indian Rupees. GST is added where applicable and shown separately on your invoice.', ta: 'கட்டணங்கள் இந்திய ரூபாயில். பொருந்தும் இடங்களில் GST சேர்க்கப்பட்டு, ரசீதில் தனியாகக் காட்டப்படும்.' },
+            { en: 'Prices are in Indian Rupees. GST is added where applicable and shown separately on your invoice.', ta: 'கட்டணங்கள் இந்திய ரூபாயில். பொருந்தும் இடங்களில் GST சேர்க்கப்பட்டு, விலைப்பட்டியலில் தனியாகக் காட்டப்படும்.' },
           ],
         },
       ],
@@ -87,26 +87,26 @@ export const TERMS: LegalDoc = {
     },
     {
       id: 'payments',
-      title: { en: 'Payments & invoices', ta: 'கட்டணம் & ரசீதுகள்' },
+      title: { en: 'Payments & invoices', ta: 'கட்டணம் & விலைப்பட்டியல்கள்' },
       blocks: [
         { p: { en: 'We do not take payments on this website. All payments are made offline, through:', ta: 'இந்த இணையதளத்தில் நாங்கள் கட்டணம் பெறுவதில்லை. அனைத்துக் கட்டணங்களும் நேரடியாக, கீழ்க்கண்ட வழிகளில் செலுத்தப்படும்:' } },
         {
           list: [
-            { en: 'UPI, to the studio’s verified UPI ID printed on your invoice;', ta: 'ரசீதில் அச்சிடப்பட்ட ஸ்டுடியோவின் சரிபார்க்கப்பட்ட UPI முகவரிக்கு UPI மூலம்;' },
-            { en: 'Bank transfer (NEFT, IMPS or RTGS) to the account printed on your invoice;', ta: 'ரசீதில் அச்சிடப்பட்ட கணக்குக்கு வங்கிப் பரிமாற்றம் (NEFT, IMPS, RTGS);' },
-            { en: 'Cash at the studio, against a printed receipt.', ta: 'அச்சிட்ட ரசீதுக்கு எதிராக, ஸ்டுடியோவில் ரொக்கம்.' },
+            { en: 'UPI, to the studio’s verified UPI ID printed on your invoice;', ta: 'விலைப்பட்டியலில் அச்சிடப்பட்ட ஸ்டுடியோவின் சரிபார்க்கப்பட்ட UPI முகவரிக்கு UPI மூலம்;' },
+            { en: 'Bank transfer (NEFT, IMPS or RTGS) to the account printed on your invoice;', ta: 'விலைப்பட்டியலில் அச்சிடப்பட்ட கணக்குக்கு வங்கிப் பரிமாற்றம் (NEFT, IMPS, RTGS);' },
+            { en: 'Cash at the studio, against a printed receipt.', ta: 'ஸ்டுடியோவில் ரொக்கமாக; அச்சிட்ட ரசீது வழங்கப்படும்.' },
           ],
         },
         {
           p: {
             en: 'Invoices, payment receipts and balance statements are issued by the studio and sent to your WhatsApp number and email. Every payment is recorded against your order and shown in your client dashboard.',
-            ta: 'ரசீதுகள், கட்டண ஒப்புகைகள், நிலுவை அறிக்கைகள் அனைத்தும் ஸ்டுடியோவால் உருவாக்கப்பட்டு, உங்கள் வாட்ஸ்அப் எண்ணுக்கும் மின்னஞ்சலுக்கும் அனுப்பப்படும். ஒவ்வொரு கட்டணமும் உங்கள் ஆர்டரில் பதிவாகி, வாடிக்கையாளர் பக்கத்தில் காட்டப்படும்.',
+            ta: 'விலைப்பட்டியல்கள், கட்டண ரசீதுகள், நிலுவை அறிக்கைகள் அனைத்தும் ஸ்டுடியோவால் உருவாக்கப்பட்டு, உங்கள் வாட்ஸ்அப் எண்ணுக்கும் மின்னஞ்சலுக்கும் அனுப்பப்படும். ஒவ்வொரு கட்டணமும் உங்கள் ஆர்டரில் பதிவாகி, வாடிக்கையாளர் பக்கத்தில் காட்டப்படும்.',
           },
         },
         {
           note: {
             en: 'We will never ask for your card number, net-banking password or OTP. If anyone claiming to be from the studio does, please do not pay — call us on the number below.',
-            ta: 'உங்கள் கார்டு எண், நெட்பேங்கிங் கடவுச்சொல், OTP ஆகியவற்றை நாங்கள் ஒருபோதும் கேட்க மாட்டோம். ஸ்டுடியோ பெயரில் யாராவது கேட்டால், பணம் செலுத்த வேண்டாம் — கீழுள்ள எண்ணில் எங்களை அழையுங்கள்.',
+            ta: 'உங்கள் அட்டை எண், இணைய வங்கிக் கடவுச்சொல், OTP ஆகியவற்றை நாங்கள் ஒருபோதும் கேட்க மாட்டோம். ஸ்டுடியோ பெயரில் யாராவது கேட்டால், பணம் செலுத்த வேண்டாம் — கீழுள்ள எண்ணில் எங்களை அழையுங்கள்.',
           },
         },
       ],
@@ -118,8 +118,8 @@ export const TERMS: LegalDoc = {
         {
           list: [
             {
-              en: 'Travel is free within 20 km of the nearest studio base. Beyond 20 km, a surcharge of ₹40 per km, calculated on road distance, is added and shown in your quote.',
-              ta: 'அருகிலுள்ள ஸ்டுடியோ தளத்திலிருந்து 20 கி.மீ வரை பயணம் இலவசம். 20 கி.மீக்கு மேல், சாலைத் தூரத்தின் அடிப்படையில் கி.மீக்கு ₹40 கூடுதல் கட்டணம் சேர்க்கப்பட்டு மதிப்பீட்டில் காட்டப்படும்.',
+              en: 'Travel is a fixed charge set by the district of the venue, added and shown in your quote.',
+              ta: 'பயணக் கட்டணம் விழா நடக்கும் மாவட்டத்தைப் பொறுத்த நிலையான தொகை; அது மதிப்பீட்டில் சேர்த்துக் காட்டப்படும்.',
             },
             {
               en: 'For venues more than 150 km away, early-morning muhurthams that need overnight travel, or multi-day events, the client provides clean accommodation and meals for the crew, or reimburses them at actuals.',
@@ -127,7 +127,7 @@ export const TERMS: LegalDoc = {
             },
             {
               en: 'Coverage beyond the booked hours is charged at the hourly rate on your quote, rounded up to the next half hour.',
-              ta: 'பதிவு செய்த நேரத்தைத் தாண்டிய படப்பிடிப்புக்கு, மதிப்பீட்டில் உள்ள மணிநேரக் கட்டணம், அடுத்த அரை மணி நேரத்திற்கு முழுமையாக்கி வசூலிக்கப்படும்.',
+              ta: 'பதிவு செய்த நேரத்தைத் தாண்டிய படப்பிடிப்புக்கு, மதிப்பீட்டில் உள்ள மணிநேரக் கட்டணப்படி வசூலிக்கப்படும்; நேரம் அடுத்த அரை மணி நேரத்திற்கு முழுமையாக்கப்படும்.',
             },
             { en: 'For events longer than five hours, we ask that the crew be offered a meal.', ta: 'ஐந்து மணி நேரத்திற்கு மேலான விழாக்களில், குழுவினருக்கு உணவு வழங்குமாறு கேட்டுக்கொள்கிறோம்.' },
           ],
@@ -142,7 +142,7 @@ export const TERMS: LegalDoc = {
           list: [
             {
               en: 'Rescheduling: you may move your booking once, free of charge, to any available date within 12 months, with at least 30 days’ notice. The advance carries over in full.',
-              ta: 'தேதி மாற்றம்: குறைந்தது 30 நாட்கள் முன்னறிவிப்புடன், 12 மாதங்களுக்குள் கிடைக்கும் எந்தத் தேதிக்கும் ஒருமுறை இலவசமாக மாற்றலாம். முன்பணம் முழுமையாக மாற்றப்படும்.',
+              ta: 'தேதி மாற்றம்: குறைந்தது 30 நாட்கள் முன்னறிவிப்புடன், 12 மாதங்களுக்குள் கிடைக்கும் எந்தத் தேதிக்கும் ஒருமுறை இலவசமாக மாற்றலாம். முன்பணம் முழுமையாகப் புதிய தேதிக்கு மாற்றப்படும்.',
             },
             { en: 'Cancellation more than 60 days before the event: 50% of the advance is refunded.', ta: 'விழாவுக்கு 60 நாட்களுக்கு மேல் முன்பாக ரத்து: முன்பணத்தில் 50% திருப்பித் தரப்படும்.' },
             {
@@ -152,7 +152,7 @@ export const TERMS: LegalDoc = {
             { en: 'Cancellation within 7 days of the event: 50% of the total quoted amount is payable.', ta: 'விழாவுக்கு 7 நாட்களுக்குள் ரத்து: மொத்த மதிப்பீட்டுத் தொகையில் 50% செலுத்த வேண்டும்.' },
             {
               en: 'If the studio must cancel for a reason within our control, we will first offer an equally experienced photographer from our team. If you decline, every rupee you have paid is refunded within 7 working days.',
-              ta: 'எங்கள் கட்டுப்பாட்டில் உள்ள காரணத்தால் ஸ்டுடியோ ரத்து செய்ய நேர்ந்தால், முதலில் எங்கள் குழுவிலிருந்து அதே அனுபவமுள்ள கலைஞரை வழங்குவோம். நீங்கள் மறுத்தால், செலுத்திய ஒவ்வொரு ரூபாயும் 7 பணி நாட்களுக்குள் திருப்பித் தரப்படும்.',
+              ta: 'எங்கள் கட்டுப்பாட்டில் உள்ள காரணத்தால் ஸ்டுடியோ ரத்து செய்ய நேர்ந்தால், முதலில் எங்கள் குழுவிலிருந்து அதே அனுபவமுள்ள புகைப்படக் கலைஞரை வழங்குவோம். நீங்கள் மறுத்தால், செலுத்திய ஒவ்வொரு ரூபாயும் 7 பணி நாட்களுக்குள் திருப்பித் தரப்படும்.',
             },
           ],
         },
@@ -165,13 +165,13 @@ export const TERMS: LegalDoc = {
         {
           p: {
             en: 'What you receive depends on your package and add-ons, as listed on your invoice. Typical timelines, counted from the event day unless stated otherwise:',
-            ta: 'உங்களுக்குக் கிடைப்பவை, ரசீதில் குறிப்பிட்ட தொகுப்பு & கூடுதல் சேவைகளைப் பொறுத்தது. வேறுவிதமாகக் குறிப்பிடாவிட்டால், விழா நாளிலிருந்து கணக்கிடப்படும் வழக்கமான கால அளவுகள்:',
+            ta: 'உங்களுக்குக் கிடைப்பவை, விலைப்பட்டியலில் குறிப்பிட்ட தொகுப்பு & கூடுதல் சேவைகளைப் பொறுத்தது. வேறுவிதமாகக் குறிப்பிடாவிட்டால், விழா நாளிலிருந்து கணக்கிடப்படும் வழக்கமான கால அளவுகள்:',
           },
         },
         {
           list: [
-            { en: 'Online proof gallery — within 10 days', ta: 'இணையத் தேர்வு கேலரி — 10 நாட்களுக்குள்' },
-            { en: 'Highlight film and full edited photographs (high-resolution JPEG) — 3 to 4 weeks', ta: 'ஹைலைட் வீடியோ & முழுமையாக எடிட் செய்த படங்கள் (உயர் தெளிவு JPEG) — 3 முதல் 4 வாரங்கள்' },
+            { en: 'Online proof gallery — within 10 days', ta: 'இணையத் தேர்வுக் காட்சியகம் — 10 நாட்களுக்குள்' },
+            { en: 'Highlight film and full edited photographs (high-resolution JPEG) — 3 to 4 weeks', ta: 'ஹைலைட் வீடியோ & முழுமையாகத் திருத்திய படங்கள் (உயர் தெளிவு JPEG) — 3 முதல் 4 வாரங்கள்' },
             { en: 'Documentary film (Heirloom) — 6 to 8 weeks', ta: 'ஆவணப் படம் (பரம்பரைப் பொக்கிஷம்) — 6 முதல் 8 வாரங்கள்' },
             { en: 'Printed album — 30 to 45 days from your approval of the final design', ta: 'அச்சிட்ட ஆல்பம் — இறுதி வடிவமைப்புக்கு நீங்கள் ஒப்புதல் தந்த நாளிலிருந்து 30 முதல் 45 நாட்கள்' },
           ],
@@ -179,7 +179,7 @@ export const TERMS: LegalDoc = {
         {
           p: {
             en: 'In peak muhurtham months — Thai, Panguni, Vaikasi, Aavani and Karthigai — timelines may extend by up to two weeks; we will tell you in advance if a delay is expected. We deliver edited photographs; RAW or unedited files are not included, but may be provided on request for an archive fee.',
-            ta: 'முகூர்த்த மாதங்களில் — தை, பங்குனி, வைகாசி, ஆவணி, கார்த்திகை — கால அளவு இரண்டு வாரங்கள் வரை நீளலாம்; தாமதம் ஏற்படும் என்றால் முன்பே தெரிவிப்போம். நாங்கள் எடிட் செய்த படங்களையே வழங்குகிறோம்; RAW / எடிட் செய்யாத கோப்புகள் இதில் அடங்காது, ஆனால் கோரிக்கையின் பேரில் சேமிப்புக் கட்டணத்துடன் வழங்கலாம்.',
+            ta: 'முகூர்த்தம் மிகுந்த மாதங்களில் — தை, பங்குனி, வைகாசி, ஆவணி, கார்த்திகை — கால அளவு இரண்டு வாரங்கள் வரை நீளலாம்; தாமதம் ஏற்படும் என்றால் முன்பே தெரிவிப்போம். நாங்கள் திருத்திய படங்களையே வழங்குகிறோம்; RAW / திருத்தப்படாத கோப்புகள் இதில் அடங்காது, ஆனால் கோரிக்கையின் பேரில் சேமிப்புக் கட்டணத்துடன் வழங்கலாம்.',
           },
         },
       ],
@@ -192,7 +192,7 @@ export const TERMS: LegalDoc = {
           list: [
             {
               en: 'Your proof gallery stays open for 30 days. Proofs are low-resolution and watermarked; please do not print or publish them.',
-              ta: 'தேர்வு கேலரி 30 நாட்கள் திறந்திருக்கும். மாதிரிப் படங்கள் குறைந்த தெளிவுடனும் நீர்க்குறியுடனும் இருக்கும்; அவற்றை அச்சிடவோ வெளியிடவோ வேண்டாம்.',
+              ta: 'தேர்வுக் காட்சியகம் 30 நாட்கள் திறந்திருக்கும். மாதிரிப் படங்கள் குறைந்த தெளிவுடனும் நீர்க்குறியுடனும் இருக்கும்; அவற்றை அச்சிடவோ வெளியிடவோ வேண்டாம்.',
             },
             { en: 'You may request one 15-day extension free of charge.', ta: 'ஒருமுறை 15 நாள் நீட்டிப்பை இலவசமாகக் கோரலாம்.' },
             {
@@ -201,7 +201,7 @@ export const TERMS: LegalDoc = {
             },
             {
               en: 'Changes after submission are free within 48 hours. Later changes are possible until printing begins, but may carry a re-design fee per spread.',
-              ta: 'சமர்ப்பித்த 48 மணி நேரத்திற்குள் மாற்றங்கள் இலவசம். அச்சிடத் தொடங்கும் வரை பின்னரும் மாற்றலாம்; ஆனால் ஒவ்வொரு பக்கத்திற்கும் மறுவடிவமைப்புக் கட்டணம் இருக்கலாம்.',
+              ta: 'சமர்ப்பித்த 48 மணி நேரத்திற்குள் மாற்றங்கள் இலவசம். அச்சிடத் தொடங்கும் வரை பின்னரும் மாற்றலாம்; ஆனால் ஒவ்வொரு இரட்டைப் பக்கத்திற்கும் மறுவடிவமைப்புக் கட்டணம் இருக்கலாம்.',
             },
           ],
         },
@@ -245,12 +245,12 @@ export const TERMS: LegalDoc = {
           list: [
             {
               en: 'Commercial use — selling images, advertising, or licensing them to magazines or brands — needs our written permission.',
-              ta: 'வணிகப் பயன்பாடு — படங்களை விற்பது, விளம்பரம், பத்திரிகைகள் அல்லது நிறுவனங்களுக்கு உரிமம் வழங்குவது — எங்கள் எழுத்துப்பூர்வ அனுமதி தேவை.',
+              ta: 'வணிகப் பயன்பாட்டுக்கு — படங்களை விற்பது, விளம்பரம், பத்திரிகைகள் அல்லது நிறுவனங்களுக்கு உரிமம் வழங்குவது — எங்கள் எழுத்துப்பூர்வ அனுமதி தேவை.',
             },
             { en: 'A credit to the studio when you post is appreciated, never required.', ta: 'பகிரும்போது ஸ்டுடியோவைக் குறிப்பிட்டால் மகிழ்வோம்; அது கட்டாயமல்ல.' },
             {
               en: 'Portfolio consent: we may use a small selection of images on our website, social media and printed samples. You can opt out at booking, or at any time later in writing — we remove images within 7 days.',
-              ta: 'போர்ட்ஃபோலியோ ஒப்புதல்: சில படங்களை எங்கள் இணையதளம், சமூக ஊடகங்கள், அச்சு மாதிரிகளில் பயன்படுத்தலாம். பதிவின்போதோ, பின்னர் எப்போது வேண்டுமானாலும் எழுத்துப்பூர்வமாகவோ விலகலாம் — 7 நாட்களுக்குள் படங்களை நீக்குவோம்.',
+              ta: 'படத்தொகுப்பு ஒப்புதல்: சில படங்களை எங்கள் இணையதளம், சமூக ஊடகங்கள், அச்சு மாதிரிகளில் பயன்படுத்தலாம். பதிவின்போதோ, பின்னர் எப்போது வேண்டுமானாலும் எழுத்துப்பூர்வமாகவோ விலகலாம் — 7 நாட்களுக்குள் படங்களை நீக்குவோம்.',
             },
             {
               en: 'We never publish images of children, puberty ceremonies or private rituals without the family’s explicit written consent.',
@@ -272,7 +272,7 @@ export const TERMS: LegalDoc = {
             },
             {
               en: 'Drone coverage needs the venue owner’s permission. We fly registered drones with certified remote pilots under the Drone Rules, 2021, and will not fly in red or yellow zones (including near airports and many temples) without airspace clearance, or in unsafe weather. If a flight is not possible, the drone charge is refunded; no other liability arises.',
-              ta: 'ட்ரோன் படப்பிடிப்புக்கு இட உரிமையாளரின் அனுமதி அவசியம். ட்ரோன் விதிகள், 2021-இன்படி பதிவுசெய்த ட்ரோன்களைச் சான்றிதழ் பெற்ற இயக்குநர்கள் இயக்குவார்கள். வான்வெளி அனுமதியின்றி சிவப்பு / மஞ்சள் மண்டலங்களிலும் (விமான நிலையங்கள், பல கோயில்களின் அருகில்), பாதுகாப்பற்ற வானிலையிலும் பறக்க மாட்டோம். பறக்க இயலாவிட்டால் ட்ரோன் கட்டணம் திருப்பித் தரப்படும்; வேறு பொறுப்பு எழாது.',
+              ta: 'ட்ரோன் படப்பிடிப்புக்கு இட உரிமையாளரின் அனுமதி அவசியம். ட்ரோன் விதிகள், 2021-இன்படி பதிவுசெய்த ட்ரோன்களைச் சான்றிதழ் பெற்ற ட்ரோன் விமானிகள் இயக்குவார்கள். வான்வெளி அனுமதியின்றி சிவப்பு / மஞ்சள் மண்டலங்களிலும் (விமான நிலையங்கள், பல கோயில்களின் அருகில்), பாதுகாப்பற்ற வானிலையிலும் பறக்க மாட்டோம். பறக்க இயலாவிட்டால் ட்ரோன் கட்டணம் திருப்பித் தரப்படும்; வேறு பொறுப்பு எழாது.',
             },
             {
               en: 'Share an accurate schedule, venue address and a family contact person for the day, and tell us about changes at least 48 hours ahead.',
@@ -290,13 +290,13 @@ export const TERMS: LegalDoc = {
         {
           p: {
             en: 'We shoot on dual-card cameras, carry backup bodies and keep two copies of every file until delivery. Even so, our total liability for any claim is limited to the amount you have paid us for the affected booking.',
-            ta: 'இரட்டை மெமரி கார்டு கேமராக்களில் படம்பிடிக்கிறோம், மாற்றுக் கேமராக்களை உடன் வைத்திருக்கிறோம், ஒப்படைக்கும் வரை ஒவ்வொரு கோப்புக்கும் இரண்டு நகல்கள் வைத்திருக்கிறோம். இருப்பினும், எந்தக் கோரிக்கைக்கும் எங்கள் மொத்தப் பொறுப்பு, சம்பந்தப்பட்ட பதிவுக்கு நீங்கள் செலுத்திய தொகைக்கு மட்டுமே வரம்புக்குட்பட்டது.',
+            ta: 'இரட்டை நினைவக அட்டை கொண்ட கேமராக்களில் படம்பிடிக்கிறோம், மாற்றுக் கேமராக்களை உடன் வைத்திருக்கிறோம், ஒப்படைக்கும் வரை ஒவ்வொரு கோப்புக்கும் இரண்டு நகல்கள் வைத்திருக்கிறோம். இருப்பினும், எந்தக் கோரிக்கைக்கும் எங்கள் மொத்தப் பொறுப்பு, சம்பந்தப்பட்ட பதிவுக்கு நீங்கள் செலுத்திய தொகைக்கு மட்டுமே வரம்புக்குட்பட்டது.',
           },
         },
         {
           p: {
             en: 'We are not responsible for moments missed because of venue or temple restrictions, guests or other photographers blocking the view, schedule changes made without telling us, or lighting conditions outside our control.',
-            ta: 'மண்டப / கோயில் கட்டுப்பாடுகள், பார்வையை மறைக்கும் விருந்தினர்கள் அல்லது பிற புகைப்படக்காரர்கள், எங்களுக்குத் தெரிவிக்காமல் செய்யப்பட்ட நேர மாற்றங்கள், எங்கள் கட்டுப்பாட்டுக்கு அப்பாற்பட்ட ஒளிச் சூழல்கள் — இவற்றால் தவறும் தருணங்களுக்கு நாங்கள் பொறுப்பல்ல.',
+            ta: 'மண்டப / கோயில் கட்டுப்பாடுகள், பார்வையை மறைக்கும் விருந்தினர்கள் அல்லது பிற புகைப்படக் கலைஞர்கள், எங்களுக்குத் தெரிவிக்காமல் செய்யப்பட்ட நேர மாற்றங்கள், எங்கள் கட்டுப்பாட்டுக்கு அப்பாற்பட்ட ஒளிச் சூழல்கள் — இவற்றால் தவறும் தருணங்களுக்கு நாங்கள் பொறுப்பல்ல.',
           },
         },
         {
@@ -364,7 +364,7 @@ export const PRIVACY: LegalDoc = {
             { en: 'Your photo selections, album preferences and review, if you leave one.', ta: 'நீங்கள் தேர்ந்தெடுத்த படங்கள், ஆல்பம் விருப்பங்கள், நீங்கள் எழுதும் மதிப்புரை.' },
             {
               en: 'Payment records — amounts, dates, mode (UPI, bank or cash) and reference numbers. We never collect card numbers, banking passwords or OTPs.',
-              ta: 'கட்டணப் பதிவுகள் — தொகை, தேதி, முறை (UPI, வங்கி, ரொக்கம்), குறிப்பு எண்கள். கார்டு எண்கள், வங்கிக் கடவுச்சொற்கள், OTP ஆகியவற்றை ஒருபோதும் சேகரிப்பதில்லை.',
+              ta: 'கட்டணப் பதிவுகள் — தொகை, தேதி, முறை (UPI, வங்கி, ரொக்கம்), குறிப்பு எண்கள். அட்டை எண்கள், வங்கிக் கடவுச்சொற்கள், OTP ஆகியவற்றை ஒருபோதும் சேகரிப்பதில்லை.',
             },
             { en: 'Messages you send us on WhatsApp, by phone or by email.', ta: 'வாட்ஸ்அப், தொலைபேசி, மின்னஞ்சல் வழியாக நீங்கள் அனுப்பும் செய்திகள்.' },
           ],
@@ -378,11 +378,11 @@ export const PRIVACY: LegalDoc = {
         {
           list: [
             { en: 'To prepare your quote, confirm your date and call you back.', ta: 'மதிப்பீடு தயாரிக்க, தேதியை உறுதி செய்ய, உங்களைத் திரும்ப அழைக்க.' },
-            { en: 'To plan coverage and brief the photographers assigned to your event.', ta: 'படப்பிடிப்பைத் திட்டமிட்டு, உங்கள் விழாவுக்கு ஒதுக்கப்பட்ட கலைஞர்களுக்கு விவரம் அளிக்க.' },
+            { en: 'To plan coverage and brief the photographers assigned to your event.', ta: 'படப்பிடிப்பைத் திட்டமிட்டு, உங்கள் விழாவுக்கு ஒதுக்கப்பட்ட புகைப்படக் கலைஞர்களுக்கு விவரம் அளிக்க.' },
             { en: 'To host your proofs, produce your album and deliver your files.', ta: 'மாதிரிப் படங்களைச் சேமிக்க, ஆல்பம் தயாரிக்க, கோப்புகளை ஒப்படைக்க.' },
-            { en: 'To issue invoices and receipts, and to meet our tax and accounting obligations.', ta: 'ரசீதுகள் வழங்கவும், வரி & கணக்கியல் கடமைகளை நிறைவேற்றவும்.' },
+            { en: 'To issue invoices and receipts, and to meet our tax and accounting obligations.', ta: 'விலைப்பட்டியல்களும் ரசீதுகளும் வழங்கவும், வரி & கணக்கியல் கடமைகளை நிறைவேற்றவும்.' },
             { en: 'To send you order updates on WhatsApp.', ta: 'வாட்ஸ்அப்பில் ஆர்டர் நிலை அறிவிப்புகளை அனுப்ப.' },
-            { en: 'To show selected work in our portfolio — only as described in our Terms, and never if you opt out.', ta: 'எங்கள் போர்ட்ஃபோலியோவில் சில படைப்புகளைக் காட்ட — விதிமுறைகளில் குறிப்பிட்டபடி மட்டும்; நீங்கள் விலகினால் ஒருபோதும் இல்லை.' },
+            { en: 'To show selected work in our portfolio — only as described in our Terms, and never if you opt out.', ta: 'எங்கள் படத்தொகுப்பில் சில படைப்புகளைக் காட்ட — விதிமுறைகளில் குறிப்பிட்டபடி மட்டும்; நீங்கள் விலகினால் ஒருபோதும் இல்லை.' },
           ],
         },
         { note: { en: 'We do not sell your data, and we do not use it for advertising.', ta: 'உங்கள் தரவை நாங்கள் விற்பதில்லை; விளம்பரங்களுக்குப் பயன்படுத்துவதுமில்லை.' } },
@@ -405,8 +405,8 @@ export const PRIVACY: LegalDoc = {
             },
             { en: 'Google Maps — to estimate the road distance from our studio base to your venue.', ta: 'Google Maps — எங்கள் ஸ்டுடியோ தளத்திலிருந்து உங்கள் இடத்திற்கான சாலைத் தூரத்தைக் கணக்கிட.' },
             { en: 'Google Gemini API — to power the optional voice features described below.', ta: 'Google Gemini API — கீழே விவரிக்கப்பட்ட விருப்பத்தேர்வுக் குரல் வசதிகளை இயக்க.' },
-            { en: 'Our crew and freelance partners — only your name, phone number, venue and timings for your event.', ta: 'எங்கள் குழு & ஃப்ரீலான்ஸ் கூட்டாளர்கள் — உங்கள் விழாவுக்கான பெயர், தொலைபேசி எண், இடம், நேரம் மட்டும்.' },
-            { en: 'Our album binder and print lab — only the images selected for printing.', ta: 'ஆல்பம் பைண்டர் & அச்சகம் — அச்சிடத் தேர்ந்தெடுத்த படங்கள் மட்டும்.' },
+            { en: 'Our crew and freelance partners — only your name, phone number, venue and timings for your event.', ta: 'எங்கள் குழு & சுயாதீனப் பணிக் கூட்டாளர்கள் — உங்கள் விழாவுக்கான பெயர், தொலைபேசி எண், இடம், நேரம் மட்டும்.' },
+            { en: 'Our album binder and print lab — only the images selected for printing.', ta: 'ஆல்பம் கட்டும் நிறுவனம் & அச்சகம் — அச்சிடத் தேர்ந்தெடுத்த படங்கள் மட்டும்.' },
           ],
         },
         {
@@ -442,7 +442,7 @@ export const PRIVACY: LegalDoc = {
         {
           p: {
             en: 'Proofs are visible only after you sign in to your client dashboard; gallery links are private and not indexed by search engines. Full-resolution files and RAW backups are kept on encrypted drives at our Madurai studio and in a private cloud backup.',
-            ta: 'வாடிக்கையாளர் பக்கத்தில் உள்நுழைந்த பின்பே மாதிரிப் படங்கள் தெரியும்; கேலரி இணைப்புகள் தனிப்பட்டவை, தேடுபொறிகளில் இடம்பெறாது. முழுத் தெளிவுக் கோப்புகளும் RAW காப்புகளும் எங்கள் மதுரை ஸ்டுடியோவில் மறையாக்கம் செய்த டிரைவ்களிலும், தனிப்பட்ட கிளவுட் காப்பிலும் வைக்கப்படுகின்றன.',
+            ta: 'வாடிக்கையாளர் பக்கத்தில் உள்நுழைந்த பின்பே மாதிரிப் படங்கள் தெரியும்; காட்சியக இணைப்புகள் தனிப்பட்டவை, தேடுபொறிகளில் இடம்பெறாது. முழுத் தெளிவுக் கோப்புகளும் RAW காப்புகளும் எங்கள் மதுரை ஸ்டுடியோவில் மறையாக்கம் செய்த சேமிப்பகங்களிலும், தனிப்பட்ட கிளவுட் காப்பிலும் வைக்கப்படுகின்றன.',
           },
         },
       ],
@@ -457,10 +457,10 @@ export const PRIVACY: LegalDoc = {
             { en: 'Online proofs — removed 90 days after your album is delivered.', ta: 'இணைய மாதிரிப் படங்கள் — ஆல்பம் ஒப்படைத்த 90 நாட்களுக்குப் பின் நீக்கப்படும்.' },
             {
               en: 'Full-resolution files and RAW backups — 12 months after delivery, then securely deleted. Ask us if you’d like a longer archive.',
-              ta: 'முழுத் தெளிவுக் கோப்புகள் & RAW காப்புகள் — ஒப்படைத்த 12 மாதங்கள் வரை, பின் பாதுகாப்பாக நீக்கப்படும். நீண்ட காலம் வைத்திருக்க விரும்பினால் கேளுங்கள்.',
+              ta: 'முழுத் தெளிவுக் கோப்புகள் & RAW காப்புகள் — ஒப்படைத்த பின் 12 மாதங்கள் வரை, பின் பாதுகாப்பாக நீக்கப்படும். நீண்ட காலம் வைத்திருக்க விரும்பினால் கேளுங்கள்.',
             },
-            { en: 'Invoices and payment records — 8 years, as required by Indian tax law.', ta: 'ரசீதுகள் & கட்டணப் பதிவுகள் — இந்திய வரிச் சட்டப்படி 8 ஆண்டுகள்.' },
-            { en: 'Portfolio images — until you ask us to remove them.', ta: 'போர்ட்ஃபோலியோ படங்கள் — நீக்கச் சொல்லும் வரை.' },
+            { en: 'Invoices and payment records — 8 years, as required by Indian tax law.', ta: 'விலைப்பட்டியல்கள் & கட்டணப் பதிவுகள் — இந்திய வரிச் சட்டப்படி 8 ஆண்டுகள்.' },
+            { en: 'Portfolio images — until you ask us to remove them.', ta: 'படத்தொகுப்புப் படங்கள் — நீக்கச் சொல்லும் வரை.' },
           ],
         },
       ],
@@ -475,7 +475,7 @@ export const PRIVACY: LegalDoc = {
             { en: 'ask what personal data we hold about you and how it is used;', ta: 'உங்களைப் பற்றி எந்தத் தரவு எங்களிடம் உள்ளது, அது எப்படிப் பயன்படுகிறது எனக் கேட்கலாம்;' },
             { en: 'correct or update inaccurate details;', ta: 'தவறான விவரங்களைத் திருத்தலாம் அல்லது புதுப்பிக்கலாம்;' },
             { en: 'ask us to erase data we are no longer required by law to keep;', ta: 'சட்டப்படி வைத்திருக்கத் தேவையில்லாத தரவை நீக்கக் கோரலாம்;' },
-            { en: 'withdraw consent at any time — for example, to portfolio use or WhatsApp updates;', ta: 'எப்போது வேண்டுமானாலும் ஒப்புதலைத் திரும்பப் பெறலாம் — உதாரணமாக, போர்ட்ஃபோலியோ பயன்பாடு அல்லது வாட்ஸ்அப் அறிவிப்புகள்;' },
+            { en: 'withdraw consent at any time — for example, to portfolio use or WhatsApp updates;', ta: 'எப்போது வேண்டுமானாலும் ஒப்புதலைத் திரும்பப் பெறலாம் — உதாரணமாக, படத்தொகுப்புப் பயன்பாடு அல்லது வாட்ஸ்அப் அறிவிப்புகள்;' },
             { en: 'nominate someone to exercise these rights on your behalf;', ta: 'உங்கள் சார்பில் இவ்வுரிமைகளைப் பயன்படுத்த ஒருவரை நியமிக்கலாம்;' },
             { en: 'raise a grievance with us and, if it is not resolved, with the Data Protection Board of India.', ta: 'எங்களிடம் குறை தெரிவிக்கலாம்; தீர்வு கிடைக்காவிட்டால் இந்தியத் தரவுப் பாதுகாப்பு வாரியத்தை அணுகலாம்.' },
           ],

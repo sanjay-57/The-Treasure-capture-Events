@@ -42,16 +42,16 @@ const copy = {
   sentOn: { en: 'Sent', ta: 'அனுப்பியது' },
   notSent: { en: 'Not sent yet: the link shows "on their way" until you send.', ta: 'இன்னும் அனுப்பவில்லை: அனுப்பும் வரை இணைப்பு "தயாராகின்றன" எனக் காட்டும்.' },
   copy: { en: 'Copy poses link', ta: 'போஸ் இணைப்பை நகலெடு' },
-  wa: { en: 'Send on WhatsApp', ta: 'WhatsApp-ல் அனுப்பு' },
+  wa: { en: 'Send on WhatsApp', ta: 'வாட்ஸ்அப்பில் அனுப்பு' },
   answers: { en: 'Customer answers', ta: 'வாடிக்கையாளர் பதில்கள்' },
   progress: { en: '{n} of {total} answered · {yes} yes · {no} no', ta: '{total}-ல் {n} பதில் · {yes} ஆம் · {no} வேண்டாம்' },
   submitted: { en: 'Submitted', ta: 'சமர்ப்பிக்கப்பட்டது' },
   waiting: { en: 'Waiting for the customer', ta: 'வாடிக்கையாளருக்காகக் காத்திருக்கிறது' },
-  print: { en: 'Print shot list', ta: 'ஷாட் பட்டியலை அச்சிடு' },
+  print: { en: 'Print shot list', ta: 'படப் பட்டியலை அச்சிடு' },
   reopen: { en: 'Let them change answers', ta: 'பதில்களை மாற்ற அனுமதி' },
   yes: { en: 'Yes', ta: 'ஆம்' },
   no: { en: 'No', ta: 'வேண்டாம்' },
-  shotList: { en: 'Shot list', ta: 'ஷாட் பட்டியல்' },
+  shotList: { en: 'Shot list', ta: 'படப் பட்டியல்' },
 }
 
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''))

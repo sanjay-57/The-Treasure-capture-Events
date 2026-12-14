@@ -16,7 +16,7 @@ import { useOrderGallery } from './orderGallery'
 
 const copy = {
   eyebrow: { en: 'Order tracker', ta: 'ஆர்டர் நிலை' },
-  mock: { en: 'Demo controls', ta: 'டெமோ கட்டுப்பாடுகள்' },
+  mock: { en: 'Demo controls', ta: 'மாதிரிக் கட்டுப்பாடுகள்' },
   mockNote: { en: 'Preview how this page changes as the studio moves your order along.', ta: 'ஒவ்வொரு நிலையிலும் இந்தப் பக்கம் எப்படி மாறும் எனப் பாருங்கள்.' },
   mockNext: { en: 'Simulate next stage', ta: 'அடுத்த கட்டத்தைக் காட்டு' },
   mockReset: { en: 'Reset to enquiry', ta: 'தொடக்கத்திற்கு மீட்டமை' },
@@ -35,7 +35,7 @@ const copy = {
   eventOn: { en: 'Event day', ta: 'விழா நாள்' },
   picked: { en: 'photos selected', ta: 'படங்கள் தேர்வு' },
   albumSaved: { en: 'Album design saved', ta: 'ஆல்பம் சேமிக்கப்பட்டது' },
-  invoice: { en: 'Invoice', ta: 'ரசீது' },
+  invoice: { en: 'Invoice', ta: 'விலைப்பட்டியல்' },
   courier: { en: 'Dispatched via', ta: 'அனுப்பியது' },
   tracking: { en: 'Tracking', ta: 'கண்காணிப்பு எண்' },
   jump: { en: 'Jump to stage', ta: 'நிலைக்குச் செல்' },
@@ -47,16 +47,16 @@ const copy = {
 /** What the client should do at each stage. */
 const TODO: Record<OrderStatus, { body: Bi; cta?: { label: Bi; to: string } }> = {
   ENQUIRY: {
-    body: { en: 'Nothing needed yet — we’ll call within minutes to confirm your date. Keep your phone handy.', ta: 'இப்போது எதுவும் வேண்டாம் — தேதியை உறுதிசெய்ய சில நிமிடங்களில் அழைப்போம்.' },
+    body: { en: 'Nothing needed yet — we’ll call within minutes to confirm your date. Keep your phone handy.', ta: 'இப்போது எதுவும் வேண்டாம் — தேதியை உறுதிசெய்யச் சில நிமிடங்களில் அழைப்போம்.' },
   },
   TEAM_MEETING: {
     body: { en: 'Send us any must-have shots, family members to feature, or ritual details on WhatsApp.', ta: 'தேவையான படங்கள், உறவினர்கள், சடங்கு விவரங்களை வாட்ஸ்அப்பில் அனுப்புங்கள்.' },
   },
   BRIDE_GROOM_MEETING: {
-    body: { en: 'Meet us in person or on video to walk through rituals, timings and the shot list.', ta: 'சடங்கு, நேரம், படங்கள் பற்றிப் பேச நேரிலோ வீடியோவிலோ சந்திப்போம்.' },
+    body: { en: 'Meet us in person or on video to walk through rituals, timings and the shot list.', ta: 'சடங்கு, நேரம், படங்கள் பற்றிப் பேச நேரிலோ வீடியோ அழைப்பிலோ சந்திப்போம்.' },
   },
   EVENT_PICTURES: {
-    body: { en: 'Relax — we’re culling and colour-grading. Your proofing gallery opens in about two weeks.', ta: 'படங்களை மெருகேற்றுகிறோம். சுமார் இரண்டு வாரத்தில் கேலரி திறக்கும்.' },
+    body: { en: 'Relax — we’re culling and colour-grading. Your proofing gallery opens in about two weeks.', ta: 'படங்களை மெருகேற்றுகிறோம். சுமார் இரண்டு வாரத்தில் காட்சியகம் திறக்கும்.' },
   },
   SELECT_PHOTOS: {
     body: { en: 'Heart your favourites in the proofing gallery, then submit your selection.', ta: 'பிடித்த படங்களைக் குறித்து, தேர்வைச் சமர்ப்பியுங்கள்.' },
@@ -68,7 +68,7 @@ const TODO: Record<OrderStatus, { body: Bi; cta?: { label: Bi; to: string } }> =
   },
   BILLED: {
     body: { en: 'Settle the balance offline — UPI, bank transfer or at the studio. We dispatch as soon as it clears.', ta: 'நிலுவையை UPI, வங்கி அல்லது ஸ்டுடியோவில் செலுத்துங்கள்; உடனே அனுப்புவோம்.' },
-    cta: { label: { en: 'View invoice', ta: 'ரசீது பார்க்க' }, to: '/dashboard/billing' },
+    cta: { label: { en: 'View invoice', ta: 'விலைப்பட்டியல் பார்க்க' }, to: '/dashboard/billing' },
   },
   DELIVERED: {
     body: { en: 'Enjoy your album. If we did right by you, a Google review helps other families find us.', ta: 'ஆல்பத்தை ரசியுங்கள்! பிடித்திருந்தால் கூகுளில் ஒரு மதிப்புரை தாருங்கள்.' },

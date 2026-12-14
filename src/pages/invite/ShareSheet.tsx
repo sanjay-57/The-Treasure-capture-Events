@@ -13,7 +13,7 @@ import { loadPhoto, photoQrImage, type PhotoQrKind } from './photoQr'
  */
 
 const copy = {
-  whatsapp: { en: 'Send on WhatsApp', ta: 'WhatsApp-ல் அனுப்புங்கள்' },
+  whatsapp: { en: 'Send on WhatsApp', ta: 'வாட்ஸ்அப்பில் அனுப்புங்கள்' },
   share: { en: 'Share', ta: 'பகிருங்கள்' },
   copy: { en: 'Copy invite link', ta: 'இணைப்பை நகலெடுங்கள்' },
   copied: { en: 'Link copied', ta: 'இணைப்பு நகலெடுக்கப்பட்டது' },
@@ -25,7 +25,7 @@ const copy = {
   choosePhoto: { en: 'Choose a photo', ta: 'புகைப்படம் தேர்வு செய்யுங்கள்' },
   otherPhoto: { en: 'Another photo', ta: 'வேறு புகைப்படம்' },
   saveCard: { en: 'Download card', ta: 'அட்டையைச் சேமியுங்கள்' },
-  saveStamp: { en: 'Download stamp', ta: 'ஸ்டாம்பைச் சேமியுங்கள்' },
+  saveStamp: { en: 'Download stamp', ta: 'முத்திரையைச் சேமியுங்கள்' },
   scanLine: { en: 'Scan to open our invitation', ta: 'எங்கள் அழைப்பைத் திறக்க ஸ்கேன் செய்யுங்கள்' },
   scanTip: { en: 'Check it with your phone camera before you print. Faces in good light work best.', ta: 'அச்சிடும் முன் கைபேசிக் கேமராவில் சோதியுங்கள். நல்ல வெளிச்சத்தில் உள்ள முகங்கள் சிறப்பாக வரும்.' },
   qrFailed: { en: 'Couldn’t make the photo QR from this picture', ta: 'இந்தப் படத்தில் QR உருவாக்க முடியவில்லை' },

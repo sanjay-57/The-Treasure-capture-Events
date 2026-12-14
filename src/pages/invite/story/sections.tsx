@@ -298,7 +298,7 @@ export function Welcome({ th, invite, lang }: { th: StoryTheme; invite: Invite; 
       <Reveal className="flex flex-col items-center text-center">
         <Kalash color={th.accent} size="3.4em" />
         <div className="mt-[0.8em]"><Invocation tradition={invite.tradition} lang={lang} color={th.accent} muted={th.muted} serif={th.serif} /></div>
-        <p className="mt-[1.2em] max-w-[22em] text-[0.95em] italic leading-relaxed" style={{ fontFamily: lang === 'ta' ? undefined : `${th.serif === 'Cinzel' ? 'Cormorant Garamond' : th.serif}, serif`, color: th.muted }}>
+        <p className={`mt-[1.2em] max-w-[22em] text-[0.95em] leading-relaxed ${lang === 'ta' ? '' : 'italic'}`} style={{ fontFamily: lang === 'ta' ? undefined : `${th.serif === 'Cinzel' ? 'Cormorant Garamond' : th.serif}, serif`, color: th.muted }}>
           {copy.request[lang]}
         </p>
         <p className="mt-[0.6em] text-[2.2em] leading-tight" style={{ fontFamily: `${th.script}, ${th.ta}, cursive`, color: th.accent, fontSize: `${2.2 * Math.max(0.75, th.nameScale ?? 1)}em` }}>
@@ -333,7 +333,7 @@ export function Couple({ th, invite, lang, art }: { th: StoryTheme; invite: Invi
       )}
       {invite.story && (
         <Reveal delay={0.15}>
-          <p className="mx-auto max-w-[24em] text-center text-[1.02em] italic leading-relaxed" style={{ fontFamily: `${th.serif}, serif`, color: th.ink }}>“{invite.story}”</p>
+          <p className={`mx-auto max-w-[24em] text-center text-[1.02em] leading-relaxed ${lang === 'ta' ? '' : 'italic'}`} style={{ fontFamily: `${th.serif}, serif`, color: th.ink }}>“{invite.story}”</p>
         </Reveal>
       )}
     </Section>
@@ -821,7 +821,7 @@ export function Finale({ th, invite, lang, onShare, onFortune }: { th: StoryThem
         <p className="text-[0.74em] uppercase tracking-[0.3em]" style={{ color: th.muted }}>{copy.blessing[lang]}</p>
         <p className="mt-[0.4em] text-[2.6em] leading-tight" style={{ fontFamily: `${th.script}, ${th.ta}, cursive`, color: th.accent }}>{invite[lang][1] ? `${invite[lang][0]} & ${invite[lang][1]}` : invite[lang][0]}</p>
         {invite.parents?.[lang] && <p className="mx-auto mt-[0.8em] max-w-[22em] text-[0.8em] leading-relaxed" style={{ color: th.muted }}>{invite.parents[lang]}</p>}
-        <p className="mt-[1em] text-[0.95em] italic" style={{ fontFamily: `${th.serif}, serif`, color: th.ink }}>{copy.presence[lang]}</p>
+        <p className={`mt-[1em] text-[0.95em] ${lang === 'ta' ? '' : 'italic'}`} style={{ fontFamily: `${th.serif}, serif`, color: th.ink }}>{copy.presence[lang]}</p>
       </Reveal>
       <Reveal delay={0.2} className="relative mt-[1.8em] flex flex-wrap justify-center gap-[0.6em]">
         {onShare && <Button th={th} onClick={onShare} icon="share">{copy.share[lang]}</Button>}

@@ -22,14 +22,14 @@ import { SectionTitle } from '../parts'
  */
 
 const copy = {
-  title: { en: 'Album selection gallery', ta: 'ஆல்பம் தேர்வு காட்சியகம்' },
+  title: { en: 'Album selection gallery', ta: 'ஆல்பத் தேர்வுக் காட்சியகம்' },
   off: { en: 'The gallery is switched off for this customer. Turn it on under Overview → Features.', ta: 'இந்த வாடிக்கையாளருக்குக் காட்சியகம் அணைக்கப்பட்டுள்ளது. மேலோட்டம் → வசதிகள் பகுதியில் இயக்குங்கள்.' },
   none: { en: 'This project has no gallery yet.', ta: 'இந்தத் திட்டத்துக்கு இன்னும் காட்சியகம் இல்லை.' },
   create: { en: 'Set up the gallery', ta: 'காட்சியகத்தை அமை' },
   link: { en: 'Customer gallery link', ta: 'வாடிக்கையாளர் காட்சியக இணைப்பு' },
   linkB: { en: 'Opens with the project PIN. Your customer sees only your studio name and logo.', ta: 'திட்ட PIN-உடன் திறக்கும். உங்கள் ஸ்டுடியோ பெயரும் லோகோவும் மட்டுமே தெரியும்.' },
   copy: { en: 'Copy gallery link', ta: 'காட்சியக இணைப்பை நகலெடு' },
-  wa: { en: 'Send on WhatsApp', ta: 'WhatsApp-ல் அனுப்பு' },
+  wa: { en: 'Send on WhatsApp', ta: 'வாட்ஸ்அப்பில் அனுப்பு' },
   upload: { en: 'Upload', ta: 'பதிவேற்றம்' },
   share: { en: 'Share', ta: 'பகிர்' },
   progress: { en: 'Progress', ta: 'முன்னேற்றம்' },

@@ -24,8 +24,8 @@ const FAITHS: Faith[] = [
   {
     key: 'christian', img: 'v_wedding_lawn', to: '/book?event=wedding',
     eyebrow: { en: 'Christian weddings', ta: 'கிறிஸ்தவத் திருமணம்' },
-    title: { en: 'The aisle, the vows, the church bells', ta: 'நடைபாதை, வாக்குறுதிகள், ஆலய மணி' },
-    body: { en: 'Quiet coverage inside the church, then a bright reception outside.', ta: 'ஆலயத்தினுள் அமைதியான படப்பிடிப்பு, பின்னர் வெளியே வரவேற்பு.' },
+    title: { en: 'The aisle, the vows, the church bells', ta: 'பீடம் நோக்கிய நடை, வாக்குறுதிகள், ஆலய மணி' },
+    body: { en: 'Quiet coverage inside the church, then a bright reception outside.', ta: 'ஆலயத்தினுள் அமைதியான படப்பிடிப்பு, பின்னர் வெளியே கலகலப்பான வரவேற்பு.' },
   },
   {
     key: 'muslim', img: 'm_ring_hold', to: '/book?event=wedding',

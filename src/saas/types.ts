@@ -77,6 +77,8 @@ export interface Studio {
   cancelledAt?: string
   /** Set once onboarding is finished. */
   onboarded: boolean
+  /** Automatic WhatsApp payment reminders (src/saas/reminders.ts). Admin-only. Missing = on. */
+  autoRemind?: boolean
   notes: string
 }
 
@@ -251,6 +253,8 @@ export interface StudioMessage {
   body: string
   template: 'paid' | 'reminder' | 'revoked' | 'custom'
   at: string
+  /** Sent by the server's reminder job, not by a person. */
+  auto?: boolean
 }
 
 export type StudioSession = { studioId: string; phone: string; viewAsAdmin?: boolean } | null

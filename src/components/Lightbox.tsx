@@ -34,7 +34,7 @@ const copy = {
   saved: { en: 'Saved to your moodboard', ta: 'உங்கள் மனப்பலகையில் சேர்க்கப்பட்டது' },
   fullscreen: { en: 'Full screen', ta: 'முழுத் திரை' },
   story: { en: 'View the full story', ta: 'முழுக் கதையைப் பார்க்க' },
-  book: { en: 'Book this look', ta: 'இந்த பாணியில் பதிவு' },
+  book: { en: 'Book this look', ta: 'இந்தப் பாணியில் முன்பதிவு' },
 }
 
 const src = (item: LightboxItem, w: number) => (item.k ? photoUrl(item.k, w, undefined, 80) : item.url ?? '')

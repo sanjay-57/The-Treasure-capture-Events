@@ -22,7 +22,7 @@ const copy = {
   sub: { en: 'Your voice assistant', ta: 'உங்கள் குரல் உதவியாளர்' },
   hello: {
     en: 'Vanakkam! I am Minnal. Ask me about packages, dates or our work, or tap a shortcut.',
-    ta: 'வணக்கம்! நான் மின்னல். தொகுப்புகள், தேதிகள், எங்கள் படங்கள் பற்றி கேளுங்கள், அல்லது கீழே தொடுங்கள்.',
+    ta: 'வணக்கம்! நான் மின்னல். தொகுப்புகள், தேதிகள், எங்கள் படங்கள் பற்றிக் கேளுங்கள், அல்லது கீழே தொடுங்கள்.',
   },
   speak: { en: 'Tap and speak', ta: 'தொட்டுப் பேசுங்கள்' },
   listening: { en: 'Listening…', ta: 'கேட்கிறேன்…' },
@@ -63,7 +63,7 @@ const INTENTS: Intent[] = [
   },
   {
     id: 'gallery', icon: 'image', chip: { en: 'Our work', ta: 'எங்கள் படங்கள்' }, go: { kind: 'route', to: '/gallery' },
-    reply: { en: 'Here is our gallery: weddings, family functions and portraits.', ta: 'இதோ எங்கள் காட்சியகம்: திருமணம், குடும்ப விழாக்கள், போர்ட்ரெய்ட்.' },
+    reply: { en: 'Here is our gallery: weddings, family functions and portraits.', ta: 'இதோ எங்கள் காட்சியகம்: திருமணம், குடும்ப விழாக்கள், உருவப்படங்கள்.' },
     en: /\b(gallery|photos?|pictures?|portfolio|work|samples?|album)\b/, ta: ['படம்', 'படங்கள்', 'காட்சி', 'ஆல்பம்'],
   },
   {

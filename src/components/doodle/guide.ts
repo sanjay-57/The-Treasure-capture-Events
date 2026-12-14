@@ -32,7 +32,7 @@ export const ROUTES: Record<string, Route> = {
       { sketch: 'calendar', say: { en: 'These muhurtham dates fill first. Tap one to hold it.', ta: 'இந்த முகூர்த்த நாட்கள் முதலில் நிரம்பும். ஒன்றைத் தொட்டு முன்பதிவு செய்யுங்கள்.' } },
       { sketch: 'jasmine', say: { en: 'Who we are, in a few lines. Tap Listen to hear it.', ta: 'நாங்கள் யார் என்று சில வரிகளில். கேட்க, ஒலி பொத்தானைத் தொடுங்கள்.' } },
       { sketch: 'pin', say: { en: 'Pick your district to see our work there.', ta: 'உங்கள் மாவட்டத்தைத் தேர்ந்தெடுங்கள், அங்கே எங்கள் படங்களைப் பாருங்கள்.' } },
-      { sketch: 'lamp', say: { en: 'Every ceremony we cover, from naming day to wedding.', ta: 'பெயர் சூட்டு முதல் திருமணம் வரை, நாங்கள் படம் பிடிக்கும் விழாக்கள்.' } },
+      { sketch: 'lamp', say: { en: 'Every ceremony we cover, from naming day to wedding.', ta: 'பெயர் சூட்டுவிழா முதல் திருமணம் வரை, நாங்கள் படம் பிடிக்கும் விழாக்கள்.' } },
       { sketch: 'sparkle', say: { en: "A few numbers we're proud of.", ta: 'நாங்கள் பெருமைப்படும் சில எண்கள்.' } },
       { sketch: 'album', say: { en: 'How it works, from first hello to your album.', ta: 'முதல் வணக்கம் முதல் உங்கள் ஆல்பம் வரை, எப்படி நடக்கிறது என்று பாருங்கள்.' } },
       { sketch: 'envelope', say: { en: 'Free e-invitations. Make yours in five minutes.', ta: 'இலவச மின் அழைப்பிதழ். ஐந்து நிமிடத்தில் உருவாக்குங்கள்.' } },
@@ -45,7 +45,7 @@ export const ROUTES: Record<string, Route> = {
     intro: { en: 'This is our story. Walk with me.', ta: 'இது எங்கள் கதை. என்னுடன் வாருங்கள்.' },
     stops: [
       { sketch: 'scroll', say: { en: 'One room on West Masi Street, eight years ago. Scroll through the years.', ta: 'எட்டு ஆண்டுகளுக்கு முன் மேல மாசி வீதியில் ஒரு அறை. ஆண்டுகள் வழியே நகருங்கள்.' } },
-      { sketch: 'rings', say: { en: 'Meet the two founders. Tap a half to hear from them.', ta: 'இரு நிறுவனர்களைச் சந்தியுங்கள். அவர்களைப் பற்றி அறிய ஒரு பாதியைத் தொடுங்கள்.' } },
+      { sketch: 'rings', say: { en: 'Meet the two founders. Tap a half to hear from them.', ta: 'இரு நிறுவனர்களைச் சந்தியுங்கள். அவர்கள் சொல்வதைக் கேட்க ஒரு பாதியைத் தொடுங்கள்.' } },
       { sketch: 'sparkle', say: { en: 'The studio in numbers.', ta: 'எண்களில் எங்கள் ஸ்டுடியோ.' } },
       { sketch: 'heart', say: { en: 'Four promises we keep at every event.', ta: 'ஒவ்வொரு விழாவிலும் நாங்கள் காக்கும் நான்கு வாக்குறுதிகள்.' } },
       { sketch: 'lamp', say: { en: 'How we honour each ritual.', ta: 'ஒவ்வொரு சடங்கையும் நாங்கள் மதிக்கும் விதம்.' } },
@@ -63,12 +63,12 @@ export const ROUTES: Record<string, Route> = {
       { sketch: 'garland', say: { en: "Pick your ceremony to see what's covered.", ta: 'உங்கள் விழாவைத் தேர்ந்தெடுத்து என்ன அடங்கும் என்று பாருங்கள்.' }, quiz: { pref: true, q: { en: 'Quick one! Which feels more like you?', ta: 'ஒரு சின்னக் கேள்வி! உங்களுக்கு எது பிடிக்கும்?' }, options: [{ en: 'Traditional', ta: 'பாரம்பரியம்' }, { en: 'Candid', ta: 'கேண்டிட்' }], answer: 0, right: { en: 'Traditional it is: every ritual and every relative, framed properly.', ta: 'பாரம்பரியம்: ஒவ்வொரு சடங்கும், ஒவ்வொரு உறவும், முறையாக.' }, wrong: { en: 'Candid it is: real laughs and stolen glances, caught as they happen.', ta: 'கேண்டிட்: உண்மையான சிரிப்பும் பார்வைகளும், நடக்கும்போதே.' } } },
       { sketch: 'frame', say: { en: 'Three packages, side by side.', ta: 'மூன்று தொகுப்புகள், அருகருகே.' } },
       { sketch: 'leaf', say: { en: 'Everything in a package, served on a banana leaf.', ta: 'தொகுப்பில் உள்ள எல்லாம், வாழை இலையில் பரிமாறி.' } },
-      { sketch: 'sparkle', say: { en: 'Little extras. Tap a card to turn it over.', ta: 'சிறு கூடுதல்கள். ஒரு அட்டையைத் தொட்டுத் திருப்புங்கள்.' }, quiz: { pref: true, q: { en: 'Your film: the whole ceremony, or a short highlight?', ta: 'வீடியோ: முழு விழாவா, சிறு ஹைலைட்டா?' }, options: [{ en: 'Full ceremony', ta: 'முழு விழா' }, { en: 'Short highlight', ta: 'சிறு ஹைலைட்' }], answer: 0, right: { en: 'A full film: nothing left out, for the elders to watch again.', ta: 'முழு வீடியோ: எதுவும் விடுபடாமல், பெரியோர் மீண்டும் பார்க்க.' }, wrong: { en: 'A highlight: three to five minutes, made for sharing.', ta: 'ஹைலைட்: மூன்று முதல் ஐந்து நிமிடம், பகிர்வதற்கு.' } } },
+      { sketch: 'sparkle', say: { en: 'Little extras. Tap a card to turn it over.', ta: 'சிறு கூடுதல்கள். ஒரு அட்டையைத் தொட்டுத் திருப்புங்கள்.' }, quiz: { pref: true, q: { en: 'Your film: the whole ceremony, or a short highlight?', ta: 'வீடியோ: முழு விழாவா, முக்கியத் தருணங்களா?' }, options: [{ en: 'Full ceremony', ta: 'முழு விழா' }, { en: 'Short highlight', ta: 'முக்கியத் தருணங்கள்' }], answer: 0, right: { en: 'A full film: nothing left out, for the elders to watch again.', ta: 'முழு வீடியோ: எதுவும் விடுபடாமல், பெரியோர் மீண்டும் பார்க்க.' }, wrong: { en: 'A highlight: three to five minutes, made for sharing.', ta: 'முக்கியத் தருணங்கள்: மூன்று முதல் ஐந்து நிமிடம், பகிர்வதற்கு.' } } },
       { sketch: 'calendar', say: { en: 'From the first call to the album at your door.', ta: 'முதல் அழைப்பு முதல் உங்கள் வீட்டு வாசலில் ஆல்பம் வரை.' } },
-      { sketch: 'album', say: { en: 'Albums bound to outlive us all.', ta: 'தலைமுறை தாண்டும் ஆல்பங்கள்.' }, quiz: { pref: true, q: { en: 'Colours: warm and rich, or bright and airy?', ta: 'நிறம்: செழுமையான வெதுவெதுப்பா, பிரகாசமான வெளிச்சமா?' }, options: [{ en: 'Warm & rich', ta: 'செழுமை' }, { en: 'Bright & airy', ta: 'பிரகாசம்' }], answer: 0, right: { en: 'Warm and rich: deep silk reds and lamp-lit gold.', ta: 'செழுமை: பட்டு சிவப்பும் விளக்கொளிப் பொன்னும்.' }, wrong: { en: 'Bright and airy: soft light, clean whites, gentle colour.', ta: 'பிரகாசம்: மென்மையான ஒளி, தெளிவான வெண்மை.' } } },
+      { sketch: 'album', say: { en: 'Albums bound to outlive us all.', ta: 'தலைமுறை தாண்டும் ஆல்பங்கள்.' }, quiz: { pref: true, q: { en: 'Colours: warm and rich, or bright and airy?', ta: 'நிறம்: செழுமையான வெதுவெதுப்பா, பிரகாசமான வெளிச்சமா?' }, options: [{ en: 'Warm & rich', ta: 'செழுமை' }, { en: 'Bright & airy', ta: 'பிரகாசம்' }], answer: 0, right: { en: 'Warm and rich: deep silk reds and lamp-lit gold.', ta: 'செழுமை: பட்டுச் சிவப்பும் விளக்கொளிப் பொன்னும்.' }, wrong: { en: 'Bright and airy: soft light, clean whites, gentle colour.', ta: 'பிரகாசம்: மென்மையான ஒளி, தெளிவான வெண்மை.' } } },
       { sketch: 'pin', say: { en: 'The same standard in all eight districts.', ta: 'எட்டு மாவட்டங்களிலும் ஒரே தரம்.' }, quiz: { pref: true, q: { en: 'Your album: classic pages, or a storybook?', ta: 'ஆல்பம்: பாரம்பரியப் பக்கங்களா, கதைப் புத்தகமா?' }, options: [{ en: 'Classic', ta: 'பாரம்பரியம்' }, { en: 'Storybook', ta: 'கதைப் புத்தகம்' }], answer: 0, right: { en: 'Classic: the full family, ritual by ritual.', ta: 'பாரம்பரியம்: முழுக் குடும்பமும், சடங்கு வாரியாக.' }, wrong: { en: 'Storybook: the day told like a story, with room to breathe.', ta: 'கதைப் புத்தகம்: அந்த நாள் ஒரு கதையாக.' } } },
       { sketch: 'chat', say: { en: 'Questions? Most answers are right here.', ta: 'கேள்விகளா? பெரும்பாலான பதில்கள் இங்கேயே.' } },
-      { sketch: 'heart', say: { en: 'Ready? Tap me to book or WhatsApp us.', ta: 'தயாரா? முன்பதிவு அல்லது WhatsApp-க்கு என்னைத் தொடுங்கள்.' } },
+      { sketch: 'heart', say: { en: 'Ready? Tap me to book or WhatsApp us.', ta: 'தயாரா? முன்பதிவு அல்லது வாட்ஸ்அப்புக்கு என்னைத் தொடுங்கள்.' } },
     ],
   },
   '/gallery': {
@@ -102,7 +102,7 @@ export const ROUTES: Record<string, Route> = {
   '/contact': {
     intro: { en: 'Say hello. A real person replies within minutes.', ta: 'வணக்கம் சொல்லுங்கள். சில நிமிடங்களில் ஒருவர் பதில் தருவார்.' },
     stops: [
-      { sketch: 'plane', say: { en: 'Call, WhatsApp or email: whichever suits you.', ta: 'அழைக்கலாம், WhatsApp அல்லது மின்னஞ்சல்: உங்களுக்கு வசதியானது.' } },
+      { sketch: 'plane', say: { en: 'Call, WhatsApp or email: whichever suits you.', ta: 'அழைப்பு, வாட்ஸ்அப், மின்னஞ்சல்: உங்களுக்கு வசதியானது.' } },
       { sketch: 'pin', say: { en: 'Or fill in the form, or visit us on West Masi Street.', ta: 'அல்லது படிவத்தை நிரப்புங்கள், அல்லது மேல மாசி வீதிக்கு வாருங்கள்.' } },
       { sketch: 'chat', say: { en: 'Quick answers to common questions.', ta: 'பொதுவான கேள்விகளுக்கு விரைவான பதில்கள்.' } },
     ],
@@ -140,7 +140,7 @@ export const ROUTES: Record<string, Route> = {
     stops: [
       { sketch: 'camera', say: { en: 'Three services. Each one works on its own.', ta: 'மூன்று சேவைகள். ஒவ்வொன்றும் தனியாகச் செயல்படும்.' } },
       { sketch: 'film', say: { en: 'How it works, in four steps.', ta: 'நான்கு படிகளில் செயல்முறை.' } },
-      { sketch: 'heart', say: { en: 'Your RAW files never leave your disk.', ta: 'உங்கள் RAW கோப்புகள் உங்கள் வட்டை விட்டு வெளியேறாது.' } },
+      { sketch: 'heart', say: { en: 'Your RAW files never leave your disk.', ta: 'உங்கள் RAW கோப்புகள் உங்கள் கணினியை விட்டு வெளியேறாது.' } },
       { sketch: 'calendar', say: { en: 'Plans for 1, 6 or 12 months.', ta: '1, 6 அல்லது 12 மாதத் திட்டங்கள்.' } },
     ],
   },
@@ -148,7 +148,7 @@ export const ROUTES: Record<string, Route> = {
     intro: { en: "Here's how this tool works.", ta: 'இந்தக் கருவி எப்படிச் செயல்படுகிறது என்று பாருங்கள்.' },
     stops: [
       { sketch: 'film', say: { en: 'How it works, step by step.', ta: 'படிப்படியாக, எப்படிச் செயல்படுகிறது.' } },
-      { sketch: 'frame', say: { en: 'What your customer sees: only your logo and name.', ta: 'உங்கள் வாடிக்கையாளர் பார்ப்பது: உங்கள் லோகோவும் பெயரும் மட்டும்.' } },
+      { sketch: 'frame', say: { en: 'What your customer sees: only your logo and name.', ta: 'உங்கள் வாடிக்கையாளர் பார்ப்பது: உங்கள் சின்னமும் பெயரும் மட்டும்.' } },
       { sketch: 'chat', say: { en: 'Good to know before you start.', ta: 'தொடங்கும் முன் அறிந்து கொள்ள.' } },
       { sketch: 'calendar', say: { en: 'One plan covers all three services.', ta: 'ஒரு திட்டம், மூன்று சேவைகள்.' } },
       { sketch: 'sparkle', say: { en: 'The other services, if you need them.', ta: 'தேவைப்பட்டால், மற்ற சேவைகள்.' } },
@@ -218,7 +218,7 @@ export const ROUTES: Record<string, Route> = {
 
 /** Any other address in the site layout is the 404 page. */
 const LOST: Route = {
-  intro: { en: 'Oops, this page wandered off. The menu up top will take you home.', ta: 'அச்சச்சோ, இந்தப் பக்கம் தொலைந்துவிட்டது. மேலே உள்ள மெனு உங்களை முகப்புக்கு அழைத்துச் செல்லும்.' },
+  intro: { en: 'Oops, this page wandered off. The menu up top will take you home.', ta: 'அச்சச்சோ, இந்தப் பக்கம் தொலைந்துவிட்டது. மேலே உள்ள பட்டியல் உங்களை முகப்புக்கு அழைத்துச் செல்லும்.' },
   stops: [],
 }
 
@@ -237,7 +237,7 @@ export const MINNAL = {
   open: { en: 'Minnal, your guide: quick actions', ta: 'மின்னல், உங்கள் வழிகாட்டி: விரைவுச் செயல்கள்' },
   wake: { en: 'Wake Minnal, your guide', ta: 'வழிகாட்டி மின்னலை எழுப்பு' },
   book: { en: 'Book a shoot', ta: 'முன்பதிவு செய்ய' },
-  whatsapp: { en: 'WhatsApp us', ta: 'WhatsApp செய்ய' },
+  whatsapp: { en: 'WhatsApp us', ta: 'வாட்ஸ்அப் செய்ய' },
   hide: { en: 'Hide Minnal', ta: 'மின்னலை மறை' },
   hidden: { en: "I'll nap here. Tap me if you need me.", ta: 'இங்கே தூங்குகிறேன். தேவைப்பட்டால் என்னைத் தொடுங்கள்.' },
   back: { en: "I'm back! Scroll on.", ta: 'திரும்ப வந்துவிட்டேன்! தொடர்ந்து நகர்த்துங்கள்.' },
@@ -249,6 +249,6 @@ export const MINNAL = {
   quizAll: { en: 'You got {n} of {t}. You know your rituals!', ta: '{t}-இல் {n} சரி. சடங்குகள் உங்களுக்கு நன்றாகத் தெரியும்!' },
   quizSome: { en: 'You got {n} of {t}. We know the rest, so you can relax.', ta: '{t}-இல் {n} சரி. மீதியை நாங்கள் பார்த்துக்கொள்கிறோம்.' },
   prefDone: { en: 'Noted your style. We plan the day around it, and you can tell us more on the call.', ta: 'உங்கள் விருப்பம் குறித்துக்கொண்டோம். அதைச் சுற்றியே திட்டமிடுவோம்.' },
-  got: { en: 'Got it! {d} is a good day. Taking it to booking…', ta: 'எடுத்துக்கொண்டேன்! {d} நல்ல நாள். முன்பதிவுக்குக் கொண்டு போகிறேன்…' },
+  got: { en: 'Got it! {d} is a good day. Taking it to booking…', ta: 'குறித்துக்கொண்டேன்! {d} நல்ல நாள். முன்பதிவுக்குக் கொண்டு போகிறேன்…' },
   here: { en: "Here's your date: {d}. I've filled it in for you.", ta: 'இதோ உங்கள் நாள்: {d}. நானே நிரப்பிவிட்டேன்.' },
 } satisfies Record<string, Bi>

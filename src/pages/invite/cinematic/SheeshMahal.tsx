@@ -249,7 +249,7 @@ export function SheeshMahal(props: CinematicSceneProps) {
                   tabIndex={0}
                   aria-label={
                     lang === "ta"
-                      ? "அழைப்பிதழைத் திறக்க அரண்மனை கதவைத் தொடவும்"
+                      ? "அழைப்பிதழைத் திறக்க அரண்மனைக் கதவைத் தொடவும்"
                       : "Tap mirror palace medallion to open"
                   }
                 >
@@ -285,7 +285,7 @@ export function SheeshMahal(props: CinematicSceneProps) {
                       <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
                       <span className="text-[13.5px] font-bold tracking-wider text-emerald-100">
                         {lang === "ta"
-                          ? "அழைப்பிதழைத் திறக்க தொடவும்"
+                          ? "அழைப்பிதழைத் திறக்கத் தொடவும்"
                           : "Tap to enter mirror palace"}
                       </span>
                     </div>

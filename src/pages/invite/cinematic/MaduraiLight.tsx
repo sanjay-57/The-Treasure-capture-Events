@@ -353,7 +353,7 @@ export function MaduraiLight({ invite, lang, sample = false, size, still = false
           </Suspense>
         </FilmBoundary>
         {state === "loading" && (
-          <p role="status" className="absolute inset-x-0 top-1/2 text-center font-['Cormorant_Garamond'] text-[18px] italic" style={{ color: INK.muted }}>{t("loading")}</p>
+          <p role="status" className={`absolute inset-x-0 top-1/2 text-center text-[18px] ${lang === "ta" ? "font-['Noto_Serif_Tamil']" : "font-['Cormorant_Garamond'] italic"}`} style={{ color: INK.muted }}>{t("loading")}</p>
         )}
         <p ref={introRef} className={`pointer-events-none absolute inset-x-6 bottom-[14%] text-center text-[24px] leading-snug opacity-0 sm:text-[30px] ${lang === "ta" ? "font-['Noto_Serif_Tamil']" : "font-['Cormorant_Garamond'] italic"}`} style={{ color: INK.charcoal, textShadow: "0 0 18px rgba(252,248,247,0.9)" }}>
           {t("intro")}

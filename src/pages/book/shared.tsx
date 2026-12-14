@@ -36,7 +36,7 @@ export function firstIncomplete(d: BookingDraft): number {
   if (!d.district) return 0
   // A contact-only event (baby shoot) is not bookable: back to the event step.
   if (!d.eventType || !isBookable(d.eventType)) return 1
-  if (!d.venueAddress.trim() || !d.date || d.date < earliestEventISO()) return 2
+  if (!d.venueArea || !d.date || d.date < earliestEventISO()) return 2
   return 5
 }
 
@@ -62,7 +62,7 @@ export function StepGuard({ step, children }: { step: number; children: ReactNod
 
 export function quoteFor(d: BookingDraft, prices?: PriceMap): Quote | null {
   if (!d.eventType) return null
-  return computeQuote({ eventType: d.eventType, cart: d.cart, distanceKm: d.distanceKm }, prices)
+  return computeQuote({ eventType: d.eventType, cart: d.cart, district: d.district }, prices)
 }
 
 export function useQuote(): Quote | null {

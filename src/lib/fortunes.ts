@@ -14,14 +14,14 @@ export interface Fortune extends Bi {
 }
 
 export const FORTUNES: Fortune[] = [
-  { tone: 'blessing', en: 'May every morning find you laughing at the same joke.', ta: 'ஒவ்வொரு காலையும் ஒரே ஜோக்குக்கு இருவரும் சேர்ந்து சிரிக்கட்டும்.' },
+  { tone: 'blessing', en: 'May every morning find you laughing at the same joke.', ta: 'ஒவ்வொரு காலையும் ஒரே நகைச்சுவைக்கு இருவரும் சேர்ந்து சிரிக்கட்டும்.' },
   { tone: 'blessing', en: 'A full house, a warm kitchen and a door that is always open.', ta: 'நிறைந்த வீடு, சூடான அடுப்பு, எப்போதும் திறந்திருக்கும் வாசல்.' },
   { tone: 'playful', en: 'You will lose the remote. You will find each other instead.', ta: 'ரிமோட் தொலையும். ஆனால் ஒருவரை ஒருவர் கண்டுபிடிப்பீர்கள்.' },
   { tone: 'playful', en: 'Today you eat one more vadai than planned. No regrets.', ta: 'இன்று திட்டத்தைவிட ஒரு வடை கூடுதலாகச் சாப்பிடுவீர்கள். வருத்தமே இல்லை.' },
   { tone: 'poetic', en: 'Like jasmine at dusk, the best things open slowly.', ta: 'மாலை மல்லிகை போல, நல்லவை எல்லாம் மெதுவாகத்தான் மலரும்.' },
   { tone: 'poetic', en: 'Two rivers, one sea. The journey is the song.', ta: 'இரண்டு ஆறு, ஒரே கடல். போகும் வழியே பாட்டு.' },
   { tone: 'home', en: 'Filter coffee for two will taste better than for one.', ta: 'ஒருவருக்கான ஃபில்டர் காபியைவிட, இருவருக்கானது இன்னும் ருசி.' },
-  { tone: 'travel', en: 'A long road is waiting, and it has a window seat for you.', ta: 'நீண்ட பயணம் காத்திருக்கிறது; உங்களுக்கு ஜன்னல் சீட் உண்டு.' },
+  { tone: 'travel', en: 'A long road is waiting, and it has a window seat for you.', ta: 'நீண்ட பயணம் காத்திருக்கிறது; உங்களுக்கு ஜன்னல் இருக்கை உண்டு.' },
   { tone: 'elders', en: 'Patience is the sweetest thing in the pot. Let it cook.', ta: 'பொறுமைதான் பானையில் இனிப்பு. மெதுவாக வேகட்டும்.' },
   { tone: 'elders', en: 'What you sow together, you will harvest together.', ta: 'சேர்ந்து விதைத்தது, சேர்ந்தே அறுவடையாகும்.' },
 

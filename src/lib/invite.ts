@@ -542,7 +542,7 @@ export const THEME_META: Record<InviteTheme, {
   swatch: [string, string];
 }> = {
   ivory: {
-    name: { en: "Classic Ivory", ta: "கிளாசிக் ஐவரி" },
+    name: { en: "Classic Ivory", ta: "தந்த நிறம்" },
     blurb: {
       en: "Cream paper, double gold frame, floral corners",
       ta: "கிரீம் தாள், இரட்டைத் தங்கச் சட்டம், மலர் மூலைகள்",
@@ -572,16 +572,16 @@ export const THEME_META: Record<InviteTheme, {
     name: { en: "Modern Mono", ta: "கருப்பு வெள்ளை" },
     blurb: {
       en: "Black poster, huge serif type, fine grid",
-      ta: "கருப்பு போஸ்டர், பெரிய எழுத்து, மெல்லிய கட்டம்",
+      ta: "கருப்புச் சுவரொட்டி, பெரிய எழுத்து, மெல்லிய கட்டம்",
     },
     swatch: ["#0b0b0c", "#ffffff"],
   },
 
   marigold: {
-    name: { en: "Marigold Strings", ta: "செண்டுமல்லி சரங்கள்" },
+    name: { en: "Marigold Strings", ta: "செண்டுமல்லிச் சரங்கள்" },
     blurb: {
       en: "A curtain of marigold strands parts, petals drift down",
-      ta: "செண்டுமல்லி சரத் திரை விலகி இதழ் மழை",
+      ta: "செண்டுமல்லிச் சரத் திரை விலகி இதழ் மழை",
     },
     swatch: ["#f6a21a", "#7a1f0e"],
   },
@@ -590,7 +590,7 @@ export const THEME_META: Record<InviteTheme, {
     name: { en: "The Living Editorial 3D", ta: "தி லிவிங் எடிட்டோரியல் 3D" },
     blurb: {
       en: "Ivory linen folio, unlooping ruby ribbon, tactile photographic prints",
-      ta: "ஐவரி லினன் பெட்டகம், மாணிக்க நாடா, கலைப்படைப்பு நிழற்படங்கள்",
+      ta: "தந்த நிற லினன் பெட்டகம், மாணிக்க நாடா, கலைப்படைப்பு நிழற்படங்கள்",
     },
     swatch: ["#FCF8F7", "#AA1027"],
   },
@@ -605,7 +605,7 @@ export const THEME_META: Record<InviteTheme, {
   },
 
   lamp: {
-    name: { en: "Temple Doors", ta: "கோவில் கதவுகள்" },
+    name: { en: "Temple Doors", ta: "கோயில் கதவுகள்" },
     blurb: {
       en: "Brass-studded temple doors open to a row of glowing deepams",
       ta: "பித்தளைக் கதவுகள் திறந்து தீப வரிசை",
@@ -617,7 +617,7 @@ export const THEME_META: Record<InviteTheme, {
     name: { en: "Pattu Border", ta: "பட்டுக் கரை" },
     blurb: {
       en: "Ivory with a magenta-and-zari silk border",
-      ta: "ஐவரியில் மெஜந்தா ஜரிகைப் பட்டுக் கரை",
+      ta: "தந்த நிறத்தில் மெஜந்தா ஜரிகைப் பட்டுக் கரை",
     },
     swatch: ["#fbf6ee", "#a3195b"],
   },
@@ -725,7 +725,7 @@ export const THEME_META: Record<InviteTheme, {
     name: { en: "Jharokha Arch", ta: "ஜரோகா வளைவு" },
     blurb: {
       en: "Arched ruby door wrapped in bougainvillea, light spills through",
-      ta: "பூகெய்ன்வில்லா சூழ்ந்த வளைவுக் கதவு",
+      ta: "காகிதப்பூ சூழ்ந்த வளைவுக் கதவு",
     },
     swatch: ["#6e0f1f", "#e8b86a"],
   },
@@ -854,10 +854,10 @@ export const THEME_META: Record<InviteTheme, {
   },
 
   editorial: {
-    name: { en: "Ivory Gates", ta: "ஐவரி வாயில்" },
+    name: { en: "Ivory Gates", ta: "தந்த நிற வாயில்" },
     blurb: {
       en: "Ivory gates open to a quiet page in thin serif, arched event cards",
-      ta: "ஐவரி வாயில் திறந்து, மெல்லிய எழுத்தில் அமைதியான பக்கம்",
+      ta: "தந்த நிற வாயில் திறந்து, மெல்லிய எழுத்தில் அமைதியான பக்கம்",
     },
     swatch: ["#f6f1e6", "#7a5a2b"],
   },
@@ -872,7 +872,7 @@ export const THEME_META: Record<InviteTheme, {
   },
 
   chapel: {
-    name: { en: "Rose Window", ta: "ரோஜா சாளரம்" },
+    name: { en: "Rose Window", ta: "ரோஜாச் சாளரம்" },
     blurb: {
       en: "A church porch: the stained-glass rose window lights up and the oak doors swing open",
       ta: "தேவாலய வாசல்: வண்ணக் கண்ணாடிச் சாளரம் ஒளிர, தேக்குக் கதவுகள் திறக்கும்",
@@ -947,7 +947,7 @@ export const THEME_META: Record<InviteTheme, {
     name: { en: "AURA · The Silk Unveiling 3D", ta: "ஆரா · மிதக்கும் பட்டு 3D" },
     blurb: {
       en: "Tap to lift the silk: an ivory veil peels off a gilt card on a marble plinth and floats away",
-      ta: "தொட்டு விலக்குங்கள்: பளிங்கு மேடையில் பொன் அட்டையை மூடிய ஐவரி பட்டு விலகி மிதந்து செல்லும்",
+      ta: "தொட்டு விலக்குங்கள்: பளிங்கு மேடையில் பொன் அட்டையை மூடிய தந்த நிறப் பட்டு விலகி மிதந்து செல்லும்",
     },
     swatch: ["#FAF7F2", "#B59467"],
   },
@@ -998,10 +998,10 @@ export const THEME_META: Record<InviteTheme, {
   },
 
   mayil: {
-    name: { en: "MAYIL · The Peacock Garden Film", ta: "மயில் · மயிற்தோகைத் தோட்டத் திரைப்படம்" },
+    name: { en: "MAYIL · The Peacock Garden Film", ta: "மயில் · மயில் தோகைத் தோட்டத் திரைப்படம்" },
     blurb: {
       en: "A 22-second emerald garden film opening on a macro iridescent peacock feather before revealing your invite",
-      ta: "மயிற்தோகைக் காட்சியிலிருந்து பச்சைத் தோட்டத்தின் வழியாகத் திறக்கும் 22 விநாடித் திருமணப் படம்",
+      ta: "மயில் தோகைக் காட்சியிலிருந்து பச்சைத் தோட்டத்தின் வழியாகத் திறக்கும் 22 விநாடித் திருமணப் படம்",
     },
     swatch: ["#091E17", "#C5A059"],
   },

@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import App from './App'
+import { AppCrash, ErrorBoundary } from './components/ErrorBoundary'
 import { useStore } from './lib/store'
 import { isAdminPath } from './lib/i18n'
 import { BACKEND } from './api/mode'
@@ -17,7 +18,9 @@ document.documentElement.lang = isAdminPath(path) ? 'en' : useStore.getState().l
 const app = (
   <React.StrictMode>
     <BrowserRouter basename={basename}>
-      <App />
+      <ErrorBoundary name="App" fallback={<AppCrash />} reloadOnChunkError>
+        <App />
+      </ErrorBoundary>
     </BrowserRouter>
   </React.StrictMode>
 )

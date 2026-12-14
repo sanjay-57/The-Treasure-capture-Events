@@ -15,7 +15,7 @@ const copy = {
   name: { en: 'Event title', ta: 'நிகழ்வுத் தலைப்பு' },
   date: { en: 'Event date', ta: 'நிகழ்வு தேதி' },
   clients: { en: 'Client names', ta: 'வாடிக்கையாளர் பெயர்கள்' },
-  phone: { en: 'Client WhatsApp', ta: 'வாடிக்கையாளர் WhatsApp' },
+  phone: { en: 'Client WhatsApp', ta: 'வாடிக்கையாளர் வாட்ஸ்அப்' },
   pin: { en: 'PIN (optional, 4 digits)', ta: 'PIN (விருப்பம், 4 இலக்கம்)' },
   projectPin: { en: 'The customer opens this gallery with the project PIN, shown at the top of the project.', ta: 'திட்டத்தின் மேலே உள்ள திட்ட PIN-உடன் வாடிக்கையாளர் இந்தக் காட்சியகத்தைத் திறப்பார்.' },
   quota: { en: 'Photos to pick', ta: 'தேர்வு செய்ய வேண்டிய படங்கள்' },

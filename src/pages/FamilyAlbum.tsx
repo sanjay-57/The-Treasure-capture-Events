@@ -16,8 +16,8 @@ const copy = {
   from: { en: 'A wedding album, shared with family', ta: 'குடும்பத்துடன் பகிரப்பட்ட திருமண ஆல்பம்' },
   play: { en: 'Play the album', ta: 'ஆல்பத்தை இயக்கு' },
   photos: { en: 'photos', ta: 'படங்கள்' },
-  hint: { en: 'Turn the sound on and sit back. Tap any photo to look closer.', ta: 'உட்கார்ந்து பாருங்கள். எந்தப் படத்தையும் தொட்டால் அருகில் பார்க்கலாம்.' },
-  by: { en: 'Made by The Treasure Captures Events', ta: 'தி ட்ரெஷர் கேப்சர்ஸ் ஈவென்ட்ஸ் உருவாக்கியது' },
+  hint: { en: 'Turn the sound on and sit back. Tap any photo to look closer.', ta: 'ஒலியை இயக்கிவிட்டு அமர்ந்து பாருங்கள். எந்தப் படத்தையும் தொட்டால் அருகில் பார்க்கலாம்.' },
+  by: { en: 'Made by The Treasure Captures Events', ta: 'The Treasure Captures Events உருவாக்கியது' },
   visit: { en: 'Visit our website', ta: 'எங்கள் இணையதளம்' },
   badTitle: { en: 'This album link is incomplete', ta: 'இந்த ஆல்பம் இணைப்பு முழுமையாக இல்லை' },
   badBody: {
@@ -40,7 +40,7 @@ export default function FamilyAlbum() {
   const { hash } = useLocation()
   const album = useMemo(() => (hash.length > 1 ? decodeFamilyAlbum(hash) : null), [hash])
   const [open, setOpen] = useState(false)
-  useTitle(album ? { en: album.spec.title || 'E-album', ta: album.spec.title || 'இ-ஆல்பம்' } : { en: 'E-album', ta: 'இ-ஆல்பம்' })
+  useTitle(album ? { en: album.spec.title || 'E-album', ta: album.spec.title || 'மின் ஆல்பம்' } : { en: 'E-album', ta: 'மின் ஆல்பம்' })
 
   // Keep the link out of search engines even if someone posts it publicly.
   useEffect(() => {

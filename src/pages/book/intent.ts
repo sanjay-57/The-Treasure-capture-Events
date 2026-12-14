@@ -14,7 +14,7 @@ export type Intent =
    * A package. `family` limits the word to one package family ("beach" is a
    * package only for outdoor shoots); elsewhere `fallback` is added as an item.
    */
-  | { kind: 'tier'; tier: FixedTier | 'custom'; family?: PresetKind; fallback?: CatalogueId }
+  | { kind: 'tier'; tier: FixedTier | 'custom'; family?: PresetKind; fallback?: CatalogueId; variant?: number }
   | { kind: 'hours'; hours: number }
   /** A question about a package's contents: "what's in Luxury?". Nothing changes. */
   | { kind: 'askPackage'; tier: FixedTier; family?: PresetKind }
@@ -56,7 +56,7 @@ const ITEM_MATCH: [CatalogueId, Matcher][] = [
   ['pendrive', { en: /\b(pen ?drives?|usb)\b/, ta: ['பென்டிரைவ', 'பென் டிரைவ'] }],
   ['reels', { en: /\b(reels?|song recreation)\b/, ta: ['ரீல்ஸ', 'ரீல்'] }],
   ['ledwall', { en: /\b(led|l e d|big screen|live screen|screen|live wall)\b/, ta: ['எல்இடி', 'எல் இ டி', 'எல்.இ.டி', 'திரை'] }],
-  ['einvite_premium', { en: /\b(caricature|premium (e[\s-]?)?invit\w*)\b/, ta: ['கேரிகேச்சர'] }],
+  ['einvite_premium', { en: /\b(caricature|premium (e[\s-]?)?invit\w*)\b/, ta: ['கார்ட்டூன', 'கார்டூன', 'கேரிகேச்சர'] }],
   ['einvite', { en: /\b(e[\s-]?invite|invitation|invite)\b/, ta: ['அழைப்பிதழ', 'இன்வைட'] }],
   ['selfie360', { en: /\b(360|three sixty|selfie booth|spinner)\b/, ta: ['360', 'செல்ஃபி', 'செல்பி'] }],
   ['photobooth', { en: /\b(photo ?booth|booth|instant prints?)\b/, ta: ['பூத', 'உடனடி அச்சு', 'உடனடி பிரிண்ட'] }],

@@ -9,7 +9,7 @@ import { MinnalAssistant } from '../MinnalAssistant'
 import { EASE } from '../motion'
 import { Icon, LogoMark } from '../Icon'
 import { toast, useUi } from '../../lib/ui'
-import { useStore } from '../../lib/store'
+import { useMyOrder, useStore } from '../../lib/store'
 import { COMMON, COPY_REGISTRY, LOCATE_PARAM, isAdminPath, useLang, useT } from '../../lib/i18n'
 import { langFromSearch, withLangParam } from '../../lib/seo'
 import { WA_HELLO, waLink } from '../../lib/phone'
@@ -121,7 +121,7 @@ export function Toaster() {
   const toasts = useUi(s => s.toasts)
   const lang = useLang()
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-[90] md:bottom-6 flex flex-col items-center gap-3 px-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-[90] md:bottom-24 flex flex-col items-center gap-3 px-4">
       <AnimatePresence>
         {toasts.map((t, i) => (
           <motion.div
@@ -139,7 +139,7 @@ export function Toaster() {
               {t.text}
             </div>
             <p className="px-1.5 py-1.5 text-right font-display text-[12px] italic leading-none text-[#4a3f37]/70">
-              {lang === 'ta' ? 'ட்ரெஷர் கேப்சர்ஸ் · இப்போது' : 'Treasure Captures · just now'}
+              {lang === 'ta' ? 'Treasure Captures · இப்போது' : 'Treasure Captures · just now'}
             </p>
           </motion.div>
         ))}
@@ -154,7 +154,7 @@ const groupTopLevel = (path: string) => {
   return seg === 'book' || seg === 'dashboard' ? seg : path
 }
 
-/** Public marketing pages get the phone CTA bar; flows with their own bottom bars don't. */
+/** Public marketing pages get the booking dock; flows with their own bottom bars (and the gallery's filter bar) don't. */
 const ctaBarPath = (path: string) => !/^\/(book|dashboard|admin|login|gallery\/?$|i\/)/.test(path)
 
 const ctaCopy = {
@@ -163,40 +163,57 @@ const ctaCopy = {
 }
 
 /**
- * Slim "Book / WhatsApp" bar pinned to the bottom on phones, shown once the
- * hero (with its own CTAs) has scrolled away. Clears the home indicator.
+ * "Reserve your day", at the bottom of the screen instead of in the nav bar: a dock with
+ * WhatsApp, Call and the booking button. Full width on phones, a small floating pill
+ * centred between Minnal and the exposure dial on desktop. It rises once the hero (with
+ * its own buttons) has scrolled away and sinks again when the footer, which has its own
+ * call to book, comes into view. A client with an order doesn't get it: their order sits
+ * in the nav bar.
  */
-function MobileCtaBar() {
+function BookDock() {
   const t = useT(ctaCopy)
   const c = useT(COMMON)
   const lang = useLang()
   const studio = useStore(s => s.cms.studio)
+  const order = useMyOrder()
   const wa = waLink(studio.whatsapp, WA_HELLO[lang])
   const { scrollY } = useScroll()
-  const [show, setShow] = useState(false)
-  useMotionValueEvent(scrollY, 'change', y => setShow(y > window.innerHeight * 0.6))
+  const [past, setPast] = useState(false)
+  const [atFooter, setAtFooter] = useState(false)
+  useMotionValueEvent(scrollY, 'change', y => setPast(y > window.innerHeight * 0.6))
+  useEffect(() => {
+    const el = document.getElementById('site-footer')
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setAtFooter(e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  const show = past && !atFooter && !order
+  const ghost = 'flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[14px] font-medium text-white/90 transition-colors duration-200 hover:bg-white/10 active:translate-y-px min-[400px]:px-4'
   return (
     <AnimatePresence>
       {show && (
         <motion.div
-          initial={{ y: '110%' }}
+          initial={{ y: '130%' }}
           animate={{ y: 0 }}
-          exit={{ y: '110%' }}
+          exit={{ y: '130%' }}
           transition={{ duration: 0.45, ease: EASE }}
-          className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:hidden print:hidden"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:pb-6 print:hidden"
         >
-          <div className="glass-ruby-dark mx-auto flex max-w-md items-center gap-2 rounded-xl p-1.5 shadow-2xl">
-            <a href={wa} target="_blank" rel="noopener" className="flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 text-[14px] font-medium text-white/90 transition-colors duration-200 hover:bg-white/10 active:translate-y-px min-[400px]:px-4">
+          <div className="glass-ruby-dark pointer-events-auto flex w-full max-w-md items-center gap-1.5 rounded-full p-1.5 shadow-[0_24px_50px_-18px_rgba(0,0,0,0.6)] md:w-auto">
+            <a href={wa} target="_blank" rel="noopener" aria-label={t.whatsapp} className={ghost}>
               <Icon name="whatsapp" size={18} className="shrink-0" />
-              <span className="max-[399px]:sr-only">{t.whatsapp}</span>
+              <span className="max-[399px]:sr-only md:sr-only">{t.whatsapp}</span>
             </a>
-            <a href={`tel:${studio.phone.replace(/\s/g, '')}`} aria-label={t.call} className="flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 text-[14px] font-medium text-white/90 transition-colors duration-200 hover:bg-white/10 active:translate-y-px min-[400px]:px-4">
+            <a href={`tel:${studio.phone.replace(/\s/g, '')}`} aria-label={t.call} className={ghost}>
               <Icon name="phone" size={17} className="shrink-0" />
-              <span className="max-[399px]:sr-only">{t.call}</span>
+              <span className="max-[399px]:sr-only md:sr-only">{t.call}</span>
             </a>
-            <Link to="/book" className="btn-ruby flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-4 text-[14px] font-semibold transition-colors duration-200 active:translate-y-px">
+            <Link to="/book" className="btn-ruby group flex h-11 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full pl-5 pr-2 text-[14px] font-semibold transition-colors duration-200 active:translate-y-px md:flex-none">
               <span className="truncate">{c.book}</span>
-              <Icon name="arrowRight" size={15} className="shrink-0" />
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-rotate-45">
+                <Icon name="arrowRight" size={14} />
+              </span>
             </Link>
           </div>
         </motion.div>
@@ -263,7 +280,7 @@ export function SiteLayout() {
         <DoodleTrail key={pathname} path={pathname} />
       </main>
       <Footer ctaBar={ctaBar} />
-      {ctaBar && <MobileCtaBar />}
+      {ctaBar && <BookDock />}
       <LeadPopup />
       <MinnalAssistant />
       <CmsLocate />

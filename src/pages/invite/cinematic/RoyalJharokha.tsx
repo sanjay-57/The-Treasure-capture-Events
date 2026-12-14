@@ -284,7 +284,7 @@ export function RoyalJharokha(props: CinematicSceneProps) {
                       <span className="h-2 w-2 rounded-full bg-rose-400 animate-pulse" />
                       <span className="text-[13px] font-semibold tracking-wider text-rose-100">
                         {lang === "ta"
-                          ? "அழைப்பிதழைத் திறக்க தொடவும்"
+                          ? "அழைப்பிதழைத் திறக்கத் தொடவும்"
                           : "Tap seal to open"}
                       </span>
                     </div>

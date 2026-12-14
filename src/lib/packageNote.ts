@@ -7,7 +7,7 @@ import type { Bi } from './i18n'
  * React imports; the voice clip script loads it under Node.
  */
 
-export const PACKAGE_ALBUM_TITLE: Bi = { en: 'How packages and albums work', ta: 'தொகுப்பும் ஆல்பமும் எப்படி' }
+export const PACKAGE_ALBUM_TITLE: Bi = { en: 'How packages and albums work', ta: 'தொகுப்பும் ஆல்பமும் எப்படிச் செயல்படும்' }
 
 export const PACKAGE_ALBUM_POINTS: Bi[] = [
   {
@@ -20,7 +20,7 @@ export const PACKAGE_ALBUM_POINTS: Bi[] = [
   },
   {
     en: 'The package album holds individual and candid portraits chosen from your online gallery; group photos go in a landscape album.',
-    ta: 'கேலரியில் நீங்கள் தேர்ந்த தனி, கேண்டிட் படங்கள் தொகுப்பு ஆல்பத்தில்; குழுப் படங்கள் landscape ஆல்பத்தில்.',
+    ta: 'இணையக் காட்சியகத்தில் நீங்கள் தேர்ந்த தனி, கேண்டிட் படங்கள் தொகுப்பு ஆல்பத்தில்; குழுப் படங்கள் அகல ஆல்பத்தில்.',
   },
   {
     en: 'Running over on the day is charged per extra hour.',
@@ -28,7 +28,7 @@ export const PACKAGE_ALBUM_POINTS: Bi[] = [
   },
   {
     en: 'Your gallery stays open for six months.',
-    ta: 'உங்கள் கேலரி ஆறு மாதம் திறந்திருக்கும்.',
+    ta: 'உங்கள் காட்சியகம் ஆறு மாதம் திறந்திருக்கும்.',
   },
 ]
 

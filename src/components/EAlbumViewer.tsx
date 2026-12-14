@@ -42,7 +42,7 @@ const copy = {
   theEnd: { en: 'Made with love', ta: 'அன்புடன் உருவாக்கியது' },
   fin: { en: 'Every spread here is a sample. The real design arrives from our album makers.', ta: 'இவை மாதிரிப் பக்கங்கள்; உண்மையானது விரைவில்.' },
   photographs: { en: 'photographs', ta: 'புகைப்படங்கள்' },
-  studio: { en: 'The Treasure Captures Events', ta: 'தி ட்ரெஷர் கேப்சர்ஸ் ஈவென்ட்ஸ்' },
+  studio: { en: 'The Treasure Captures Events', ta: 'The Treasure Captures Events' },
   album: { en: 'Wedding album', ta: 'திருமண ஆல்பம்' },
   colophon: { en: 'Captured by', ta: 'படமாக்கியது' },
   keys: { en: '← → or drag a page to turn · space to pause · esc to close', ta: '← → புரட்ட · space நிறுத்த · esc மூட' },

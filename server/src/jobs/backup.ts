@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Ctx } from '../context'
+import { runReminders } from './reminders'
 
 const KEEP = 14
 
@@ -17,7 +18,7 @@ export async function backupNow(ctx: Ctx): Promise<{ file: string }> {
   return { file }
 }
 
-/** Hourly housekeeping, and the nightly backup at 02:00 when BACKUP_DIR is set. */
+/** Housekeeping every 15 minutes, studio payment reminders (10:00–20:00 IST), and the nightly backup at 02:00 when BACKUP_DIR is set. */
 export function startJobs(ctx: Ctx, log: (m: string) => void): () => void {
   let lastBackupDay = ''
   const tick = async () => {
@@ -34,8 +35,15 @@ export function startJobs(ctx: Ctx, log: (m: string) => void): () => void {
         log(`Backup failed: ${(e as Error).message}`)
       }
     }
+    await runReminders(ctx, log).catch(e => log(`Payment reminders failed: ${(e as Error).message}`))
   }
   const t = setInterval(tick, 15 * 60_000)
   t.unref()
-  return () => clearInterval(t)
+  // Reminders also shortly after a restart, not 15 minutes later.
+  const first = setTimeout(() => void runReminders(ctx, log).catch(e => log(`Payment reminders failed: ${(e as Error).message}`)), 60_000)
+  first.unref()
+  return () => {
+    clearInterval(t)
+    clearTimeout(first)
+  }
 }

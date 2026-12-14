@@ -5,7 +5,7 @@
  * No React here: the page, its JSON-LD and any pre-render all build from this.
  */
 import type { Bi } from './i18n'
-import { DISTRICTS, DISTRICT_FACTS, EVENTS, TRAVEL_FREE_KM, TRAVEL_PER_KM, type DistrictKey, type EventKey } from './data'
+import { DISTRICTS, DISTRICT_FACTS, EVENTS, type DistrictKey, type EventKey } from './data'
 import { DEFAULT_PRICES, MIN_HOURS, presetName, tierPitch, tierPreset, type FixedTier, type PriceMap } from './catalogue'
 import { tierPrice } from './pricing'
 
@@ -28,20 +28,20 @@ const bi = (en: string, ta: string): Bi => ({ en, ta })
 
 export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
   wedding: {
-    phrase: bi('Wedding photographer', 'திருமண புகைப்படக் கலைஞர்'),
+    phrase: bi('Wedding photographer', 'திருமணப் புகைப்படக் கலைஞர்'),
     serviceType: 'Wedding photography',
     intro: bi(
       'Traditional photo and video for every ritual, candid frames of the family in between, and an album you’ll open for years. We plan the day with you, from the nalangu and muhurtham to the last guest at the reception.',
       'ஒவ்வொரு சடங்குக்கும் படமும் வீடியோவும், குடும்பத்தின் கேண்டிட் தருணங்கள், பல ஆண்டு நிலைக்கும் ஆல்பம். நலங்கு முதல் வரவேற்பு வரை உங்களுடன் திட்டமிடுகிறோம்.',
     ),
-    covers: [bi('Muhurtham and every ritual', 'முகூர்த்தமும் அனைத்துச் சடங்குகளும்'), bi('Traditional photo and video', 'பாரம்பரியப் புகைப்படம் & வீடியோ'), bi('Candid photography and drone, if you want them', 'விரும்பினால் கேண்டிட் படங்கள், ட்ரோன்'), bi('Wedding album and online gallery', 'திருமண ஆல்பம் & ஆன்லைன் கேலரி')],
+    covers: [bi('Muhurtham and every ritual', 'முகூர்த்தமும் அனைத்துச் சடங்குகளும்'), bi('Traditional photo and video', 'பாரம்பரியப் புகைப்படம் & வீடியோ'), bi('Candid photography and drone, if you want them', 'விரும்பினால் கேண்டிட் படங்கள், ட்ரோன்'), bi('Wedding album and online gallery', 'திருமண ஆல்பம் & இணையக் காட்சியகம்')],
     setting: 'ceremony',
     costQ: bi('What does a wedding photographer cost {at}?', '{at} திருமணப் புகைப்படத்துக்கு எவ்வளவு ஆகும்?'),
     faq: {
       q: bi('Can you cover the reception on a different day?', 'வரவேற்பு வேறு நாளில் என்றாலும் வருவீர்களா?'),
       a: bi(
         'Yes. Tell us both dates when you book and we’ll plan the crew for each day. Extra time shows up in your quote.',
-        'ஆம். பதிவு செய்யும்போது இரண்டு தேதிகளையும் சொல்லுங்கள்; ஒவ்வொரு நாளுக்கும் குழுவைத் திட்டமிடுவோம். கூடுதல் நேரத்தின் விலை உங்கள் விலைப்பட்டியலில் தெரியும்.',
+        'ஆம். பதிவு செய்யும்போது இரண்டு தேதிகளையும் சொல்லுங்கள்; ஒவ்வொரு நாளுக்கும் குழுவைத் திட்டமிடுவோம். கூடுதல் நேரத்தின் விலை உங்கள் மதிப்பீட்டில் தெரியும்.',
       ),
     },
   },
@@ -64,15 +64,15 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     },
   },
   reception: {
-    phrase: bi('Reception photography', 'வரவேற்பு விழா புகைப்படம்'),
+    phrase: bi('Reception photography', 'வரவேற்பு விழாப் புகைப்படம்'),
     serviceType: 'Wedding reception photography',
     intro: bi(
       'A reception is a long line of guests on stage, bright lights and a lot of happy noise. We light the stage properly, keep the photo queue moving and still catch the laughs at the tables.',
       'மேடையில் நீண்ட வரிசை, பளிச்சென்ற விளக்கு, நிறைய மகிழ்ச்சி. வரிசையை நகர்த்திக்கொண்டே சிரிப்புகளையும் பிடிக்கிறோம்.',
     ),
-    covers: [bi('Stage photos with every guest', 'ஒவ்வொரு விருந்தினருடனும் மேடைப் படம்'), bi('Stage lighting kit', 'மேடை விளக்கு அமைப்பு'), bi('Candid guest moments', 'விருந்தினர்களின் கேண்டிட் தருணங்கள்'), bi('Video highlights, LED wall on request', 'வீடியோ ஹைலைட்ஸ், கேட்டால் LED திரை')],
+    covers: [bi('Stage photos with every guest', 'ஒவ்வொரு விருந்தினருடனும் மேடைப் படம்'), bi('Stage lighting kit', 'மேடை விளக்கு அமைப்பு'), bi('Candid guest moments', 'விருந்தினர்களின் கேண்டிட் தருணங்கள்'), bi('Video highlights, LED wall on request', 'வீடியோ சிறப்புக் காட்சிகள், கேட்டால் LED திரை')],
     setting: 'ceremony',
-    costQ: bi('What does reception photography cost {at}?', '{at} வரவேற்பு விழா புகைப்படத்துக்கு எவ்வளவு ஆகும்?'),
+    costQ: bi('What does reception photography cost {at}?', '{at} வரவேற்பு விழாப் புகைப்படத்துக்கு எவ்வளவு ஆகும்?'),
     faq: {
       q: bi('Do we need a second photographer for a big reception?', 'பெரிய வரவேற்புக்கு இரண்டாவது புகைப்படக் கலைஞர் தேவையா?'),
       a: bi(
@@ -82,15 +82,15 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     },
   },
   puberty: {
-    phrase: bi('Puberty function photography', 'மஞ்சள் நீராட்டு விழா புகைப்படம்'),
+    phrase: bi('Puberty function photography', 'மஞ்சள் நீராட்டு விழாப் புகைப்படம்'),
     serviceType: 'Puberty ceremony photography',
     intro: bi(
       'Manjal Neerattu Vizha is a proud day for the whole family. We photograph the turmeric bath, the silk saree and the seer from her thai maaman with care and respect, and keep her at ease in front of the camera.',
       'மஞ்சள் நீராட்டு விழா, குடும்பமே பெருமைப்படும் நாள். நீராட்டு, பட்டுப் புடவை, தாய்மாமன் சீர் எல்லாம் மரியாதையோடு படம்பிடிக்கிறோம்.',
     ),
-    covers: [bi('Turmeric bath and rituals', 'மஞ்சள் நீராட்டும் சடங்குகளும்'), bi('Thai maaman seer and family blessings', 'தாய்மாமன் சீரும் குடும்ப ஆசியும்'), bi('Portraits in her silk saree', 'பட்டுப் புடவையில் தனிப் படங்கள்'), bi('Album, calendar and frame', 'ஆல்பம், காலண்டர், பிரேம்')],
+    covers: [bi('Turmeric bath and rituals', 'மஞ்சள் நீராட்டும் சடங்குகளும்'), bi('Thai maaman seer and family blessings', 'தாய்மாமன் சீரும் குடும்ப ஆசியும்'), bi('Portraits in her silk saree', 'பட்டுப் புடவையில் தனிப் படங்கள்'), bi('Album, calendar and frame', 'ஆல்பம், நாட்காட்டி, பிரேம்')],
     setting: 'ceremony',
-    costQ: bi('What does puberty function photography cost {at}?', '{at} மஞ்சள் நீராட்டு விழா புகைப்படத்துக்கு எவ்வளவு ஆகும்?'),
+    costQ: bi('What does puberty function photography cost {at}?', '{at} மஞ்சள் நீராட்டு விழாப் புகைப்படத்துக்கு எவ்வளவு ஆகும்?'),
     faq: {
       q: bi('Can you photograph the function at home?', 'வீட்டில் நடக்கும் விழாவுக்கு வருவீர்களா?'),
       a: bi(
@@ -100,7 +100,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     },
   },
   earpiercing: {
-    phrase: bi('Ear piercing ceremony photography', 'காதுகுத்து விழா புகைப்படம்'),
+    phrase: bi('Ear piercing ceremony photography', 'காதுகுத்து விழாப் புகைப்படம்'),
     serviceType: 'Ear piercing ceremony photography',
     intro: bi(
       'Kaadhu Kuthu is over in a minute and usually happens at the family temple. We’re in position before the moment, catch the child on the maaman’s lap, and stay for the feast and the family groups after.',
@@ -108,7 +108,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     ),
     covers: [bi('The piercing on the maaman’s lap', 'மாமன் மடியில் காதுகுத்து'), bi('Mottai, if it’s the same day', 'அதே நாளில் மொட்டை இருந்தால் அதுவும்'), bi('Family and relatives’ groups', 'குடும்ப & உறவினர் குழுப் படங்கள்'), bi('Album and frame', 'ஆல்பம் & பிரேம்')],
     setting: 'ceremony',
-    costQ: bi('What does ear piercing ceremony photography cost {at}?', '{at} காதுகுத்து விழா புகைப்படத்துக்கு எவ்வளவு ஆகும்?'),
+    costQ: bi('What does ear piercing ceremony photography cost {at}?', '{at} காதுகுத்து விழாப் புகைப்படத்துக்கு எவ்வளவு ஆகும்?'),
     faq: {
       q: bi('What if the temple doesn’t allow cameras inside?', 'கோயிலுக்குள் கேமரா அனுமதி இல்லையென்றால்?'),
       a: bi(
@@ -118,15 +118,15 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     },
   },
   naming: {
-    phrase: bi('Naming ceremony photography', 'பெயர் சூட்டு விழா புகைப்படம்'),
+    phrase: bi('Naming ceremony photography', 'பெயர் சூட்டு விழாப் புகைப்படம்'),
     serviceType: 'Naming ceremony photography',
     intro: bi(
       'Peyar Soottu is the baby’s first function: the cradle, the name whispered in the ear, grandparents everywhere. We work in soft light, with no flash in the baby’s face.',
       'குழந்தையின் முதல் விழா: தொட்டில், காதில் சொல்லும் பெயர். மென்மையான ஒளியில், ஃபிளாஷ் இல்லாமல் படம்பிடிக்கிறோம்.',
     ),
-    covers: [bi('Cradle ceremony and naming', 'தொட்டில் சடங்கும் பெயர் சூட்டலும்'), bi('Baby portraits in soft light', 'மென்மையான ஒளியில் குழந்தைப் படங்கள்'), bi('Three generations together', 'மூன்று தலைமுறையும் ஒன்றாக'), bi('Album and calendar', 'ஆல்பம் & காலண்டர்')],
+    covers: [bi('Cradle ceremony and naming', 'தொட்டில் சடங்கும் பெயர் சூட்டலும்'), bi('Baby portraits in soft light', 'மென்மையான ஒளியில் குழந்தைப் படங்கள்'), bi('Three generations together', 'மூன்று தலைமுறையும் ஒன்றாக'), bi('Album and calendar', 'ஆல்பம் & நாட்காட்டி')],
     setting: 'ceremony',
-    costQ: bi('What does naming ceremony photography cost {at}?', '{at} பெயர் சூட்டு விழா புகைப்படத்துக்கு எவ்வளவு ஆகும்?'),
+    costQ: bi('What does naming ceremony photography cost {at}?', '{at} பெயர் சூட்டு விழாப் புகைப்படத்துக்கு எவ்வளவு ஆகும்?'),
     faq: {
       q: bi('Is it safe for a newborn?', 'பிறந்த குழந்தைக்கு இது பாதுகாப்பானதா?'),
       a: bi(
@@ -154,7 +154,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     },
   },
   babyshower: {
-    phrase: bi('Baby shower (Valaikappu) photography', 'வளைகாப்பு புகைப்படம்'),
+    phrase: bi('Baby shower (Valaikappu) photography', 'வளைகாப்புப் புகைப்படம்'),
     serviceType: 'Baby shower photography',
     intro: bi(
       'Valaikappu is bangles, blessings and a room full of people who love her. We photograph each bangle going on, the elders’ blessings and soft portraits of the mother-to-be.',
@@ -162,7 +162,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     ),
     covers: [bi('The bangle ceremony', 'வளையல் அணிவிப்பு'), bi('Elders’ blessings', 'பெரியவர்களின் ஆசி'), bi('Maternity portraits', 'கர்ப்பகாலத் தனிப் படங்கள்'), bi('Album and frame', 'ஆல்பம் & பிரேம்')],
     setting: 'ceremony',
-    costQ: bi('What does baby shower photography cost {at}?', '{at} வளைகாப்பு புகைப்படத்துக்கு எவ்வளவு ஆகும்?'),
+    costQ: bi('What does baby shower photography cost {at}?', '{at} வளைகாப்புப் புகைப்படத்துக்கு எவ்வளவு ஆகும்?'),
     faq: {
       q: bi('Can we add a maternity shoot?', 'கர்ப்பகாலப் படப்பிடிப்பையும் சேர்க்கலாமா?'),
       a: bi(
@@ -178,7 +178,7 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
       'A relaxed couple shoot before the wedding (or after it), with outfit changes and a place that means something to you. Many couples use these photos on the invite and the welcome board.',
       'உங்களுக்குப் பிடித்த இடத்தில் நிதானமான ஜோடி படப்பிடிப்பு. அழைப்பிதழுக்கும் வரவேற்புப் பலகைக்கும் ஏற்றது.',
     ),
-    covers: [bi('Locations planned with you', 'உங்களுடன் சேர்ந்து திட்டமிடும் இடங்கள்'), bi('Outfit changes', 'உடை மாற்றங்கள்'), bi('Edited couple portraits', 'எடிட் செய்த ஜோடிப் படங்கள்'), bi('A short film or drone, if you want', 'விரும்பினால் சிறு வீடியோ அல்லது ட்ரோன்')],
+    covers: [bi('Locations planned with you', 'உங்களுடன் சேர்ந்து திட்டமிடும் இடங்கள்'), bi('Outfit changes', 'உடை மாற்றங்கள்'), bi('Edited couple portraits', 'மெருகேற்றிய ஜோடிப் படங்கள்'), bi('A short film or drone, if you want', 'விரும்பினால் சிறு வீடியோ அல்லது ட்ரோன்')],
     setting: 'location',
     costQ: bi('What does a pre-wedding shoot cost {at}?', '{at} திருமணத்திற்கு முந்தைய படப்பிடிப்புக்கு எவ்வளவு ஆகும்?'),
     faq: {
@@ -196,27 +196,27 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
       'Couples, babies or a mother-to-be, photographed on location in natural light. Tell us a place you love or let us suggest one; we look after the timing and the posing.',
       'ஜோடிகள், குழந்தைகள், தாயாகப் போகிறவர்கள், இயற்கை ஒளியில். இடம் சொல்லுங்கள், அல்லது நாங்களே பரிந்துரைப்போம்.',
     ),
-    covers: [bi('Couple, baby or maternity', 'ஜோடி, குழந்தை அல்லது கர்ப்பகாலம்'), bi('Location suggestions', 'இடப் பரிந்துரைகள்'), bi('Natural-light portraits', 'இயற்கை ஒளிப் படங்கள்'), bi('Edited photos in an online gallery', 'ஆன்லைன் கேலரியில் எடிட் செய்த படங்கள்')],
+    covers: [bi('Couple, baby or maternity', 'ஜோடி, குழந்தை அல்லது கர்ப்பகாலம்'), bi('Location suggestions', 'இடப் பரிந்துரைகள்'), bi('Natural-light portraits', 'இயற்கை ஒளிப் படங்கள்'), bi('Edited photos in an online gallery', 'இணையக் காட்சியகத்தில் மெருகேற்றிய படங்கள்')],
     setting: 'location',
     costQ: bi('What does an outdoor shoot cost {at}?', '{at} வெளிப்புறப் படப்பிடிப்புக்கு எவ்வளவு ஆகும்?'),
     faq: {
       q: bi('Is there a fee for the location?', 'இடத்துக்குத் தனிக் கட்டணம் உண்டா?'),
       a: bi(
         'Some places charge their own entry or camera fee. We tell you in advance and you pay it at the spot. Most public places have none.',
-        'சில இடங்களில் நுழைவு அல்லது கேமரா கட்டணம் உண்டு. முன்பே சொல்வோம், அதை அங்கேயே செலுத்தலாம். பெரும்பாலான பொது இடங்களில் கட்டணம் இல்லை.',
+        'சில இடங்களில் நுழைவு அல்லது கேமராக் கட்டணம் உண்டு. முன்பே சொல்வோம், அதை அங்கேயே செலுத்தலாம். பெரும்பாலான பொது இடங்களில் கட்டணம் இல்லை.',
       ),
     },
   },
   model: {
-    phrase: bi('Model portfolio shoot', 'மாடல் போர்ட்ஃபோலியோ படப்பிடிப்பு'),
+    phrase: bi('Model portfolio shoot', 'மாடல் படத்தொகுப்புப் படப்பிடிப்பு'),
     serviceType: 'Portfolio photography',
     intro: bi(
       'Studio or street, a set of looks that shows your range: clean headshots, full-length frames and a few with attitude. Good for modelling, acting and dance portfolios.',
-      'ஹெட்ஷாட், முழு உருவம், ஸ்டைலான படங்கள். மாடலிங், நடிப்பு, நடனப் போர்ட்ஃபோலியோவுக்கு.',
+      'முகப் படங்கள், முழு உருவம், ஸ்டைலான படங்கள். மாடலிங், நடிப்பு, நடனப் படத்தொகுப்புக்கு.',
     ),
-    covers: [bi('Headshots', 'ஹெட்ஷாட்'), bi('Full-length looks', 'முழு உருவப் படங்கள்'), bi('Studio and outdoor', 'ஸ்டுடியோ & வெளிப்புறம்'), bi('A retouched final set', 'ரீடச் செய்த இறுதிப் படங்கள்')],
+    covers: [bi('Headshots', 'முகப் படங்கள்'), bi('Full-length looks', 'முழு உருவப் படங்கள்'), bi('Studio and outdoor', 'ஸ்டுடியோ & வெளிப்புறம்'), bi('A retouched final set', 'மெருகேற்றிய இறுதிப் படங்கள்')],
     setting: 'location',
-    costQ: bi('What does a portfolio shoot cost {at}?', '{at} போர்ட்ஃபோலியோ படப்பிடிப்புக்கு எவ்வளவு ஆகும்?'),
+    costQ: bi('What does a portfolio shoot cost {at}?', '{at} படத்தொகுப்புப் படப்பிடிப்புக்கு எவ்வளவு ஆகும்?'),
     faq: {
       q: bi('How many outfits can I bring?', 'எத்தனை உடைகள் கொண்டு வரலாம்?'),
       a: bi(
@@ -226,20 +226,20 @@ export const EVENT_LANDING: Partial<Record<EventKey, EventLanding>> = {
     },
   },
   corporate: {
-    phrase: bi('Corporate event photography', 'நிறுவன நிகழ்வு புகைப்படம்'),
+    phrase: bi('Corporate event photography', 'நிறுவன நிகழ்வுப் புகைப்படம்'),
     serviceType: 'Corporate event photography',
     intro: bi(
       'Conferences, product launches, award nights and team days. Clear shots of every speaker, the stage and the audience, with a set ready for your social media.',
-      'மாநாடு, அறிமுக விழா, விருது விழா. பேச்சாளர், மேடை, பார்வையாளர் படங்கள், சமூக ஊடகத்துக்குத் தயாராக.',
+      'மாநாடு, தயாரிப்பு வெளியீடு, விருது விழா. பேச்சாளர், மேடை, பார்வையாளர் படங்கள், சமூக ஊடகத்துக்குத் தயாராக.',
     ),
-    covers: [bi('Speakers and stage', 'பேச்சாளர்கள் & மேடை'), bi('Audience and networking', 'பார்வையாளர்கள் & சந்திப்புகள்'), bi('Branding and product shots', 'பிராண்டிங் & பொருள் படங்கள்'), bi('Event video on request', 'கேட்டால் நிகழ்வு வீடியோ')],
+    covers: [bi('Speakers and stage', 'பேச்சாளர்கள் & மேடை'), bi('Audience and networking', 'பார்வையாளர்கள் & சந்திப்புகள்'), bi('Branding and product shots', 'வணிகச் சின்னம் & பொருள் படங்கள்'), bi('Event video on request', 'கேட்டால் நிகழ்வு வீடியோ')],
     setting: 'corporate',
-    costQ: bi('What does corporate event photography cost {at}?', '{at} நிறுவன நிகழ்வு புகைப்படத்துக்கு எவ்வளவு ஆகும்?'),
+    costQ: bi('What does corporate event photography cost {at}?', '{at} நிறுவன நிகழ்வுப் புகைப்படத்துக்கு எவ்வளவு ஆகும்?'),
     faq: {
       q: bi('Can you cover a two-day conference?', 'இரண்டு நாள் மாநாட்டுக்கும் வருவீர்களா?'),
       a: bi(
         'Yes. Book the first day here and mention the other days when we call; we’ll send one quote for the whole event.',
-        'ஆம். முதல் நாளை இங்கே பதிவு செய்யுங்கள்; நாங்கள் அழைக்கும்போது மற்ற நாட்களைச் சொல்லுங்கள். முழு நிகழ்வுக்கும் ஒரே விலைப்பட்டியல் அனுப்புவோம்.',
+        'ஆம். முதல் நாளை இங்கே பதிவு செய்யுங்கள்; நாங்கள் அழைக்கும்போது மற்ற நாட்களைச் சொல்லுங்கள். முழு நிகழ்வுக்கும் ஒரே மதிப்பீடு அனுப்புவோம்.',
       ),
     },
   },
@@ -314,8 +314,8 @@ export function landingCopy(district: DistrictKey, event: EventKey, prices: Pric
   const local = bi(`${f.blurb.en} ${setting[e.setting].en}`, `${f.blurb.ta} ${setting[e.setting].ta}`)
 
   const travel = bi(
-    `Our ${name.en} team is local. The first ${TRAVEL_FREE_KM} km are free; after that it’s ₹${TRAVEL_PER_KM} per km, shown in your quote before you confirm.`,
-    `${name.ta} குழு உள்ளூரிலேயே. முதல் ${TRAVEL_FREE_KM} கி.மீ இலவசம்; பிறகு கி.மீ-க்கு ₹${TRAVEL_PER_KM}.`,
+    `Our ${name.en} team is local. Travel is a fixed charge set by the venue’s district, shown in your quote before you confirm.`,
+    `${name.ta} குழு உள்ளூரிலேயே. பயணக் கட்டணம் விழா நடக்கும் மாவட்டத்தைப் பொறுத்த நிலையான தொகை; உறுதிசெய்யும் முன் மதிப்பீட்டில் காட்டப்படும்.`,
   )
 
   const tiers: LandingTier[] = TIERS.map(tier => ({
@@ -331,8 +331,8 @@ export function landingCopy(district: DistrictKey, event: EventKey, prices: Pric
   const tierLine = (lang: 'en' | 'ta') => tiers.map(t => `${t.name[lang]} ${inr(t.price)}`).join(', ')
   const priceA = from
     ? bi(
-        `${tierLine('en')}, each for one 4-hour session. Travel beyond ${TRAVEL_FREE_KM} km is added at ₹${TRAVEL_PER_KM}/km, and you can change anything in a package before you send it.`,
-        `${tierLine('ta')}, ஒவ்வொன்றும் ஒரு 4 மணி நேரத்துக்கு. ${TRAVEL_FREE_KM} கி.மீ-க்கு மேல் பயணத்துக்குக் கி.மீ-க்கு ₹${TRAVEL_PER_KM} சேரும்; அனுப்புவதற்கு முன் தொகுப்பில் எதையும் மாற்றலாம்.`,
+        `${tierLine('en')}, each for one 4-hour session. Travel is a fixed charge for the venue’s district, and you can change anything in a package before you send it.`,
+        `${tierLine('ta')}, ஒவ்வொன்றும் ஒரு 4 மணி நேரத்துக்கு. பயணக் கட்டணம் மாவட்டத்தைப் பொறுத்தது; அனுப்புவதற்கு முன் தொகுப்பில் எதையும் மாற்றலாம்.`,
       )
     : bi(
         `The ${tiers.map(t => t.name.en).join(', ')} prices are being finalised. The booking flow shows today’s figures, and we confirm the final price when we call.`,
@@ -350,14 +350,14 @@ export function landingCopy(district: DistrictKey, event: EventKey, prices: Pric
       q: bi('How do I book?', 'எப்படிப் பதிவு செய்வது?'),
       a: bi(
         `Tap “Check your date” on this page: ${name.en} and ${ev.name.en.toLowerCase()} are already filled in. Choose the guest count, venue and package, then send it. No payment now; we call your family within minutes.`,
-        `இந்தப் பக்கத்தில் “தேதி பார்க்க” என்பதைத் தொடுங்கள்: ${name.ta}, ${ev.name.ta} ஏற்கனவே நிரப்பப்பட்டிருக்கும். விருந்தினர் எண்ணிக்கை, இடம், தொகுப்பைத் தேர்ந்தெடுத்து அனுப்புங்கள். இப்போது கட்டணம் இல்லை; அன்றே உங்கள் குடும்பத்தை அழைப்போம்.`,
+        `இந்தப் பக்கத்தில் “தேதி பார்க்க” என்பதைத் தொடுங்கள்: ${name.ta}, ${ev.name.ta} ஏற்கனவே நிரப்பப்பட்டிருக்கும். விருந்தினர் எண்ணிக்கை, இடம், தொகுப்பைத் தேர்ந்தெடுத்து அனுப்புங்கள். இப்போது கட்டணம் இல்லை; சில நிமிடங்களில் உங்கள் குடும்பத்தை அழைப்போம்.`,
       ),
     },
   ]
 
   const description = bi(
-    `${h1.en}. ${ev.blurb.en}${from ? `, packages from ${inr(from)}` : ''}. Local team across ${f.towns.slice(0, 3).map(t => t.en).join(', ')}; first ${TRAVEL_FREE_KM} km free.`,
-    `${h1.ta}. ${ev.blurb.ta}${from ? `, தொகுப்புகள் ${inr(from)} முதல்` : ''}. ${f.towns.slice(0, 3).map(t => t.ta).join(', ')} என உள்ளூர்க் குழு; முதல் ${TRAVEL_FREE_KM} கி.மீ இலவசம்.`,
+    `${h1.en}. ${ev.blurb.en}${from ? `, packages from ${inr(from)}` : ''}. Local team across ${f.towns.slice(0, 3).map(t => t.en).join(', ')}.`,
+    `${h1.ta}. ${ev.blurb.ta}${from ? `, தொகுப்புகள் ${inr(from)} முதல்` : ''}. ${f.towns.slice(0, 3).map(t => t.ta).join(', ')} என உள்ளூர்க் குழு.`,
   )
 
   return { district, event, h1, description, intro: e.intro, local, covers: e.covers, towns: f.towns, places: f.places, travel, tiers, from, faq, serviceType: e.serviceType }

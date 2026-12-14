@@ -39,7 +39,45 @@ function subscribe(l: () => void) {
   }
 }
 
+/** Where the last press landed, so the theme change can ripple out from the button. */
+let lastPress: { x: number; y: number } | null = null
+if (hasDom) {
+  window.addEventListener('pointerdown', e => (lastPress = { x: e.clientX, y: e.clientY }), { capture: true, passive: true })
+}
+
+/** Writes the theme onto <html> now (ThemeSync does the same after React renders). */
+function applyNow() {
+  const on = pref === 'dark' && !OWN_DESIGN.test(window.location.pathname)
+  const root = document.documentElement
+  if (on) root.setAttribute('data-theme', 'dark')
+  else root.removeAttribute('data-theme')
+}
+
 export function setTheme(next: ThemePref) {
+  if (next === pref) return
+  const doc = hasDom ? (document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } }) : null
+  const reduce = hasDom && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!doc?.startViewTransition || reduce) return commit(next)
+
+  // A small circular reveal from the press point (centre of the screen for keyboard use).
+  const { x, y } = lastPress ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 }
+  lastPress = null
+  const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+  const vt = doc.startViewTransition(() => {
+    commit(next)
+    applyNow()
+  })
+  vt.ready
+    .then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 450, easing: 'cubic-bezier(0.2, 0, 0, 1)', pseudoElement: '::view-transition-new(root)' },
+      )
+    })
+    .catch(() => {})
+}
+
+function commit(next: ThemePref) {
   pref = next
   try {
     if (pref === 'light') window.localStorage.removeItem(KEY)

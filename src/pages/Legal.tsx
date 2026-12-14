@@ -13,7 +13,7 @@ import { useTopPad } from './content/shared'
 import { PRIVACY, TERMS, type LegalBlock, type LegalDoc } from './content/legalContent'
 
 const copy = siteCopy({ scope: 'legal', page: 'Terms & privacy', section: 'Page chrome', route: '/terms' }, {
-  updated: { en: 'Last updated', ta: 'புதுப்பிப்பு' },
+  updated: { en: 'Last updated', ta: 'கடைசியாகப் புதுப்பித்தது' },
   read: { en: '{n} min read', ta: '{n} நிமிட வாசிப்பு' },
   print: { en: 'Print', ta: 'அச்சிடு' },
   contents: { en: 'Contents', ta: 'உள்ளடக்கம்' },
@@ -36,8 +36,8 @@ export function Privacy() {
 }
 
 const SEO: Record<LegalDoc['key'], { en: string; ta: string }> = {
-  terms: { en: 'Terms for booking The Treasure Captures Events, Madurai: advance, balance, dates, delivery of photos, videos and albums, and cancellations.', ta: 'மதுரை The Treasure Captures Events பதிவு விதிமுறைகள்: முன்பணம், மீதித் தொகை, தேதிகள், படம், வீடியோ, ஆல்பம் வழங்குதல், ரத்து.' },
-  privacy: { en: 'How our Madurai studio collects, uses and protects your booking details, photos and videos.', ta: 'எங்கள் மதுரை ஸ்டுடியோ உங்கள் பதிவு விவரங்கள், படங்கள், வீடியோக்களை எப்படிச் சேகரித்து, பயன்படுத்தி, பாதுகாக்கிறது.' },
+  terms: { en: 'Terms for booking The Treasure Captures Events, Madurai: advance, balance, dates, delivery of photos, videos and albums, and cancellations.', ta: 'மதுரை The Treasure Captures Events முன்பதிவு விதிமுறைகள்: முன்பணம், மீதித் தொகை, தேதிகள், படம், வீடியோ, ஆல்பம் வழங்குதல், ரத்து.' },
+  privacy: { en: 'How our Madurai studio collects, uses and protects your booking details, photos and videos.', ta: 'எங்கள் மதுரை ஸ்டுடியோ உங்கள் முன்பதிவு விவரங்கள், படங்கள், வீடியோக்களை எப்படிச் சேகரித்து, பயன்படுத்தி, பாதுகாக்கிறது.' },
 }
 
 function wordCount(doc: LegalDoc, lang: 'en' | 'ta') {

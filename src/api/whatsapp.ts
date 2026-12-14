@@ -53,3 +53,30 @@ export function useWhatsApp() {
   }, [refresh])
   return { ...state, refresh }
 }
+
+/** One row of the server's reminders table (server/src/jobs/reminders.ts). */
+export interface ReminderRow {
+  cycle: string
+  step: string
+  status: 'sent' | 'failed'
+  attempts: number
+  error: string | null
+  at: string
+}
+
+/**
+ * Automatic payment reminders for one studio. `on` is null in the browser-only preview
+ * (no server to ask), false when the server has WA_REMINDERS off.
+ */
+export function useStudioReminders(studioId: string) {
+  const [state, setState] = useState<{ on: boolean | null; rows: ReminderRow[] }>({ on: null, rows: [] })
+  useEffect(() => {
+    if (!isLan()) return
+    let live = true
+    api<{ on: boolean; rows: ReminderRow[] }>(`/api/admin/reminders/${encodeURIComponent(studioId)}`).then(r => live && setState(r), () => {})
+    return () => {
+      live = false
+    }
+  }, [studioId])
+  return state
+}

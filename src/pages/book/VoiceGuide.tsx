@@ -63,6 +63,9 @@ const copy = {
   log: { en: 'Conversation', ta: 'உரையாடல்' },
   trySaying: { en: 'Try saying', ta: 'இப்படிச் சொல்லிப் பாருங்கள்' },
   language: { en: 'Language', ta: 'மொழி' },
+  live: { en: 'Minnal is speaking', ta: 'மின்னல் பேசுகிறது' },
+  turnOff: { en: 'Turn off', ta: 'நிறுத்து' },
+  turnOffLong: { en: 'Turn off the voice guide (it will stay off on every step)', ta: 'குரல் வழிகாட்டியை நிறுத்து (எல்லாப் படிகளிலும் நிறுத்தப்பட்டிருக்கும்)' },
 }
 
 const GENERIC_EXAMPLES: Bi[] = [
@@ -226,6 +229,8 @@ export function VoiceGuide() {
       return false
     }
   })
+  const enabledRef = useRef(enabled)
+  enabledRef.current = enabled
   const [messages, setMessages] = useState<Msg[]>([])
   const [input, setInput] = useState('')
   const [thinking, setThinking] = useState(false)
@@ -395,12 +400,12 @@ export function VoiceGuide() {
       await say(reply, finalLang, { clip: spoken.length || interp.reply ? clip : 'didnt-catch', owner: OWNER })
       const next = followUp.current
       followUp.current = null
-      if (next && enabled) {
+      if (next && enabledRef.current) {
         spokenFor.current = next
         void narrate(next)
       }
     },
-    [generic, enabled, narrate],
+    [generic, narrate],
   )
 
   const listener = useListener(vlang, text => void handle(text))
@@ -427,15 +432,21 @@ export function VoiceGuide() {
     if (id) spokenFor.current = id
     void (async () => {
       await narrate('welcome')
-      if (id && ctx.current.clipId === id) void narrate(id)
+      if (id && enabledRef.current && ctx.current.clipId === id) void narrate(id)
     })()
   }
 
+  /** Stops speaking and switches the per-step narration off; it stays off (saved) until started again. */
+  const turnOff = () => {
+    stopSpeaking()
+    followUp.current = null
+    enabledRef.current = false
+    setEnabled(false)
+  }
+
   const toggleAuto = () => {
-    if (enabled) {
-      stopSpeaking()
-      setEnabled(false)
-    } else startGuide()
+    if (enabled) turnOff()
+    else startGuide()
   }
 
   const playStep = () => {
@@ -686,6 +697,35 @@ export function VoiceGuide() {
       {/* Launcher */}
       <div className={`pointer-events-auto flex items-center gap-2 ${fieldFocused && !open ? 'max-md:hidden' : ''}`}>
         <AnimatePresence>
+          {/* Live sign while the guide talks: shows where to switch it off for good. */}
+          {!open && (talking || loading) && (
+            <motion.div
+              key="live"
+              role="status"
+              initial={{ opacity: 0, x: 8, scale: 0.96 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: 8, scale: 0.96 }}
+              transition={{ duration: 0.3, ease: EASE }}
+              className="glass flex h-10 items-center gap-2 rounded-full pl-3 pr-1 text-[12.5px] font-medium text-ink shadow-soft"
+            >
+              <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                <span className="absolute inset-0 rounded-full bg-ruby/60 animate-ping" />
+                <span className="relative h-2.5 w-2.5 rounded-full bg-ruby" />
+              </span>
+              <Bars light={false} className="!h-3.5" />
+              <span className="hidden whitespace-nowrap sm:inline">{t.live}</span>
+              <button
+                type="button"
+                onClick={turnOff}
+                aria-label={t.turnOffLong}
+                title={t.turnOffLong}
+                className="inline-flex h-8 items-center gap-1 rounded-full bg-ink px-3 text-[12px] font-semibold text-white transition hover:bg-ink-3 active:scale-95 cursor-pointer"
+              >
+                <Icon name="x" size={13} />
+                {t.turnOff}
+              </button>
+            </motion.div>
+          )}
           {!open && !enabled && (
             <motion.button
               key="hint"

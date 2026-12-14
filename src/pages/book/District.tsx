@@ -4,7 +4,7 @@ import { motion } from 'motion/react'
 import { CrossfadeImg } from '../../components/ui'
 import { DISTRICT_GALLERY } from '../../lib/images'
 import { Icon } from '../../components/Icon'
-import { Stagger, StaggerItem, Reveal, Tilt, EASE } from '../../components/motion'
+import { Stagger, StaggerItem, Reveal } from '../../components/motion'
 import { Ornament } from '../../components/tamil'
 import { useLang, useT, siteCopy } from '../../lib/i18n'
 import { useTitle } from '../../lib/ui'
@@ -22,20 +22,20 @@ const copy = siteCopy({ scope: 'bookDistrict', page: 'Booking', section: 'Step 1
   selected: { en: 'Selected', ta: 'தேர்வு' },
   elsewhere: { en: 'Celebrating elsewhere in Tamil Nadu?', ta: 'வேறு ஊரில் விழாவா?' },
   elsewhereNote: {
-    en: 'Choose the nearest district — we travel statewide and only charge for distance beyond 20 km.',
-    ta: 'அருகிலுள்ள மாவட்டத்தைத் தேர்ந்தெடுங்கள். 20 கி.மீ-க்கு மேல் மட்டுமே பயணக் கட்டணம்.',
+    en: 'Choose the nearest district — we travel statewide.',
+    ta: 'அருகிலுள்ள மாவட்டத்தைத் தேர்ந்தெடுங்கள். மாநிலம் முழுவதும் வருகிறோம்.',
   },
 })
 
 const listen = {
   en: 'Welcome to booking. First, choose the district where your celebration will be held. Tap a district card to continue. You will then pick the event, venue, date and package, and see your price update live. No payment is needed now.',
-  ta: 'பதிவுக்கு வரவேற்கிறோம். முதலில், உங்கள் விழா நடைபெறும் மாவட்டத்தைத் தேர்ந்தெடுங்கள். தொடர, ஒரு மாவட்ட அட்டையைத் தொடுங்கள். பிறகு நிகழ்வு, இடம், தேதி, தொகுப்பு ஆகியவற்றைத் தேர்ந்தெடுக்கலாம்; விலை உடனுக்குடன் மாறுவதைக் காணலாம். இப்போது எந்தக் கட்டணமும் தேவையில்லை.',
+  ta: 'முன்பதிவுக்கு வரவேற்கிறோம். முதலில், உங்கள் விழா நடைபெறும் மாவட்டத்தைத் தேர்ந்தெடுங்கள். தொடர, ஒரு மாவட்ட அட்டையைத் தொடுங்கள். பிறகு நிகழ்வு, இடம், தேதி, தொகுப்பு ஆகியவற்றைத் தேர்ந்தெடுக்கலாம்; விலை உடனுக்குடன் மாறுவதைக் காணலாம். இப்போது எந்தக் கட்டணமும் தேவையில்லை.',
 }
 
 export default function District() {
   const lang = useLang()
   const t = useT(copy)
-  useTitle({ en: 'Book · Choose district', ta: 'பதிவு · மாவட்டம்' })
+  useTitle({ en: 'Book · Choose district', ta: 'முன்பதிவு · மாவட்டம்' })
   const current = useStore(s => s.draft.district)
   const updateDraft = useStore(s => s.updateDraft)
   const navigate = useNavigate()
@@ -46,7 +46,7 @@ export default function District() {
     setPicked(key)
     updateDraft({ district: key })
     // Let the selection ring land before the step transition.
-    window.setTimeout(() => navigate('/book/event'), 260)
+    window.setTimeout(() => navigate('/book/event'), 180)
   }
 
   return (
@@ -58,15 +58,11 @@ export default function District() {
           const active = (picked ?? current) === d.key
           return (
             <StaggerItem key={d.key}>
-              <Tilt className="h-full rounded-[22px]" max={6}>
               <motion.button
                 type="button"
                 onClick={() => choose(d.key)}
                 aria-pressed={active}
-                whileHover={{ y: -4 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: 0.4, ease: EASE }}
-                className={`group relative block aspect-[3/4] w-full overflow-hidden rounded-[22px] text-left shadow-soft outline-offset-4 transition-shadow duration-500 cursor-pointer ${active ? 'ring-2 ring-ruby ring-offset-2 ring-offset-white' : ''}`}
+                className={`group relative block aspect-[3/4] w-full overflow-hidden rounded-[22px] text-left shadow-soft outline-offset-4 transition-shadow duration-300 cursor-pointer touch-manipulation select-none ${active ? 'ring-2 ring-ruby ring-offset-2 ring-offset-white' : ''}`}
               >
                 <CrossfadeImg keys={DISTRICT_GALLERY[d.key] ?? [d.img]} offset={i * 900} w={480} ratio={3 / 4} sizes="(min-width: 768px) 200px, 50vw" className="absolute inset-0 h-full w-full" imgClassName="transition-transform duration-[1.2s] ease-out group-hover:scale-[1.06]" priority={i < 4} />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
@@ -89,7 +85,6 @@ export default function District() {
                   <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-white/65">{d.note[lang]}</p>
                 </div>
               </motion.button>
-              </Tilt>
             </StaggerItem>
           )
         })}

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useLenis } from 'lenis/react'
 import { LangImg, ChoiceCard, Chip } from '../../components/ui'
 import { Icon } from '../../components/Icon'
-import { Stagger, StaggerItem, Reveal, Sweep, Tilt, EASE } from '../../components/motion'
+import { Stagger, StaggerItem, Reveal, Sweep, EASE } from '../../components/motion'
 import { KolamCorner, Ornament } from '../../components/tamil'
 import { formatINR, useLang, useT, siteCopy } from '../../lib/i18n'
 import { useTitle } from '../../lib/ui'
@@ -32,7 +32,7 @@ const copy = siteCopy({ scope: 'bookEvent', page: 'Booking', section: 'Step 2 ·
   sessions: { en: 'session', ta: 'அமர்வு' },
   sessionsPl: { en: 'sessions', ta: 'அமர்வுகள்' },
   sessionNote: { en: 'about 5 hours each · adjust in the package step', ta: 'ஒவ்வொன்றும் சுமார் 5 மணி' },
-  unlimited: { en: 'All photos delivered as soft copies', ta: 'அனைத்துப் படங்களும் சாஃப்ட் காப்பியாக' },
+  unlimited: { en: 'All photos delivered as soft copies', ta: 'அனைத்துப் படங்களும் கோப்புகளாக வழங்கப்படும்' },
   slider: { en: 'Coverage duration in hours', ta: 'படப்பிடிப்பு நேரம் (மணி)' },
   crowd: { en: 'Crowd volume', ta: 'விருந்தினர் எண்ணிக்கை' },
   crowdNote: {
@@ -62,7 +62,7 @@ export default function Event() {
 function EventStep() {
   const lang = useLang()
   const t = useT(copy)
-  useTitle({ en: 'Book · Event', ta: 'பதிவு · நிகழ்வு' })
+  useTitle({ en: 'Book · Event', ta: 'முன்பதிவு · நிகழ்வு' })
   const draft = useStore(s => s.draft)
   const updateDraft = useStore(s => s.updateDraft)
   const prices = usePrices()
@@ -71,16 +71,16 @@ function EventStep() {
   const durationRef = useRef<HTMLDivElement>(null)
   const ev = eventByKey(draft.eventType)
 
-  // Weddings are most of the bookings, so a fresh draft starts on Wedding. A contact-only event
-  // left in an older saved draft (baby shoot) can't be booked, so it starts on Wedding too.
+  // No occasion is picked for the visitor. A contact-only event left in an older saved draft
+  // (baby shoot) can't be booked, so it is cleared.
   useEffect(() => {
-    if (!draft.eventType || ev?.bookable === false) updateDraft({ eventType: 'wedding' })
-  }, [draft.eventType, ev, updateDraft])
+    if (ev?.bookable === false) updateDraft({ eventType: '' })
+  }, [ev, updateDraft])
 
   const pick = (key: EventKey) => {
-    const first = !draft.eventType
     updateDraft({ eventType: key })
-    if (first && durationRef.current) {
+    // Every pick moves the visitor on to the hours.
+    if (durationRef.current) {
       window.setTimeout(() => {
         if (!durationRef.current) return
         if (lenis) lenis.scrollTo(durationRef.current, { offset: -140, duration: 1.2 })
@@ -105,13 +105,12 @@ function EventStep() {
           const active = draft.eventType === e.key
           return (
             <StaggerItem key={e.key} className="h-full">
-              <Tilt className="h-full rounded-[22px]" max={6}>
               <button
                 type="button"
                 aria-pressed={active}
                 onClick={() => pick(e.key)}
-                className={`group relative flex h-full w-full flex-col overflow-hidden rounded-[22px] border bg-white/80 text-left transition-all duration-500 cursor-pointer active:scale-[0.985] ${
-                  active ? 'border-ruby shadow-ruby' : 'border-ink/[0.08] shadow-soft hover:-translate-y-1 hover:border-ink/20'
+                className={`group relative flex h-full w-full flex-col overflow-hidden rounded-[22px] border bg-white/80 text-left transition-[border-color,box-shadow] duration-300 cursor-pointer touch-manipulation select-none ${
+                  active ? 'border-ruby shadow-ruby' : 'border-ink/[0.08] shadow-soft hover:border-ink/20'
                 }`}
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden">
@@ -134,7 +133,6 @@ function EventStep() {
                   </p>
                 </div>
               </button>
-              </Tilt>
             </StaggerItem>
           )
         })}
@@ -157,7 +155,6 @@ function EventStep() {
           const active = draft.crowd === c.key
           return (
             <StaggerItem key={c.key} className="h-full">
-              <Tilt className="h-full rounded-[22px]" max={4} glare={false}>
               <ChoiceCard active={active} onClick={() => updateDraft({ crowd: c.key })} className="h-full p-4 sm:p-5">
                 <span className="flex gap-0.5 text-ruby" aria-hidden="true">
                   {Array.from({ length: i + 1 }, (_, k) => (
@@ -170,7 +167,6 @@ function EventStep() {
                 </p>
                 <p className="mt-2 text-[12px] leading-snug text-ink/45">{c.note[lang]}</p>
               </ChoiceCard>
-              </Tilt>
             </StaggerItem>
           )
         })}

@@ -16,7 +16,7 @@ import type { V2ThemeConfig } from "../core/types"
 
 const copy = {
   invitation: { en: "Wedding Invitation", ta: "திருமண அழைப்பிதழ்" },
-  weds: { en: "weds", ta: "திருமணம்" },
+  weds: { en: "weds", ta: "&" },
   muhurtham: { en: "Muhurtham", ta: "முகூர்த்தம்" },
   directions: { en: "Directions", ta: "வழி" },
   rsvp: { en: "RSVP", ta: "வருகை" },

@@ -41,7 +41,7 @@ export const GUIDE_CLIPS: Record<ClipId, Bi> = {
   },
   'step-package': {
     en: `Step four. There are three packages. For a family function, Premium is traditional photography for one four-hour session. Elite adds a portrait hour with close family, candid shots, an A4 album, a calendar and a frame. Luxury adds a semi-candid film, the ten by twenty-eight album in a wooden box, and a bigger frame. Weddings and outdoor shoots have their own three. Tap a package, then add or remove anything in the list below. ${PACKAGE_ALBUM_NOTE.en} You can also simply tell the assistant what you want, like, add drone, or, what is in Luxury.`,
-    ta: `நான்காம் படி. மூன்று தொகுப்புகள் உள்ளன. குடும்ப விழாவுக்கு, பிரீமியம் தொகுப்பில் நான்கு மணி நேர பாரம்பரியப் புகைப்படம். எலைடில் இதோடு, நெருங்கிய குடும்பத்துடன் ஒரு மணி நேரப் போர்ட்ரெய்ட், கேண்டிட் படங்கள், A4 ஆல்பம், காலண்டர், ஒரு பிரேம். லக்சுரிில் இன்னும் செமி-கேண்டிட் வீடியோ, மரப்பெட்டியில் பத்துக்கு இருபத்தெட்டு ஆல்பம், பெரிய பிரேம். திருமணத்துக்கும் அவுட்டோர் ஷூட்டுக்கும் தனியாக மூன்று தொகுப்புகள் உள்ளன. ஒரு தொகுப்பைத் தொட்டு, கீழே உள்ள பட்டியலில் எதையும் சேர்க்கலாம், நீக்கலாம். ${PACKAGE_ALBUM_NOTE.ta} ட்ரோன் சேர், அல்லது லக்சுரிில் என்ன இருக்கு, என்று உதவியாளரிடம் சொன்னாலே போதும்.`,
+    ta: `நான்காம் படி. மூன்று தொகுப்புகள் உள்ளன. குடும்ப விழாவுக்கு, பிரீமியம் தொகுப்பில் நான்கு மணி நேர பாரம்பரியப் புகைப்படம். எலைடில் இதோடு, நெருங்கிய குடும்பத்துடன் ஒரு மணி நேரப் போர்ட்ரெய்ட், கேண்டிட் படங்கள், A4 ஆல்பம், காலண்டர், ஒரு பிரேம். லக்சுரியில் இன்னும் செமி-கேண்டிட் வீடியோ, மரப்பெட்டியில் பத்துக்கு இருபத்தெட்டு ஆல்பம், பெரிய பிரேம். திருமணத்துக்கும் வெளிப்புறப் படப்பிடிப்புக்கும் தனியாக மூன்று தொகுப்புகள் உள்ளன. ஒரு தொகுப்பைத் தொட்டு, கீழே உள்ள பட்டியலில் எதையும் சேர்க்கலாம், நீக்கலாம். ${PACKAGE_ALBUM_NOTE.ta} ட்ரோன் சேர், அல்லது லக்சுரியில் என்ன இருக்கு, என்று உதவியாளரிடம் சொன்னாலே போதும்.`,
   },
   'step-details': {
     en: 'Last step. Tell me your name and mobile number, and I will fill them in for you. Say, read my summary, to hear everything you have chosen with the estimated total. When you are ready, say, send my enquiry. No payment is taken online; we will call you within twenty-four hours.',
@@ -49,7 +49,7 @@ export const GUIDE_CLIPS: Record<ClipId, Bi> = {
   },
   confirmed: {
     en: 'Thank you! Your enquiry has been sent. A WhatsApp confirmation with your booking reference is on its way, and we will call within twenty-four hours to confirm the date. Nothing is paid until then.',
-    ta: 'நன்றி! உங்கள் விசாரணை அனுப்பப்பட்டது. உங்கள் பதிவு எண்ணுடன் WhatsApp உறுதிப்படுத்தல் வந்துகொண்டிருக்கிறது. இருபத்து நான்கு மணி நேரத்திற்குள் அழைத்துத் தேதியை உறுதிசெய்வோம். அதுவரை எந்தக் கட்டணமும் இல்லை.',
+    ta: 'நன்றி! உங்கள் விசாரணை அனுப்பப்பட்டது. உங்கள் பதிவு எண்ணுடன் வாட்ஸ்அப் உறுதிப்படுத்தல் வந்துகொண்டிருக்கிறது. இருபத்து நான்கு மணி நேரத்திற்குள் அழைத்துத் தேதியை உறுதிசெய்வோம். அதுவரை எந்தக் கட்டணமும் இல்லை.',
   },
   help: {
     en: 'You can say things like, continue, go back, read my total, or, switch to Tamil. On the first step say a district, like Madurai. On the last step say, my name is Priya, my number is 98765 43210, read my summary, or, send my enquiry.',

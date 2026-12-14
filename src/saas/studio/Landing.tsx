@@ -12,20 +12,20 @@ import { STUDIO_SERVICES, studioServicePath } from './services'
 const copy = {
   title: { en: 'For photographers', ta: 'புகைப்படக் கலைஞர்களுக்கு' },
   eyebrow: { en: `${PRODUCT.name} · ${PRODUCT.by}`, ta: `${PRODUCT.name} · ${PRODUCT.by}` },
-  h1: { en: 'Let your couples pick their album photos. Keep every RAW where it is.', ta: 'உங்கள் வாடிக்கையாளர்கள் ஆல்பம் படங்களைத் தேர்வு செய்யட்டும். RAW கோப்புகள் உங்கள் வட்டிலேயே இருக்கட்டும்.' },
+  h1: { en: 'Let your couples pick their album photos. Keep every RAW where it is.', ta: 'உங்கள் வாடிக்கையாளர்கள் ஆல்பப் படங்களைத் தேர்வு செய்யட்டும். RAW கோப்புகள் உங்கள் வட்டிலேயே இருக்கட்டும்.' },
   lead: {
     en: 'Three services for working photographers: a branded gallery your customers choose album photos in, a manager that remembers which hard drive holds which shoot, and a pose list matched to each event. One plan covers all three.',
-    ta: 'பணியிலுள்ள புகைப்படக் கலைஞர்களுக்கு இரண்டு கருவிகள்: வாடிக்கையாளர்கள் தங்கள் கைப்பேசியில் திறக்கும் உங்கள் பிராண்ட் கொண்ட படத் தேர்வு, எந்த ஹார்ட் டிரைவில் எந்த நிகழ்வு உள்ளது என்பதை நினைவில் வைக்கும் மேலாளர்.',
+    ta: 'பணியிலுள்ள புகைப்படக் கலைஞர்களுக்கு மூன்று சேவைகள்: வாடிக்கையாளர்கள் ஆல்பப் படங்களைத் தேர்வு செய்யும் உங்கள் பெயர் கொண்ட காட்சியகம், எந்த ஹார்ட் டிரைவில் எந்தப் படப்பிடிப்பு உள்ளது என்பதை நினைவில் வைக்கும் மேலாளர், ஒவ்வொரு நிகழ்வுக்கும் ஏற்ற போஸ் பட்டியல். ஒரே திட்டத்தில் மூன்றும் அடங்கும்.',
   },
   start: { en: 'Sign in or sign up', ta: 'உள்நுழை அல்லது பதிவு செய்' },
   services: { en: 'Three services', ta: 'மூன்று சேவைகள்' },
   servicesTitle: { en: 'Gallery choosing, storage, poses.', ta: 'காட்சியகத் தேர்வு, சேமிப்பு, போஸ்.' },
   servicesLead: { en: 'Each one works on its own. Your customers only ever see your logo and name.', ta: 'ஒவ்வொன்றும் தனியாகச் செயல்படும். உங்கள் வாடிக்கையாளர்கள் உங்கள் லோகோவையும் பெயரையும் மட்டுமே பார்ப்பார்கள்.' },
-  more: { en: 'How it works', ta: 'எப்படி செயல்படுகிறது' },
+  more: { en: 'How it works', ta: 'எப்படிச் செயல்படுகிறது' },
   planned: { en: 'Coming soon', ta: 'விரைவில்' },
   bestValue: { en: 'Best value', ta: 'சிறந்த மதிப்பு' },
   tools: { en: 'The two tools', ta: 'இரண்டு கருவிகள்' },
-  t1: { en: 'Album photo selector', ta: 'ஆல்பம் படத் தேர்வு' },
+  t1: { en: 'Album photo selector', ta: 'ஆல்பப் படத் தேர்வு' },
   t1b: {
     en: 'Drop the card folder or your Lightroom export. Clients get a link with your logo and colours, heart the photos they want within the quota, add notes, and submit. You get the list, ready to paste into Lightroom.',
     ta: 'கார்டு கோப்புறை அல்லது Lightroom ஏற்றுமதியை இடுங்கள். வாடிக்கையாளருக்கு உங்கள் லோகோ, நிறத்துடன் ஒரு இணைப்பு; அளவுக்குள் படங்களைத் தேர்ந்து, குறிப்பு சேர்த்து, சமர்ப்பிப்பார்கள். பட்டியல் Lightroom-ல் ஒட்டத் தயாராக உங்களுக்கு வரும்.',
@@ -42,7 +42,7 @@ const copy = {
     ta: 'RAW கார்டு கோப்புறை அல்லது Lightroom JPG ஏற்றுமதியை நிகழ்வில் இழுத்து விடுங்கள். உட்கோப்புறைகள் அத்தியாயங்களாகும். பெயர்கள் உங்கள் வட்டில் உள்ளபடியே இருக்கும்.',
   },
   s2: { en: 'Share the link', ta: 'இணைப்பைப் பகிருங்கள்' },
-  s2b: { en: 'Send the gallery link, PIN and QR on WhatsApp, in English or Tamil.', ta: 'காட்சியக இணைப்பு, PIN, QR-ஐ WhatsApp-ல் ஆங்கிலம் அல்லது தமிழில் அனுப்புங்கள்.' },
+  s2b: { en: 'Send the gallery link, PIN and QR on WhatsApp, in English or Tamil.', ta: 'காட்சியக இணைப்பு, PIN, QR-ஐ வாட்ஸ்அப்பில் ஆங்கிலம் அல்லது தமிழில் அனுப்புங்கள்.' },
   s3: { en: 'The couple picks', ta: 'தம்பதியர் தேர்வு செய்கிறார்கள்' },
   s3b: { en: 'They choose within the quota, leave notes like “crop tighter”, and submit. You see every step.', ta: 'அளவுக்குள் தேர்ந்து, “இன்னும் நெருக்கமாக வெட்டுங்கள்” போன்ற குறிப்புகளுடன் சமர்ப்பிப்பார்கள். ஒவ்வொரு படியும் உங்களுக்குத் தெரியும்.' },
   s4: { en: 'Find the RAWs in Lightroom', ta: 'Lightroom-ல் RAW-களைக் கண்டறியுங்கள்' },
@@ -53,7 +53,7 @@ const copy = {
   rawTitle: { en: 'RAWs never leave your disk', ta: 'RAW கோப்புகள் உங்கள் வட்டை விட்டு வெளியேறாது' },
   rawBody: {
     en: 'Your browser opens each RAW on your own computer, takes the full-size JPEG preview the camera stored inside it, shrinks it to a 2048 px proof with your watermark, and uploads only that, about 1 MB. A wedding costs a few hundred MB of space instead of 100 GB, and the RAW files stay with you.',
-    ta: 'உங்கள் உலாவி ஒவ்வொரு RAW-ஐயும் உங்கள் கணினியிலேயே திறந்து, கேமரா அதனுள் வைத்த முழு அளவு JPEG முன்னோட்டத்தை எடுத்து, உங்கள் நீர்க்குறியுடன் 2048 px படமாகச் சுருக்கி, அதை மட்டுமே (சுமார் 1 MB) பதிவேற்றும். ஒரு திருமணத்திற்கு 100 GB பதிலாக சில நூறு MB மட்டுமே; RAW கோப்புகள் உங்களிடமே.',
+    ta: 'உங்கள் உலாவி ஒவ்வொரு RAW-ஐயும் உங்கள் கணினியிலேயே திறந்து, கேமரா அதனுள் வைத்த முழு அளவு JPEG முன்னோட்டத்தை எடுத்து, உங்கள் நீர்க்குறியுடன் 2048 px படமாகச் சுருக்கி, அதை மட்டுமே (சுமார் 1 MB) பதிவேற்றும். ஒரு திருமணத்திற்கு 100 GB-க்குப் பதிலாக சில நூறு MB மட்டுமே; RAW கோப்புகள் உங்களிடமே.',
   },
   rawNote: {
     en: 'The proof shows the straight-from-camera look. If you want clients to see your edits, export JPGs from Lightroom and drop those instead.',

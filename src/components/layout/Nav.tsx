@@ -13,16 +13,20 @@ import { CalendarMenu, MoreMenu, NavCalendar, QuickAction, ThemeSwitch } from '.
 import { ThemeToggle } from '../ThemeToggle'
 import { useMyOrder, useStore } from '../../lib/store'
 
+/*
+ * Every page, in the phone menu. The desktop bar carries only the five marked `bar`:
+ * the logo is the way home, and Pose ideas sits in the ⋯ menu.
+ */
 const LINKS = [
   { to: '/', label: COMMON.home },
-  { to: '/gallery', label: COMMON.gallery },
-  { to: '/services', label: COMMON.services },
-  // `wide`: only on the widest desktop bar; always in the phone menu.
-  { to: '/invitations', label: COMMON.invitations, wide: true },
-  { to: '/poses', label: COMMON.poses, wide: true },
-  { to: '/about', label: COMMON.about },
-  { to: '/contact', label: COMMON.contact },
+  { to: '/gallery', label: COMMON.gallery, bar: true },
+  { to: '/services', label: COMMON.services, bar: true },
+  { to: '/invitations', label: COMMON.invitations, bar: true },
+  { to: '/poses', label: COMMON.poses },
+  { to: '/about', label: COMMON.about, bar: true },
+  { to: '/contact', label: COMMON.contact, bar: true },
 ]
+const BAR_LINKS = LINKS.filter(l => 'bar' in l && l.bar)
 
 export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
   const lang = useLang()
@@ -58,6 +62,32 @@ export function LangToggle({ dark = false, className = '' }: { dark?: boolean; c
   )
 }
 
+const langCopy = {
+  toTa: { en: 'தமிழில் பார்க்க (Switch to Tamil)', ta: 'தமிழில் பார்க்க' },
+  toEn: { en: 'Switch to English', ta: 'ஆங்கிலத்தில் பார்க்க (Switch to English)' },
+}
+
+/** The bar's language button: one round button that names the other language, so it never reads as state. */
+function LangSwitch({ onDark, className = '' }: { onDark: boolean; className?: string }) {
+  const lang = useLang()
+  const next = lang === 'en' ? 'ta' : 'en'
+  const label = (next === 'ta' ? langCopy.toTa : langCopy.toEn)[lang]
+  return (
+    <button
+      type="button"
+      onClick={() => requestLang(next)}
+      aria-label={label}
+      title={label}
+      className={`flex h-10 min-w-10 cursor-pointer items-center justify-center rounded-full px-2 text-[13px] font-semibold transition-[background-color,color,transform] duration-200 active:scale-[0.94] ${
+        onDark ? 'text-white/85 hover:bg-white/10 hover:text-white' : 'text-ink/70 hover:bg-fg/[0.06] hover:text-ink'
+      } ${className}`}
+      style={{ fontFamily: next === 'ta' ? "'Arima', serif" : "'Inter', sans-serif" }}
+    >
+      {next === 'ta' ? 'தமிழ்' : 'EN'}
+    </button>
+  )
+}
+
 function Banner() {
   const banner = useStore(s => s.cms.banner)
   const lang = useLang()
@@ -75,7 +105,7 @@ function Banner() {
       </Link>
       <button
         type="button"
-        aria-label="Dismiss"
+        aria-label={lang === 'ta' ? 'மூடு' : 'Dismiss'}
         onClick={() => {
           sessionStorage.setItem('ttc-banner-closed', '1')
           setClosed(true)
@@ -141,11 +171,11 @@ export function Nav() {
   const ta = lang === 'ta'
 
   /*
-   * What the right side offers, by who is looking:
-   *  - a client with an order: their order (QuickAction) — what to do next, or how long to their day.
-   *    No "Reserve your day": they've reserved it ("Book another event" sits in the order card).
-   *  - everyone else: "Reserve your day", except inside the booking flow where it would point at itself.
-   *  - the muhurtham calendar and the vilakku (light/dark) sit in the bar, labelled; sign in / dashboard / admin live in the ⋯ menu.
+   * The bar is three columns: logo, five links held dead centre, and a row of matching
+   * round icons (language, muhurtham dates, the vilakku, ⋯). "Reserve your day" is not in
+   * the bar: it lives in the dock at the bottom of the screen (BookDock in Shell) and in
+   * the phone menu. A client with an order gets their order (QuickAction) in the bar instead.
+   * Below the desktop breakpoint the bar is just logo, lamp, order and the menu button.
    */
   const hasOrder = !!order
   const showBook = !hasOrder && !pathname.startsWith('/book')
@@ -165,45 +195,46 @@ export function Nav() {
         <div className="pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pt-2 md:pl-[max(0.75rem,env(safe-area-inset-left))] md:pr-[max(0.75rem,env(safe-area-inset-right))] md:pt-3">
           {/* The glass lives on its own layer behind the bar, not on <nav>: a dark-island class on <nav> would recolour
               the ⋯ and order popovers inside it, and a backdrop-filter there stops theirs from blurring the page. */}
-          <nav className="glass-rim relative mx-auto flex h-[60px] max-w-6xl items-center justify-between gap-2 rounded-full pl-2 pr-1.5 md:h-16 md:pr-2" aria-label="Main">
+          <nav className="glass-rim relative mx-auto grid h-[60px] max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-full pl-2 pr-1.5 md:h-16 md:pr-2.5" aria-label={lang === 'ta' ? 'முதன்மைப் பட்டியல்' : 'Main'}>
             <span
               aria-hidden="true"
               className={`pointer-events-none absolute inset-0 -z-10 rounded-full transition-[background,border-color,box-shadow] duration-500 ${
                 solidDark ? 'glass-ruby-dark' : onDark ? 'theme-fixed border border-white/15 bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03))] shadow-[0_20px_50px_-24px_rgba(0,0,0,0.6)] backdrop-blur-2xl backdrop-saturate-150' : 'glass-strong'
               }`}
             />
-            <Link to="/" aria-label={COMMON.brand[lang]} className="group flex shrink-0 items-center gap-2.5 rounded-full py-1 pl-1 pr-2">
+            <Link to="/" aria-label={COMMON.brand[lang]} className="group flex shrink-0 items-center gap-2.5 justify-self-start rounded-full py-1 pl-1 pr-2">
               <span className={`flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-500 group-hover:rotate-[18deg] ${onDark ? 'bg-white/12' : 'bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06),0_6px_16px_-8px_rgba(159,10,48,0.45)]'}`}>
                 <LogoMark size={24} />
               </span>
-              <span className={`hidden min-[360px]:block ${ta ? 'xl:hidden min-[1440px]:block' : ''}`}>
+              {/* The studio name shows in both languages; on laptops the Tamil links tighten instead to make room. */}
+              <span className="hidden min-[360px]:block">
                 <Wordmark light={onDark} size={18} />
               </span>
             </Link>
 
-            {/* Links sit in a recessed track; the current page is a raised glass thumb that slides between them. */}
-            <ul className={`hidden min-w-0 items-center rounded-full p-1 ${ta ? 'xl:flex' : 'lg:flex'} ${onDark ? 'bg-white/[0.07]' : 'bg-fg/[0.04] shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)]'}`}>
-              {LINKS.map(l => (
-                <li key={l.to} className={'wide' in l && l.wide ? 'max-[1359px]:hidden' : undefined}>
+            {/* Plain words, no track behind them: the current page is marked by a small ruby bead that slides between them. */}
+            <ul className={`hidden items-center ${ta ? 'xl:flex' : 'lg:flex'}`}>
+              {BAR_LINKS.map(l => (
+                <li key={l.to}>
                   <NavLink
                     to={l.to}
-                    end={l.to === '/'}
                     className={({ isActive }) =>
-                      `relative z-0 block whitespace-nowrap rounded-full py-2 font-medium transition-colors duration-300 ${ta ? 'px-2.5 text-[13px]' : 'px-3.5 text-[14px]'} ${
+                      `relative block whitespace-nowrap rounded-full py-2.5 font-medium transition-colors duration-200 ${ta ? 'px-3 text-[13.5px] max-[1439px]:px-2.5' : 'px-4 text-[14.5px]'} ${
                         isActive ? (onDark ? 'text-white' : 'text-ink') : onDark ? 'text-white/65 hover:text-white' : 'text-ink/55 hover:text-ink'
                       }`
                     }
                   >
                     {({ isActive }) => (
                       <>
+                        {l.label[lang]}
                         {isActive && (
                           <motion.span
                             layoutId="nav-active"
-                            className={`absolute inset-0 -z-10 rounded-full ${onDark ? 'bg-white/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]' : 'bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(0,0,0,0.06),0_6px_14px_-8px_rgba(159,10,48,0.35)]'}`}
-                            transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+                            aria-hidden="true"
+                            className={`absolute bottom-0.5 left-1/2 h-[5px] w-[5px] -translate-x-1/2 rounded-full ${onDark ? 'bg-gold-bright' : 'bg-ruby'}`}
+                            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                           />
                         )}
-                        {l.label[lang]}
                       </>
                     )}
                   </NavLink>
@@ -211,24 +242,12 @@ export function Nav() {
               ))}
             </ul>
 
-            <div className="flex shrink-0 items-center gap-1">
-              <LangToggle dark={onDark} className="max-sm:hidden" />
-              <CalendarMenu onDark={onDark || solidDark} className="max-md:hidden" />
+            <div className="flex shrink-0 items-center gap-0.5 justify-self-end">
+              <LangSwitch onDark={onDark || solidDark} className="max-sm:hidden" />
+              <CalendarMenu onDark={onDark || solidDark} className={ta ? 'max-xl:hidden' : 'max-lg:hidden'} />
               <ThemeToggle onDark={onDark || solidDark} />
-              <MoreMenu onDark={onDark || solidDark} className="max-md:hidden" />
-              {hasOrder && <QuickAction onDark={onDark || solidDark} />}
-              <AnimatePresence initial={false}>
-                {showBook && (
-                  <motion.div key="book" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.25, ease: EASE }} className="ml-1 max-md:hidden">
-                    <Link to="/book" className="btn-ruby group flex h-11 items-center gap-2 whitespace-nowrap rounded-full pl-5 pr-2 text-[14px] font-semibold transition-colors duration-200 active:translate-y-px">
-                      {t.book}
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-rotate-45">
-                        <Icon name="arrowRight" size={14} />
-                      </span>
-                    </Link>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <MoreMenu onDark={onDark || solidDark} className={ta ? 'max-xl:hidden' : 'max-lg:hidden'} />
+              {hasOrder && <div className="ml-1.5"><QuickAction onDark={onDark || solidDark} /></div>}
               <button
                 type="button"
                 onClick={() => setOpen(o => !o)}
@@ -278,7 +297,7 @@ function MobileMenu({ open, onClose, accountTo, accountLabel, showBook }: { open
         >
           <div className="ambient-dark grain absolute inset-0" />
           <div className="relative flex h-full flex-col overflow-y-auto overscroll-contain px-6 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-28 sm:px-7 sm:pt-32" data-lenis-prevent>
-            <nav className="flex flex-1 flex-col" aria-label="Mobile">
+            <nav className="flex flex-1 flex-col" aria-label={lang === 'ta' ? 'கைபேசிப் பட்டியல்' : 'Mobile'}>
               {LINKS.map((l, i) => (
                 <motion.div key={l.to} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.06, duration: 0.7, ease: EASE }}>
                   <NavLink

@@ -7,7 +7,6 @@ import { Button, Container, Eyebrow, Img, Segmented } from '../components/ui'
 import { EASE, Reveal, RevealText } from '../components/motion'
 import { FocusText, InkText } from '../components/lens'
 import { Exposure } from '../components/entrances'
-import { FilmStrip } from '../components/FilmStrip'
 import { Kolam, Ornament, TamilOnly, VaasalKolam } from '../components/tamil'
 import { Lightbox } from '../components/Lightbox'
 import { PhotoOrbit } from '../components/PhotoOrbit'
@@ -39,41 +38,37 @@ const copy = siteCopy({ scope: 'gallery', page: 'Gallery', section: 'Gallery pag
   archiveLead: { en: 'Filter by occasion or district. Tap the heart on anything you love to build a moodboard, then send it with your enquiry.', ta: 'விழா, மாவட்டம் வாரியாகப் பாருங்கள். பிடித்தவற்றை இதயம் தொட்டுச் சேமியுங்கள்.' },
   allDistricts: { en: 'All districts', ta: 'அனைத்து மாவட்டங்கள்' },
   moodboard: { en: 'Moodboard', ta: 'மனப்பலகை' },
-  masonry: { en: 'Masonry', ta: 'சுவர்' },
+  masonry: { en: 'Masonry', ta: 'அடுக்கு' },
   grid: { en: 'Grid', ta: 'கட்டம்' },
   frames: { en: 'frames', ta: 'படங்கள்' },
   emptyMood: { en: 'Your moodboard is empty', ta: 'மனப்பலகை காலி' },
   emptyMoodBody: { en: 'Tap the heart on any photo to save it here.', ta: 'இதயத்தைத் தொட்டுச் சேமியுங்கள்.' },
-  emptyFilter: { en: 'Nothing here yet', ta: 'இன்னும் இல்லை' },
-  emptyFilterBody: { en: 'Try another district or occasion.', ta: 'வேறு மாவட்டம் அல்லது விழா பாருங்கள்.' },
-  reset: { en: 'Show everything', ta: 'அனைத்தும்' },
+  emptyFilter: { en: 'Nothing here yet', ta: 'இங்கே இன்னும் எதுவும் இல்லை' },
+  emptyFilterBody: { en: 'Try another district or occasion.', ta: 'வேறு மாவட்டம் அல்லது விழாவைப் பாருங்கள்.' },
+  reset: { en: 'Show everything', ta: 'அனைத்தையும் காட்டு' },
   saved: { en: 'saved', ta: 'சேமித்தவை' },
-  send: { en: 'Send with enquiry', ta: 'பதிவுடன் அனுப்பு' },
+  send: { en: 'Send with enquiry', ta: 'விசாரணையுடன் அனுப்பு' },
   clear: { en: 'Clear', ta: 'அழி' },
   sentMood: { en: 'Moodboard attached to your booking', ta: 'மனப்பலகை இணைக்கப்பட்டது' },
   save: { en: 'Save to moodboard', ta: 'மனப்பலகையில் சேர்' },
   ctaTitle: { en: 'See yourself in these frames?', ta: 'அடுத்த கதை உங்களுடையதா?' },
-  ctaBody: { en: 'Tell us your date and district — your quote is ready in a minute.', ta: 'தேதியும் ஊரும் சொல்லுங்கள் — ஒரு நிமிடத்தில் விலை.' },
+  ctaBody: { en: 'Tell us your date and district — your quote is ready in a minute.', ta: 'தேதியும் ஊரும் சொல்லுங்கள் — ஒரு நிமிடத்தில் மதிப்பீடு.' },
   cta: { en: 'Check my date', ta: 'தேதி பார்க்க' },
   categories: { en: 'Categories', ta: 'வகைகள்' },
-  hoverHint: { en: 'Hover to preview · click to open', ta: 'மேலே வைத்தால் முன்னோட்டம் · தொட்டால் திறக்கும்' },
+  hoverHint: { en: 'Hover to preview · click to open', ta: 'சுட்டியை வைத்தால் முன்னோட்டம் · சொடுக்கினால் திறக்கும்' },
   openCat: { en: 'Open {cat}', ta: '{cat} திறக்க' },
   privateTitle: { en: 'Looking for your own photos?', ta: 'உங்கள் படங்களைத் தேடுகிறீர்களா?' },
-  privateBody: { en: 'Client galleries are private. Sign in with your phone to see yours.', ta: 'வாடிக்கையாளர் காட்சியகம் தனிப்பட்டது. உங்கள் எண்ணுடன் நுழையுங்கள்.' },
+  privateBody: { en: 'Client galleries are private. Sign in with your phone to see yours.', ta: 'வாடிக்கையாளர் காட்சியகம் தனிப்பட்டது. உங்கள் கைபேசி எண்ணுடன் உள்நுழையுங்கள்.' },
   privateCta: { en: 'Open my private gallery', ta: 'என் தனிக் காட்சியகம்' },
 })
 
 /** Frames added per step; the next step loads well before the reader gets there, so scrolling never waits. */
 const PAGE = 36
 
-/** Two rolls for the film-strip dividers: weddings, then the smaller ceremonies. */
-const STRIP_A = GALLERY.filter(g => g.img && g.cat === 'weddings').slice(0, 9).map(g => g.img!)
-const STRIP_B = GALLERY.filter(g => g.img && g.cat !== 'weddings').slice(0, 9).map(g => g.img!)
-
 export default function Gallery() {
   useDarkHero('page')
   useTitle({ en: 'Gallery', ta: 'காட்சியகம்' })
-  useSeo({ en: 'Weddings, puberty functions, baby showers and outdoor shoots from Madurai and across Tamil Nadu. Cradle Captures and Bumpy Tales too.', ta: 'மதுரையிலும் தமிழ்நாடு முழுவதும் எடுத்த திருமணம், மஞ்சள் நீராட்டு விழா, வளைகாப்பு, அவுட்டோர் படங்கள்.' })
+  useSeo({ en: 'Weddings, puberty functions, baby showers and outdoor shoots from Madurai and across Tamil Nadu. Cradle Captures and Bumpy Tales too.', ta: 'மதுரையிலும் தமிழ்நாடு முழுவதும் எடுத்த திருமணம், மஞ்சள் நீராட்டு விழா, வளைகாப்பு, வெளிப்புறப் படங்கள். Cradle Captures, Bumpy Tales படங்களும் உண்டு.' })
   const lang = useLang()
   const t = useT(copy)
   const items = useGalleryItems()
@@ -142,8 +137,6 @@ export default function Gallery() {
         <PhotoOrbit items={items} onOpen={id => setParam('photo', id)} className="mt-10 md:mt-16" />
       </section>
 
-      <FilmStrip frames={STRIP_A} />
-
       {/* Stories rail */}
       <section className="relative py-16 md:py-32">
         <Container wide>
@@ -161,8 +154,6 @@ export default function Gallery() {
           ))}
         </div>
       </section>
-
-      <FilmStrip frames={STRIP_B} reverse />
 
       {/* Archive */}
       <section id="archive" className="relative pb-28">

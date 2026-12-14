@@ -13,9 +13,9 @@ import type { Bi } from './i18n'
 export type Faith = 'hindu' | 'christian' | 'muslim'
 
 export const FAITHS: { key: Faith; label: Bi; note: Bi }[] = [
-  { key: 'hindu', label: { en: 'Hindu rituals', ta: 'இந்து சடங்குகள்' }, note: { en: 'Thaali, maalai maatral, oonjal, aarathi', ta: 'தாலி, மாலை மாற்றல், ஊஞ்சல், ஆரத்தி' } },
-  { key: 'christian', label: { en: 'Christian rituals', ta: 'கிறிஸ்தவ சடங்குகள்' }, note: { en: 'Aisle, vows, veil, baptism', ta: 'நடைபாதை, உறுதிமொழி, முக்காடு, ஞானஸ்நானம்' } },
-  { key: 'muslim', label: { en: 'Muslim rituals', ta: 'இஸ்லாமிய சடங்குகள்' }, note: { en: 'Nikah, aarsi mushaf, dua, mehndi', ta: 'நிக்காஹ், ஆர்சி முஷஃப், துஆ, மெஹந்தி' } },
+  { key: 'hindu', label: { en: 'Hindu rituals', ta: 'இந்துச் சடங்குகள்' }, note: { en: 'Thaali, maalai maatral, oonjal, aarathi', ta: 'தாலி, மாலை மாற்றல், ஊஞ்சல், ஆரத்தி' } },
+  { key: 'christian', label: { en: 'Christian rituals', ta: 'கிறிஸ்தவச் சடங்குகள்' }, note: { en: 'Aisle, vows, veil, baptism', ta: 'நடைபாதை, உறுதிமொழி, முக்காடு, ஞானஸ்நானம்' } },
+  { key: 'muslim', label: { en: 'Muslim rituals', ta: 'இஸ்லாமியச் சடங்குகள்' }, note: { en: 'Nikah, aarsi mushaf, dua, mehndi', ta: 'நிக்காஹ், ஆர்சி முஷஃப், துஆ, மெஹந்தி' } },
 ]
 
 export type Who = 'her' | 'him' | 'both' | 'you' | 'child' | 'baby' | 'family' | 'parents' | 'elders' | 'group' | 'team'
@@ -73,7 +73,7 @@ export const POSES: PoseDef[] = [
   {
     id: 'wed-walk', events: ['wedding', 'reception'],
     title: bi('Hand in hand', 'கைகோர்த்து நடை'),
-    steps: [st('both', 'Walk slowly, fingers linked. Take small steps so the camera can follow.', 'விரல்களைக் கோர்த்து மெதுவாக நடங்கள். கேமரா பின்தொடர சிறிய அடிகள் வையுங்கள்.'), st('him', 'Look at her, not at the lens.', 'லென்ஸைப் பார்க்காமல் அவளைப் பாருங்கள்.'), st('her', 'Lift the pleats a little with your free hand.', 'மற்ற கையால் கொசுவத்தைச் சற்றுத் தூக்குங்கள்.')],
+    steps: [st('both', 'Walk slowly, fingers linked. Take small steps so the camera can follow.', 'விரல்களைக் கோர்த்து மெதுவாக நடங்கள். கேமரா பின்தொடரச் சிறிய அடிகள் வையுங்கள்.'), st('him', 'Look at her, not at the lens.', 'லென்ஸைப் பார்க்காமல் அவளைப் பாருங்கள்.'), st('her', 'Lift the pleats a little with your free hand.', 'மற்ற கையால் கொசுவத்தைச் சற்றுத் தூக்குங்கள்.')],
   },
   {
     id: 'wed-backhug', events: ['wedding', 'engagement', 'reception', 'prewedding'],
@@ -110,7 +110,7 @@ export const POSES: PoseDef[] = [
   {
     id: 'wed-foreheads', events: ['wedding', 'engagement', 'prewedding'],
     title: bi('Foreheads together', 'நெற்றியோடு நெற்றி'),
-    steps: [st('both', 'Face each other, touch foreheads and close your eyes. Hold both hands low between you.', 'ஒருவரை ஒருவர் பார்த்து நெற்றிகளைத் தொட்டு கண்களை மூடுங்கள். இரு கைகளையும் கீழே கோர்த்துக் கொள்ளுங்கள்.')],
+    steps: [st('both', 'Face each other, touch foreheads and close your eyes. Hold both hands low between you.', 'ஒருவரை ஒருவர் பார்த்து நெற்றிகளைத் தொட்டுக் கண்களை மூடுங்கள். இரு கைகளையும் கீழே கோர்த்துக் கொள்ளுங்கள்.')],
   },
 
   // Hindu wedding rituals
@@ -207,7 +207,7 @@ export const POSES: PoseDef[] = [
   },
   {
     id: 'wed-mehndi', events: ['wedding', 'engagement'], faith: 'muslim',
-    title: bi('Mehndi hands', 'மெஹந்தி கைகள்'),
+    title: bi('Mehndi hands', 'மெஹந்திக் கைகள்'),
     steps: [st('her', 'Hold both palms open at chin height and gaze down at your mehndi.', 'இரு உள்ளங்கைகளையும் தாடையளவில் திறந்து, மெஹந்தியைப் பாருங்கள்.')],
   },
   {
@@ -219,7 +219,7 @@ export const POSES: PoseDef[] = [
   {
     id: 'wed-elegant', events: ['wedding', 'reception', 'engagement'],
     title: bi('Elegant couple', 'நேர்த்தியான ஜோடி'),
-    steps: [st('her', 'Stand slightly angled to him, weight on the back foot, bouquet held low at the waist.', 'அவனை நோக்கிச் சற்று சாய்ந்து நில்லுங்கள், எடை பின்காலில், பூங்கொத்து இடுப்பளவில்.'), st('him', 'Stand tall beside her, one hand resting lightly at her back, chin level.', 'அவள் அருகே நிமிர்ந்து நின்று, ஒரு கையை அவள் முதுகில் மென்மையாக வையுங்கள், தாடை நேராக.')],
+    steps: [st('her', 'Stand slightly angled to him, weight on the back foot, bouquet held low at the waist.', 'அவனை நோக்கிச் சற்றுச் சாய்ந்து நில்லுங்கள், எடை பின்காலில், பூங்கொத்து இடுப்பளவில்.'), st('him', 'Stand tall beside her, one hand resting lightly at her back, chin level.', 'அவள் அருகே நிமிர்ந்து நின்று, ஒரு கையை அவள் முதுகில் மென்மையாக வையுங்கள், தாடை நேராக.')],
     props: bi('Bouquet', 'பூங்கொத்து'),
   },
   {
@@ -259,7 +259,7 @@ export const POSES: PoseDef[] = [
   {
     id: 'eng-thamboolam', events: ['engagement'], faith: 'hindu',
     title: bi('Exchanging thamboolam', 'தாம்பூலம் மாற்றுதல்'),
-    steps: [st('parents', 'Both fathers face each other holding plates of betel, fruit and flowers.', 'இரு தந்தையரும் வெற்றிலை, பழம், பூ தட்டுகளுடன் ஒருவரை ஒருவர் பார்க்கட்டும்.'), st('both', 'Stand between them, palms joined, smiling.', 'நடுவில் கைகூப்பிச் சிரித்தபடி நில்லுங்கள்.')],
+    steps: [st('parents', 'Both fathers face each other holding plates of betel, fruit and flowers.', 'இரு தந்தையரும் வெற்றிலை, பழம், பூத் தட்டுகளுடன் ஒருவரை ஒருவர் பார்க்கட்டும்.'), st('both', 'Stand between them, palms joined, smiling.', 'நடுவில் கைகூப்பிச் சிரித்தபடி நில்லுங்கள்.')],
     props: bi('Two thamboolam plates', 'இரண்டு தாம்பூலத் தட்டுகள்'),
   },
   {
@@ -362,7 +362,7 @@ export const POSES: PoseDef[] = [
   {
     id: 'ear-lap', events: ['earpiercing'],
     title: bi('On maaman’s lap', 'மாமன் மடியில்'),
-    steps: [st('elders', 'Sit cross-legged with the child on your lap, hands steady at the waist.', 'சம்மணமிட்டு குழந்தையை மடியில் அமர்த்தி, இடுப்பைப் பிடித்துக் கொள்ளுங்கள்.'), st('child', 'Hold a favourite toy or sweet to keep busy.', 'பிடித்த பொம்மையோ இனிப்போ கையில் இருக்கட்டும்.')],
+    steps: [st('elders', 'Sit cross-legged with the child on your lap, hands steady at the waist.', 'சம்மணமிட்டுக் குழந்தையை மடியில் அமர்த்தி, இடுப்பைப் பிடித்துக் கொள்ளுங்கள்.'), st('child', 'Hold a favourite toy or sweet to keep busy.', 'பிடித்த பொம்மையோ இனிப்போ கையில் இருக்கட்டும்.')],
     props: bi('A toy or sweet', 'பொம்மை அல்லது இனிப்பு'),
   },
   {
@@ -511,7 +511,7 @@ export const POSES: PoseDef[] = [
   {
     id: 'bs-dua', events: ['babyshower'], faith: 'muslim',
     title: bi('Mother’s dua', 'தாயின் துஆ'),
-    steps: [st('parents', 'Your mother raises her palms in dua beside you.', 'உங்கள் அருகே தாய் உள்ளங்கைகளை உயர்த்தி துஆ செய்யட்டும்.'), st('you', 'Hands on the bump, eyes lowered.', 'கைகள் வயிற்றில், கண்கள் தாழ்ந்து.')],
+    steps: [st('parents', 'Your mother raises her palms in dua beside you.', 'உங்கள் அருகே தாய் உள்ளங்கைகளை உயர்த்தித் துஆ செய்யட்டும்.'), st('you', 'Hands on the bump, eyes lowered.', 'கைகள் வயிற்றில், கண்கள் தாழ்ந்து.')],
   },
 
   // ── Baby shoot ───────────────────────────────────────────────────────────
@@ -540,7 +540,7 @@ export const POSES: PoseDef[] = [
   {
     id: 'baby-lap', events: ['babyshoot', 'outdoor'],
     title: bi('Amma’s lap', 'அம்மா மடி'),
-    steps: [st('parents', 'Sit cross-legged with the baby in your lap and look down at the baby.', 'சம்மணமிட்டு குழந்தையை மடியில் வைத்து குழந்தையைப் பாருங்கள்.')],
+    steps: [st('parents', 'Sit cross-legged with the baby in your lap and look down at the baby.', 'சம்மணமிட்டுக் குழந்தையை மடியில் வைத்து குழந்தையைப் பாருங்கள்.')],
   },
   {
     id: 'baby-frame', events: ['babyshoot'],
@@ -629,7 +629,7 @@ export const POSES: PoseDef[] = [
   // ── Model portfolio ──────────────────────────────────────────────────────
   {
     id: 'model-power', events: ['model'],
-    title: bi('Power stance', 'அதிகார நிலை'),
+    title: bi('Power stance', 'கம்பீர நிலை'),
     steps: [st('you', 'Feet hip-width apart, hands on hips, chin slightly down, eyes straight into the lens.', 'பாதங்கள் இடுப்பு அகலத்தில், கைகள் இடுப்பில், தாடை சற்றுக் கீழே, கண்கள் நேராக லென்ஸில்.')],
   },
   {
@@ -639,7 +639,7 @@ export const POSES: PoseDef[] = [
   },
   {
     id: 'model-chair', events: ['model'],
-    title: bi('Reverse chair', 'நாற்காலியில் தலைகீழாக'),
+    title: bi('Reverse chair', 'நாற்காலியில் திரும்பி'),
     steps: [st('you', 'Straddle the chair backwards, arms folded on the backrest, chin on your arms.', 'நாற்காலியில் பின்புறமாக அமர்ந்து, கைகளை முதுகுச் சாய்வில் மடித்து, தாடையை அவற்றின் மேல் வையுங்கள்.')],
   },
   {

@@ -12,7 +12,7 @@ export interface District {
   /** Short line shown on the district gateway card. */
   note: Bi
   img: ImgKey
-  /** Headquarters town, for the travel estimate when the venue has no pin. */
+  /** Headquarters town. */
   centre: { lat: number; lng: number }
 }
 
@@ -23,8 +23,8 @@ export const DISTRICTS: District[] = [
   { key: 'thanjavur', name: { en: 'Thanjavur', ta: 'தஞ்சாவூர்' }, note: { en: 'Big Temple heritage', ta: 'பெரிய கோயில் பாரம்பரியம்' }, img: 't_tn_big', centre: { lat: 10.787, lng: 79.1378 } },
   { key: 'salem', name: { en: 'Salem', ta: 'சேலம்' }, note: { en: 'Yercaud hills & grand mahals', ta: 'ஏற்காடு & மண்டபங்கள்' }, img: 'd_salem', centre: { lat: 11.6643, lng: 78.146 } },
   { key: 'tirunelveli', name: { en: 'Tirunelveli', ta: 'திருநெல்வேலி' }, note: { en: 'Nellaiappar & river ghats', ta: 'நெல்லையப்பர் & தாமிரபரணி' }, img: 'd_tirunelveli', centre: { lat: 8.7139, lng: 77.7567 } },
-  { key: 'theni', name: { en: 'Theni', ta: 'தேனி' }, note: { en: 'Hills, farms & outdoor shoots', ta: 'மலை, வயல் படப்பிடிப்பு' }, img: 'd_theni', centre: { lat: 10.0104, lng: 77.4768 } },
-  { key: 'dindigul', name: { en: 'Dindigul', ta: 'திண்டுக்கல்' }, note: { en: 'Kodaikanal pre-wedding trails', ta: 'கொடைக்கானல் ப்ரீ-வெட்டிங்' }, img: 'd_dindigul', centre: { lat: 10.3673, lng: 77.9803 } },
+  { key: 'theni', name: { en: 'Theni', ta: 'தேனி' }, note: { en: 'Hills, farms & outdoor shoots', ta: 'மலை, வயல், வெளிப்புறப் படப்பிடிப்பு' }, img: 'd_theni', centre: { lat: 10.0104, lng: 77.4768 } },
+  { key: 'dindigul', name: { en: 'Dindigul', ta: 'திண்டுக்கல்' }, note: { en: 'Kodaikanal pre-wedding trails', ta: 'கொடைக்கானல் திருமண முன் படப்பிடிப்பு' }, img: 'd_dindigul', centre: { lat: 10.3673, lng: 77.9803 } },
 ]
 
 export const districtName = (key: string, lang: 'en' | 'ta') => DISTRICTS.find(d => d.key === key)?.name[lang] ?? key
@@ -49,7 +49,7 @@ export const DISTRICT_FACTS: Record<DistrictKey, DistrictFacts> = {
     at: bi('in Madurai', 'மதுரையில்'),
     blurb: bi(
       'Our head studio is on West Masi Street, a few minutes from the Meenakshi Amman Temple. Madurai functions are our everyday work, from early-morning muhurthams to late receptions.',
-      'எங்கள் தலைமை ஸ்டுடியோ மேல மாசி வீதியில், மீனாட்சி அம்மன் கோயிலிலிருந்து சில நிமிடங்களில் உள்ளது. அதிகாலை முகூர்த்தம் முதல் இரவு வரவேற்பு வரை, மதுரை விழாக்கள்தான் எங்கள் அன்றாட வேலை.',
+      'எங்கள் தலைமை ஸ்டுடியோ மேற்கு மாசி வீதியில், மீனாட்சி அம்மன் கோயிலிலிருந்து சில நிமிடங்களில் உள்ளது. அதிகாலை முகூர்த்தம் முதல் இரவு வரவேற்பு வரை, மதுரை விழாக்கள்தான் எங்கள் அன்றாட வேலை.',
     ),
     towns: [bi('Madurai city', 'மதுரை நகரம்'), bi('Thirumangalam', 'திருமங்கலம்'), bi('Melur', 'மேலூர்'), bi('Usilampatti', 'உசிலம்பட்டி'), bi('Vadipatti', 'வாடிப்பட்டி')],
     places: [bi('Meenakshi Amman Temple', 'மீனாட்சி அம்மன் கோயில்'), bi('Thirumalai Nayakkar Mahal', 'திருமலை நாயக்கர் மஹால்'), bi('the Vaigai riverside', 'வைகை ஆற்றங்கரை'), bi('Thiruparankundram', 'திருப்பரங்குன்றம்'), bi('Alagar Kovil', 'அழகர் கோயில்')],
@@ -58,7 +58,7 @@ export const DISTRICT_FACTS: Record<DistrictKey, DistrictFacts> = {
     at: bi('in Chennai', 'சென்னையில்'),
     blurb: bi(
       'Chennai weddings tend to be big and busy: large city halls, long guest lists and early starts to beat the traffic. The coast is never far, so a sunrise couple shoot fits in easily.',
-      'சென்னைத் திருமணங்கள் பெரும்பாலும் பெரியவை, பரபரப்பானவை: பெரிய மண்டபங்கள், நீண்ட விருந்தினர் பட்டியல், போக்குவரத்துக்கு முன் அதிகாலைத் தொடக்கம். கடற்கரை அருகிலேயே இருப்பதால், விடியற்காலை ஜோடி படப்பிடிப்பும் எளிதாகப் பொருந்தும்.',
+      'சென்னைத் திருமணங்கள் பெரும்பாலும் பெரியவை, பரபரப்பானவை: பெரிய மண்டபங்கள், நீண்ட விருந்தினர் பட்டியல், நெரிசலைத் தவிர்க்க அதிகாலைத் தொடக்கம். கடற்கரை அருகிலேயே இருப்பதால், விடியற்காலை ஜோடி படப்பிடிப்பும் எளிதாகப் பொருந்தும்.',
     ),
     towns: [bi('T. Nagar', 'தி. நகர்'), bi('Mylapore', 'மயிலாப்பூர்'), bi('Anna Nagar', 'அண்ணா நகர்'), bi('Adyar', 'அடையாறு'), bi('Velachery', 'வேளச்சேரி')],
     places: [bi('Marina Beach', 'மெரினா கடற்கரை'), bi('Kapaleeshwarar Temple, Mylapore', 'மயிலாப்பூர் கபாலீஸ்வரர் கோயில்'), bi('Elliot’s Beach, Besant Nagar', 'பெசன்ட் நகர் எலியட்ஸ் கடற்கரை'), bi('East Coast Road', 'கிழக்குக் கடற்கரைச் சாலை')],
@@ -132,7 +132,7 @@ export type EventBucket = 'family' | 'maternity' | 'special'
 export const BUCKETS: { key: EventBucket; name: Bi; blurb: Bi }[] = [
   { key: 'family', name: { en: 'Wedding & family', ta: 'திருமணம் & குடும்பம்' }, blurb: { en: 'Muhurtham to reception and every ceremony around it', ta: 'முகூர்த்தம் முதல் வரவேற்பு வரை, அனைத்து விழாக்களும்' } },
   { key: 'maternity', name: { en: 'Baby & maternity', ta: 'குழந்தை & வளைகாப்பு' }, blurb: { en: 'Valaikappu, newborns and first birthdays', ta: 'வளைகாப்பு, பிறந்த குழந்தை, முதல் பிறந்தநாள்' } },
-  { key: 'special', name: { en: 'Special & commercial', ta: 'சிறப்பு & வணிகம்' }, blurb: { en: 'Couple shoots, portfolios, brands and public events', ta: 'ஜோடி படப்பிடிப்பு, போர்ட்ஃபோலியோ, பிராண்டுகள், பொது நிகழ்வுகள்' } },
+  { key: 'special', name: { en: 'Special & commercial', ta: 'சிறப்பு & வணிகம்' }, blurb: { en: 'Couple shoots, portfolios, brands and public events', ta: 'ஜோடி படப்பிடிப்பு, படத்தொகுப்பு, வணிக நிறுவனங்கள், பொது நிகழ்வுகள்' } },
 ]
 
 export interface EventType {
@@ -161,9 +161,9 @@ export const EVENTS: EventType[] = [
   { key: 'babyshoot', bucket: 'maternity', name: { en: 'Baby shoot', ta: 'குழந்தை படப்பிடிப்பு' }, blurb: { en: 'Newborn and milestone portraits', ta: 'பிறந்த குழந்தை & மைல்கல் படங்கள்' }, img: { en: 'm_baby_hat', ta: 't_diya_glow' }, couple: false, tiers: { kind: 'maternity' }, bookable: false },
   { key: 'prewedding', bucket: 'special', name: { en: 'Pre / post-wedding', ta: 'திருமணத்திற்கு முன் / பின்' }, blurb: { en: 'A couple shoot before or after the big day', ta: 'பெரிய நாளுக்கு முன்னோ பின்னோ ஜோடி படப்பிடிப்பு' }, img: { en: 'm_couple_pinksky', ta: 't_saree_temple' }, couple: true, tiers: { kind: 'shoot', shootItem: 'prepost_wedding' } },
   { key: 'outdoor', bucket: 'special', name: { en: 'Outdoor shoot', ta: 'வெளிப்புறப் படப்பிடிப்பு' }, blurb: { en: 'Couple, baby or maternity, on location', ta: 'ஜோடி, குழந்தை, வளைகாப்பு — வெளிப்புறத்தில்' }, img: { en: 'm_couple_field', ta: 't_tn_paddy' }, couple: false, tiers: { kind: 'outdoor' } },
-  { key: 'model', bucket: 'special', name: { en: 'Model portfolio', ta: 'மாடல் போர்ட்ஃபோலியோ' }, blurb: { en: 'Studio or street, looks that land', ta: 'ஸ்டுடியோவோ தெருவோ, கவரும் தோற்றங்கள்' }, img: { en: 'm_bride_studio', ta: 't_dance_pose' }, couple: false, tiers: { kind: 'shoot', shootItem: 'model_portfolio' } },
+  { key: 'model', bucket: 'special', name: { en: 'Model portfolio', ta: 'மாடல் படத்தொகுப்பு' }, blurb: { en: 'Studio or street, looks that land', ta: 'ஸ்டுடியோவோ தெருவோ, கவரும் தோற்றங்கள்' }, img: { en: 'm_bride_studio', ta: 't_dance_pose' }, couple: false, tiers: { kind: 'shoot', shootItem: 'model_portfolio' } },
   { key: 'commercial', bucket: 'special', name: { en: 'Commercial / ad shoot', ta: 'வணிக / விளம்பரப் படப்பிடிப்பு' }, blurb: { en: 'Products, spaces and campaigns', ta: 'பொருட்கள், இடங்கள், பிரச்சாரங்கள்' }, img: { en: 'e_commercial', ta: 'e_commercial' }, couple: false, tiers: { kind: 'shoot', shootItem: 'commercial_shoot' } },
-  { key: 'corporate', bucket: 'special', name: { en: 'Corporate event', ta: 'நிறுவன நிகழ்வு' }, blurb: { en: 'Conferences, launches and team days', ta: 'மாநாடுகள், அறிமுகங்கள், குழு நாட்கள்' }, img: { en: 'e_corporate', ta: 'e_corporate' }, couple: false, tiers: { kind: 'corporate' } },
+  { key: 'corporate', bucket: 'special', name: { en: 'Corporate event', ta: 'நிறுவன நிகழ்வு' }, blurb: { en: 'Conferences, launches and team days', ta: 'மாநாடுகள், வெளியீடுகள், குழு நாட்கள்' }, img: { en: 'e_corporate', ta: 'e_corporate' }, couple: false, tiers: { kind: 'corporate' } },
 ]
 
 export const eventsIn = (bucket: EventBucket) => EVENTS.filter(e => e.bucket === bucket)
@@ -184,12 +184,30 @@ export const CROWDS: { key: CrowdKey; name: Bi; range: string; add: number; note
 export type VenueType = 'home' | 'mahal'
 
 export const VENUES: { key: VenueType; name: Bi; note: Bi; add: number; img: Bi<ImgKey> }[] = [
-  { key: 'home', name: { en: 'Home', ta: 'இல்லம்' }, note: { en: 'Intimate, natural light, close quarters', ta: 'இயற்கை ஒளி, நெருக்கமான சூழல்' }, add: 0, img: { en: 'm_haldi_laugh', ta: 't_kolam_door' } },
-  { key: 'mahal', name: { en: 'Mahal / Hall', ta: 'மண்டபம்' }, note: { en: 'Stage lighting kit & wide lenses', ta: 'மேடை விளக்கு & அகல லென்ஸ்' }, add: 3000, img: { en: 'm_rec_hall', ta: 't_temple_pillars' } },
+  { key: 'home', name: { en: 'Home', ta: 'இல்லம்' }, note: { en: 'Intimate, natural light, close quarters', ta: 'இயற்கை ஒளி, நெருக்கமான சூழல்' }, add: 0, img: { en: 'm_decor_candle', ta: 't_lamp_brass' } },
+  { key: 'mahal', name: { en: 'Mahal / Hall', ta: 'மண்டபம்' }, note: { en: 'Stage lighting kit & wide lenses', ta: 'மேடை விளக்கு & அகல லென்ஸ்' }, add: 3000, img: { en: 'm_stage', ta: 'm_decor_mandap' } },
 ]
 
-export const TRAVEL_FREE_KM = 20
-export const TRAVEL_PER_KM = 40
+/** A travel charge the studio has not priced yet (₹786 marks pending prices). */
+export const TRAVEL_PENDING = 786
+
+/**
+ * Flat travel charge by district: the eight districts customers choose on the
+ * first booking step. TRAVEL_PENDING = price not given yet.
+ */
+export const TRAVEL_BY_DISTRICT: Record<DistrictKey, number> = {
+  madurai: 0,
+  chennai: TRAVEL_PENDING,
+  coimbatore: TRAVEL_PENDING,
+  thanjavur: TRAVEL_PENDING,
+  salem: TRAVEL_PENDING,
+  tirunelveli: TRAVEL_PENDING,
+  theni: TRAVEL_PENDING,
+  dindigul: TRAVEL_PENDING,
+}
+
+/** Travel charge for a district; 0 when none is chosen. */
+export const travelFee = (district?: DistrictKey | ''): number => (district ? TRAVEL_BY_DISTRICT[district] ?? 0 : 0)
 
 // ─── Order pipeline ──────────────────────────────────────────────────────────
 
@@ -221,8 +239,8 @@ export const STATUS_META: Record<OrderStatus, { name: Bi; desc: Bi; cta?: { labe
     cta: { label: { en: 'Track order', ta: 'ஆர்டர் நிலை' }, to: '/dashboard/track' },
   },
   TEAM_MEETING: {
-    name: { en: 'Team meeting', ta: 'குழு கூட்டம்' },
-    desc: { en: 'Our team is planning coverage and assigning photographers.', ta: 'எங்கள் குழு படப்பிடிப்பைத் திட்டமிட்டு கலைஞர்களை ஒதுக்குகிறது.' },
+    name: { en: 'Team meeting', ta: 'குழுக் கூட்டம்' },
+    desc: { en: 'Our team is planning coverage and assigning photographers.', ta: 'எங்கள் குழு படப்பிடிப்பைத் திட்டமிட்டுக் கலைஞர்களை ஒதுக்குகிறது.' },
     cta: { label: { en: 'Track order', ta: 'ஆர்டர் நிலை' }, to: '/dashboard/track' },
   },
   BRIDE_GROOM_MEETING: {
@@ -232,12 +250,12 @@ export const STATUS_META: Record<OrderStatus, { name: Bi; desc: Bi; cta?: { labe
   },
   EVENT_PICTURES: {
     name: { en: 'Event captured', ta: 'படப்பிடிப்பு முடிந்தது' },
-    desc: { en: 'The day is done. Your photos are being culled and graded.', ta: 'விழா முடிந்தது. படங்கள் தேர்ந்தெடுத்து மெருகேற்றப்படுகின்றன.' },
+    desc: { en: 'The day is done. Your photos are being culled and graded.', ta: 'விழா முடிந்தது. படங்கள் தேர்ந்தெடுக்கப்பட்டு மெருகேற்றப்படுகின்றன.' },
     cta: { label: { en: 'Track order', ta: 'ஆர்டர் நிலை' }, to: '/dashboard/track' },
   },
   SELECT_PHOTOS: {
     name: { en: 'Select your photos', ta: 'படத் தேர்வு' },
-    desc: { en: 'Your proofing gallery is open. Pick favourites for the album.', ta: 'கேலரி திறந்துள்ளது. ஆல்பத்துக்குப் படங்களைத் தேருங்கள்.' },
+    desc: { en: 'Your proofing gallery is open. Pick favourites for the album.', ta: 'காட்சியகம் திறந்துள்ளது. ஆல்பத்துக்குப் படங்களைத் தேருங்கள்.' },
     cta: { label: { en: 'Select photos', ta: 'படங்களைத் தேர்ந்தெடு' }, to: '/dashboard/photos' },
   },
   ALBUM_CUSTOMIZATION: {
@@ -246,9 +264,9 @@ export const STATUS_META: Record<OrderStatus, { name: Bi; desc: Bi; cta?: { labe
     cta: { label: { en: 'Customize album', ta: 'ஆல்பம் வடிவமை' }, to: '/dashboard/album' },
   },
   BILLED: {
-    name: { en: 'Invoice ready', ta: 'ரசீது தயார்' },
-    desc: { en: 'Your final invoice is ready. Payments are made offline.', ta: 'இறுதி ரசீது தயார். கட்டணம் நேரடியாகச் செலுத்தலாம்.' },
-    cta: { label: { en: 'View invoice', ta: 'ரசீது பார்க்க' }, to: '/dashboard/billing' },
+    name: { en: 'Invoice ready', ta: 'விலைப்பட்டியல் தயார்' },
+    desc: { en: 'Your final invoice is ready. Payments are made offline.', ta: 'இறுதி விலைப்பட்டியல் தயார். கட்டணத்தை நேரடியாகச் செலுத்தலாம்.' },
+    cta: { label: { en: 'View invoice', ta: 'விலைப்பட்டியல் பார்க்க' }, to: '/dashboard/billing' },
   },
   DELIVERED: {
     name: { en: 'Delivered', ta: 'ஒப்படைக்கப்பட்டது' },
@@ -304,7 +322,7 @@ export const SEED_WORKERS: Worker[] = [
 
 export const ALBUM = {
   covers: [
-    { key: 'leather', name: { en: 'Italian leatherette', ta: 'இத்தாலிய லெதரெட்' } },
+    { key: 'leather', name: { en: 'Italian leatherette', ta: 'இத்தாலியச் செயற்கைத் தோல்' } },
     { key: 'velvet', name: { en: 'Royal velvet', ta: 'ராயல் வெல்வெட்' } },
     { key: 'acrylic', name: { en: 'Acrylic photo cover', ta: 'அக்ரிலிக் புகைப்பட அட்டை' } },
     { key: 'linen', name: { en: 'Natural linen', ta: 'இயற்கை லினன்' } },
@@ -320,18 +338,18 @@ export const ALBUM = {
   ],
   papers: [
     { key: 'matte', name: { en: 'Fine-art matte', ta: 'ஃபைன்-ஆர்ட் மேட்' }, note: { en: 'Soft, no glare', ta: 'மென்மை, பளபளப்பு இல்லை' } },
-    { key: 'lustre', name: { en: 'Lustre silk', ta: 'லஸ்டர் சில்க்' }, note: { en: 'Rich colour, light sheen', ta: 'செழுமையான நிறம்' } },
+    { key: 'lustre', name: { en: 'Lustre silk', ta: 'லஸ்டர் சில்க்' }, note: { en: 'Rich colour, light sheen', ta: 'செழுமையான நிறம், லேசான பளபளப்பு' } },
     { key: 'metallic', name: { en: 'Metallic pearl', ta: 'மெட்டாலிக் பேர்ல்' }, note: { en: 'Luminous highlights', ta: 'ஒளிரும் தோற்றம்' } },
-    { key: 'nt', name: { en: 'Non-tearable NT', ta: 'கிழியாத NT' }, note: { en: 'Waterproof, lasts decades', ta: 'நீர்ப்புகா, பல தசாப்தங்கள்' } },
+    { key: 'nt', name: { en: 'Non-tearable NT', ta: 'கிழியாத NT' }, note: { en: 'Waterproof, lasts decades', ta: 'நீர்ப்புகா, பல ஆண்டுகள் நீடிக்கும்' } },
   ],
   sizes: [
-    { key: '12x36', name: '12 × 36"', note: { en: 'Panoramic classic', ta: 'பனோரமிக் கிளாசிக்' } },
+    { key: '12x36', name: '12 × 36"', note: { en: 'Panoramic classic', ta: 'பரந்த காட்சி வடிவம்' } },
     { key: '12x30', name: '12 × 30"', note: { en: 'Most popular', ta: 'மிகப் பிரபலம்' } },
     { key: '10x24', name: '10 × 24"', note: { en: 'Compact', ta: 'சிறிய அளவு' } },
     { key: '12x12', name: '12 × 12"', note: { en: 'Square, modern', ta: 'சதுரம், நவீனம்' } },
   ],
   fonts: [
-    { key: 'classic', name: { en: 'Classic serif', ta: 'கிளாசிக் செரிஃப்' }, family: "'Cormorant Garamond', serif", italic: true },
+    { key: 'classic', name: { en: 'Classic serif', ta: 'பாரம்பரிய ஆங்கில எழுத்துரு' }, family: "'Cormorant Garamond', serif", italic: true },
     { key: 'tamil-classic', name: { en: 'Tamil classical', ta: 'தமிழ் செவ்வியல்' }, family: "'Noto Serif Tamil', serif", italic: false },
     { key: 'tamil-callig', name: { en: 'Tamil calligraphic', ta: 'தமிழ் எழுத்தணி' }, family: "'Arima', serif", italic: false },
     { key: 'modern', name: { en: 'Modern minimal', ta: 'நவீன எளிமை' }, family: "'Inter', sans-serif", italic: false },
@@ -342,10 +360,10 @@ export const ALBUM = {
    * Each cell is [x, y, w, h] in % of one open spread (two pages side by side).
    */
   layouts: [
-    { key: 'classic', sample: true, name: { en: 'Classic, one photo a page', ta: 'கிளாசிக், பக்கத்துக்கு ஒரு படம்' }, cells: [[3, 5, 44, 90], [53, 5, 44, 90]] },
+    { key: 'classic', sample: true, name: { en: 'Classic, one photo a page', ta: 'எளிய முறை, பக்கத்துக்கு ஒரு படம்' }, cells: [[3, 5, 44, 90], [53, 5, 44, 90]] },
     { key: 'panorama', sample: true, name: { en: 'Panorama across the spread', ta: 'இரு பக்கமும் ஒரே படம்' }, cells: [[0, 0, 100, 100]] },
-    { key: 'story', sample: true, name: { en: 'Story, hero and three details', ta: 'கதை, ஒரு பெரிய படம் + மூன்று' }, cells: [[3, 5, 44, 90], [53, 5, 44, 28], [53, 36, 44, 28], [53, 67, 44, 28]] },
-    { key: 'collage', sample: true, name: { en: 'Collage, six moments', ta: 'கொலாஜ், ஆறு தருணங்கள்' }, cells: [[3, 5, 21, 43], [26, 5, 21, 43], [3, 52, 44, 43], [53, 5, 44, 43], [53, 52, 21, 43], [76, 52, 21, 43]] },
+    { key: 'story', sample: true, name: { en: 'Story, hero and three details', ta: 'கதை: ஒரு பெரிய படம், மூன்று விவரங்கள்' }, cells: [[3, 5, 44, 90], [53, 5, 44, 28], [53, 36, 44, 28], [53, 67, 44, 28]] },
+    { key: 'collage', sample: true, name: { en: 'Collage, six moments', ta: 'கூட்டுப்படம், ஆறு தருணங்கள்' }, cells: [[3, 5, 21, 43], [26, 5, 21, 43], [3, 52, 44, 43], [53, 5, 44, 43], [53, 52, 21, 43], [76, 52, 21, 43]] },
   ],
 } as const
 
@@ -499,7 +517,7 @@ export const ALBUM_LINES: AlbumLine[] = [
     colours: [],
     includes: [
       { en: 'Soft rexin on a wooden pad', ta: 'மரப் பலகையில் மென்மையான ரெக்சின்' },
-      { en: 'Free calendar and leather bag', ta: 'இலவச காலண்டரும் தோல் பையும்' },
+      { en: 'Free calendar and leather bag', ta: 'இலவச நாட்காட்டியும் தோல் பையும்' },
     ],
     pending: true,
   },

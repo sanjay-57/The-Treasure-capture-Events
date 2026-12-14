@@ -8,21 +8,21 @@ import { PageIntro } from './shared'
 
 const copy = {
   eyebrow: { en: 'Your e-invite', ta: 'மின் அழைப்பிதழ்' },
-  title: { en: 'Make your wedding invite', ta: 'திருமண அழைப்பிதழ் செய்யுங்கள்' },
-  titleBirthday: { en: 'Make your birthday invite', ta: 'பிறந்தநாள் அழைப்பிதழ் செய்யுங்கள்' },
+  title: { en: 'Make your wedding invite', ta: 'திருமண அழைப்பிதழை உருவாக்குங்கள்' },
+  titleBirthday: { en: 'Make your birthday invite', ta: 'பிறந்தநாள் அழைப்பிதழை உருவாக்குங்கள்' },
   leadBirthday: {
     en: 'Fill in the name, age, day and venue, pick a design and send the link on WhatsApp. Guests get a countdown, the map, directions and an RSVP button. Two birthday designs are free.',
-    ta: 'பெயர், வயது, நாள், இடம் சேர்த்து, வடிவம் தேர்ந்து, WhatsApp-ல் அனுப்புங்கள். இரண்டு வடிவங்கள் இலவசம்.',
+    ta: 'பெயர், வயது, நாள், இடம் சேர்த்து, வடிவம் தேர்ந்து, வாட்ஸ்அப்பில் அனுப்புங்கள். இரண்டு வடிவங்கள் இலவசம்.',
   },
   lead: {
     en: 'Fill in the names, day and venue, pick a design and send the link on WhatsApp. Guests get a countdown, the map, directions and an RSVP button. The default designs are free.',
-    ta: 'பெயர், நாள், மண்டபம் சேர்த்து, வடிவம் தேர்ந்து, WhatsApp-ல் அனுப்புங்கள். இயல்பு வடிவங்கள் இலவசம்.',
+    ta: 'பெயர், நாள், மண்டபம் சேர்த்து, வடிவம் தேர்ந்து, வாட்ஸ்அப்பில் அனுப்புங்கள். இயல்பு வடிவங்கள் இலவசம்.',
   },
   ask: { en: 'Ask the studio to add it', ta: 'ஸ்டுடியோவிடம் கேளுங்கள்' },
 }
 
 export default function DashInvite() {
-  useTitle({ en: 'E-invite', ta: 'அழைப்பிதழ்' })
+  useTitle({ en: 'E-invite', ta: 'மின் அழைப்பிதழ்' })
   const order = useMyOrder()
   if (!order) return null
   return <InviteInner order={order} />

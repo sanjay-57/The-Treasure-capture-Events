@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { DISTRICTS, TRAVEL_FREE_KM, TRAVEL_PER_KM } from './data'
-import { ROAD_FACTOR, STUDIO_COORDS, districtCentre, haversineKm, nominatimUrl, parseNominatim, parsePhoton, roadKmFromStudio, searchPlaces } from './geo'
-import { computeQuote, estimateDistanceKm } from './pricing'
+import { DISTRICTS, TRAVEL_BY_DISTRICT, type DistrictKey } from './data'
+import { ROAD_FACTOR, STUDIO_COORDS, haversineKm, nominatimUrl, parseNominatim, parsePhoton, roadKmFromStudio, searchPlaces } from './geo'
+import { computeQuote } from './pricing'
 import { EMPTY_CART } from './catalogue'
 
 const MADURAI = { lat: 9.9252, lng: 78.1198 }
@@ -40,20 +40,6 @@ describe('road estimate', () => {
     expect(roadKmFromStudio(STUDIO_COORDS)).toBe(1)
   })
 
-  it('uses the pin when there is one', () => {
-    expect(estimateDistanceKm(TIRUNELVELI, 'madurai')).toBe(roadKmFromStudio(TIRUNELVELI))
-  })
-
-  it('falls back to the district centre without a pin', () => {
-    expect(estimateDistanceKm(undefined, 'dindigul')).toBe(roadKmFromStudio(districtCentre('dindigul')!))
-    expect(estimateDistanceKm(undefined, 'madurai')).toBeLessThan(TRAVEL_FREE_KM)
-    expect(estimateDistanceKm(undefined, 'chennai')).toBeGreaterThan(500)
-  })
-
-  it('is 0 with neither pin nor district', () => {
-    expect(estimateDistanceKm(undefined, '')).toBe(0)
-  })
-
   it('every district has a centre inside Tamil Nadu', () => {
     for (const d of DISTRICTS) {
       expect(d.centre.lat).toBeGreaterThan(8)
@@ -65,30 +51,22 @@ describe('road estimate', () => {
 })
 
 describe('travel charge', () => {
-  const travel = (km: number) => computeQuote({ eventType: 'wedding', cart: EMPTY_CART, distanceKm: km })
-  const line = (km: number) => travel(km).lines.find(l => l.section === 'travel')
+  const travel = (district?: DistrictKey) => computeQuote({ eventType: 'wedding', cart: EMPTY_CART, district })
+  const line = (d?: DistrictKey) => travel(d).lines.find(l => l.section === 'travel')
 
-  it('no line at 0 km', () => {
-    expect(line(0)).toBeUndefined()
-    expect(travel(0).travel).toBe(0)
+  it('no line without a district', () => {
+    expect(line()).toBeUndefined()
+    expect(travel().travel).toBe(0)
   })
 
-  it('free up to and including the free radius', () => {
-    expect(travel(TRAVEL_FREE_KM).far).toBe(false)
-    expect(travel(TRAVEL_FREE_KM).travel).toBe(0)
-    expect(line(12)?.detail?.en).toBe('About 12 km by road · within free radius')
+  it('charges the flat fee for the venue district', () => {
+    expect(travel('dindigul').travel).toBe(TRAVEL_BY_DISTRICT.dindigul)
+    expect(line('dindigul')?.detail?.en).toBe('Dindigul district')
+    expect(travel('madurai').total).toBe(TRAVEL_BY_DISTRICT.madurai)
   })
 
-  it('per km beyond the radius, rounded to ₹100', () => {
-    expect(travel(TRAVEL_FREE_KM + 1).far).toBe(true)
-    expect(travel(TRAVEL_FREE_KM + 1).travel).toBe(Math.round(TRAVEL_PER_KM / 100) * 100)
-    expect(travel(68).travel).toBe(Math.round(((68 - TRAVEL_FREE_KM) * TRAVEL_PER_KM) / 100) * 100)
-    expect(line(68)?.detail?.en).toBe(`About 68 km by road · beyond ${TRAVEL_FREE_KM} km free radius`)
-  })
-
-  it('a Dindigul venue without a pin is charged', () => {
-    const km = estimateDistanceKm(undefined, 'dindigul')
-    expect(travel(km).travel).toBe(Math.round(((km - TRAVEL_FREE_KM) * TRAVEL_PER_KM) / 100) * 100)
+  it('every bookable district has a price', () => {
+    for (const d of DISTRICTS) expect(TRAVEL_BY_DISTRICT[d.key]).toBeGreaterThanOrEqual(0)
   })
 })
 

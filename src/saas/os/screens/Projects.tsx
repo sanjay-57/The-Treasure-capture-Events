@@ -29,13 +29,15 @@ const copy = {
   poses: { en: 'Poses', ta: 'போஸ்கள்' },
   noGallery: { en: 'No gallery', ta: 'காட்சியகம் இல்லை' },
   posesOff: { en: 'Not sent', ta: 'அனுப்பவில்லை' },
-  posesSent: { en: 'Waiting for client', ta: 'வாடிக்கையாளருக்காகக் காத்திருக்கிறது' },
+  posesSent: { en: 'Waiting for client', ta: 'பதிலுக்குக் காத்திருப்பு' },
   posesDone: { en: 'Chosen', ta: 'தேர்வானது' },
   none: { en: 'No projects yet', ta: 'இன்னும் திட்டங்கள் இல்லை' },
   noneB: { en: 'Create a project or import your bookings from a spreadsheet.', ta: 'ஒரு திட்டத்தை உருவாக்கவும் அல்லது விரிதாளிலிருந்து இறக்குமதி செய்யவும்.' },
   noMatch: { en: 'Nothing matches', ta: 'பொருந்துவது இல்லை' },
   name: { en: 'Project name', ta: 'திட்டப் பெயர்' },
   names: { en: 'Client names', ta: 'வாடிக்கையாளர் பெயர்கள்' },
+  namePh: { en: 'Divya & Rahul Wedding', ta: 'திவ்யா & ராகுல் திருமணம்' },
+  namesPh: { en: 'Divya & Rahul', ta: 'திவ்யா & ராகுல்' },
   greet: { en: 'Greet as', ta: 'வரவேற்கும் பெயர்' },
   greetHint: { en: 'Portal says "Welcome, …"', ta: 'தளம் "வணக்கம், …" என்று சொல்லும்' },
   phone: { en: 'Phone', ta: 'தொலைபேசி' },
@@ -45,7 +47,7 @@ const copy = {
   cancel: { en: 'Cancel', ta: 'ரத்து' },
   impTitle: { en: 'Import projects from CSV', ta: 'CSV-இலிருந்து திட்டங்களை இறக்குமதி' },
   impHelp: { en: 'One row per project. Columns (header row needed, any order):', ta: 'ஒரு திட்டத்துக்கு ஒரு வரி. நெடுவரிசைகள் (தலைப்பு வரி தேவை, எந்த வரிசையிலும்):' },
-  impReq: { en: 'name, client and phone are required.', ta: 'name, client, phone அவசியம்.' },
+  impReq: { en: 'name, client and phone are required.', ta: 'பெயர் (name), வாடிக்கையாளர் (client), தொலைபேசி (phone) அவசியம்.' },
   sample: { en: 'Download sample', ta: 'மாதிரியைப் பதிவிறக்கு' },
   choose: { en: 'Choose CSV file', ta: 'CSV கோப்பைத் தேர்ந்தெடு' },
   preview: { en: 'Ready to import', ta: 'இறக்குமதிக்குத் தயார்' },
@@ -205,9 +207,9 @@ function NewProjectModal({ open, onClose, studioId, onCreated }: { open: boolean
       <div className="p-6 pt-8">
         <h2 className="mb-5 text-[20px] font-semibold tracking-tight text-ink">{t.new}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <TextInput className="sm:col-span-2" label={t.name} value={f.name} onChange={set('name')} placeholder="Divya & Rahul Wedding" required autoFocus />
+          <TextInput className="sm:col-span-2" label={t.name} value={f.name} onChange={set('name')} placeholder={t.namePh} required autoFocus />
           <TextInput label={t.type} value={f.type} onChange={set('type')} />
-          <TextInput label={t.names} value={f.clientNames} onChange={set('clientNames')} placeholder="Divya & Rahul" required />
+          <TextInput label={t.names} value={f.clientNames} onChange={set('clientNames')} placeholder={t.namesPh} required />
           <TextInput label={t.greet} value={f.greetName} onChange={set('greetName')} placeholder={f.clientNames.split(/\s*&\s*|\s+/)[0] || t.greetHint} />
           <TextInput label={t.phone} value={f.phone} onChange={set('phone')} inputMode="tel" required />
           <TextInput className="sm:col-span-2" label={t.email} value={f.email} onChange={set('email')} inputMode="email" />

@@ -14,7 +14,7 @@ import { Ornament, Rule } from "./ornaments"
 
 export const copy = {
   request: { en: "Together with their families, request the pleasure of your company at their wedding", ta: "தங்கள் குடும்பத்தினருடன், தங்கள் திருமணத்திற்கு உங்களை அன்புடன் அழைக்கின்றனர்" },
-  weds: { en: "weds", ta: "திருமணம்" },
+  weds: { en: "weds", ta: "&" },
   muhurtham: { en: "The Muhurtham", ta: "முகூர்த்தம்" },
   muhurthamAt: { en: "Muhurtham", ta: "முகூர்த்த நேரம்" },
   venue: { en: "The venue", ta: "மண்டபம்" },
@@ -29,7 +29,7 @@ export const copy = {
   married: { en: "Happily married", ta: "இனிதே திருமணம் நடந்தேறியது" },
   directions: { en: "Directions", ta: "வழி" },
   calendar: { en: "Add to calendar", ta: "நாட்காட்டியில் சேர்" },
-  rsvp: { en: "RSVP on WhatsApp", ta: "WhatsApp-ல் வருகை" },
+  rsvp: { en: "RSVP on WhatsApp", ta: "வாட்ஸ்அப்பில் வருகை" },
   map: { en: "Map & QR", ta: "வரைபடம்" },
   scan: { en: "Scan for directions", ta: "வழிக்கு ஸ்கேன் செய்யுங்கள்" },
   share: { en: "Share or download", ta: "பகிர் / சேமி" },

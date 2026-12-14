@@ -22,8 +22,8 @@ const copy = siteCopy({ scope: 'muhurtham', page: 'Home', section: 'Muhurtham ca
   lead: { en: 'These dates fill first. A free e-invitation and e-album come with every booking.', ta: 'இந்த நாட்கள் முதலில் நிரம்பும். மின் அழைப்பிதழும் மின் ஆல்பமும் இலவசம்.' },
   book: { en: 'Book your date', ta: 'முன்பதிவு' },
   past: { en: 'Gone', ta: 'முடிந்தது' },
-  soon: { en: 'Too close to book online · WhatsApp us', ta: 'WhatsApp செய்யுங்கள்' },
-  pick: { en: 'Book this day', ta: 'பதிவு செய்' },
+  soon: { en: 'Too close to book online · WhatsApp us', ta: 'வாட்ஸ்அப் செய்யுங்கள்' },
+  pick: { en: 'Book this day', ta: 'முன்பதிவு செய்' },
 })
 
 /** Today in India, as YYYY-MM-DD. */

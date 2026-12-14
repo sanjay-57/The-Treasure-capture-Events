@@ -140,7 +140,7 @@ export default function Showroom() {
   }
 
   const ev = eventByKey(c.eventType)!
-  const quote = computeQuote({ eventType: c.eventType, cart, distanceKm: 0 }, prices)
+  const quote = computeQuote({ eventType: c.eventType, cart }, prices)
   const label = quote.package?.label ?? cartTierName(cart)
   const hours = cartHours(cart)
   const phone = normalizePhone(c.contact)
@@ -325,7 +325,7 @@ export default function Showroom() {
     <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
       {TIERS.map(tier => {
         const active = cart.tier === tier
-        const total = computeQuote({ eventType: c.eventType, cart: packageCart(c.eventType, tier), distanceKm: 0 }, prices).total
+        const total = computeQuote({ eventType: c.eventType, cart: packageCart(c.eventType, tier) }, prices).total
         return (
           <button
             key={tier}

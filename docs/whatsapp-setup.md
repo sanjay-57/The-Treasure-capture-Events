@@ -54,6 +54,41 @@ and messages go through `wa.me` links.
 3. Testing before the VPS with a tunnel (Cloudflare Tunnel / ngrok) is possible but is a tooling change:
    ask the user first, and expose only that path.
 
+## Automatic payment reminders to studios (built 14 Dec 2026)
+
+Only photographer studios get these. The studios' own customers get no automatic WhatsApp (decided 14 Dec 2026).
+
+Code: schedule and wording in `src/saas/reminders.ts`, the job in `server/src/jobs/reminders.ts` (runs every 15
+minutes inside the server, sends only 10:00 to 20:00 India time), admin view on the studio page
+(Admin → Photographers → a studio → WhatsApp panel). Tests: `src/saas/reminders.test.ts`, `server/test/reminders.test.ts`.
+
+**When**
+- Paid plan: 7 days and 1 day before it ends (`studio_renewal`), then on the day it ends and 3, 7, 14 and 30 days
+  after (`studio_payment_due`). Paying again starts over from the new end date.
+- Payment revoked: 3, 7, 14 and 30 days after (`studio_payment_due`). Not on the day: staff send the "on hold"
+  message by hand when they revoke.
+- Not sent to pending sign-ups or cancelled studios, or to a studio where admin turned the switch off.
+- Each step goes out once (table `reminders`). If the server was off, only the current step is sent, never a
+  backlog. A refused send is tried again the next day, three times at most, and shows as failed in the WhatsApp
+  inbox and on the studio page. After the 30-day one, staff follow up by hand.
+
+**Turn on**: approve the two templates below, then in `server/.env` set `WA_REMINDERS=on` and restart. Other
+names can be set with `WA_REMIND_RENEWAL_TEMPLATE` and `WA_REMIND_DUE_TEMPLATE`. Each template needs an English
+(`en`) and a Tamil (`ta`) version under the same name; the studio's language picks one. Category: **Utility**.
+
+`studio_renewal`: {{1}} first name, {{2}} studio name, {{3}} end date, {{4}} amount
+> Hi {{1}}, the Treasure Captures Studio plan for {{2}} ends on {{3}}. Renew for {{4}} by UPI or bank transfer to keep your galleries and client links running, and reply here once paid. Thank you — The Treasure Captures Events
+
+> வணக்கம் {{1}}! Treasure Captures Studio-ல் {{2}} கணக்கின் திட்டம் {{3}} அன்று முடிகிறது. கேலரிகளும் வாடிக்கையாளர் இணைப்புகளும் தடையின்றி இயங்க {{4}} செலுத்தி புதுப்பிக்கவும் (UPI அல்லது வங்கிப் பரிமாற்றம்). செலுத்திய பின் இங்கே பதில் அனுப்புங்கள். நன்றி — The Treasure Captures Events
+
+`studio_payment_due`: {{1}} first name, {{2}} studio name, {{3}} amount
+> Hi {{1}}, the Treasure Captures Studio account for {{2}} is on hold because {{3}} is due. Pay by UPI or bank transfer and reply here, and we will switch it back on right away. Thank you — The Treasure Captures Events
+
+> வணக்கம் {{1}}! Treasure Captures Studio-ல் {{2}} கணக்கு கட்டணம் நிலுவையில் இருப்பதால் நிறுத்தி வைக்கப்பட்டுள்ளது. {{3}} செலுத்த வேண்டும் (UPI அல்லது வங்கிப் பரிமாற்றம்). செலுத்திய பின் இங்கே பதில் அனுப்புங்கள்; உடனே மீண்டும் இயக்குகிறோம். நன்றி — The Treasure Captures Events
+
+If a template's wording changes on Meta, change `reminderMessage` in `src/saas/reminders.ts` to match (that text
+is what the logs show).
+
 ## Not built yet
 - Template picker in the admin compose box (the server route exists; needs the approved template names).
 - Automatic sends on stage changes / payments still use the `wa.me` outbox; switch them to templates once

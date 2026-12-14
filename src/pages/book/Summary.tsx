@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { useLenis } from 'lenis/react'
 import { Icon, type IconName } from '../../components/Icon'
@@ -14,7 +14,7 @@ import type { Quote, QuoteLine } from '../../lib/pricing'
 import { CartTarget, CartToast } from '../../components/CartFlight'
 import { PackageAlbumNote } from '../../components/PackageAlbumNote'
 import { PAYMENT_TERMS_POINTS, PAYMENT_TERMS_TITLE } from '../../lib/packageNote'
-import { AnimatedINR, hoursLabel, useQuote, useStepAction, useTypingInField } from './shared'
+import { AnimatedINR, hoursLabel, stepIndexOf, useQuote, useStepAction, useTypingInField } from './shared'
 
 const copy = {
   live: { en: 'Live quote', ta: 'நேரலை மதிப்பீடு' },
@@ -27,7 +27,7 @@ const copy = {
   sessions: { en: 'sessions', ta: 'அமர்வுகள்' },
   hours: { en: 'h', ta: 'மணி' },
   noPay: { en: 'No payment now — pay offline after we confirm your date.', ta: 'இப்போது கட்டணம் இல்லை — தேதி உறுதியானதும் செலுத்தலாம்.' },
-  gst: { en: 'Indicative estimate. We confirm the date and send the final quote on WhatsApp.', ta: 'தோராய மதிப்பீடு. இறுதி விலை WhatsApp-ல் வரும்.' },
+  gst: { en: 'Indicative estimate. We confirm the date and send the final quote on WhatsApp.', ta: 'தோராய மதிப்பீடு. இறுதி விலை வாட்ஸ்அப்பில் வரும்.' },
   startOver: { en: 'Start over', ta: 'மீண்டும் தொடங்கு' },
   view: { en: 'View quote', ta: 'மதிப்பீடு' },
   hide: { en: 'Hide', ta: 'மூடு' },
@@ -163,7 +163,7 @@ function SummaryChips() {
   if (ev) chips.push({ icon: 'clock', label: hoursLabel(d.durationHours, lang) })
   if (ev) chips.push({ icon: 'gem', label: cartTierName(d.cart)[lang] })
   if (ev) chips.push({ icon: 'users', label: CROWDS.find(c => c.key === d.crowd)?.name[lang] ?? '' })
-  if (d.venueAddress) chips.push({ icon: d.venueType === 'home' ? 'home' : 'building', label: VENUES.find(v => v.key === d.venueType)?.name[lang] ?? '' })
+  if (d.venueAddress || d.venueArea) chips.push({ icon: d.venueType === 'home' ? 'home' : 'building', label: VENUES.find(v => v.key === d.venueType)?.name[lang] ?? '' })
   if (d.date) chips.push({ icon: 'calendar', label: formatDate(d.date, lang, { day: 'numeric', month: 'short' }) + (d.dateCertainty === 'tentative' ? ` · ${t.tentative}` : '') })
   if (!chips.length) return null
   return (
@@ -325,7 +325,9 @@ export function QuotePanel() {
 export function MobileQuoteBar() {
   const lang = useLang()
   const t = useT(copy)
-  const quote = useQuote()
+  const liveQuote = useQuote()
+  // The live quote starts at the package step; earlier steps only get the continue button.
+  const quote = stepIndexOf(useLocation().pathname) >= 3 ? liveQuote : null
   const action = useStepAction(s => s.action)
   const [open, setOpen] = useState(false)
   const typing = useTypingInField()

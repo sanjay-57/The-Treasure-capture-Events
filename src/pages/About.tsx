@@ -48,7 +48,7 @@ const copy = siteCopy({ scope: 'about', page: 'About', section: 'About page', ro
   ritTitle: { en: 'How we honour\nthe ritual', ta: 'சடங்குகளைப்\nபோற்றும் விதம்' },
   ritLead: {
     en: 'A Tamil ceremony is choreography handed down for centuries. We learn its order before we lift a camera.',
-    ta: 'தமிழ்ச் சடங்கு தலைமுறைகளாக வந்த ஒரு நடனம். கேமராவுக்கு முன் அதன் வரிசையைக் கற்கிறோம்.',
+    ta: 'தமிழ்ச் சடங்கு தலைமுறைகளாக வந்த ஒரு நடனம். கேமராவை எடுக்கும் முன் அதன் வரிசையைக் கற்கிறோம்.',
   },
   templeTitle: { en: 'Temple weddings', ta: 'கோயில் திருமணங்கள்' },
   templeBody: {
@@ -63,25 +63,25 @@ const copy = siteCopy({ scope: 'about', page: 'About', section: 'About page', ro
   kolamTitle: { en: 'The doorstep kolam', ta: 'வாசல் கோலம்' },
   kolamBody: {
     en: 'A kolam drawn at dawn must be photographed before anyone steps on it. That is why we arrive before the guests — for the kolam, and for the hands that drew it.',
-    ta: 'விடியல் கோலம் யாரும் மிதிக்கும் முன் படமாக வேண்டும். அதனால் விருந்தினருக்கு முன்பே வருகிறோம்.',
+    ta: 'விடியற்காலைக் கோலத்தை யாரும் மிதிக்கும் முன் படம்பிடிக்க வேண்டும். அதனால் விருந்தினருக்கு முன்பே வருகிறோம்.',
   },
 
   btsEyebrow: { en: 'Behind the lens', ta: 'லென்ஸுக்குப் பின்னால்' },
   btsTitle: { en: 'Quiet craft,\nlong before the day', ta: 'விழாவுக்கு முன்பே\nஅமைதியான உழைப்பு' },
   btsLead: {
     en: 'Scouting light at five in the morning, charging forty batteries the night before, culling two thousand frames before breakfast. The part you never see is why the album feels effortless.',
-    ta: 'அதிகாலை ஒளித் தேடல், இரவே பேட்டரி சார்ஜ், காலைக்குள் படத் தேர்வு. நீங்கள் பார்க்காத இந்த உழைப்பே ஆல்பத்தின் அழகு.',
+    ta: 'அதிகாலை ஒளித் தேடல், முந்தைய இரவே பேட்டரிகளுக்கு மின்னேற்றம், காலைக்குள் படத் தேர்வு. நீங்கள் பார்க்காத இந்த உழைப்பே ஆல்பத்தின் அழகு.',
   },
-  bts1: { en: 'Dual-card bodies, always', ta: 'எப்போதும் இரட்டை மெமரி கார்டு' },
+  bts1: { en: 'Dual-card bodies, always', ta: 'எப்போதும் இரட்டை நினைவக அட்டை' },
   bts2: { en: 'Scouting light at 5 am', ta: 'அதிகாலை 5 மணி ஒளித் தேடல்' },
   bts3: { en: 'Primes for the mandapam', ta: 'மண்டபத்திற்கான லென்ஸ்கள்' },
-  bts4: { en: 'The edit suite, Madurai', ta: 'எடிட் அறை, மதுரை' },
+  bts4: { en: 'The edit suite, Madurai', ta: 'படத்தொகுப்பு அறை, மதுரை' },
 
   teamEyebrow: { en: 'The team', ta: 'எங்கள் குழு' },
   teamTitle: { en: 'The people behind\nthe frames', ta: 'படங்களுக்குப்\nபின்னால் உள்ளவர்கள்' },
   teamLead: {
     en: 'A core crew in Madurai and trusted leads in every district — plus thirty-odd freelancers we have trained and worked beside for years.',
-    ta: 'மதுரையில் மையக் குழு, ஒவ்வொரு மாவட்டத்திலும் நம்பகமான கலைஞர்கள், கூடவே நாங்கள் பயிற்றுவித்த 30+ ஃப்ரீலான்ஸர்கள்.',
+    ta: 'மதுரையில் மையக் குழு, ஒவ்வொரு மாவட்டத்திலும் நம்பகமான கலைஞர்கள், கூடவே நாங்கள் பயிற்றுவித்த 30+ தனிக் கலைஞர்கள்.',
   },
   events: { en: 'events', ta: 'விழாக்கள்' },
   core: { en: 'Core team', ta: 'மையக் குழு' },
@@ -126,7 +126,7 @@ const TIMELINE: { year: string; title: Bi; body: Bi; img: Bi<ImgKey> }[] = [
     title: { en: 'Small weddings, big lessons', ta: 'சிறிய திருமணங்கள், பெரிய பாடங்கள்' },
     body: {
       en: 'When ceremonies shrank to fifty guests, we learned to make intimate days feel grand — and began delivering proof galleries online.',
-      ta: 'விழாக்கள் ஐம்பது பேராகச் சுருங்கியபோது, சிறிய நாட்களையும் பிரமாண்டமாக்கக் கற்றோம்; கேலரிகளை இணையத்தில் தரத் தொடங்கினோம்.',
+      ta: 'விழாக்கள் ஐம்பது பேராகச் சுருங்கியபோது, சிறிய விழாக்களையும் பிரமாண்டமாக்கக் கற்றோம்; காட்சியகங்களை இணையத்தில் தரத் தொடங்கினோம்.',
     },
     img: { en: 'm_haldi_laugh', ta: 't_diya_hands' },
   },
@@ -164,7 +164,7 @@ const RITUALS: { title: Bi; body: Bi; img: Bi<ImgKey> }[] = [
     title: { en: 'Muhurtham', ta: 'முகூர்த்தம்' },
     body: {
       en: 'We confirm the auspicious time with your family priest and place two cameras before the thaali — one on the couple, one on the parents’ faces.',
-      ta: 'அர்ச்சகரிடம் நல்ல நேரத்தை உறுதி செய்து, மணமக்கள் மீதும் பெற்றோர் மீதும் இரு கேமராக்கள்.',
+      ta: 'அர்ச்சகரிடம் நல்ல நேரத்தை உறுதி செய்து, மணமக்கள் மீதும் பெற்றோர் மீதும் இரு கேமராக்களை வைக்கிறோம்.',
     },
     img: { en: 'm_decor_mandap', ta: 't_couple_seated' },
   },
@@ -172,7 +172,7 @@ const RITUALS: { title: Bi; body: Bi; img: Bi<ImgKey> }[] = [
     title: { en: 'The lamp', ta: 'குத்துவிளக்கு' },
     body: {
       en: 'Lamp lighting is shot with available light only. The flame should be the brightest thing in the frame.',
-      ta: 'விளக்கேற்றுவது இயற்கை ஒளியில் மட்டும். சுடரே பிரகாசமான ஒளி.',
+      ta: 'விளக்கேற்றுவதை இயற்கை ஒளியில் மட்டுமே படம்பிடிப்போம். சுடரே மிகப் பிரகாசமாக இருக்க வேண்டும்.',
     },
     img: { en: 'm_decor_candle', ta: 't_lamp_brass' },
   },
@@ -198,7 +198,7 @@ const TESTIMONIALS: { quote: Bi; name: Bi; meta: Bi; img: Bi<ImgKey> }[] = [
   {
     quote: {
       en: 'They knew our rituals better than some of our relatives. My grandmother still carries the album to every family function.',
-      ta: 'எங்கள் உறவினர்கள் சிலரை விட அவர்களுக்கு எங்கள் சடங்குகள் நன்றாகத் தெரிந்திருந்தது. என் பாட்டி இன்றும் ஒவ்வொரு குடும்ப விழாவுக்கும் அந்த ஆல்பத்தைக் கொண்டு செல்கிறார்.',
+      ta: 'எங்கள் உறவினர்கள் சிலரை விட அவர்களுக்கு எங்கள் சடங்குகள் நன்றாகத் தெரிந்திருந்தன. என் பாட்டி இன்றும் ஒவ்வொரு குடும்ப விழாவுக்கும் அந்த ஆல்பத்தைக் கொண்டு செல்கிறார்.',
     },
     name: { en: 'Priya & Karthik', ta: 'பிரியா & கார்த்திக்' },
     meta: { en: 'Wedding · Madurai', ta: 'திருமணம் · மதுரை' },
@@ -216,7 +216,7 @@ const TESTIMONIALS: { quote: Bi; name: Bi; meta: Bi; img: Bi<ImgKey> }[] = [
   {
     quote: {
       en: 'We picked our photos from the dashboard over one weekend and the album arrived five weeks later. The silk cover made my mother cry.',
-      ta: 'ஒரே வார இறுதியில் டாஷ்போர்டில் படங்களைத் தேர்ந்தெடுத்தோம்; ஐந்து வாரங்களில் ஆல்பம் வந்தது. அந்தப் பட்டு அட்டையைப் பார்த்து என் அம்மா கண்கலங்கினார்.',
+      ta: 'ஒரே வார இறுதியில் இணையதளத்திலேயே படங்களைத் தேர்ந்தெடுத்தோம்; ஐந்து வாரங்களில் ஆல்பம் வந்தது. அந்தப் பட்டு அட்டையைப் பார்த்து என் அம்மா கண்கலங்கினார்.',
     },
     name: { en: 'Arvind & Nivetha', ta: 'அரவிந்த் & நிவேதா' },
     meta: { en: 'Wedding · Chennai', ta: 'திருமணம் · சென்னை' },
@@ -340,17 +340,17 @@ const FOUNDERS: [Founder, Founder] = [
   {
     img: 'founder_him',
     name: { en: 'Co-founder', ta: 'இணை நிறுவனர்' },
-    role: { en: 'Films · The crew', ta: 'திரைப்படங்கள் · குழு' },
+    role: { en: 'Films · The crew', ta: 'வீடியோ · குழு' },
     bio: {
       en: 'He plans the day like a director and shoots it like a guest. He leads the crew on the ground, keeps the timeline honest, and cuts the films that families replay at every anniversary.',
       ta: 'இயக்குநரைப் போலத் திட்டமிட்டு, விருந்தினரைப் போலப் படம்பிடிப்பார். குழுவை வழிநடத்தி, வீடியோக்களைத் தொகுக்கிறார்.',
     },
     craft: [
-      { en: 'Cinematic films', ta: 'சினிமா பாணி படங்கள்' },
+      { en: 'Cinematic films', ta: 'சினிமா பாணி வீடியோ' },
       { en: 'Drone & outdoor', ta: 'ட்ரோன் & வெளிப்புறம்' },
       { en: 'Crew & timeline', ta: 'குழு & நேர அட்டவணை' },
     ],
-    line: { en: 'If you noticed us, we were standing in the wrong place.', ta: 'எங்களைக் கவனித்தால், தவறான இடத்தில் நிற்கிறோம்.' },
+    line: { en: 'If you noticed us, we were standing in the wrong place.', ta: 'நீங்கள் எங்களைக் கவனித்திருந்தால், நாங்கள் தவறான இடத்தில் நின்றிருக்கிறோம்.' },
   },
 ]
 
@@ -359,7 +359,7 @@ const founderCopy = siteCopy({ scope: 'aboutFounder', page: 'About', section: 'F
   title: { en: 'One studio,\ntwo ways of seeing', ta: 'ஒரே ஸ்டுடியோ,\nஇரு பார்வைகள்' },
   lead: { en: 'Husband and wife, partners behind every frame. Hover or tap either of us to hear our side.', ta: 'கணவன் மனைவி. எங்கள் கதையைப் படிக்க ஒருவரைத் தொடுங்கள்.' },
   tap: { en: 'Tap to read', ta: 'படிக்கத் தட்டவும்' },
-  hover: { en: 'Hover to read', ta: 'படிக்க மேலே வையுங்கள்' },
+  hover: { en: 'Hover to read', ta: 'படிக்கச் சுட்டியை வையுங்கள்' },
   craft: { en: 'What I look after', ta: 'என் பொறுப்பு' },
   close: { en: 'Close', ta: 'மூடு' },
 })
@@ -893,7 +893,7 @@ function Network() {
                   >
                     <span className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${d.key === 'madurai' || hover === d.key ? 'bg-ruby-bright' : 'bg-white/30'}`} />
                     {d.name[lang]}
-                    {d.key === 'madurai' && <span className="t-label ml-auto hidden text-ruby-bright sm:inline">HQ</span>}
+                    {d.key === 'madurai' && <span className="t-label ml-auto hidden text-ruby-bright sm:inline">{lang === 'ta' ? 'தலைமையகம்' : 'HQ'}</span>}
                   </button>
                 </li>
               ))}

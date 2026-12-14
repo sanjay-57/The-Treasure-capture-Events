@@ -15,9 +15,9 @@ import { saved } from '../api/saved'
 
 const copy = {
   clientTitle: { en: 'Photos you love', ta: 'உங்களுக்குப் பிடித்த படங்கள்' },
-  clientLead: { en: 'Add pictures from your gallery that show the look you want: screenshots, saved posts, a friend’s wedding. Your photographers will see them.', ta: 'நீங்கள் விரும்பும் தோற்றத்தைக் காட்டும் படங்களை உங்கள் கேலரியிலிருந்து சேருங்கள்: ஸ்கிரீன்ஷாட், சேமித்த பதிவுகள், நண்பரின் திருமணம். உங்கள் புகைப்படக் கலைஞர்கள் பார்ப்பார்கள்.' },
+  clientLead: { en: 'Add pictures from your gallery that show the look you want: screenshots, saved posts, a friend’s wedding. Your photographers will see them.', ta: 'நீங்கள் விரும்பும் தோற்றத்தைக் காட்டும் படங்களை உங்கள் கைபேசியிலிருந்து சேருங்கள்: திரைப்பிடிப்புகள், சேமித்த பதிவுகள், நண்பரின் திருமணம். உங்கள் புகைப்படக் கலைஞர்கள் பார்ப்பார்கள்.' },
   adminTitle: { en: 'Client’s reference photos', ta: 'வாடிக்கையாளரின் மாதிரிப் படங்கள்' },
-  adminLead: { en: 'Pictures the client added from their gallery. Study them with the shot list.', ta: 'வாடிக்கையாளர் தன் கேலரியிலிருந்து சேர்த்த படங்கள். படப் பட்டியலுடன் பாருங்கள்.' },
+  adminLead: { en: 'Pictures the client added from their gallery. Study them with the shot list.', ta: 'வாடிக்கையாளர் தன் கைபேசியிலிருந்து சேர்த்த படங்கள். படப் பட்டியலுடன் பாருங்கள்.' },
   add: { en: 'Add photos', ta: 'படங்களைச் சேர்' },
   drop: { en: 'or drop them here', ta: 'அல்லது இங்கே இழுத்து விடுங்கள்' },
   formats: { en: 'JPG, PNG, HEIC (iPhone), WebP, AVIF, GIF and camera RAW all work.', ta: 'JPG, PNG, HEIC (iPhone), WebP, AVIF, GIF, கேமரா RAW அனைத்தும் ஏற்கப்படும்.' },
@@ -36,7 +36,7 @@ const copy = {
   tiff: { en: '{f}: this browser can’t open TIFF. Please send it as JPG.', ta: '{f}: இந்த உலாவியில் TIFF திறக்காது. JPG ஆக அனுப்புங்கள்.' },
   heic: { en: '{f}: this HEIC photo couldn’t be opened. Try sharing it as JPG.', ta: '{f}: இந்த HEIC படத்தைத் திறக்க முடியவில்லை. JPG ஆகப் பகிருங்கள்.' },
   decode: { en: '{f} couldn’t be opened. It may be damaged.', ta: '{f} திறக்கவில்லை. கோப்பு சேதமடைந்திருக்கலாம்.' },
-  failed: { en: '{f} couldn’t be uploaded. Check the connection and try again.', ta: '{f} பதிவேற்றம் ஆகவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்.' },
+  failed: { en: '{f} couldn’t be uploaded. Check the connection and try again.', ta: '{f} பதிவேற்றம் ஆகவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்.' },
 }
 
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''))

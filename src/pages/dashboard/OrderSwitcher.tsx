@@ -9,8 +9,8 @@ import { normalizePhone, useStore, type Order } from '../../lib/store'
 import { toast } from '../../lib/ui'
 
 const copy = {
-  bookings: { en: 'Your bookings', ta: 'உங்கள் பதிவுகள்' },
-  switchTo: { en: 'Switch booking', ta: 'பதிவை மாற்று' },
+  bookings: { en: 'Your bookings', ta: 'உங்கள் முன்பதிவுகள்' },
+  switchTo: { en: 'Switch booking', ta: 'முன்பதிவை மாற்று' },
   showing: { en: 'Showing', ta: 'காட்டுவது:' },
   current: { en: 'Open now', ta: 'இப்போது திறந்துள்ளது' },
   cancelled: { en: 'Cancelled', ta: 'ரத்து செய்யப்பட்டது' },

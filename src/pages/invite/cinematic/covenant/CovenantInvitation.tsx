@@ -17,7 +17,7 @@ import { COLOR, VERSE } from "./story"
  */
 
 const copy = {
-  weds: { en: "weds", ta: "திருமணம்" },
+  weds: { en: "weds", ta: "&" },
   discover: { en: "Scroll to discover", ta: "தொடர்ந்து காண நகர்த்துங்கள்" },
   twoLives: { en: "Two lives, one celebration", ta: "இரு வாழ்வு, ஒரே கொண்டாட்டம்" },
   ceremony: { en: "The ceremony", ta: "திருமண நிகழ்வு" },
@@ -32,7 +32,7 @@ const copy = {
   married: { en: "Just married", ta: "திருமணம் நடந்தேறியது" },
   time: { en: "Time", ta: "நேரம்" },
   directions: { en: "Directions", ta: "வழி" },
-  rsvp: { en: "RSVP on WhatsApp", ta: "WhatsApp-ல் வருகை" },
+  rsvp: { en: "RSVP on WhatsApp", ta: "வாட்ஸ்அப்பில் வருகை" },
   map: { en: "Map & QR", ta: "வரைபடம்" },
   scan: { en: "Scan for directions", ta: "வழிக்கு ஸ்கேன் செய்யுங்கள்" },
   share: { en: "Share or download", ta: "பகிர் / சேமி" },

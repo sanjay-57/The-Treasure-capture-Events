@@ -5,7 +5,7 @@ import { useTitle } from '../../../lib/ui'
 import { PageHeader, Panel } from '../../../pages/admin/kit'
 
 const copy = {
-  title: { en: 'How it works', ta: 'எப்படி வேலை செய்கிறது' },
+  title: { en: 'How it works', ta: 'எப்படிச் செயல்படுகிறது' },
   eyebrow: { en: 'Guide', ta: 'வழிகாட்டி' },
   sub: { en: 'Three parts: album selection, the pose chooser, and Data for your drives.', ta: 'மூன்று பகுதிகள்: ஆல்பத் தேர்வு, போஸ் தேர்வு, உங்கள் டிரைவ்களுக்கான தரவு.' },
   album: { en: 'Album selection in 4 steps', ta: '4 படிகளில் ஆல்பத் தேர்வு' },
@@ -17,13 +17,13 @@ const copy = {
 const ALBUM: { icon: IconName; h: Bi; b: Bi }[] = [
   { icon: 'plus', h: { en: '1. Create the gallery', ta: '1. காட்சியகத்தை உருவாக்குங்கள்' }, b: { en: 'Post Production → New event. Give the couple’s names, phone, how many photos they pick and a choose-by date. Or create it from a project’s Overview so it is linked.', ta: 'பின்தயாரிப்பு → புதிய நிகழ்வு. தம்பதியர் பெயர், எண், எத்தனை படங்கள், கடைசி தேதி கொடுங்கள். அல்லது திட்டத்தின் மேலோட்டத்தில் உருவாக்கினால் இணைந்துவிடும்.' } },
   { icon: 'image', h: { en: '2. Drop the card folder in', ta: '2. கார்டு கோப்புறையை இடுங்கள்' }, b: { en: 'Small previews are made in your browser and uploaded. Your RAW files never leave your disk; the filename is the link back to them.', ta: 'சிறிய முன்னோட்டங்கள் உங்கள் உலாவியில் உருவாகிப் பதிவேறும். RAW கோப்புகள் உங்கள் வட்டை விட்டு வெளியேறாது; கோப்புப் பெயரே இணைப்பு.' } },
-  { icon: 'send', h: { en: '3. Send the link', ta: '3. இணைப்பை அனுப்புங்கள்' }, b: { en: 'Open the gallery and share the link (and PIN) on WhatsApp. The couple taps hearts on the photos they want, from their phone.', ta: 'காட்சியகத்தைத் திறந்து இணைப்பையும் PIN-ஐயும் WhatsApp-ல் பகிருங்கள். தம்பதியர் தங்கள் போனில் விரும்பும் படங்களில் இதயம் தட்டுவார்கள்.' } },
+  { icon: 'send', h: { en: '3. Send the link', ta: '3. இணைப்பை அனுப்புங்கள்' }, b: { en: 'Open the gallery and share the link (and PIN) on WhatsApp. The couple taps hearts on the photos they want, from their phone.', ta: 'காட்சியகத்தைத் திறந்து இணைப்பையும் PIN-ஐயும் வாட்ஸ்அப்பில் பகிருங்கள். தம்பதியர் தங்கள் போனில் விரும்பும் படங்களில் இதயம் தட்டுவார்கள்.' } },
   { icon: 'check', h: { en: '4. Get the list, edit in Lightroom', ta: '4. பட்டியலைப் பெற்று Lightroom-ல் திருத்துங்கள்' }, b: { en: 'When they submit you get the filename list. Copy it into Lightroom’s filter (or export the list) and start the album.', ta: 'சமர்ப்பித்ததும் கோப்புப் பெயர் பட்டியல் கிடைக்கும். Lightroom வடிகட்டியில் ஒட்டி (அல்லது ஏற்றுமதி செய்து) ஆல்பத்தைத் தொடங்குங்கள்.' } },
 ]
 
 const PROJECT_STEPS: Bi[] = [
   { en: 'When a client books, tap New project and fill in their names and phone. An album selection gallery is made for it.', ta: 'வாடிக்கையாளர் முன்பதிவு செய்ததும், புதிய திட்டம் தட்டி பெயர்களையும் எண்ணையும் நிரப்புங்கள். அதற்கு ஒரு ஆல்பத் தேர்வுக் காட்சியகம் உருவாகும்.' },
-  { en: 'In the Poses tab pick the poses for the shoot and send them. Your client marks yes or no on each one.', ta: 'போஸ்கள் தாவலில் படப்பிடிப்புக்கான போஸ்களைத் தேர்ந்து அனுப்புங்கள். வாடிக்கையாளர் ஒவ்வொன்றுக்கும் ஆம் அல்லது இல்லை குறிப்பார்.' },
+  { en: 'In the Poses tab pick the poses for the shoot and send them. Your client marks yes or no on each one.', ta: 'போஸ்கள் தாவலில் படப்பிடிப்புக்கான போஸ்களைத் தேர்ந்து அனுப்புங்கள். வாடிக்கையாளர் ஒவ்வொன்றுக்கும் ஆம் அல்லது வேண்டாம் எனக் குறிப்பார்.' },
   { en: 'After the shoot, upload previews in the Album selection tab and share the link with the PIN.', ta: 'படப்பிடிப்புக்குப் பிறகு ஆல்பத் தேர்வு தாவலில் முன்னோட்டங்களைப் பதிவேற்றி இணைப்பையும் PIN-ஐயும் பகிருங்கள்.' },
 ]
 

@@ -189,7 +189,7 @@ export function UtsavRangoli(props: CinematicSceneProps) {
                   tabIndex={0}
                   aria-label={
                     lang === "ta"
-                      ? "அழைப்பிதழைத் திறக்க விளக்கை தொடவும்"
+                      ? "அழைப்பிதழைத் திறக்க விளக்கைத் தொடவும்"
                       : "Tap rangoli diya to open celebration"
                   }
                 >
@@ -229,7 +229,7 @@ export function UtsavRangoli(props: CinematicSceneProps) {
                       <span className="h-2.5 w-2.5 rounded-full bg-rose-400 animate-pulse" />
                       <span className="text-[13.5px] font-bold tracking-wider text-rose-100">
                         {lang === "ta"
-                          ? "அழைப்பிதழைத் திறக்க தொடவும்"
+                          ? "அழைப்பிதழைத் திறக்கத் தொடவும்"
                           : "Tap diya to open"}
                       </span>
                     </div>

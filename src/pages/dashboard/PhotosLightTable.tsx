@@ -23,7 +23,7 @@ const copy = {
     en: 'One frame at a time. Keep the ones that make you feel something, pass on the rest — you can always undo or come back.',
     ta: 'ஒவ்வொரு படமாகப் பாருங்கள். பிடித்ததைச் சேருங்கள், மற்றதைத் தவிருங்கள்.',
   },
-  chapters: { en: 'Gallery chapters', ta: 'கேலரி அத்தியாயங்கள்' },
+  chapters: { en: 'Gallery chapters', ta: 'காட்சியக அத்தியாயங்கள்' },
   chapter: { en: 'Chapter', ta: 'அத்தியாயம்' },
   frame: { en: 'Frame', ta: 'படம்' },
   keep: { en: 'Keep', ta: 'சேர்' },

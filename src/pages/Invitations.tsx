@@ -26,7 +26,7 @@ const copy = siteCopy({ scope: 'invitations', page: 'Invitations', section: 'Inv
   title: { en: 'An invitation that\nopens like the day itself', ta: 'அந்த நாளைப் போலவே\nதிறக்கும் அழைப்பிதழ்' },
   lead: {
     en: 'Doors swing open, the names write themselves, and your guests get the date, the map and a WhatsApp reply in one link. Make yours in five minutes, in Tamil and English.',
-    ta: 'தேதி, வரைபடம், WhatsApp பதில் எல்லாம் ஒரே இணைப்பில். ஐந்து நிமிடத்தில் உருவாக்குங்கள்.',
+    ta: 'தேதி, வரைபடம், வாட்ஸ்அப் பதில் எல்லாம் ஒரே இணைப்பில். ஐந்து நிமிடத்தில் உருவாக்குங்கள்.',
   },
   make: { en: 'Make your invitation', ta: 'உருவாக்குங்கள்' },
   sample: { en: 'Open a sample', ta: 'மாதிரி பார்க்க' },
@@ -40,7 +40,7 @@ const copy = siteCopy({ scope: 'invitations', page: 'Invitations', section: 'Inv
   cinematicTitle: { en: 'Interactive 3D invitations &\nwedding films', ta: 'முப்பரிமாண அசைவு & திருமணத்\nதிரைப்பட அழைப்பிதழ்கள்' },
   cinematicLead: {
     en: 'Real-time 3D WebGL experiences paired with bilingual English & Tamil typography, maps and WhatsApp RSVP.',
-    ta: 'தமிழ் மற்றும் ஆங்கில எழுத்துக்கள், வரைபடம் மற்றும் WhatsApp பதிலுடன் கூடிய நேரடி 3D அனுபவங்கள்.',
+    ta: 'தமிழ் மற்றும் ஆங்கில எழுத்துக்கள், வரைபடம் மற்றும் வாட்ஸ்அப் பதிலுடன் கூடிய நேரடி 3D அனுபவங்கள்.',
   },
   getEyebrow: { en: 'What your guests get', ta: 'விருந்தினருக்குக் கிடைப்பவை' },
   getTitle: { en: 'One link does the work\nof ten phone calls', ta: 'பத்து அழைப்புகளின் வேலையை\nஒரே இணைப்பு செய்யும்' },
@@ -51,7 +51,7 @@ const copy = siteCopy({ scope: 'invitations', page: 'Invitations', section: 'Inv
     en: 'One name, the age and the hosts. Two are free; each opens its own way and plays “Happy Birthday” on a music box (the Manivizha plays a raga).',
     ta: 'பெயர், வயது, அழைப்பவர்கள் போதும். இரண்டு இலவசம்; ஒவ்வொன்றும் இசையுடன் திறக்கும்.',
   },
-  bdayUse: { en: 'Use this design', ta: 'இதைத் தேர்வு' },
+  bdayUse: { en: 'Use this design', ta: 'இதைத் தேர்ந்தெடு' },
   freeTag: { en: 'Free', ta: 'இலவசம்' },
   premiumTag: { en: 'Premium', ta: 'பிரீமியம்' },
 
@@ -63,11 +63,11 @@ const copy = siteCopy({ scope: 'invitations', page: 'Invitations', section: 'Inv
   paidOnce: { en: 'once, for one invitation', ta: 'ஒரு அழைப்பிதழுக்கு' },
   howPay: {
     en: 'Message us on WhatsApp and pay by UPI. We send a code for your phone number, and the premium designs open here.',
-    ta: 'WhatsApp-ல் கேட்டு UPI-ல் செலுத்துங்கள். குறியீடு அனுப்புவோம்; பிரீமியம் இங்கே திறக்கும்.',
+    ta: 'வாட்ஸ்அப்பில் கேட்டு UPI-இல் செலுத்துங்கள். குறியீடு அனுப்புவோம்; பிரீமியம் இங்கே திறக்கும்.',
   },
-  askPaid: { en: 'Ask for premium on WhatsApp', ta: 'WhatsApp-ல் கேளுங்கள்' },
-  haveCode: { en: 'Already paid? Enter your code', ta: 'செலுத்தியாச்சா? குறியீடு இடுங்கள்' },
-  phone: { en: 'Your phone number', ta: 'தொலைபேசி எண்' },
+  askPaid: { en: 'Ask for premium on WhatsApp', ta: 'வாட்ஸ்அப்பில் கேளுங்கள்' },
+  haveCode: { en: 'Already paid? Enter your code', ta: 'செலுத்திவிட்டீர்களா? குறியீட்டை இடுங்கள்' },
+  phone: { en: 'Your phone number', ta: 'உங்கள் கைபேசி எண்' },
   code: { en: 'Unlock code', ta: 'திறப்புக் குறியீடு' },
   unlock: { en: 'Unlock premium designs', ta: 'திறக்க' },
   unlocked: { en: 'Premium designs are open on this device', ta: 'பிரீமியம் திறந்துள்ளது' },
@@ -88,7 +88,7 @@ const copy = siteCopy({ scope: 'invitations', page: 'Invitations', section: 'Inv
 const GETS: { icon: IconName; title: Bi; body: Bi }[] = [
   { icon: 'clock', title: { en: 'A countdown to the muhurtham', ta: 'முகூர்த்த நேரக் கணக்கு' }, body: { en: 'Days, hours and minutes, with a scratch card that reveals the date.', ta: 'நாள், மணி, நிமிடம்; சுரண்டினால் தேதி தெரியும்.' } },
   { icon: 'mapPin', title: { en: 'The venue, pinned', ta: 'மண்டபம், வரைபடத்தில்' }, body: { en: 'A map, directions from where they are, and a QR for the driver.', ta: 'வரைபடம், வழி, ஓட்டுநருக்கு QR.' } },
-  { icon: 'whatsapp', title: { en: 'RSVP on WhatsApp', ta: 'WhatsApp-ல் வருகை பதில்' }, body: { en: 'One tap opens WhatsApp with their reply, sent straight to you.', ta: 'ஒரு தட்டலில் பதில் நேராக உங்களுக்கு.' } },
+  { icon: 'whatsapp', title: { en: 'RSVP on WhatsApp', ta: 'வாட்ஸ்அப்பில் வருகை பதில்' }, body: { en: 'One tap opens WhatsApp with their reply, sent straight to you.', ta: 'ஒரு தட்டலில் பதில் நேராக உங்களுக்கு.' } },
   { icon: 'calendar', title: { en: 'Every function, in order', ta: 'எல்லா நிகழ்வுகளும், வரிசையாக' }, body: { en: 'Nichayathartham, nalangu, muhurtham, reception: each with its time.', ta: 'நிச்சயதார்த்தம் முதல் வரவேற்பு வரை, நேரத்துடன்.' } },
 ]
 
@@ -100,7 +100,7 @@ const FREE_POINTS: Bi[] = [
 ]
 const PAID_POINTS: Bi[] = [
   { en: `${PREMIUM_THEMES.length} more designs: silk curtains, temple doors, lotus gates`, ta: `மேலும் ${PREMIUM_THEMES.length} வடிவங்கள்: பட்டுத் திரைகள், கோயில் கதவுகள், தாமரை வாயில்கள்` },
-  { en: 'Your caricature as the hero of the invite', ta: 'உங்கள் கேரிகேச்சர் படம்' },
+  { en: 'Your caricature as the hero of the invite', ta: 'உங்கள் கார்ட்டூன் ஓவியம்' },
   { en: 'Everything in Free', ta: 'இலவசத்தில் உள்ள அனைத்தும்' },
 ]
 
@@ -134,7 +134,7 @@ const CINEMATIC_COLLECTIONS: {
     title: { en: 'Autoplay Wedding Films', ta: 'தானியங்கி திருமணத் திரைப்படங்கள்' },
     lead: {
       en: 'Self-playing cinema sequences rendered live in WebGL — jasmine dawns, peacock gardens, sacred lamps and full-moon nights.',
-      ta: 'மல்லிகை விடியல், மயிற்தோகைத் தோட்டம், குத்துவிளக்கு மற்றும் நிலவொளி கொண்ட தானியங்கி 3D படங்கள்.',
+      ta: 'மல்லிகை விடியல், மயில் தோட்டம், குத்துவிளக்கு மற்றும் நிலவொளி கொண்ட தானியங்கி 3D படங்கள்.',
     },
     themes: ['malligai', 'mayil', 'vilakku', 'nilavu'],
   },
@@ -174,7 +174,7 @@ export default function Invitations() {
   useTitle({ en: 'E-invitations', ta: 'மின் அழைப்பிதழ்' })
   useSeo({
     en: 'Make a free Tamil wedding or birthday e-invitation in five minutes: opening animation, countdown, venue map and WhatsApp RSVP in one link. Premium designs with a caricature.',
-    ta: 'ஐந்து நிமிடத்தில் இலவசத் தமிழ்த் திருமண, பிறந்தநாள் மின் அழைப்பிதழ்: திறக்கும் அசைவு, நேரக் கணக்கு, மண்டப வரைபடம், WhatsApp வருகை பதில் எல்லாம் ஒரே இணைப்பில்.',
+    ta: 'ஐந்து நிமிடத்தில் இலவசத் தமிழ்த் திருமண, பிறந்தநாள் மின் அழைப்பிதழ்: திறக்கும் அசைவு, நேரக் கணக்கு, மண்டப வரைபடம், வாட்ஸ்அப் வருகை பதில் எல்லாம் ஒரே இணைப்பில்.',
   })
   useDarkHero()
   const t = useT(copy)

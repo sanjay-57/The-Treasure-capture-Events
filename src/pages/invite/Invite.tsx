@@ -83,7 +83,7 @@ const SAMPLE: Invite = {
 }
 
 const copy = {
-  weds: { en: "weds", ta: "திருமணம்" },
+  weds: { en: "weds", ta: "&" },
   muhurtham: { en: "Muhurtham", ta: "முகூர்த்தம்" },
   days: { en: "days", ta: "நாள்" },
   hours: { en: "hrs", ta: "மணி" },
@@ -102,10 +102,10 @@ const copy = {
   share: { en: "Share", ta: "பகிர்" },
   edit: { en: "Edit this invitation", ta: "இந்த அழைப்பிதழைத் திருத்த" },
   close: { en: "Close", ta: "மூடு" },
-  caricature: { en: "Caricature of the couple", ta: "மணமக்களின் கேரிகேச்சர்" },
+  caricature: { en: "Caricature of the couple", ta: "மணமக்களின் கார்ட்டூன் ஓவியம்" },
   broken: {
     en: "This invite link looks damaged. Ask the couple to send it again.",
-    ta: "இந்த அழைப்பிதழ் இணைப்பு சரியாக இல்லை. மீண்டும் அனுப்பச் சொல்லுங்கள்.",
+    ta: "இந்த அழைப்பிதழ் இணைப்பு சரியாக இல்லை. மணமக்களிடம் மீண்டும் அனுப்பச் சொல்லுங்கள்.",
   },
   sample: { en: "Sample invite", ta: "மாதிரி அழைப்பிதழ்" },
   mapTap: { en: "Tap to move the map", ta: "வரைபடத்தை நகர்த்தத் தொடுங்கள்" },

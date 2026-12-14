@@ -17,7 +17,7 @@ export const INK = { ivory: "#FCF8F7", blush: "#F3E8E9", ruby: "#AA1027", charco
 
 const copy = {
   story: { en: "Madurai · A Story Written in Light", ta: "மதுரை · ஒளியில் எழுதப்பட்ட ஒரு கதை" },
-  weds: { en: "weds", ta: "திருமணம்" },
+  weds: { en: "weds", ta: "&" },
   muhurtham: { en: "Muhurtham", ta: "முகூர்த்தம்" },
   days: { en: "days", ta: "நாள்" },
   hrs: { en: "hrs", ta: "மணி" },

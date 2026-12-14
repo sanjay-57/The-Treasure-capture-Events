@@ -14,13 +14,13 @@ const copy = {
   confirmedEyebrow: { en: "Enquiry Registered", ta: "விசாரணை பெறப்பட்டது" },
   title: {
     en: "Your Official 3D E-Invite is Ready!",
-    ta: "உங்கள் சிறப்பு 3D மின்-அழைப்பிதழ் தயார்!",
+    ta: "உங்கள் சிறப்பு 3D மின் அழைப்பிதழ் தயார்!",
   },
   titleBirthday: {
     en: "Your birthday e-invite is ready!",
-    ta: "உங்கள் பிறந்தநாள் மின்-அழைப்பிதழ் தயார்!",
+    ta: "உங்கள் பிறந்தநாள் மின் அழைப்பிதழ் தயார்!",
   },
-  titlePlain: { en: "Your enquiry is in!", ta: "உங்கள் விசாரணை வந்துவிட்டது!" },
+  titlePlain: { en: "Your enquiry is in!", ta: "உங்கள் விசாரணை பதிவானது!" },
   // An enquiry is not a booking: the date is held in pencil until the studio calls.
   lead: {
     en: "Your date is pencilled in; we’ll call to confirm it. Your invitation is ready to share.",
@@ -32,7 +32,7 @@ const copy = {
   },
   leadNoDate: {
     en: "We’ll call to fix the date with you. Your e-invite opens here once it is confirmed.",
-    ta: "தேதியை உங்களுடன் அழைத்து முடிவு செய்வோம். உறுதியானதும் உங்கள் மின்-அழைப்பிதழ் இங்கே திறக்கும்.",
+    ta: "தேதியை உங்களுடன் அழைத்து முடிவு செய்வோம். உறுதியானதும் உங்கள் மின் அழைப்பிதழ் இங்கே திறக்கும்.",
   },
   date: { en: "Date", ta: "தேதி" },
   muhurtham: { en: "Muhurtham", ta: "முகூர்த்தம்" },
@@ -46,9 +46,9 @@ const copy = {
   viewFull: { en: "Experience Full 3D Invite", ta: "முழு 3D அழைப்பிதழைப் பார்க்க" },
   viewInvite: { en: "Open your invite", ta: "அழைப்பிதழைத் திறக்க" },
   edit: { en: "Edit & personalise your invite", ta: "அழைப்பிதழைத் திருத்தி அமைக்க" },
-  shareWa: { en: "Share on WhatsApp", ta: "WhatsApp-ல் பகிர" },
+  shareWa: { en: "Share on WhatsApp", ta: "வாட்ஸ்அப்பில் பகிர" },
   continueTracking: { en: "Continue", ta: "தொடர்க" },
-  weds: { en: "weds", ta: "திருமணம்" },
+  weds: { en: "weds", ta: "&" },
   dateTbc: { en: "Date to be confirmed", ta: "தேதி பின்னர் உறுதிசெய்யப்படும்" },
   timeTbc: { en: "Time to be confirmed", ta: "நேரம் பின்னர் உறுதிசெய்யப்படும்" },
   copied: { en: "Booking ID copied", ta: "பதிவு எண் நகலெடுக்கப்பட்டது" },

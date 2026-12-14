@@ -56,6 +56,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
             otpTemplate: env.WA_OTP_TEMPLATE || 'login_code',
             otpLang: env.WA_OTP_LANG || 'en',
             apiVersion: env.WA_API_VERSION || 'v23.0',
+            remind:
+              env.WA_REMINDERS === 'on'
+                ? { renewal: env.WA_REMIND_RENEWAL_TEMPLATE || 'studio_renewal', due: env.WA_REMIND_DUE_TEMPLATE || 'studio_payment_due' }
+                : undefined,
           }
         : undefined,
   }

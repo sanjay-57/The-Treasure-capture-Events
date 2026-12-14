@@ -316,6 +316,8 @@ html.lenis, html.lenis body { height: auto; }
 
 .italic-accent { font-family: var(--ff-accent); font-style: italic; }
 :root[lang='ta'] .italic-accent { font-style: normal; }
+/* The Tamil display face has no italic; a slanted fake one looks broken, so it stays upright. */
+:root[lang='ta'] .font-display.italic { font-style: normal; }
 
 /* Tamil runs ~35% longer and Hind Madurai has a tall x-height, so the whole
    rem scale steps down 6%, body leading opens, and the uppercase tracking the
@@ -794,21 +796,6 @@ input[type='time']::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: p
 @keyframes burst-flash { from { opacity: 0.35; } to { opacity: 0; } }
 .burst-flash { animation: burst-flash 0.12s ease-out forwards; }
 
-/* ── Film-strip divider (components/FilmStrip.tsx): sprocket holes along both edges ── */
-.film-strip { position: relative; }
-.film-strip::before, .film-strip::after {
-  content: ''; position: absolute; left: 0; right: 0; height: 8px;
-  background: repeating-linear-gradient(90deg, transparent 0 7px, rgba(241, 230, 210, 0.82) 7px 15px, transparent 15px 22px);
-  -webkit-mask: linear-gradient(#000, #000); border-radius: 2px;
-}
-.film-strip::before { top: 7px; }
-.film-strip::after { bottom: 7px; }
-@media (min-width: 768px) {
-  .film-strip::before, .film-strip::after { height: 10px; background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(241, 230, 210, 0.82) 9px 19px, transparent 19px 28px); }
-  .film-strip::before { top: 9px; }
-  .film-strip::after { bottom: 9px; }
-}
-
 /* ── Shutter press on primary buttons (components/layout/ShutterPress.tsx) ── */
 @property --iris { syntax: '<length-percentage>'; inherits: false; initial-value: 150%; }
 @keyframes shutter-iris {
@@ -858,3 +845,7 @@ input[type='time']::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: p
   .burst-flash, .shutter-iris, .polaroid-develop, .diya *, .lamp-loader { animation: none !important; }
   .shutter-iris { display: none; }
 }
+
+/* Theme switch: the new theme ripples in from the button (src/lib/theme.ts drives the circle). */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

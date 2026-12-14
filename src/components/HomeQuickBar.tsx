@@ -9,7 +9,7 @@ import { WA_HELLO, waLink } from '../lib/phone'
 const copy = {
   label: { en: 'Quick actions', ta: 'விரைவுச் செயல்கள்' },
   dates: { en: 'Check a date', ta: 'தேதி பார்க்க' },
-  book: { en: 'Book in 2 min', ta: '2 நிமிடப் பதிவு' },
+  book: { en: 'Book in 2 min', ta: '2 நிமிட முன்பதிவு' },
   packages: { en: 'Packages', ta: 'தொகுப்புகள்' },
   gallery: { en: 'Our work', ta: 'எங்கள் படங்கள்' },
   call: { en: 'Call us', ta: 'அழைக்க' },

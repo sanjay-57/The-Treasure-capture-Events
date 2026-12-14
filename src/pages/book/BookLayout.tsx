@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { AnimatedOutlet } from '../../components/layout/Shell'
 import { Container, Steps } from '../../components/ui'
 import { EASE } from '../../components/motion'
+import { Icon } from '../../components/Icon'
 import { useLang } from '../../lib/i18n'
 import { useStore, type BookingDraft } from '../../lib/store'
 import { DISTRICTS, EVENTS } from '../../lib/data'
@@ -11,6 +12,7 @@ import type { FixedTier } from '../../lib/catalogue'
 import { STEP_LABELS, STEP_PATHS, earliestEventISO, normalizePath, stepIndexOf } from './shared'
 import { MobileQuoteBar, QuotePanel } from './Summary'
 import { VoiceGuide } from './VoiceGuide'
+import { useLeaveWarning } from './leaveWarning'
 import { EventBackdrop, PictorialTales } from './EventBackdrop'
 
 const FIXED_TIERS: FixedTier[] = ['basic', 'standard', 'premium']
@@ -29,6 +31,9 @@ export default function BookLayout() {
   const path = normalizePath(pathname)
   const step = stepIndexOf(path)
   const confirmed = path.startsWith('/book/confirmed')
+  // The live quote appears from the package step (index 3) onwards.
+  const showQuote = step >= 3
+  useLeaveWarning(!confirmed)
 
   // Footer and service links deep-link with ?district= and ?event= — apply them, then clean the URL.
   useEffect(() => {
@@ -80,18 +85,33 @@ export default function BookLayout() {
       ) : (
         <div className="pb-[calc(9rem+env(safe-area-inset-bottom))] pt-36 md:pb-36 md:pt-48 lg:pb-28">
           <Container>
-            <motion.nav initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }} aria-label={lang === 'ta' ? 'பதிவு படிகள்' : 'Booking steps'}>
+            {/* Go back: the previous step, or off the booking flow from the first step. */}
+            <button
+              type="button"
+              onClick={() => {
+                if (step > 0) navigate(STEP_PATHS[step - 1])
+                else if (window.history.length > 1) navigate(-1)
+                else navigate('/')
+              }}
+              className="mb-5 inline-flex h-10 items-center gap-1.5 rounded-full border border-ink/10 bg-white/70 pl-2.5 pr-4 text-[13px] font-medium text-ink/70 shadow-soft backdrop-blur transition hover:border-ruby/40 hover:text-ruby active:scale-95 cursor-pointer md:mb-6"
+            >
+              <Icon name="arrowLeft" size={16} />
+              {lang === 'ta' ? 'பின் செல்' : 'Go back'}
+            </button>
+            <motion.nav initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }} aria-label={lang === 'ta' ? 'முன்பதிவுப் படிகள்' : 'Booking steps'}>
               <Steps steps={STEP_LABELS.map(s => s[lang])} current={Math.max(0, step)} onStep={i => navigate(STEP_PATHS[i])} />
             </motion.nav>
-            <div className="mt-8 grid gap-10 md:mt-12 md:gap-12 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_372px] xl:gap-16">
+            <div className={`mt-8 grid gap-10 md:mt-12 md:gap-12 lg:mt-14 xl:gap-16 ${showQuote ? 'lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_372px]' : ''}`}>
               <div className="min-w-0">
                 <AnimatedOutlet />
               </div>
-              <div className="hidden lg:block">
-                <div className="sticky top-28">
-                  <QuotePanel />
+              {showQuote && (
+                <div className="hidden lg:block">
+                  <div className="sticky top-28">
+                    <QuotePanel />
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
             <PictorialTales />
           </Container>

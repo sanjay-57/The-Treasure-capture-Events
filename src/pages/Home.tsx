@@ -1,11 +1,11 @@
-import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { HomeQuickBar } from '../components/HomeQuickBar'
 import { FaithScroll } from '../components/FaithScroll'
 import { Link, useNavigate } from 'react-router'
 import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
 import { Icon } from '../components/Icon'
 import { Button, Container, Eyebrow, Img, LangImg, ListenButton, SectionHeading, CrossfadeImg } from '../components/ui'
-import { Counter, EASE, ImageReveal, Marquee, Reveal, RevealText, ScrollText, Stagger, StaggerItem, SweepInView, Tilt } from '../components/motion'
+import { Counter, EASE, ImageReveal, Marquee, Reveal, RevealText, ScrollText, Stagger, StaggerItem, SweepInView } from '../components/motion'
 import { ApertureImage, DevelopImage, FocusText, LightLeak, PrintImage } from '../components/lens'
 import { Viewfinder, ViewfinderImage } from '../components/entrances'
 import { Kolam, Ornament, TamilOnly, Thoranam, Vilakku, VaasalKolam } from '../components/tamil'
@@ -18,7 +18,8 @@ import { formatINR, useLang, useT, type Bi, siteCopy } from '../lib/i18n'
 import { startingPrice } from '../lib/pricing'
 import { useStore } from '../lib/store'
 import { useDarkHero, useTitle, useSeo } from '../lib/ui'
-import { FilmStrip } from '../components/FilmStrip'
+import { ContactSheet } from '../components/ContactSheet'
+import { ErrorBoundary, lazyRetry } from '../components/ErrorBoundary'
 
 const copy = siteCopy({ scope: 'home', page: 'Home', section: 'Hero & sections', route: '/' }, {
   eyebrow: { en: 'Madurai · Est. 2018 · Eight districts', ta: 'மதுரை · 2018 முதல் · எட்டு மாவட்டங்கள்' },
@@ -32,7 +33,7 @@ const copy = siteCopy({ scope: 'home', page: 'Home', section: 'Hero & sections',
   manifestoEyebrow: { en: 'The studio', ta: 'எங்கள் ஸ்டுடியோ' },
   manifesto: {
     en: 'We are photographers, filmmakers and album makers from Madurai. For eight years we have followed Tamil families through their most sacred days — quietly, respectfully, and with an eye for the moments nobody posed for.',
-    ta: 'நாங்கள் மதுரையின் புகைப்பட, வீடியோ, ஆல்பக் கலைஞர்கள். எட்டு ஆண்டுகளாக தமிழ்க் குடும்பங்களின் புனித நாட்களில் அமைதியாக உடனிருந்து, யாரும் போஸ் கொடுக்காத தருணங்களைப் படம்பிடிக்கிறோம்.',
+    ta: 'நாங்கள் மதுரையின் புகைப்பட, வீடியோ, ஆல்பக் கலைஞர்கள். எட்டு ஆண்டுகளாகத் தமிழ்க் குடும்பங்களின் புனித நாட்களில் அமைதியாக உடனிருந்து, இயல்பாக மலரும் தருணங்களைப் படம்பிடிக்கிறோம்.',
   },
   listen: { en: 'Vanakkam, and welcome to The Treasure Captures Events. Tell us where your families will gather and let us begin your story together — or take a quiet walk through our gallery.', ta: 'வணக்கம், The Treasure Captures Events-க்கு அன்புடன் வரவேற்கிறோம். உங்கள் குடும்பங்கள் கூடும் ஊரைச் சொல்லுங்கள், உங்கள் கதையை இணைந்து தொடங்குவோம் — அல்லது எங்கள் காட்சியகத்தில் சற்று உலாவுங்கள்.' },
   districtEyebrow: { en: 'Where it begins', ta: 'தொடக்கம்' },
@@ -43,16 +44,16 @@ const copy = siteCopy({ scope: 'home', page: 'Home', section: 'Hero & sections',
   storiesAll: { en: 'All stories', ta: 'அனைத்துக் கதைகள்' },
   eventsEyebrow: { en: 'What we photograph', ta: 'எங்கள் சேவைகள்' },
   eventsTitle: { en: 'Every ceremony,\nevery family.', ta: 'ஒவ்வொரு சடங்கும்,\nஒவ்வொரு குடும்பமும்.' },
-  from: { en: 'from', ta: 'முதல்' },
+  from: { en: 'from', ta: 'தொடக்க விலை' },
   contactUs: { en: 'Contact us', ta: 'அழையுங்கள்' },
   stat1: { en: 'Events captured', ta: 'படம்பிடித்த நிகழ்வுகள்' },
   stat2: { en: 'Districts served', ta: 'மாவட்டங்கள்' },
   stat3: { en: 'Albums delivered', ta: 'வழங்கிய ஆல்பங்கள்' },
-  stat4: { en: 'Average Google rating', ta: 'கூகிள் மதிப்பீடு' },
+  stat4: { en: 'Average Google rating', ta: 'கூகுள் மதிப்பீடு' },
   processEyebrow: { en: 'How it works', ta: 'செயல்முறை' },
   processTitle: { en: 'From the first hello to an album your grandchildren will hold.', ta: 'முதல் வணக்கம் முதல் ஆல்பம் வரை.' },
   galleryEyebrow: { en: 'From the gallery', ta: 'காட்சியகத்திலிருந்து' },
-  galleryTitle: { en: 'Seen through our lens', ta: 'எங்கள் லென்ஸ் வழியே' },
+  galleryTitle: { en: 'Seen through our lens', ta: 'எங்கள் பார்வையில்' },
   galleryCta: { en: 'Enter the gallery', ta: 'காட்சியகம்' },
   loveEyebrow: { en: 'Kind words', ta: 'அன்பான வார்த்தைகள்' },
   traditionEyebrow: { en: 'Rooted in tradition', ta: 'மரபில் வேரூன்றி' },
@@ -66,7 +67,7 @@ const copy = siteCopy({ scope: 'home', page: 'Home', section: 'Hero & sections',
   inviteTitle: { en: 'Invite them the way\nthe day deserves', ta: 'அந்த நாளுக்கேற்ற\nஅழைப்பிதழ்' },
   inviteLead: {
     en: 'Temple doors swing open, the names write themselves, and your guests get the date, the map and a WhatsApp reply in one link. Make yours in five minutes, no booking needed.',
-    ta: 'கோயில் கதவுகள் திறக்கும், பெயர்கள் தானே எழுதப்படும். தேதி, வரைபடம், WhatsApp பதில் எல்லாம் ஒரே இணைப்பில். முன்பதிவு தேவையில்லை, ஐந்து நிமிடத்தில் உருவாக்குங்கள்.',
+    ta: 'கோயில் கதவுகள் திறக்கும், பெயர்கள் தானே எழுதப்படும். தேதி, வரைபடம், வாட்ஸ்அப் பதில் எல்லாம் ஒரே இணைப்பில். முன்பதிவு தேவையில்லை, ஐந்து நிமிடத்தில் உருவாக்குங்கள்.',
   },
   inviteMake: { en: 'Make your invitation', ta: 'அழைப்பிதழ் உருவாக்க' },
   inviteAll: { en: 'See all designs', ta: 'எல்லா வடிவங்களும்' },
@@ -74,18 +75,18 @@ const copy = siteCopy({ scope: 'home', page: 'Home', section: 'Hero & sections',
 
 const INVITE_PERKS = [
   { icon: 'globe', en: 'In Tamil and English', ta: 'தமிழிலும் ஆங்கிலத்திலும்' },
-  { icon: 'mapPin', en: 'Date, map and WhatsApp reply in one link', ta: 'தேதி, வரைபடம், WhatsApp பதில் ஒரே இணைப்பில்' },
-  { icon: 'sparkle', en: 'Free designs, plus temple, palace and 3D openings', ta: 'இலவச வடிவங்கள், கோயில், அரண்மனை, 3D திறப்புகளுடன்' },
+  { icon: 'mapPin', en: 'Date, map and WhatsApp reply in one link', ta: 'தேதி, வரைபடம், வாட்ஸ்அப் பதில் ஒரே இணைப்பில்' },
+  { icon: 'sparkle', en: 'Free designs, plus temple, palace and 3D openings', ta: 'இலவச வடிவங்கள்; கோயில், அரண்மனை, முப்பரிமாணத் திறப்புகளும்' },
 ] as const
 
 /** The invitation designs load only when this section is reached (they are a large chunk). */
-const HomeInvites = lazy(() => import('../components/HomeInvites'))
+const HomeInvites = lazyRetry(() => import('../components/HomeInvites'))
 
 const PROCESS = [
   { icon: 'calendar', en: ['Your auspicious day', 'Share your muhurtham date and hometown — we will hold it dear.'], ta: ['உங்கள் சுபதினம்', 'முகூர்த்த தேதியும் ஊரும் சொல்லுங்கள்.'] },
   { icon: 'users', en: ['Meet as family', 'We sit with you to plan the rituals, the timings and every cherished moment.'], ta: ['சந்திப்பு', 'சடங்கு, நேரம் எல்லாம் சேர்ந்து திட்டமிடுவோம்.'] },
   { icon: 'camera', en: ['The day', 'Our crew arrives early and stays until the last guest.'], ta: ['விழா நாள்', 'முன்னதாக வந்து கடைசி வரை இருப்போம்.'] },
-  { icon: 'heart', en: ['Pick favourites', 'Choose album photos in your private online gallery.'], ta: ['படத் தேர்வு', 'ஆன்லைன் கேலரியில் ஆல்பப் படங்களைத் தேர்ந்தெடுங்கள்.'] },
+  { icon: 'heart', en: ['Pick favourites', 'Choose album photos in your private online gallery.'], ta: ['படத் தேர்வு', 'உங்கள் இணையக் காட்சியகத்தில் ஆல்பப் படங்களைத் தேர்ந்தெடுங்கள்.'] },
   { icon: 'book', en: ['Your album', 'Design the cover, paper and type — delivered to your door.'], ta: ['உங்கள் ஆல்பம்', 'வடிவமைத்து வீட்டுக்கே அனுப்புவோம்.'] },
 ] as const
 
@@ -122,7 +123,7 @@ const HOME_MOSAIC: Bi<ImgKey[]> = {
   ta: ['t_jewel_set', 't_jasmine_bunch', 't_diya_rows', 't_meenakshi', 't_rangoli_diya', 't_temple_tank', 't_saree_red'],
 }
 
-/** Rolls for the film-strip dividers between sections. */
+/** Rolls for the contact-sheet dividers between sections. */
 const ROLL_A = GALLERY.filter(g => g.img && g.tone !== 'traditional').slice(0, 9).map(g => g.img!)
 const ROLL_B = GALLERY.filter(g => g.img && g.tone !== 'modern').slice(4, 13).map(g => g.img!)
 
@@ -140,13 +141,13 @@ export default function Home() {
       <FaithScroll />
       <DistrictGateway />
       <Stories />
-      <FilmStrip frames={ROLL_A} />
+      <ContactSheet frames={ROLL_A} roll="07" />
       <Events />
       <Stats />
       <Process />
       <div data-doodle="envelope" aria-hidden="true" />
       <Invitations />
-      <FilmStrip frames={ROLL_B} reverse />
+      <ContactSheet frames={ROLL_B} roll="12" keeper={3} />
       <GalleryMosaic />
       <Tradition />
       <Testimonials />
@@ -244,7 +245,7 @@ function Hero() {
       {slides.length > 1 && (
         <div className={`absolute inset-x-5 z-10 flex gap-1.5 md:hidden ${lang === 'ta' ? 'bottom-[calc(clamp(20px,2.2vw,30px)*3.74+0.5rem)]' : 'bottom-5'}`}>
           {slides.map((s, n) => (
-            <button key={s + n} type="button" onClick={() => setI(n)} aria-label={`Slide ${n + 1}`} className="flex h-6 flex-1 items-center cursor-pointer">
+            <button key={s + n} type="button" onClick={() => setI(n)} aria-label={lang === 'ta' ? `படம் ${n + 1}` : `Slide ${n + 1}`} className="flex h-6 flex-1 items-center cursor-pointer">
               <span className="block h-[2px] w-full overflow-hidden rounded-full bg-white/25">
                 {n === i && <motion.span key={i + lang} className="block h-full bg-white" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 6.5, ease: 'linear' }} />}
                 {n < i && <span className="block h-full w-full bg-white/70" />}
@@ -259,7 +260,7 @@ function Hero() {
         <div className="glass-ruby-dark rounded-2xl p-4">
           <div className="mb-3 flex gap-1.5">
             {slides.map((s, n) => (
-              <button key={s + n} type="button" onClick={() => setI(n)} aria-label={`Slide ${n + 1}`} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/20 cursor-pointer">
+              <button key={s + n} type="button" onClick={() => setI(n)} aria-label={lang === 'ta' ? `படம் ${n + 1}` : `Slide ${n + 1}`} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/20 cursor-pointer">
                 {n === i && <motion.span key={i + lang} className="block h-full bg-white" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 6.5, ease: 'linear' }} />}
                 {n < i && <span className="block h-full w-full bg-white/70" />}
               </button>
@@ -339,8 +340,7 @@ function DistrictGateway() {
         <Stagger className="mt-10 grid grid-cols-2 gap-3 md:mt-12 md:grid-cols-4 md:gap-4" gap={0.06}>
           {DISTRICTS.map((d, n) => (
             <StaggerItem key={d.key} className={n === 0 ? 'md:h-full' : ''}>
-              <Tilt className="h-full rounded-3xl" max={6}>
-              <button type="button" onClick={() => choose(d.key)} className={`group relative block w-full overflow-hidden rounded-3xl text-left cursor-pointer ${n === 0 ? 'aspect-[4/5] md:aspect-auto md:h-full' : 'aspect-[4/5]'}`}>
+              <button type="button" onClick={() => choose(d.key)} className={`group relative block w-full overflow-hidden rounded-3xl text-left cursor-pointer touch-manipulation select-none ${n === 0 ? 'aspect-[4/5] md:aspect-auto md:h-full' : 'aspect-[4/5]'}`}>
                 <CrossfadeImg keys={DISTRICT_GALLERY[d.key] ?? [d.img]} offset={n * 900} w={700} ratio={4 / 5} sizes="(max-width: 768px) 50vw, 25vw" className="absolute inset-0" imgClassName="transition-transform duration-[1.4s] ease-out group-hover:scale-[1.07]" />
                 <span className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/5 to-transparent" />
                 {n === 0 && (
@@ -361,7 +361,6 @@ function DistrictGateway() {
                   </span>
                 </span>
               </button>
-              </Tilt>
             </StaggerItem>
           ))}
         </Stagger>
@@ -598,7 +597,7 @@ function Invitations() {
           </Reveal>
         </div>
         <div className="flex min-h-[300px] items-center justify-center md:min-h-[420px]">
-          {near && <Suspense fallback={null}><HomeInvites /></Suspense>}
+          {near && <ErrorBoundary name="HomeInvites"><Suspense fallback={null}><HomeInvites /></Suspense></ErrorBoundary>}
         </div>
       </Container>
     </section>

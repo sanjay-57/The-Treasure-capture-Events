@@ -1,6 +1,5 @@
 import type { Bi } from './i18n'
-import { TRAVEL_FREE_KM, TRAVEL_PER_KM, eventByKey, type DistrictKey, type EventKey } from './data'
-import { districtCentre, roadKmFromStudio, type LatLng } from './geo'
+import { districtName, eventByKey, travelFee, type DistrictKey, type EventKey } from './data'
 import {
   BUNDLES, CATALOGUE, CATALOGUE_BY_ID, DEFAULT_PRICES, SECTION_META,
   bundlePrice, cartEntries, cartHours, coverageFor, droneMultiplier, isMainItem, packageBaseItems, presetName, presetSum, presetTarget, tierCart, withIncluded,
@@ -45,7 +44,8 @@ export interface Adjustment {
 export interface QuoteInput {
   eventType: EventKey
   cart: Cart
-  distanceKm: number
+  /** The district chosen on the first booking step; sets the flat travel charge. */
+  district?: DistrictKey | ''
   adjustments?: Adjustment[]
   /** GST percentage applied on the subtotal after adjustments; 0 = not charged. */
   gstPct?: number
@@ -80,9 +80,8 @@ export interface Quote {
   adjustments: number
   tax: number
   total: number
+  /** Flat travel charge for the district. */
   travel: number
-  /** True when the venue is outside the free travel radius. */
-  far: boolean
   coverage: Coverage
   package?: PackageInfo
 }
@@ -153,20 +152,17 @@ export function computeQuote(q: QuoteInput, prices: PriceMap = DEFAULT_PRICES): 
     }
   }
 
-  const far = q.distanceKm > TRAVEL_FREE_KM
-  const travel = far ? Math.round(((q.distanceKm - TRAVEL_FREE_KM) * TRAVEL_PER_KM) / 100) * 100 : 0
-  if (q.distanceKm > 0) {
+  const travel = travelFee(q.district)
+  if (q.district) {
     lines.push({
       section: 'travel',
       label: { en: 'Travel', ta: 'பயணம்' },
-      detail: far
-        ? { en: `About ${q.distanceKm} km by road · beyond ${TRAVEL_FREE_KM} km free radius`, ta: `சாலை வழியாகச் சுமார் ${q.distanceKm} கி.மீ · ${TRAVEL_FREE_KM} கி.மீ இலவச வரம்புக்கு அப்பால்` }
-        : { en: `About ${q.distanceKm} km by road · within free radius`, ta: `சாலை வழியாகச் சுமார் ${q.distanceKm} கி.மீ · இலவச வரம்புக்குள்` },
+      detail: { en: `${districtName(q.district, 'en')} district`, ta: `${districtName(q.district, 'ta')} மாவட்டம்` },
       amount: travel,
     })
   }
 
-  return { ...totalUp(lines, q.adjustments ?? [], q.gstPct ?? 0), travel, far, coverage, package: pkg }
+  return { ...totalUp(lines, q.adjustments ?? [], q.gstPct ?? 0), travel, coverage, package: pkg }
 }
 
 /** Lines that come from the cart and travel, i.e. everything but adjustments and tax. */
@@ -187,7 +183,7 @@ function totalUp(base: QuoteLine[], adjustments: Adjustment[], gstPct: number): 
     const capped = amount !== a.amount
     lines.push({
       section: 'adjustment', label: { en: a.label, ta: a.label }, amount,
-      detail: capped ? { en: `Capped at the bill amount (asked ${inr(Math.abs(a.amount))})`, ta: `பில் தொகைக்குள் வரம்பிடப்பட்டது (கேட்டது ${inr(Math.abs(a.amount))})` } : undefined,
+      detail: capped ? { en: `Capped at the bill amount (asked ${inr(Math.abs(a.amount))})`, ta: `மொத்தத் தொகைக்குள் வரம்பிடப்பட்டது (கேட்டது ${inr(Math.abs(a.amount))})` } : undefined,
     })
   }
 
@@ -252,7 +248,7 @@ export function packageInfo(eventType: EventKey, cart: Cart, prices: PriceMap = 
 export function tierPrice(eventType: EventKey, tier: FixedTier, prices: PriceMap = DEFAULT_PRICES, sessions = 1): number {
   const ev = eventByKey(eventType)
   if (!ev) return 0
-  return computeQuote({ eventType, cart: tierCart(ev.tiers, tier, sessions), distanceKm: 0 }, prices).total
+  return computeQuote({ eventType, cart: tierCart(ev.tiers, tier, sessions) }, prices).total
 }
 
 /** "From" price for an event, for marketing pages: the Premium package. */
@@ -262,14 +258,3 @@ export function startingPrice(eventType: EventKey, prices: PriceMap = DEFAULT_PR
 
 /** Lines whose section is a catalogue section (what the customer configured). */
 export const catalogueLines = (q: Quote) => q.lines.filter(l => CATALOGUE.some(i => i.id === l.id))
-
-/**
- * Travel estimate in road km from the studio: straight line × 1.3 to the
- * venue pin, or to the district's headquarters town when there is no pin.
- * 0 when neither is known. The studio confirms the actual route on the call;
- * a Distance Matrix key would replace this (roadmap 6.5).
- */
-export function estimateDistanceKm(pin: LatLng | undefined, district: DistrictKey | ''): number {
-  const to = pin ?? districtCentre(district)
-  return to ? roadKmFromStudio(to) : 0
-}

@@ -35,8 +35,8 @@ const copy = {
     en: "Your date is pencilled in. We will call you within minutes to confirm everything — no payment until then.",
     ta: "தேதி குறிக்கப்பட்டது. சில நிமிடங்களில் அழைத்து உறுதிசெய்வோம் — அதுவரை கட்டணம் இல்லை.",
   },
-  ref: { en: "Booking reference", ta: "பதிவு எண்" },
-  copy: { en: "Copy reference", ta: "பதிவு எண்ணை நகலெடு" },
+  ref: { en: "Booking reference", ta: "முன்பதிவு எண்" },
+  copy: { en: "Copy reference", ta: "முன்பதிவு எண்ணை நகலெடு" },
   copied: { en: "Reference copied", ta: "நகலெடுக்கப்பட்டது" },
   summary: { en: "Your celebration", ta: "உங்கள் விழா" },
   total: { en: "Estimated total", ta: "மதிப்பிடப்பட்ட மொத்தம்" },
@@ -46,9 +46,9 @@ const copy = {
   },
   invoice: {
     en: "Customer record & draft invoice created",
-    ta: "பதிவும் வரைவு ரசீதும் தயார்",
+    ta: "வாடிக்கையாளர் விவரமும் வரைவு விலைப்பட்டியலும் தயார்",
   },
-  whatsapp: { en: "WhatsApp confirmation", ta: "WhatsApp உறுதிப்படுத்தல்" },
+  whatsapp: { en: "WhatsApp confirmation", ta: "வாட்ஸ்அப் உறுதிப்படுத்தல்" },
   sentTo: { en: "Sent to", ta: "அனுப்பப்பட்டது:" },
   business: { en: "Business account", ta: "வணிகக் கணக்கு" },
   today: { en: "Today", ta: "இன்று" },
@@ -67,27 +67,27 @@ const copy = {
   tentative: { en: "tentative", ta: "தற்காலிகம்" },
   notFound: {
     en: "We couldn’t find that booking.",
-    ta: "அந்தப் பதிவைக் கண்டுபிடிக்க முடியவில்லை.",
+    ta: "அந்த முன்பதிவைக் கண்டுபிடிக்க முடியவில்லை.",
   },
   notFoundBody: {
     en: "The link may be incomplete. Your reference is in your WhatsApp confirmation — or sign in with your mobile number to see your order.",
-    ta: "இணைப்பு முழுமையில்லை போலும். பதிவு எண் WhatsApp-இல் உள்ளது; அல்லது கைபேசி எண்ணுடன் உள்நுழையுங்கள்.",
+    ta: "இணைப்பு முழுமையாக இல்லை போலும். முன்பதிவு எண் வாட்ஸ்அப்பில் உள்ளது; அல்லது கைபேசி எண்ணுடன் உள்நுழையுங்கள்.",
   },
-  waUs: { en: "WhatsApp us", ta: "WhatsApp" },
+  waUs: { en: "WhatsApp us", ta: "வாட்ஸ்அப்" },
   callUs: { en: "Call us", ta: "அழையுங்கள்" },
   share: { en: "Share", ta: "பகிர்" },
-  waText: { en: "Hello! My booking reference is", ta: "வணக்கம்! என் பதிவு எண்" },
+  waText: { en: "Hello! My booking reference is", ta: "வணக்கம்! என் முன்பதிவு எண்" },
   shareText: {
     en: "Our celebration enquiry with The Treasure Captures Events. Reference:",
-    ta: "The Treasure Captures Events-இல் எங்கள் விழா விசாரணை. பதிவு எண்:",
+    ta: "The Treasure Captures Events-இல் எங்கள் விழா விசாரணை. முன்பதிவு எண்:",
   },
-  startBooking: { en: "Start a booking", ta: "பதிவைத் தொடங்கு" },
+  startBooking: { en: "Start a booking", ta: "முன்பதிவைத் தொடங்கு" },
 }
 
 export default function Confirmed() {
   const { id = "" } = useParams()
   const order = useStore((s) => s.orders.find((o) => o.id === id))
-  useTitle({ en: "Booking received", ta: "பதிவு பெறப்பட்டது" })
+  useTitle({ en: "Booking received", ta: "முன்பதிவு பெறப்பட்டது" })
   if (!order) return <NotFound />
   return <ConfirmedView order={order} />
 }
@@ -223,7 +223,7 @@ function ConfirmedView({ order }: { order: Order }) {
               <Icon name="sparkle" size={17} />
               <span>
                 {lang === "ta"
-                  ? "உங்கள் 3D அழைப்பிதழைப் பார்க்க"
+                  ? "3D மின் அழைப்பிதழைப் பாருங்கள்"
                   : "View Your 3D E-Invite"}
               </span>
             </button>
@@ -599,10 +599,10 @@ function Timeline({ order }: { order: Order }) {
     },
     {
       icon: "users",
-      name: { en: "Team meeting", ta: "குழு கூட்டம்" },
+      name: { en: "Team meeting", ta: "குழுக் கூட்டம்" },
       note: {
         en: "We plan coverage and assign your photographers",
-        ta: "திட்டமிட்டு கலைஞர்களை ஒதுக்குவோம்",
+        ta: "திட்டமிட்டுக் கலைஞர்களை ஒதுக்குவோம்",
       },
     },
     couple
@@ -635,7 +635,7 @@ function Timeline({ order }: { order: Order }) {
       name: { en: "Photo selection", ta: "படத் தேர்வு" },
       note: {
         en: "Pick favourites in your private gallery",
-        ta: "உங்கள் கேலரியில் பிடித்தவற்றைத் தேர்வு",
+        ta: "உங்கள் காட்சியகத்தில் பிடித்தவற்றைத் தேர்வுசெய்க",
       },
     },
     {

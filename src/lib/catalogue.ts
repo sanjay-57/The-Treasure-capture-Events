@@ -87,14 +87,14 @@ const P = PLACEHOLDER_PRICE
 export const CATALOGUE: CatalogueItem[] = [
   // ── Crew ──────────────────────────────────────────────────────────────────
   { id: 'trad_photo', section: 'crew', unit: 'session', max: 4, price: 12500, icon: 'camera', excelRow: 1,
-    name: { en: 'Traditional photography', ta: 'பாரம்பரிய புகைப்படம்' }, note: { en: 'Stage, rituals and family portraits · 4 h session', ta: 'மேடை, சடங்குகள், குடும்பப் படங்கள் · 4 மணி நேர அமர்வு' } },
+    name: { en: 'Traditional photography', ta: 'பாரம்பரியப் புகைப்படம்' }, note: { en: 'Stage, rituals and family portraits · 4 h session', ta: 'மேடை, சடங்குகள், குடும்பப் படங்கள் · 4 மணி நேர அமர்வு' } },
   { id: 'trad_video', section: 'crew', unit: 'session', max: 4, price: 10000, icon: 'film', excelRow: 2,
     name: { en: 'Traditional videography', ta: 'பாரம்பரிய வீடியோ' }, note: { en: 'Full coverage, with the 30-min full film', ta: 'முழு வீடியோ, 30 நிமிட முழுப் படத்துடன்' } },
   // Candid photo styles — any 2: 25 % off · all 3: ₹20,000 flat
   { id: 'candid_couple', section: 'crew', unit: 'session', max: 1, bundle: 'candid_photo', price: 6000, icon: 'heart',
     name: { en: 'Candid · couple portraits', ta: 'கேண்டிட் · ஜோடி படங்கள்' }, note: { en: 'The two of you, unposed', ta: 'நீங்கள் இருவரும், இயல்பாக' } },
   { id: 'candid_family', section: 'crew', unit: 'session', max: 1, bundle: 'candid_photo', price: 12000, icon: 'users',
-    name: { en: 'Candid · couple & family moments and rituals', ta: 'கேண்டிட் · ஜோடி & குடும்ப தருணங்கள், சடங்குகள்' }, note: { en: 'Rituals and emotions as they happen', ta: 'சடங்குகளும் உணர்வுகளும் நடக்கும்போதே' } },
+    name: { en: 'Candid · couple & family moments and rituals', ta: 'கேண்டிட் · ஜோடி & குடும்பத் தருணங்கள், சடங்குகள்' }, note: { en: 'Rituals and emotions as they happen', ta: 'சடங்குகளும் உணர்வுகளும் நடக்கும்போதே' } },
   { id: 'candid_guests', section: 'crew', unit: 'session', max: 1, bundle: 'candid_photo', price: 7500, icon: 'sparkle',
     name: { en: 'Candid · guests', ta: 'கேண்டிட் · விருந்தினர்கள்' }, note: { en: 'Friends, relatives, the crowd', ta: 'நண்பர்கள், உறவினர்கள், கூட்டம்' } },
   // Candid video styles — any 2: ₹25,000 · all 3: ₹35,000
@@ -103,15 +103,15 @@ export const CATALOGUE: CatalogueItem[] = [
   { id: 'vid_moments', section: 'crew', unit: 'session', max: 1, bundle: 'candid_video', price: 14500, icon: 'play',
     name: { en: 'Candid video · candid moments', ta: 'கேண்டிட் வீடியோ · இயல்பான தருணங்கள்' }, note: { en: 'Laughter, tears, the small things', ta: 'சிரிப்பு, கண்ணீர், சிறிய விஷயங்கள்' } },
   { id: 'vid_cinematic', section: 'crew', unit: 'session', max: 1, bundle: 'candid_video', price: 15500, icon: 'sparkle',
-    name: { en: 'Candid video · cinematic', ta: 'கேண்டிட் வீடியோ · சினிமா பாணி' }, note: { en: 'Film-style highlight with music', ta: 'இசையுடன் சினிமா பாணி ஹைலைட்' } },
+    name: { en: 'Candid video · cinematic', ta: 'கேண்டிட் வீடியோ · சினிமா பாணி' }, note: { en: 'Film-style highlight with music', ta: 'இசையுடன் சினிமா பாணிச் சிறப்புக் காட்சிகள்' } },
   // Package-only crew options
   { id: 'portrait_hour', section: 'crew', unit: 'each', max: 1, price: 1500, packageOnly: true, icon: 'users',
-    name: { en: 'Portrait hour before the event', ta: 'விழாவுக்கு முன் ஒரு மணி நேர படங்கள்' }, note: { en: 'Close family, at the venue', ta: 'நெருங்கிய குடும்பம், மண்டபத்தில்' } },
+    name: { en: 'Portrait hour before the event', ta: 'விழாவுக்கு முன் ஒரு மணி நேரப் படங்கள்' }, note: { en: 'Close family, at the venue', ta: 'நெருங்கிய குடும்பம், மண்டபத்தில்' } },
   { id: 'candid_individual', section: 'crew', unit: 'each', max: 1, price: 2500, packageOnly: true, icon: 'sparkle',
     name: { en: 'Ritual candid shots · 2 h', ta: 'சடங்கு கேண்டிட் படங்கள் · 2 மணி' }, note: { en: 'Candid shots of the rituals alone', ta: 'சடங்குகளின் கேண்டிட் படங்கள் மட்டும்' } },
   // ── Add-ons ───────────────────────────────────────────────────────────────
   { id: 'drone', section: 'addon', unit: 'session', max: 1, noMini: true, price: 13000, icon: 'drone', excelRow: 5,
-    name: { en: 'Drone · slow-motion', ta: 'ட்ரோன் · ஸ்லோ-மோஷன்' }, note: { en: 'Aerial stills & video · no mini session', ta: 'வான்வழி படங்கள் & வீடியோ · மினி அமர்வு இல்லை' } },
+    name: { en: 'Drone · slow-motion', ta: 'ட்ரோன் · ஸ்லோ-மோஷன்' }, note: { en: 'Aerial stills & video · no mini session', ta: 'வான்வழிப் படங்கள் & வீடியோ · மினி அமர்வு இல்லை' } },
   { id: 'drone_fpv', section: 'addon', unit: 'session', max: 1, noMini: true, price: 20000, icon: 'drone',
     name: { en: 'FPV drone', ta: 'FPV ட்ரோன்' }, note: { en: 'Fast fly-through shots', ta: 'வேகமான பறக்கும் காட்சிகள்' } },
   { id: 'pendrive', section: 'addon', unit: 'each', max: 10, price: 1000, icon: 'grid',
@@ -121,15 +121,15 @@ export const CATALOGUE: CatalogueItem[] = [
   { id: 'reels', section: 'addon', unit: 'each', max: 5, price: 7000, requiresOutdoor: true, icon: 'play',
     name: { en: 'Reels + song recreation', ta: 'ரீல்ஸ் + பாடல் மறுஆக்கம்' }, note: { en: 'Only with an outdoor shoot', ta: 'வெளிப்புறப் படப்பிடிப்புடன் மட்டும்' } },
   { id: 'einvite', section: 'addon', unit: 'each', max: 1, price: 0, icon: 'mail', excelRow: 6,
-    name: { en: 'E-invite · default designs', ta: 'மின் அழைப்பிதழ் · இயல்பு வடிவங்கள்' }, note: { en: 'Included', ta: 'அடங்கும்' } },
+    name: { en: 'E-invite · default designs', ta: 'மின் அழைப்பிதழ் · வழக்கமான வடிவமைப்புகள்' }, note: { en: 'Included', ta: 'அடங்கும்' } },
   { id: 'einvite_premium', section: 'addon', unit: 'each', max: 1, price: 1500, icon: 'gem',
-    name: { en: 'E-invite · premium with caricature', ta: 'மின் அழைப்பிதழ் · கேரிகேச்சருடன் பிரீமியம்' } },
+    name: { en: 'E-invite · premium with caricature', ta: 'மின் அழைப்பிதழ் · கார்ட்டூன் ஓவியத்துடன் பிரீமியம்' } },
   { id: 'ledwall', section: 'addon', unit: 'each', max: 1, price: 0, onRequest: true, icon: 'maximize', excelRow: 7,
     name: { en: 'LED wall', ta: 'LED திரை' }, note: { en: 'Live feed for guests · ask us', ta: 'விருந்தினர்களுக்கு நேரலை · எங்களைக் கேளுங்கள்' } },
   { id: 'photobooth', section: 'addon', unit: 'each', max: 1, price: 0, onRequest: true, icon: 'image', excelRow: 8,
-    name: { en: 'Photo booth', ta: 'போட்டோ பூத்' }, note: { en: 'Instant printed keepsakes · ask us', ta: 'உடனடி அச்சிட்ட படங்கள் · எங்களைக் கேளுங்கள்' } },
+    name: { en: 'Photo booth', ta: 'புகைப்படக் கூடம்' }, note: { en: 'Instant printed keepsakes · ask us', ta: 'உடனடி அச்சிட்ட படங்கள் · எங்களைக் கேளுங்கள்' } },
   { id: 'selfie360', section: 'addon', unit: 'each', max: 1, price: 0, onRequest: true, icon: 'refresh', excelRow: 9,
-    name: { en: '360° booth', ta: '360° பூத்' }, note: { en: 'Slow-motion spinning videos · ask us', ta: 'சுழலும் ஸ்லோ-மோஷன் வீடியோ · எங்களைக் கேளுங்கள்' } },
+    name: { en: '360° booth', ta: '360° கூடம்' }, note: { en: 'Slow-motion spinning videos · ask us', ta: 'சுழலும் ஸ்லோ-மோஷன் வீடியோ · எங்களைக் கேளுங்கள்' } },
   // ── Albums (price by sheet count; line/size/colour/box = cart.album) ──────
   { id: 'album_25', section: 'deliverable', unit: 'each', group: 'album', price: 6500, icon: 'book',
     name: { en: 'Album · 25 sheets', ta: 'ஆல்பம் · 25 தாள்' }, note: { en: 'Acroluxe, Aura, Allura or Pixel Passage', ta: 'அக்ரோலக்ஸ், ஆரா, அல்லூரா அல்லது பிக்சல் பாசேஜ்' } },
@@ -146,7 +146,7 @@ export const CATALOGUE: CatalogueItem[] = [
   { id: 'album_a4_15', section: 'deliverable', unit: 'each', group: 'album', price: 1500, packageOnly: true, pending: true, icon: 'book',
     name: { en: 'A4 album · 15 sheets', ta: 'A4 ஆல்பம் · 15 தாள்' }, note: { en: 'Paper box · package only', ta: 'காகிதப் பெட்டி · தொகுப்பில் மட்டும்' } },
   { id: 'album_1028_pkg_25', section: 'deliverable', unit: 'each', group: 'album', price: 5000, packageOnly: true, pending: true, icon: 'book',
-    name: { en: '10×28 paperback · 25 sheets', ta: '10×28 பேப்பர்பேக் · 25 தாள்' }, note: { en: 'Wooden box · package only', ta: 'மரப் பெட்டி · தொகுப்பில் மட்டும்' } },
+    name: { en: '10×28 paperback · 25 sheets', ta: '10×28 மென்னட்டை · 25 தாள்' }, note: { en: 'Wooden box · package only', ta: 'மரப் பெட்டி · தொகுப்பில் மட்டும்' } },
   { id: 'wooden_box', section: 'deliverable', unit: 'each', max: 2, price: P, pending: true, icon: 'gem',
     name: { en: 'Wooden box', ta: 'மரப் பெட்டி' }, note: { en: 'For 12×36 or 12×15 albums', ta: '12×36 அல்லது 12×15 ஆல்பங்களுக்கு' } },
   // Aura dual book, 25 sheets = ₹20,800 (client, Nov 2026). Other lines and 35 / 45 sheets still to be priced.
@@ -167,24 +167,24 @@ export const CATALOGUE: CatalogueItem[] = [
   { id: 'frame_20x30', section: 'deliverable', unit: 'each', max: 10, price: P, pending: true, icon: 'image', excelRow: 18,
     name: { en: 'Frame · 20×30 in', ta: 'பிரேம் · 20×30 அங்குலம்' } },
   { id: 'magazine', section: 'deliverable', unit: 'each', max: 10, price: 2500, pending: true, icon: 'rows', excelRow: 20,
-    name: { en: 'Magazine', ta: 'மேகசின்' }, note: { en: 'Editorial-style printed magazine', ta: 'இதழ் பாணி அச்சு' } },
+    name: { en: 'Magazine', ta: 'இதழ்' }, note: { en: 'Editorial-style printed magazine', ta: 'இதழ் பாணி அச்சு' } },
   { id: 'minibook', section: 'deliverable', unit: 'each', max: 10, price: 3500, pending: true, icon: 'book',
-    name: { en: 'Mini book', ta: 'மினி புத்தகம்' }, note: { en: 'Pocket-size album for parents', ta: 'பெற்றோருக்கான சிறிய ஆல்பம்' } },
+    name: { en: 'Mini book', ta: 'சிறு புத்தகம்' }, note: { en: 'Pocket-size album for parents', ta: 'பெற்றோருக்கான சிறிய ஆல்பம்' } },
   { id: 'calendar', section: 'deliverable', unit: 'each', max: 1, price: 749, packageOnly: true, pending: true, icon: 'calendar',
-    name: { en: 'Calendar', ta: 'காலண்டர்' }, note: { en: 'Desk or wall calendar · package only', ta: 'மேசை / சுவர் காலண்டர் · தொகுப்பில் மட்டும்' } },
+    name: { en: 'Calendar', ta: 'நாட்காட்டி' }, note: { en: 'Desk or wall calendar · package only', ta: 'மேசை / சுவர் நாட்காட்டி · தொகுப்பில் மட்டும்' } },
   // ── Included with every booking ───────────────────────────────────────────
   { id: 'soft_all', section: 'deliverable', unit: 'included', price: 0, icon: 'grid', excelRow: 21,
-    name: { en: 'All photos · soft copies', ta: 'அனைத்துப் படங்கள் · சாஃப்ட் காப்பி' }, note: { en: 'Every frame we shoot, unedited', ta: 'எடுத்த அனைத்துப் படங்களும்' } },
+    name: { en: 'All photos · soft copies', ta: 'அனைத்துப் படங்கள் · மின் பிரதி' }, note: { en: 'Every frame we shoot, unedited', ta: 'எடுத்த அனைத்துப் படங்களும், திருத்தாமல்' } },
   { id: 'soft_edited', section: 'deliverable', unit: 'included', price: 0, icon: 'sparkle', excelRow: 22,
-    name: { en: 'Edited photos · soft copies', ta: 'எடிட் செய்த படங்கள்' }, note: { en: 'Curated and colour-graded', ta: 'தேர்ந்தெடுத்து எடிட் செய்தவை' } },
+    name: { en: 'Edited photos · soft copies', ta: 'மெருகேற்றிய படங்கள்' }, note: { en: 'Curated and colour-graded', ta: 'தேர்ந்தெடுத்து மெருகேற்றியவை' } },
   { id: 'trad_film', section: 'deliverable', unit: 'included', price: 0, icon: 'film', excelRow: 23,
     name: { en: 'Traditional video · 30-min full film', ta: 'பாரம்பரிய வீடியோ · 30 நிமிட முழுப் படம்' }, note: { en: 'With traditional videography', ta: 'பாரம்பரிய வீடியோவுடன்' } },
   { id: 'candid_film', section: 'deliverable', unit: 'included', price: 0, icon: 'play', excelRow: 24,
-    name: { en: 'Candid highlight · 3–4 min', ta: 'கேண்டிட் ஹைலைட் · 3–4 நிமிடம்' }, note: { en: 'With candid videography', ta: 'கேண்டிட் வீடியோவுடன்' } },
+    name: { en: 'Candid highlight · 3–4 min', ta: 'கேண்டிட் சிறப்புக் காட்சிகள் · 3–4 நிமிடம்' }, note: { en: 'With candid videography', ta: 'கேண்டிட் வீடியோவுடன்' } },
   { id: 'hard_disk_copy', section: 'deliverable', unit: 'included', price: 0, icon: 'grid',
-    name: { en: 'Copy to your hard disk', ta: 'உங்கள் ஹார்ட் டிஸ்கில் காப்பி' }, note: { en: "Bring your own hard disk and we'll copy every file onto it", ta: 'உங்கள் ஹார்ட் டிஸ்க் கொண்டு வாருங்கள், எல்லா கோப்புகளையும் காப்பி செய்து தருவோம்' } },
+    name: { en: 'Copy to your hard disk', ta: 'உங்கள் ஹார்ட் டிஸ்கில் நகல்' }, note: { en: "Bring your own hard disk and we'll copy every file onto it", ta: 'உங்கள் ஹார்ட் டிஸ்க்கைக் கொண்டு வாருங்கள், எல்லாக் கோப்புகளையும் நகலெடுத்துத் தருவோம்' } },
   { id: 'online_gallery', section: 'deliverable', unit: 'included', price: 0, icon: 'image',
-    name: { en: 'Online gallery · 6 months', ta: 'ஆன்லைன் கேலரி · 6 மாதம்' }, note: { en: 'Your online gallery stays open for 6 months', ta: 'உங்கள் ஆன்லைன் கேலரி 6 மாதம் திறந்திருக்கும்' } },
+    name: { en: 'Online gallery · 6 months', ta: 'இணையக் காட்சியகம் · 6 மாதம்' }, note: { en: 'Your online gallery stays open for 6 months', ta: 'உங்கள் இணையக் காட்சியகம் 6 மாதம் திறந்திருக்கும்' } },
   // ── Special shoots ────────────────────────────────────────────────────────
   { id: 'prepost_wedding', section: 'special', unit: 'shoot', max: 2, price: 15000, icon: 'heart', excelRow: 25,
     name: { en: 'Pre / post-wedding shoot', ta: 'திருமணத்திற்கு முன் / பின் படப்பிடிப்பு' }, note: { en: 'Half-day, one location', ta: 'அரை நாள், ஒரு இடம்' } },
@@ -195,7 +195,7 @@ export const CATALOGUE: CatalogueItem[] = [
   { id: 'outdoor_maternity', section: 'special', unit: 'shoot', max: 2, price: 10000, icon: 'heart', excelRow: 28,
     name: { en: 'Outdoor maternity shoot', ta: 'வெளிப்புற வளைகாப்பு படப்பிடிப்பு' } },
   { id: 'model_portfolio', section: 'special', unit: 'shoot', max: 2, price: 9999, icon: 'eye',
-    name: { en: 'Model portfolio shoot', ta: 'மாடல் போர்ட்ஃபோலியோ' }, note: { en: 'Studio or outdoor, half-day', ta: 'ஸ்டுடியோ / வெளிப்புறம், அரை நாள்' } },
+    name: { en: 'Model portfolio shoot', ta: 'மாடல் படத்தொகுப்பு' }, note: { en: 'Studio or outdoor, half-day', ta: 'ஸ்டுடியோ / வெளிப்புறம், அரை நாள்' } },
   { id: 'commercial_shoot', section: 'special', unit: 'shoot', max: 2, price: 18000, pending: true, icon: 'building',
     name: { en: 'Commercial / ad shoot', ta: 'வணிக / விளம்பரப் படப்பிடிப்பு' }, note: { en: 'Products, interiors, campaigns', ta: 'பொருட்கள், உட்புறம், பிரச்சாரம்' } },
   // ── Outdoor shoot module ──────────────────────────────────────────────────
@@ -209,7 +209,7 @@ export const CATALOGUE: CatalogueItem[] = [
     name: { en: 'Outdoor mini session · 2 h', ta: 'வெளிப்புற மினி அமர்வு · 2 மணி' }, note: { en: '65 % of a full outdoor look', ta: 'முழு வெளிப்புறத் தோற்றத்தில் 65 %' } },
   // ── Commercial plans (enquire, not in the cart) ───────────────────────────
   { id: 'commercial_brand', section: 'special', unit: 'month', price: 25000, icon: 'building',
-    name: { en: 'Brand content plan', ta: 'பிராண்ட் உள்ளடக்கத் திட்டம்' }, note: { en: 'Per month · enquire', ta: 'மாதத்திற்கு · விசாரிக்கவும்' } },
+    name: { en: 'Brand content plan', ta: 'வணிக உள்ளடக்கத் திட்டம்' }, note: { en: 'Per month · enquire', ta: 'மாதத்திற்கு · விசாரிக்கவும்' } },
   { id: 'commercial_school', section: 'special', unit: 'month', price: 35000, icon: 'building',
     name: { en: 'School / institution plan', ta: 'பள்ளி / நிறுவனத் திட்டம்' }, note: { en: 'Per month · enquire', ta: 'மாதத்திற்கு · விசாரிக்கவும்' } },
 ]
@@ -524,37 +524,37 @@ const PRESETS: Record<PresetKind, Record<FixedTier, TierPreset>> = {
       items: { trad_photo: 1 },
       target: 12500,
       main: ['trad_photo'],
-      pitch: { en: 'Traditional photography, one 4-hour session.', ta: 'பாரம்பரிய புகைப்படம், ஒரு 4 மணி நேர அமர்வு.' },
+      pitch: { en: 'Traditional photography, one 4-hour session.', ta: 'பாரம்பரியப் புகைப்படம், ஒரு 4 மணி நேர அமர்வு.' },
     },
     standard: {
       items: { trad_photo: 1, portrait_hour: 1, candid_individual: 1, album_a4_15: 1, calendar: 1, frame_a4: 1 },
       target: 19999,
       main: ['trad_photo', 'album_a4_15'],
       variants: [{ label: { en: '12×15 · 25 sheets', ta: '12×15 · 25 தாள்' }, swap: { from: 'album_a4_15', to: 'album_25' }, target: 24999 }],
-      pitch: { en: 'Adds a portrait hour, candid individual shots, an A4 album, calendar and frame.', ta: 'ஒரு மணி நேர படங்கள், கேண்டிட் தனிப் படங்கள், A4 ஆல்பம், காலண்டர், பிரேம் கூடுதலாக.' },
+      pitch: { en: 'Adds a portrait hour, candid individual shots, an A4 album, calendar and frame.', ta: 'ஒரு மணி நேரப் படங்கள், கேண்டிட் தனிப் படங்கள், A4 ஆல்பம், நாட்காட்டி, பிரேம் கூடுதலாக.' },
     },
     premium: {
       items: { trad_photo: 1, portrait_hour: 1, candid_individual: 1, album_1028_pkg_25: 1, calendar: 1, frame_a3: 1, semi_candid_video: 1 },
       target: 29999,
       main: ['trad_photo', 'album_1028_pkg_25', 'semi_candid_video'],
       variants: [{ label: { en: '12×36 · 35 sheets', ta: '12×36 · 35 தாள்' }, swap: { from: 'album_1028_pkg_25', to: 'album_35' }, target: 34999 }],
-      pitch: { en: 'The 10×28 album in a wooden box, semi-candid video, A3 frame and calendar.', ta: 'மரப் பெட்டியில் 10×28 ஆல்பம், செமி-கேண்டிட் வீடியோ, A3 பிரேம், காலண்டர்.' },
+      pitch: { en: 'The 10×28 album in a wooden box, semi-candid video, A3 frame and calendar.', ta: 'மரப் பெட்டியில் 10×28 ஆல்பம், செமி-கேண்டிட் வீடியோ, A3 பிரேம், நாட்காட்டி.' },
     },
   },
   wedding: {
-    basic: {
+    basic: {
       items: { trad_photo: 1, trad_video: 1, outdoor_mini: 1 },
       target: P, pending: true,
       main: ['trad_photo', 'trad_video'],
-      pitch: { en: 'Traditional photo and video with the 30-min film, plus a 2-hour outdoor mini shoot.', ta: 'பாரம்பரிய படம் & வீடியோ (30 நிமிடப் படம்), 2 மணி நேர வெளிப்புற மினி படப்பிடிப்பு.' },
+      pitch: { en: 'Traditional photo and video with the 30-min film, plus a 2-hour outdoor mini shoot.', ta: 'பாரம்பரியப் படம் & வீடியோ (30 நிமிடப் படம்), 2 மணி நேர வெளிப்புற மினி படப்பிடிப்பு.' },
     },
-    standard: {
+    standard: {
       items: { trad_photo: 1, trad_video: 1, look_temple: 1, frame_a3: 1 },
       target: P, pending: true,
       main: ['trad_photo', 'trad_video', 'look_temple'],
       pitch: { en: 'A full 4-hour outdoor shoot and an A3 frame.', ta: 'முழு 4 மணி நேர வெளிப்புறப் படப்பிடிப்பு, A3 பிரேம்.' },
     },
-    premium: {
+    premium: {
       items: { trad_photo: 1, trad_video: 1, album_1028_25: 1 },
       target: P, pending: true,
       main: ['trad_photo', 'trad_video', 'album_1028_25'],
@@ -591,7 +591,7 @@ const PRESETS: Record<PresetKind, Record<FixedTier, TierPreset>> = {
     },
     standard: {
       items: { trad_photo: 1, candid_family: 1, minibook: 1 },
-      pitch: { en: 'Candid coverage too, plus a mini book to keep.', ta: 'கேண்டிட் படங்களும், வைத்துக்கொள்ள ஒரு மினி புத்தகமும்.' },
+      pitch: { en: 'Candid coverage too, plus a mini book to keep.', ta: 'கேண்டிட் படங்களும், வைத்துக்கொள்ள ஒரு சிறு புத்தகமும்.' },
     },
     premium: {
       items: { trad_photo: 1, candid_family: 1, vid_moments: 1, album_25: 1, frame_12x18: 1 },
@@ -605,11 +605,11 @@ const PRESETS: Record<PresetKind, Record<FixedTier, TierPreset>> = {
     },
     standard: {
       items: { drone: 1, minibook: 1 },
-      pitch: { en: 'Adds drone frames and a mini book.', ta: 'ட்ரோன் படங்களும் மினி புத்தகமும் கூடுதலாக.' },
+      pitch: { en: 'Adds drone frames and a mini book.', ta: 'ட்ரோன் படங்களும் சிறு புத்தகமும் கூடுதலாக.' },
     },
     premium: {
       items: { drone: 1, album_25: 1, frame_20x30: 1, magazine: 1 },
-      pitch: { en: 'Drone, album, a large frame and a magazine.', ta: 'ட்ரோன், ஆல்பம், பெரிய பிரேம், மேகசின்.' },
+      pitch: { en: 'Drone, album, a large frame and a magazine.', ta: 'ட்ரோன், ஆல்பம், பெரிய பிரேம், இதழ்.' },
     },
   },
   corporate: {
@@ -619,7 +619,7 @@ const PRESETS: Record<PresetKind, Record<FixedTier, TierPreset>> = {
     },
     standard: {
       items: { trad_photo: 1, trad_video: 1 },
-      pitch: { en: 'Photo and full-length video coverage.', ta: 'புகைப்படம் மற்றும் முழு நீள வீடியோ.' },
+      pitch: { en: 'Photo and full-length video coverage.', ta: 'புகைப்படமும் முழு நீள வீடியோவும்.' },
     },
     premium: {
       items: { trad_photo: 1, trad_video: 1, candid_family: 1, vid_cinematic: 1, drone: 1 },

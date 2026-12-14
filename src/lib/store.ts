@@ -3,7 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import type { Lang } from './i18n'
 import { setImageOverrides, type ImgKey } from './images'
 import {
-  DEFAULT_ALBUM, PROOF_SETS, SEED_WORKERS, STATUS_META, STATUS_ORDER, eventByKey,
+  DEFAULT_ALBUM, PROOF_SETS, SEED_WORKERS, STATUS_META, STATUS_ORDER, eventByKey, statusName,
   type AlbumSpec, type CrowdKey, type DistrictKey, type EventKey, type GalleryCover, type OrderStatus, type VenueType, type Worker,
 } from './data'
 import {
@@ -29,6 +29,16 @@ import { cleanQuota, orderPhotoQuota } from './orderGallery'
  * invoicing service.
  */
 
+/** The typed address, with the picked area and district added when the customer did not write them. */
+export function addressWithArea(d: Pick<BookingDraft, 'venueAddress' | 'venueArea'>): string {
+  const typed = d.venueAddress.trim()
+  const a = d.venueArea
+  if (!a) return typed
+  const low = typed.toLowerCase()
+  const add = [a.name, a.district].filter(x => x && !low.includes(x.toLowerCase()))
+  return [typed, ...add].filter(Boolean).join(', ')
+}
+
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 export interface BookingDraft {
@@ -41,7 +51,8 @@ export interface BookingDraft {
   venueAddress: string
   /** Venue pin from a search result or "Use my location"; drives the travel estimate. Optional, so older saved drafts and orders still load. */
   venueCoords?: { lat: number; lng: number }
-  distanceKm: number
+  /** District and area picked from the Tamil Nadu list, e.g. Madurai · Tirunagar. `ll` is a rough centre for the travel estimate. Optional, so older drafts still load. */
+  venueArea?: { district: string; name: string; ll?: { lat: number; lng: number }; /** Booking district the area was picked under; `district` is its postal district. */ region?: string }
   date: string
   time: string
   dateCertainty: 'exact' | 'tentative'
@@ -73,7 +84,6 @@ export const EMPTY_DRAFT: BookingDraft = {
   venueType: 'mahal',
   venueName: '',
   venueAddress: '',
-  distanceKm: 0,
   date: '',
   time: '',
   dateCertainty: 'exact',
@@ -183,7 +193,6 @@ export interface Order {
   venueAddress: string
   /** Venue pin from a search result or "Use my location"; drives the travel estimate. Optional, so older saved drafts and orders still load. */
   venueCoords?: { lat: number; lng: number }
-  distanceKm: number
   date: string
   time: string
   dateCertainty: 'exact' | 'tentative'
@@ -222,6 +231,8 @@ export interface Order {
   cover?: GalleryCover
   /** Where the quote was made: the public booking flow (default) or the studio showroom. */
   source?: 'web' | 'showroom'
+  /** Site language when the order was made: client WhatsApp messages go out in it. Missing on old orders, which get Tamil. */
+  lang?: Lang
   /** Final delivery is on a pendrive (owner's decision, Dec 2026): ready at the studio, then handed over. */
   pendrive?: PendriveStatus
   /** Cancelled or lost: out of the active lists and totals. The stage stays where it was, so reopening is lossless. */
@@ -526,8 +537,8 @@ export function invoiceState(o: Order): InvoiceState {
 }
 
 /** Re-computes an order's quote from its cart, adjustments and tax at the given prices. */
-export function requote(o: Pick<Order, 'eventType' | 'cart' | 'distanceKm' | 'adjustments' | 'invoice'>, prices: PriceMap): Quote {
-  return computeQuote({ eventType: o.eventType, cart: o.cart, distanceKm: o.distanceKm, adjustments: o.adjustments, gstPct: o.invoice.gstPct }, prices)
+export function requote(o: Pick<Order, 'eventType' | 'cart' | 'district' | 'adjustments' | 'invoice'>, prices: PriceMap): Quote {
+  return computeQuote({ eventType: o.eventType, cart: o.cart, district: o.district, adjustments: o.adjustments, gstPct: o.invoice.gstPct }, prices)
 }
 
 function historyUpTo(status: OrderStatus, startDaysAgo: number) {
@@ -552,7 +563,7 @@ export function nextOrderSeq(orders: readonly Pick<Order, 'id'>[], fy = financia
 
 function seedOrder(p: {
   id: string; name: string; contact: string; email?: string; district: DistrictKey; eventType: EventKey; hours: number
-  crowd: CrowdKey; venueType: VenueType; venueName: string; venueAddress: string; km: number; date: string; time: string
+  crowd: CrowdKey; venueType: VenueType; venueName: string; venueAddress: string; date: string; time: string
   tier: FixedTier; extras?: Partial<Record<CatalogueId, number>>; sessions?: number; discount?: number
   status: OrderStatus; created: number; paid: number[]; workers: string[]; selection?: string[]
 }): Order {
@@ -562,7 +573,7 @@ function seedOrder(p: {
   if (p.extras) cart = { ...cart, tier: 'custom' }
   const adjustments: Adjustment[] = p.discount ? [{ id: uid(), label: 'Season discount', amount: -p.discount, at: daysAgo(p.created - 1) }] : []
   const invoice: InvoiceMeta = { issuedAt: daysAgo(p.created), sentAt: p.status === 'ENQUIRY' ? undefined : daysAgo(p.created - 1), gstPct: 0, schedule: DEFAULT_SCHEDULE, note: '' }
-  const base = { eventType: p.eventType, cart, distanceKm: p.km, adjustments, invoice }
+  const base = { eventType: p.eventType, cart, district: p.district, adjustments, invoice }
   const quote = requote(base, resolvePrices())
   return {
     id: p.id,
@@ -575,7 +586,6 @@ function seedOrder(p: {
     venueType: p.venueType,
     venueName: p.venueName,
     venueAddress: p.venueAddress,
-    distanceKm: p.km,
     date: p.date,
     time: p.time,
     dateCertainty: 'exact',
@@ -624,14 +634,14 @@ function withSeedPoses(o: Order): Order {
 
 function seedOrders(): Order[] {
   return [
-    seedOrder({ id: 'TTC-2026-0142', name: 'Priya & Karthik', contact: '+91 98765 43210', email: 'priya.k@example.com', district: 'madurai', eventType: 'wedding', hours: 10, crowd: 'grand', venueType: 'mahal', venueName: 'Sri Meenakshi Mahal', venueAddress: 'Anna Nagar, Madurai', km: 8, date: daysAhead(-24), time: '06:00', tier: 'premium', sessions: 2, extras: { ledwall: 1 }, discount: 5000, status: 'SELECT_PHOTOS', created: 70, paid: [40000, 60000], workers: ['w1', 'w6'], selection: ['t_couple_garland', 't_bride_silk', 't_ritual_fire'] }),
-    seedOrder({ id: 'TTC-2026-0151', name: 'Aishwarya Menon', contact: '+91 91234 56780', district: 'chennai', eventType: 'reception', hours: 6, crowd: 'large', venueType: 'mahal', venueName: 'ECR Beach Resort', venueAddress: 'East Coast Road, Chennai', km: 34, date: daysAhead(18), time: '18:30', tier: 'standard', extras: { ledwall: 1 }, status: 'TEAM_MEETING', created: 12, paid: [15000], workers: ['w2'] }),
-    seedOrder({ id: 'TTC-2026-0156', name: 'Lakshmi Narayanan', contact: '+91 99401 22110', district: 'thanjavur', eventType: 'puberty', hours: 4, crowd: 'medium', venueType: 'home', venueName: '', venueAddress: 'Medical College Road, Thanjavur', km: 5, date: daysAhead(9), time: '09:00', tier: 'basic', status: 'BRIDE_GROOM_MEETING', created: 8, paid: [5000], workers: ['w5'] }),
-    seedOrder({ id: 'TTC-2026-0160', name: 'Divya & Arjun', contact: '+91 90031 45566', district: 'dindigul', eventType: 'prewedding', hours: 6, crowd: 'intimate', venueType: 'home', venueName: 'Kodaikanal lake', venueAddress: 'Kodaikanal, Dindigul', km: 42, date: daysAhead(32), time: '05:30', tier: 'standard', status: 'ENQUIRY', created: 1, paid: [], workers: [] }),
-    seedOrder({ id: 'TTC-2026-0128', name: 'Sneha & Vikram', contact: '+91 97877 66554', district: 'coimbatore', eventType: 'wedding', hours: 12, crowd: 'grand', venueType: 'mahal', venueName: 'Codissia Convention Hall', venueAddress: 'Avinashi Road, Coimbatore', km: 12, date: daysAhead(-60), time: '07:30', tier: 'premium', sessions: 2, extras: { minibook: 2 }, status: 'ALBUM_CUSTOMIZATION', created: 110, paid: [50000, 60000], workers: ['w3', 'w1'] }),
-    seedOrder({ id: 'TTC-2026-0117', name: 'Deepa & Senthil', contact: '+91 98945 33221', district: 'tirunelveli', eventType: 'engagement', hours: 5, crowd: 'large', venueType: 'mahal', venueName: 'Temple mandapam', venueAddress: 'Town, Tirunelveli', km: 3, date: daysAhead(-90), time: '17:00', tier: 'standard', status: 'DELIVERED', created: 140, paid: [20000, 32200], workers: ['w7'] }),
-    seedOrder({ id: 'TTC-2026-0133', name: 'Ravi Shankar', contact: '+91 93456 78123', district: 'salem', eventType: 'birthday', hours: 3, crowd: 'medium', venueType: 'home', venueName: '', venueAddress: 'Fairlands, Salem', km: 4, date: daysAhead(-40), time: '17:00', tier: 'basic', extras: { photobooth: 1 }, status: 'BILLED', created: 55, paid: [10000], workers: ['w4'] }),
-    seedOrder({ id: 'TTC-2026-0162', name: 'Meera Raghavan', contact: '+91 98400 11223', district: 'chennai', eventType: 'babyshower', hours: 3, crowd: 'intimate', venueType: 'home', venueName: '', venueAddress: 'Adyar, Chennai', km: 9, date: daysAhead(21), time: '10:00', tier: 'standard', status: 'ENQUIRY', created: 0, paid: [], workers: [] }),
+    seedOrder({ id: 'TTC-2026-0142', name: 'Priya & Karthik', contact: '+91 98765 43210', email: 'priya.k@example.com', district: 'madurai', eventType: 'wedding', hours: 10, crowd: 'grand', venueType: 'mahal', venueName: 'Sri Meenakshi Mahal', venueAddress: 'Anna Nagar, Madurai', date: daysAhead(-24), time: '06:00', tier: 'premium', sessions: 2, extras: { ledwall: 1 }, discount: 5000, status: 'SELECT_PHOTOS', created: 70, paid: [40000, 60000], workers: ['w1', 'w6'], selection: ['t_couple_garland', 't_bride_silk', 't_ritual_fire'] }),
+    seedOrder({ id: 'TTC-2026-0151', name: 'Aishwarya Menon', contact: '+91 91234 56780', district: 'chennai', eventType: 'reception', hours: 6, crowd: 'large', venueType: 'mahal', venueName: 'ECR Beach Resort', venueAddress: 'East Coast Road, Chennai', date: daysAhead(18), time: '18:30', tier: 'standard', extras: { ledwall: 1 }, status: 'TEAM_MEETING', created: 12, paid: [15000], workers: ['w2'] }),
+    seedOrder({ id: 'TTC-2026-0156', name: 'Lakshmi Narayanan', contact: '+91 99401 22110', district: 'thanjavur', eventType: 'puberty', hours: 4, crowd: 'medium', venueType: 'home', venueName: '', venueAddress: 'Medical College Road, Thanjavur', date: daysAhead(9), time: '09:00', tier: 'basic', status: 'BRIDE_GROOM_MEETING', created: 8, paid: [5000], workers: ['w5'] }),
+    seedOrder({ id: 'TTC-2026-0160', name: 'Divya & Arjun', contact: '+91 90031 45566', district: 'dindigul', eventType: 'prewedding', hours: 6, crowd: 'intimate', venueType: 'home', venueName: 'Kodaikanal lake', venueAddress: 'Kodaikanal, Dindigul', date: daysAhead(32), time: '05:30', tier: 'standard', status: 'ENQUIRY', created: 1, paid: [], workers: [] }),
+    seedOrder({ id: 'TTC-2026-0128', name: 'Sneha & Vikram', contact: '+91 97877 66554', district: 'coimbatore', eventType: 'wedding', hours: 12, crowd: 'grand', venueType: 'mahal', venueName: 'Codissia Convention Hall', venueAddress: 'Avinashi Road, Coimbatore', date: daysAhead(-60), time: '07:30', tier: 'premium', sessions: 2, extras: { minibook: 2 }, status: 'ALBUM_CUSTOMIZATION', created: 110, paid: [50000, 60000], workers: ['w3', 'w1'] }),
+    seedOrder({ id: 'TTC-2026-0117', name: 'Deepa & Senthil', contact: '+91 98945 33221', district: 'tirunelveli', eventType: 'engagement', hours: 5, crowd: 'large', venueType: 'mahal', venueName: 'Temple mandapam', venueAddress: 'Town, Tirunelveli', date: daysAhead(-90), time: '17:00', tier: 'standard', status: 'DELIVERED', created: 140, paid: [20000, 32200], workers: ['w7'] }),
+    seedOrder({ id: 'TTC-2026-0133', name: 'Ravi Shankar', contact: '+91 93456 78123', district: 'salem', eventType: 'birthday', hours: 3, crowd: 'medium', venueType: 'home', venueName: '', venueAddress: 'Fairlands, Salem', date: daysAhead(-40), time: '17:00', tier: 'basic', extras: { photobooth: 1 }, status: 'BILLED', created: 55, paid: [10000], workers: ['w4'] }),
+    seedOrder({ id: 'TTC-2026-0162', name: 'Meera Raghavan', contact: '+91 98400 11223', district: 'chennai', eventType: 'babyshower', hours: 3, crowd: 'intimate', venueType: 'home', venueName: '', venueAddress: 'Adyar, Chennai', date: daysAhead(21), time: '10:00', tier: 'standard', status: 'ENQUIRY', created: 0, paid: [], workers: [] }),
   ].map(o => withSeedPoses(o)).map(o => o.id === 'TTC-2026-0117' ? { ...o, review: { rating: 5, text: 'Wonderful team.', at: daysAgo(70) }, delivery: { courier: 'Blue Dart', tracking: 'BD7784112', dispatchedAt: daysAgo(80) } } : o)
 }
 
@@ -700,25 +710,35 @@ export function poseCharges(o: Pick<Order, 'adjustments'>, ids: string[]): Adjus
   })
 }
 
+/** The language client WhatsApp messages are written in: the order's, else Tamil. */
+export const msgLang = (o: Pick<Order, 'lang'>): Lang => o.lang ?? 'ta'
+
 export function posesMessage(order: Order, count: number, resend: boolean): string {
   const first = order.client.name.split(/[ &]/)[0]
-  return `வணக்கம் ${first}! ${resend ? 'We have updated your pose guide' : 'Your pose guide is ready'} — ${count} poses picked for your ${eventByKey(order.eventType)?.name.en ?? 'event'}.\nTap “I like it” or “Not for me” on each, then send it back to us.\n→ treasurecaptureevents.in/dashboard/poses\nRef: ${order.id}`
+  const ev = eventByKey(order.eventType)
+  if (msgLang(order) === 'ta') {
+    return `வணக்கம் ${first}! ${resend ? 'உங்கள் போஸ் வழிகாட்டியைப் புதுப்பித்துள்ளோம்' : 'உங்கள் போஸ் வழிகாட்டி தயார்'}.\n${ev?.name.ta ?? 'விழா'} · ${count} போஸ்கள் தேர்ந்துள்ளோம்.\nஒவ்வொன்றிலும் “பிடித்திருக்கிறது” அல்லது “வேண்டாம்” என்று தொட்டு, எங்களுக்குத் திருப்பி அனுப்புங்கள்.\n→ treasurecaptureevents.in/dashboard/poses\nபதிவு எண்: ${order.id}`
+  }
+  return `Vanakkam ${first}! ${resend ? 'We have updated your pose guide' : 'Your pose guide is ready'} — ${count} poses picked for your ${ev?.name.en ?? 'event'}.\nTap “I like it” or “Not for me” on each, then send it back to us.\n→ treasurecaptureevents.in/dashboard/poses\nRef: ${order.id}`
 }
 
 /** WhatsApp body for a status change (also used by admin to preview before sending). */
 export function statusMessage(order: Order, status: OrderStatus): string {
   const meta = STATUS_META[status]
   const first = order.client.name.split(/[ &]/)[0]
-  return `வணக்கம் ${first}! ${meta.name.ta} / ${meta.name.en}.\n${meta.desc.en}${meta.cta ? `\n→ treasurecaptureevents.in${meta.cta.to}` : ''}\nRef: ${order.id}`
+  const link = meta.cta ? `\n→ treasurecaptureevents.in${meta.cta.to}` : ''
+  return msgLang(order) === 'ta'
+    ? `வணக்கம் ${first}! ${statusName(status, order.eventType, 'ta')}.\n${meta.desc.ta}${link}\nபதிவு எண்: ${order.id}`
+    : `Vanakkam ${first}! ${statusName(status, order.eventType, 'en')}.\n${meta.desc.en}${link}\nRef: ${order.id}`
 }
 
 /** A new ENQUIRY order with its quote snapshot and draft invoice; null when the draft is missing required fields. */
-function buildOrder(d: BookingDraft, seq: number, priceMap: PriceMap, gstPct: number, source: Order['source']): Order | null {
+function buildOrder(d: BookingDraft, seq: number, priceMap: PriceMap, gstPct: number, source: Order['source'], lang: Lang): Order | null {
   if (!d.district || !d.eventType || !isBookable(d.eventType) || !d.name || !d.contact) return null
   const fy = financialYear()
   const id = `TTC-${fy}-${String(seq).padStart(4, '0')}`
   const invoice: InvoiceMeta = { issuedAt: now(), gstPct, schedule: DEFAULT_SCHEDULE, note: '' }
-  const quote = requote({ eventType: d.eventType, cart: d.cart, distanceKm: d.distanceKm, adjustments: [], invoice }, priceMap)
+  const quote = requote({ eventType: d.eventType, cart: d.cart, district: d.district, adjustments: [], invoice }, priceMap)
   return {
     id,
     createdAt: now(),
@@ -729,9 +749,8 @@ function buildOrder(d: BookingDraft, seq: number, priceMap: PriceMap, gstPct: nu
     crowd: d.crowd,
     venueType: d.venueType,
     venueName: d.venueName,
-    venueAddress: d.venueAddress,
+    venueAddress: addressWithArea(d),
     venueCoords: d.venueCoords,
-    distanceKm: d.distanceKm,
     date: d.date,
     time: d.time,
     dateCertainty: d.dateCertainty,
@@ -744,6 +763,7 @@ function buildOrder(d: BookingDraft, seq: number, priceMap: PriceMap, gstPct: nu
     quoteHistory: [{ at: now(), total: quote.total, note: source === 'showroom' ? 'Quote made in the showroom' : 'Quote generated from enquiry' }],
     status: 'ENQUIRY',
     history: [{ status: 'ENQUIRY', at: now() }],
+    lang,
     payments: [],
     customerId: 'CU-' + uid().slice(0, 5).toUpperCase(),
     invoiceId: invoiceNumber(seq, fy),
@@ -759,15 +779,19 @@ export function quoteMessage(order: Order): string {
   const inr = (n: number) => `${n < 0 ? '−' : ''}₹${Math.abs(n).toLocaleString('en-IN')}`
   // Savings get their own line, so a section never shows a negative amount.
   const saving = order.quote.lines.filter(l => l.kind === 'saving').reduce((s, l) => s + l.amount, 0)
+  const lang = msgLang(order)
   const lines = [
     ...order.quote.sections
-      .map(s => ({ name: s.name.en, amount: s.lines.filter(l => l.kind !== 'saving').reduce((n, l) => n + l.amount, 0) }))
+      .map(s => ({ name: s.name[lang], amount: s.lines.filter(l => l.kind !== 'saving').reduce((n, l) => n + l.amount, 0) }))
       .filter(s => s.amount !== 0)
       .map(s => `• ${s.name}: ${inr(s.amount)}`),
-    ...(saving < 0 ? [`• Package saving: ${inr(saving)}`] : []),
+    ...(saving < 0 ? [`• ${lang === 'ta' ? 'தொகுப்புச் சேமிப்பு' : 'Package saving'}: ${inr(saving)}`] : []),
   ].join('\n')
   const first = order.client.name.split(/[ &]/)[0]
-  return `வணக்கம் ${first}! Here is your estimate for the ${ev?.name.en ?? order.eventType}${order.date ? ` on ${order.date}` : ''}.\n${lines}\nTotal: ${inr(order.quote.total)}\nQuote ${order.invoiceId} · Ref ${order.id}\nWe will call to confirm the date before anything is paid. — The Treasure Captures Events`
+  if (lang === 'ta') {
+    return `வணக்கம் ${first}! உங்கள் மதிப்பீடு: ${ev?.name.ta ?? 'விழா'}${order.date ? ` · ${order.date}` : ''}\n${lines}\nமொத்தம்: ${inr(order.quote.total)}\nமதிப்பீடு ${order.invoiceId} · பதிவு எண் ${order.id}\nஎந்தக் கட்டணமும் செலுத்தும் முன், தேதியை உறுதிசெய்ய அழைப்போம். — The Treasure Captures Events`
+  }
+  return `Vanakkam ${first}! Here is your estimate for the ${ev?.name.en ?? order.eventType}${order.date ? ` on ${order.date}` : ''}.\n${lines}\nTotal: ${inr(order.quote.total)}\nQuote ${order.invoiceId} · Ref ${order.id}\nWe will call to confirm the date before anything is paid. — The Treasure Captures Events`
 }
 
 // ─── Store ───────────────────────────────────────────────────────────────────
@@ -843,7 +867,7 @@ export const useStore = create<State & Actions>()(
 
         submitEnquiry: () => {
           const d = get().draft
-          const order = buildOrder(d, nextOrderSeq(get().orders), prices(), gstForNewQuote(get().cms.catalogue), 'web')
+          const order = buildOrder(d, nextOrderSeq(get().orders), prices(), gstForNewQuote(get().cms.catalogue), 'web', get().lang)
           if (!order) return null
           set(s => ({
             orders: [order, ...s.orders],
@@ -855,7 +879,7 @@ export const useStore = create<State & Actions>()(
         },
 
         saveShowroomQuote: d => {
-          const order = buildOrder(d, nextOrderSeq(get().orders), prices(), gstForNewQuote(get().cms.catalogue), 'showroom')
+          const order = buildOrder(d, nextOrderSeq(get().orders), prices(), gstForNewQuote(get().cms.catalogue), 'showroom', get().lang)
           if (!order) return null
           const lead: Lead = { id: uid(), name: d.name, contact: d.contact, at: now(), source: 'showroom', lang: get().lang }
           set(s => ({ orders: [order, ...s.orders], leads: [lead, ...s.leads] }))
@@ -900,7 +924,9 @@ export const useStore = create<State & Actions>()(
           const credit = creditDue(o)
           pushMessage({
             audience: 'client', to: o.client.contact, toName: o.client.name, template: 'payment_received', orderId,
-            body: `நன்றி! Payment of ${inr(amount)} received for ${o.invoiceId}. Receipt ${entry.receiptNo}. ${due > 0 ? `Balance: ${inr(due)}` : credit > 0 ? `Fully paid ✓ · ${inr(credit)} more than the bill — we will refund it or keep it as credit, as you prefer.` : 'Fully paid ✓'}`,
+            body: msgLang(o) === 'ta'
+              ? `நன்றி! ${o.invoiceId} விலைப்பட்டியலுக்கு ${inr(amount)} பெற்றுக்கொண்டோம். ரசீது ${entry.receiptNo}. ${due > 0 ? `மீதம்: ${inr(due)}` : credit > 0 ? `முழுவதும் செலுத்தப்பட்டது ✓ · பில்லை விட ${inr(credit)} கூடுதல்; உங்கள் விருப்பப்படி திருப்பித் தருவோம், அல்லது வரவாக வைத்திருப்போம்.` : 'முழுவதும் செலுத்தப்பட்டது ✓'}`
+              : `Thank you! Payment of ${inr(amount)} received for ${o.invoiceId}. Receipt ${entry.receiptNo}. ${due > 0 ? `Balance: ${inr(due)}` : credit > 0 ? `Fully paid ✓ · ${inr(credit)} more than the bill — we will refund it or keep it as credit, as you prefer.` : 'Fully paid ✓'}`,
           })
         },
         refundPayment: (orderId, refund) => {
@@ -914,7 +940,9 @@ export const useStore = create<State & Actions>()(
           const due = balanceDue(o)
           pushMessage({
             audience: 'client', to: o.client.contact, toName: o.client.name, template: 'payment_refunded', orderId,
-            body: `வணக்கம்! We have refunded ${inr(amount)} for ${o.invoiceId} (${reason}). Voucher ${entry.receiptNo}. ${due > 0 ? `Balance: ${inr(due)}` : 'Nothing is due.'}`,
+            body: msgLang(o) === 'ta'
+              ? `வணக்கம்! ${o.invoiceId} விலைப்பட்டியலுக்கு ${inr(amount)} திருப்பி அளித்துள்ளோம் (${reason}). வவுச்சர் ${entry.receiptNo}. ${due > 0 ? `மீதம்: ${inr(due)}` : 'செலுத்த வேண்டியது எதுவும் இல்லை.'}`
+              : `Vanakkam! We have refunded ${inr(amount)} for ${o.invoiceId} (${reason}). Voucher ${entry.receiptNo}. ${due > 0 ? `Balance: ${inr(due)}` : 'Nothing is due.'}`,
           })
         },
         voidPayment: (orderId, paymentId, reason) => {
@@ -1190,7 +1218,7 @@ export const useStore = create<State & Actions>()(
     },
     {
       name: 'ttc-store-v2',
-      version: 6,
+      version: 7,
       storage: createJSONStorage(() => localStorage),
       // v1: new default hero slides (landscape frames only).
       // v2: billing ids no longer third-party prefixed.
@@ -1198,6 +1226,7 @@ export const useStore = create<State & Actions>()(
       // v4: catalogue-based cart and in-house billing — orders and the draft are reseeded.
       // v5: phase 1 catalogue (hours, candid styles, packages with targets) — orders and the draft are reseeded again.
       // v6: the old "₹5,000 advance" banner becomes the muhurtham + free e-invite / e-album banner (40 % advance rule).
+      // v7: the booking draft is no longer saved on the device; drop any draft a browser kept from before.
       migrate: (persisted, version) => {
         const p = persisted as State
         if (version < 4) {
@@ -1212,11 +1241,13 @@ export const useStore = create<State & Actions>()(
           p.draft = fresh.draft
           p.cms = { ...p.cms, catalogue: { ...fresh.cms.catalogue, gstPct: p.cms?.catalogue?.gstPct ?? 0 } }
         }
+        if (version < 7) p.draft = EMPTY_DRAFT
         if (version < 6 && p.cms?.banner?.en?.includes('₹5,000 advance')) p.cms = { ...p.cms, banner: { ...p.cms.banner, en: SEED_CMS.banner.en, ta: SEED_CMS.banner.ta } }
         return p as State & Actions
       },
       partialize: s => {
-        const { langSwitchId: _ignored, ...rest } = s
+        // The booking draft lives in memory only: a reload or a new visit starts a fresh booking.
+        const { langSwitchId: _ignored, draft: _draft, ...rest } = s
         return Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v !== 'function'))
       },
     },

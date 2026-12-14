@@ -62,7 +62,7 @@ const editorialCopy = {
   },
   studioName: {
     en: "The Treasure Captures Events",
-    ta: "தி ட்ரெஷர் கேப்சர்ஸ் ஈவென்ட்ஸ்",
+    ta: "The Treasure Captures Events",
   },
   invitationLabel: {
     en: "Fine Art Wedding Invitation",
@@ -70,7 +70,7 @@ const editorialCopy = {
   },
   togetherWith: {
     en: "Together with their families, cordially invite you to celebrate the wedding ceremony of",
-    ta: "குடும்பத்தார் மற்றும் நல்உள்ளங்கள் முன்னிலையில் நடைபெறும் திருமண நல்வரவு",
+    ta: "குடும்பத்தார் மற்றும் நல்லுள்ளங்கள் ஆசியுடன் நடைபெறும் திருமண விழாவிற்கு அன்புடன் அழைக்கிறோம்",
   },
   parentsLabel: {
     en: "With the blessings of parents",
@@ -106,7 +106,7 @@ const editorialCopy = {
   },
   calendar: {
     en: "Add to calendar",
-    ta: "நாள்காட்டியில் சேர்க்க",
+    ta: "நாட்காட்டியில் சேர்க்க",
   },
   muhurtham: {
     en: "Auspicious Muhurtham",
@@ -130,7 +130,7 @@ const editorialCopy = {
   },
   gallerySubtitle: {
     en: "Captured in natural light with fine-art tonal grading",
-    ta: "இயற்கை ஒளியில் உருவான நளின தருணங்கள்",
+    ta: "இயற்கை ஒளியில் உருவான நளினமான தருணங்கள்",
   },
   heroCaption: {
     en: "Focal Portrait · Golden Hour Glow",
@@ -149,9 +149,15 @@ const editorialCopy = {
     ta: "மூடு",
   },
   days: { en: "Days", ta: "நாட்கள்" },
-  hours: { en: "Hours", ta: "மணிகள்" },
-  minutes: { en: "Mins", ta: "நிமிடங்கள்" },
-  seconds: { en: "Secs", ta: "வினாடிகள்" },
+  hours: { en: "Hours", ta: "மணி" },
+  minutes: { en: "Mins", ta: "நிமிடம்" },
+  seconds: { en: "Secs", ta: "விநாடி" },
+  plate: { en: "Plate", ta: "படம்" },
+  scanTip: { en: "Scan with phone camera for directions", ta: "வழி அறிய கைபேசிக் கேமராவில் ஸ்கேன் செய்யுங்கள்" },
+  openMaps: { en: "Open in Google Maps", ta: "Google Maps-ல் திறக்க" },
+  shareWa: { en: "Share on WhatsApp", ta: "வாட்ஸ்அப்பில் பகிர" },
+  copyLink: { en: "Copy Link", ta: "இணைப்பை நகலெடு" },
+  copied: { en: "Invitation link copied to clipboard!", ta: "அழைப்பிதழ் இணைப்பு நகலெடுக்கப்பட்டது!" },
 }
 
 export function LivingEditorial(props: CinematicSceneProps) {
@@ -448,7 +454,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
                 </p>
 
                 {invite.parents && (
-                  <p className="mt-2 max-w-md font-sans text-[11px] italic text-[#777174]/90">
+                  <p className={`mt-2 max-w-md font-sans text-[11px] text-[#777174]/90 ${lang === "en" ? "italic" : ""}`}>
                     {editorialCopy.parentsLabel[lang]}: {invite.parents[lang]}
                   </p>
                 )}
@@ -628,7 +634,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
 
                       {/* Inside Caption */}
                       <div className="text-center font-sans text-[10px] text-[#777174]">
-                        <p className="font-serif italic text-sm text-[#211E20]">
+                        <p className={`font-serif text-sm text-[#211E20] ${lang === "en" ? "italic" : ""}`}>
                           {invite[lang][0]} &amp; {invite[lang][1]}
                         </p>
                         <p className="tracking-wider uppercase text-[8px] mt-0.5">
@@ -815,7 +821,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
                 </h1>
 
                 {invite.parents && (
-                  <p className="mt-3 font-sans text-xs italic text-[#777174]">
+                  <p className={`mt-3 font-sans text-xs text-[#777174] ${lang === "en" ? "italic" : ""}`}>
                     {editorialCopy.parentsLabel[lang]}: {invite.parents[lang]}
                   </p>
                 )}
@@ -991,7 +997,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
                     </div>
                     <div className="mt-3 flex items-center justify-between font-sans text-[11px] text-[#777174]">
                       <span>{editorialCopy.heroCaption[lang]}</span>
-                      <span className="italic">Plate 01</span>
+                      <span className={lang === "en" ? "italic" : undefined}>{editorialCopy.plate[lang]} 01</span>
                     </div>
                   </div>
 
@@ -1009,7 +1015,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
                       </div>
                       <div className="mt-2.5 flex items-center justify-between font-sans text-[10px] text-[#777174]">
                         <span>{editorialCopy.detailCaption[lang]}</span>
-                        <span className="italic">Plate 02</span>
+                        <span className={lang === "en" ? "italic" : undefined}>{editorialCopy.plate[lang]} 02</span>
                       </div>
                     </div>
 
@@ -1025,7 +1031,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
                       </div>
                       <div className="mt-2.5 flex items-center justify-between font-sans text-[10px] text-[#777174]">
                         <span>{editorialCopy.ambientCaption[lang]}</span>
-                        <span className="italic">Plate 03</span>
+                        <span className={lang === "en" ? "italic" : undefined}>{editorialCopy.plate[lang]} 03</span>
                       </div>
                     </div>
                   </div>
@@ -1113,7 +1119,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
                 />
               </div>
               <p className="mt-3 font-sans text-[11px] text-[#777174]">
-                Scan with phone camera for directions
+                {editorialCopy.scanTip[lang]}
               </p>
 
               {mapsUrl && (
@@ -1124,7 +1130,7 @@ export function LivingEditorial(props: CinematicSceneProps) {
                   className="mt-5 inline-flex w-full items-center justify-center space-x-2 rounded-full bg-[#AA1027] px-4 py-2.5 font-sans text-xs font-semibold text-white shadow-md transition hover:bg-[#870C20]"
                 >
                   <Icon name="mapPin" size={14} />
-                  <span>Open in Google Maps</span>
+                  <span>{editorialCopy.openMaps[lang]}</span>
                 </a>
               )}
             </motion.div>
@@ -1176,18 +1182,18 @@ export function LivingEditorial(props: CinematicSceneProps) {
                   className="inline-flex w-full items-center justify-center space-x-2 rounded-full bg-[#25D366] px-4 py-2.5 font-sans text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
                 >
                   <Icon name="whatsapp" size={14} />
-                  <span>Share on WhatsApp</span>
+                  <span>{editorialCopy.shareWa[lang]}</span>
                 </a>
 
                 <button
                   type="button"
                   onClick={() => {
                     navigator.clipboard.writeText(window.location.href)
-                    alert("Invitation link copied to clipboard!")
+                    alert(editorialCopy.copied[lang])
                   }}
                   className="inline-flex w-full items-center justify-center space-x-2 rounded-full border border-[#E8DEDF] bg-white px-4 py-2.5 font-sans text-xs font-medium text-[#211E20] transition hover:bg-[#FCF8F7] cursor-pointer"
                 >
-                  <span>Copy Link</span>
+                  <span>{editorialCopy.copyLink[lang]}</span>
                 </button>
               </div>
             </motion.div>

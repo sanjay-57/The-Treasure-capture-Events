@@ -33,7 +33,7 @@ export interface Policy {
 const nobody = () => false
 
 /** Patch keys only TTC admin may set. */
-const ADMIN_STUDIO_KEYS = ['id', 'sub', 'pickerVersion', 'portalBanner', 'cancelledAt', 'createdAt', 'phone']
+const ADMIN_STUDIO_KEYS = ['id', 'sub', 'pickerVersion', 'portalBanner', 'autoRemind', 'cancelledAt', 'createdAt', 'phone']
 const ADMIN_PROJECT_KEYS = ['id', 'studioId', 'code', 'pickerOverride', 'createdAt']
 const ADMIN_EVENT_KEYS = ['id', 'studioId', 'code', 'createdAt']
 const patchIsSafe = (patch: unknown, banned: string[]) => !!patch && typeof patch === 'object' && !Object.keys(patch).some(k => banned.includes(k))
@@ -314,8 +314,6 @@ function galleryIsOwn(c: Ctx, eventId: unknown): boolean {
 export const LISTED = TABLE
 
 const DAY = 86_400_000
-/** Furthest venue the travel estimate allows (Kanyakumari to Chennai is about 700 km). */
-const MAX_KM = 1000
 /** The customer may still answer the pose list: switched on and not yet sent. */
 function posesOpen(c: Ctx): boolean {
   const p = c.scope.project(c.args[0])
@@ -343,10 +341,15 @@ function isDraft(d: any): boolean {
   if (d.email !== undefined && !shortText(d.email, 120)) return false
   if (d.notes !== undefined && !shortText(d.notes, 4000)) return false
   if (!shortText(d.venueName ?? '', 200) || !shortText(d.venueAddress ?? '', 400)) return false
+  if (d.venueArea !== undefined) {
+    const a = d.venueArea
+    if (!a || typeof a !== 'object' || !shortText(a.district, 40) || !shortText(a.name, 80)) return false
+    if (a.region !== undefined && !shortText(a.region, 40)) return false
+    if (a.ll !== undefined && !(a.ll && Number.isFinite(a.ll.lat) && Number.isFinite(a.ll.lng) && Math.abs(a.ll.lat) <= 90 && Math.abs(a.ll.lng) <= 180)) return false
+  }
   // Only events the booking flow offers (baby shoot and other contact-only events are enquiries by phone).
   const ev = EVENTS.find(e => e.key === d.eventType)
   if (!ev || ev.bookable === false) return false
-  if (typeof d.distanceKm !== 'number' || !Number.isFinite(d.distanceKm) || d.distanceKm < 0 || d.distanceKm > MAX_KM) return false
   // Same lead time as the date picker; one day of slack for time zones.
   if (d.date) {
     const t = Date.parse(d.date)

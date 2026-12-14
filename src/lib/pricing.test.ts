@@ -33,7 +33,7 @@ describe('hours → multiplier', () => {
 
   it('scales per-session crew by the multiplier', () => {
     const cart = { tier: 'custom' as const, sessions: 1, hours: 6, items: { trad_photo: 1 as number } }
-    const q = computeQuote({ eventType: 'wedding', cart, distanceKm: 0 })
+    const q = computeQuote({ eventType: 'wedding', cart })
     expect(q.total).toBe(Math.round(12500 * 1.65))
     expect(q.coverage.multiplier).toBe(1.65)
     expect(q.lines[0].detail?.en).toBe('× 1.65 (6 h)')
@@ -58,7 +58,7 @@ describe('candid bundles', () => {
   })
   it('emits a saving line, bundle first then hours multiplier (mini session)', () => {
     const cart = { tier: 'custom' as const, sessions: 1, hours: 2, items: { candid_couple: 1, candid_family: 1, candid_guests: 1 } }
-    const q = computeQuote({ eventType: 'wedding', cart, distanceKm: 0 })
+    const q = computeQuote({ eventType: 'wedding', cart })
     const saving = q.lines.find(l => l.kind === 'saving')!
     expect(saving.amount).toBe(-Math.round(5500 * 0.65))
     expect(q.total).toBe(Math.round(25500 * 0.65) - Math.round(5500 * 0.65))
@@ -71,7 +71,7 @@ describe('packages', () => {
     expect(presetSum(FAMILY, 'standard')).toBe(19999)
     expect(presetSum(FAMILY, 'premium')).toBe(33999)
     for (const tier of TIERS) {
-      const q = computeQuote({ eventType: 'wedding', cart: tierCart(FAMILY, tier), distanceKm: 0 })
+      const q = computeQuote({ eventType: 'wedding', cart: tierCart(FAMILY, tier) })
       expect(q.total).toBe(tierPreset(FAMILY, tier).target)
     }
   })
@@ -79,7 +79,7 @@ describe('packages', () => {
     expect(presetSaving(FAMILY, 'basic')).toBe(0)
     expect(presetSaving(FAMILY, 'standard')).toBe(0)
     expect(presetSaving(FAMILY, 'premium')).toBe(-4000)
-    const q = computeQuote({ eventType: 'wedding', cart: tierCart(FAMILY, 'premium'), distanceKm: 0 })
+    const q = computeQuote({ eventType: 'wedding', cart: tierCart(FAMILY, 'premium') })
     expect(q.lines.filter(l => l.kind === 'saving')).toHaveLength(1)
     expect(q.package?.saving).toBe(-4000)
   })
@@ -87,13 +87,13 @@ describe('packages', () => {
     for (const ev of EVENTS) for (const tier of TIERS) {
       const target = tierPreset(ev.tiers, tier).target
       if (target === undefined) continue
-      expect(computeQuote({ eventType: ev.key, cart: tierCart(ev.tiers, tier), distanceKm: 0 }).total).toBe(target)
+      expect(computeQuote({ eventType: ev.key, cart: tierCart(ev.tiers, tier) }).total).toBe(target)
     }
   })
   it('removing a non-main item keeps the package and its saving', () => {
     const cart = setCartQty(tierCart(FAMILY, 'premium'), 'calendar', 0)
     expect(cart.tier).toBe('premium')
-    const q = computeQuote({ eventType: 'wedding', cart, distanceKm: 0 })
+    const q = computeQuote({ eventType: 'wedding', cart })
     expect(q.total).toBe(29999 - 749)
     expect(q.package?.removed).toEqual(['calendar'])
     expect(q.package?.label.en).toBe('Luxury package − Calendar')
@@ -101,14 +101,14 @@ describe('packages', () => {
   it('adding an item keeps the package and extends the label', () => {
     const cart = setCartQty(tierCart(FAMILY, 'premium'), 'drone', 1)
     expect(cart.tier).toBe('premium')
-    const q = computeQuote({ eventType: 'wedding', cart, distanceKm: 0 })
+    const q = computeQuote({ eventType: 'wedding', cart })
     expect(q.total).toBe(29999 + 13000)
     expect(q.package?.label.en).toBe('Luxury package + Drone · slow-motion')
   })
   it('removing a main item drops to custom and loses the saving', () => {
     const cart = setCartQty(tierCart(FAMILY, 'premium'), 'album_1028_pkg_25', 0)
     expect(cart.tier).toBe('custom')
-    const q = computeQuote({ eventType: 'wedding', cart, distanceKm: 0 })
+    const q = computeQuote({ eventType: 'wedding', cart })
     expect(q.package).toBeUndefined()
     expect(q.lines.some(l => l.kind === 'saving')).toBe(false)
     expect(q.total).toBe(33999 - 5000)
@@ -129,12 +129,12 @@ describe('package variants', () => {
     const cart = tierCart(FAMILY, 'standard', 1, undefined, 0)
     expect(cart.items.album_25).toBe(1)
     expect(cart.items.album_a4_15).toBeUndefined()
-    const q = computeQuote({ eventType: 'birthday', cart, distanceKm: 0 })
+    const q = computeQuote({ eventType: 'birthday', cart })
     expect(q.total).toBe(24999)
     expect(q.lines.some(l => l.kind === 'saving')).toBe(false)
   })
   it('Luxury option 2 is ₹34,999 with the same ₹4,000 saving', () => {
-    const q = computeQuote({ eventType: 'birthday', cart: tierCart(FAMILY, 'premium', 1, undefined, 0), distanceKm: 0 })
+    const q = computeQuote({ eventType: 'birthday', cart: tierCart(FAMILY, 'premium', 1, undefined, 0) })
     expect(q.total).toBe(34999)
     expect(q.package?.saving).toBe(-4000)
   })
@@ -142,7 +142,7 @@ describe('package variants', () => {
     const cart = setCartQty(tierCart(FAMILY, 'standard'), 'album_25', 1)
     expect(cart.tier).toBe('standard')
     expect(cart.variant).toBe(0)
-    expect(computeQuote({ eventType: 'birthday', cart, distanceKm: 0 }).total).toBe(24999)
+    expect(computeQuote({ eventType: 'birthday', cart }).total).toBe(24999)
     const back = setCartQty(cart, 'album_a4_15', 1)
     expect(back.tier).toBe('standard')
     expect(back.variant).toBeUndefined()
@@ -158,16 +158,16 @@ describe('wedding and outdoor packages', () => {
   it('wedding uses its own packages at ₹786 placeholders', () => {
     for (const tier of TIERS) {
       expect(tierPreset(WED, tier).pending).toBe(true)
-      expect(computeQuote({ eventType: 'wedding', cart: tierCart(WED, tier), distanceKm: 0 }).total).toBe(PLACEHOLDER_PRICE)
+      expect(computeQuote({ eventType: 'wedding', cart: tierCart(WED, tier) }).total).toBe(PLACEHOLDER_PRICE)
     }
     expect(presetName(WED, 'standard').en).toBe('Elite')
   })
   it('outdoor looks are the packages at ₹10,000 each, reels on top', () => {
     const OUT = { kind: 'outdoor' as const }
-    for (const tier of TIERS) expect(computeQuote({ eventType: 'outdoor', cart: tierCart(OUT, tier), distanceKm: 0 }).total).toBe(10000)
+    for (const tier of TIERS) expect(computeQuote({ eventType: 'outdoor', cart: tierCart(OUT, tier) }).total).toBe(10000)
     const withReels = setCartQty(tierCart(OUT, 'standard'), 'reels', 1)
     expect(withReels.tier).toBe('standard')
-    expect(computeQuote({ eventType: 'outdoor', cart: withReels, distanceKm: 0 }).total).toBe(17000)
+    expect(computeQuote({ eventType: 'outdoor', cart: withReels }).total).toBe(17000)
   })
   it('cart labels use the preset name', () => {
     expect(cartLabel(tierCart({ kind: 'outdoor' }, 'premium')).en).toBe('Meadow look · 4 h')
@@ -212,11 +212,11 @@ describe('catalogue hygiene', () => {
   })
   it('on-request items never add to the total', () => {
     const cart = { tier: 'custom' as const, sessions: 1, items: { ledwall: 1, photobooth: 1, selfie360: 1 } as Partial<Record<CatalogueId, number>> }
-    expect(computeQuote({ eventType: 'wedding', cart, distanceKm: 0 }).total).toBe(0)
+    expect(computeQuote({ eventType: 'wedding', cart }).total).toBe(0)
   })
   it('legacy carts without hours price at sessions × 4 h', () => {
     const cart = { tier: 'custom' as const, sessions: 2, items: { trad_video: 1 } as Partial<Record<CatalogueId, number>> }
-    expect(computeQuote({ eventType: 'wedding', cart, distanceKm: 0 }).total).toBe(DEFAULT_PRICES.trad_video * 2)
+    expect(computeQuote({ eventType: 'wedding', cart }).total).toBe(DEFAULT_PRICES.trad_video * 2)
   })
 })
 
@@ -251,7 +251,7 @@ describe('package UI helpers', () => {
     expect(c.sessions).toBe(2)
     expect(c.tier).toBe('premium')
     expect(setCartHours(c, 40).hours).toBe(16)
-    const q = computeQuote({ eventType: 'birthday', cart: c, distanceKm: 0 })
+    const q = computeQuote({ eventType: 'birthday', cart: c })
     expect(q.package?.saving).toBe(-4000)
   })
 })

@@ -66,14 +66,14 @@ function ArtComing({ pose, className }: { pose: PoseDef; className: string }) {
   )
 }
 
-/** "Included · 5 min" or "Signature · ₹2,000 · 15 min". */
-export function PosePriceTag({ pose, dark = false, className = '' }: { pose: PoseDef; dark?: boolean; className?: string }) {
+/** "Included · 5 min" or "Signature · ₹2,000 · 15 min". `hidePrice` drops the ₹ amount (public pages). */
+export function PosePriceTag({ pose, dark = false, hidePrice = false, className = '' }: { pose: PoseDef; dark?: boolean; hidePrice?: boolean; className?: string }) {
   const lang = useLang()
   const price = posePrice(pose)
   return (
     <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${price ? 'bg-gold-soft text-gold-deep ring-1 ring-gold/30' : dark ? 'bg-white/10 text-white/75' : 'bg-fg/[0.05] text-ink/60'} ${className}`}>
       <Icon name={price ? 'gem' : 'check'} size={12} strokeWidth={2.2} />
-      {price ? `${SIGNATURE[lang]} · ${formatINR(price)}` : INCLUDED[lang]}
+      {price ? (hidePrice ? SIGNATURE[lang] : `${SIGNATURE[lang]} · ${formatINR(price)}`) : INCLUDED[lang]}
       <span className="opacity-50">·</span>
       {poseMinutes(pose)} {MIN[lang]}
     </span>
