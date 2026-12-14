@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { FREE_THEMES, PREMIUM_THEMES } from '../../lib/invite'
 import { POSES } from '../../lib/poses'
-import { INVITE_THEMES_FOR, moveId, poseProgress, poseSetFor, shotList } from './logic'
+import { moveId, poseProgress, poseSetFor, shotList } from './logic'
 
 describe('pose plans', () => {
   it('religion adds its ritual poses to the common set', () => {
@@ -30,10 +29,5 @@ describe('pose plans', () => {
   it('moves ids within bounds', () => {
     expect(moveId(['a', 'b', 'c'], 'b', -1)).toEqual(['b', 'a', 'c'])
     expect(moveId(['a', 'b', 'c'], 'c', 1)).toEqual(['a', 'b', 'c'])
-  })
-
-  it('invite suggestions are real theme ids', () => {
-    const all = new Set<string>([...FREE_THEMES, ...PREMIUM_THEMES])
-    for (const list of Object.values(INVITE_THEMES_FOR)) for (const t of list) expect(all.has(t)).toBe(true)
   })
 })

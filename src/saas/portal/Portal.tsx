@@ -166,7 +166,7 @@ function SignupBanner() {
     <div className="relative z-40 flex items-center justify-center gap-2 bg-ink px-10 py-2 text-center text-[12.5px] text-white/85 print:hidden">
       <span>
         {t.banner}{' '}
-        <Link to="/for-photographers" className="font-semibold text-white underline decoration-white/40 underline-offset-2 hover:decoration-white">
+        <Link to="/studio" className="font-semibold text-white underline decoration-white/40 underline-offset-2 hover:decoration-white">
           {t.bannerCta} →
         </Link>
       </span>

@@ -19,19 +19,15 @@ import { LoginCodes } from '../../components/LoginCodes'
 import { Wordmark } from '../../components/Wordmark'
 
 const copy = {
-  viewSite: { en: 'View site', ta: 'இணையதளம்' },
-  searchPh: { en: 'Search orders, clients, phone…', ta: 'ஆர்டர், பெயர், தொலைபேசி தேடு…' },
-  searchShort: { en: 'Search…', ta: 'தேடு…' },
-  noMatch: { en: 'No orders match', ta: 'பொருந்தும் ஆர்டர் இல்லை' },
-  ordersHdr: { en: 'Orders', ta: 'ஆர்டர்கள்' },
+  viewSite: { en: 'View studio site', ta: 'ஸ்டுடியோ தளம்' },
   signOut: { en: 'Sign out', ta: 'வெளியேறு' },
   darkMode: { en: 'Dark mode', ta: 'இருண்ட நிறம்' },
   lightMode: { en: 'Light mode', ta: 'வெளிச்ச நிறம்' },
   reset: { en: 'Reset demo data', ta: 'டெமோ தரவை மீட்டமை' },
   resetTitle: { en: 'Reset all demo data?', ta: 'அனைத்து டெமோ தரவையும் மீட்டமைக்கவா?' },
   resetBody: {
-    en: 'Orders, payments, crew, leads, messages, CMS edits and photographer studios return to the original sample set. This cannot be undone.',
-    ta: 'ஆர்டர்கள், கட்டணங்கள், குழு, வாய்ப்புகள், செய்திகள், CMS மாற்றங்கள், புகைப்படக் கலைஞர் ஸ்டுடியோக்கள் அனைத்தும் தொடக்க மாதிரிக்குத் திரும்பும். இதைத் திரும்பப் பெற முடியாது.',
+    en: 'Photographer studios, their plans and customers return to the original sample set. This cannot be undone.',
+    ta: 'புகைப்படக் கலைஞர் ஸ்டுடியோக்கள், அவற்றின் திட்டங்கள், வாடிக்கையாளர்கள் அனைத்தும் தொடக்க மாதிரிக்குத் திரும்பும். இதைத் திரும்பப் பெற முடியாது.',
   },
   resetDone: { en: 'Demo data restored', ta: 'டெமோ தரவு மீட்டமைக்கப்பட்டது' },
   role: { en: 'Studio administrator', ta: 'ஸ்டுடியோ நிர்வாகி' },
@@ -44,7 +40,6 @@ const copy = {
   signedOut: { en: 'Signed out', ta: 'வெளியேறினீர்கள்' },
   workspace: { en: 'Workspace', ta: 'பணியிடம்' },
   more: { en: 'More', ta: 'மேலும்' },
-  events: { en: 'Manage customers', ta: 'வாடிக்கையாளர்கள்' },
   photographers: { en: 'Manage photography clients', ta: 'புகைப்படக் கலைஞர் வாடிக்கையாளர்கள்' },
   studios: { en: 'Studios', ta: 'ஸ்டுடியோக்கள்' },
   approvals: { en: 'Approvals', ta: 'ஒப்புதல்கள்' },
@@ -52,19 +47,8 @@ const copy = {
   server: { en: 'Server & accounts', ta: 'சர்வர் & கணக்குகள்' },
 }
 
-type CountKey = 'orders' | 'team' | 'messages' | 'leads' | 'studios' | 'approvals'
+type CountKey = 'studios' | 'approvals'
 type NavItem = { to: string; label: Bi; icon: IconName; end?: boolean; count?: CountKey; match?: (pathname: string) => boolean }
-const OVERVIEW: NavItem = { to: '/admin', label: AC.overview, icon: 'dashboard', end: true }
-const EVENTS_NAV: NavItem[] = [
-  { to: '/admin/orders', label: AC.orders, icon: 'receipt', count: 'orders' },
-  { to: '/admin/team', label: AC.team, icon: 'users', count: 'team' },
-  { to: '/admin/poses', label: AC.poses, icon: 'camera' },
-  { to: '/admin/messages', label: AC.messages, icon: 'whatsapp', count: 'messages' },
-  { to: '/admin/leads', label: AC.leads, icon: 'inbox', count: 'leads' },
-  { to: '/admin/showroom', label: AC.showroom, icon: 'sparkle' },
-  { to: '/admin/billing', label: AC.billing, icon: 'rupee' },
-  { to: '/admin/cms', label: AC.cms, icon: 'image' },
-]
 const PH_SUB = ['/admin/photographers/approvals', '/admin/photographers/plans']
 const PHOTOGRAPHERS_NAV: NavItem[] = [
   {
@@ -76,31 +60,21 @@ const PHOTOGRAPHERS_NAV: NavItem[] = [
   { to: '/admin/photographers/plans', label: copy.plans, icon: 'grid' },
 ]
 const NAV_GROUPS: { label?: Bi; items: NavItem[] }[] = [
-  { items: [OVERVIEW] },
-  { label: copy.events, items: EVENTS_NAV },
   { label: copy.photographers, items: PHOTOGRAPHERS_NAV },
   { items: [{ to: '/admin/server', label: copy.server, icon: 'settings' }] },
 ]
 const NAV: NavItem[] = NAV_GROUPS.flatMap(g => g.items)
-const TABS = NAV.filter(n => ['/admin', '/admin/orders', '/admin/messages', '/admin/team'].includes(n.to))
+const TABS = NAV
 
 function useCounts() {
-  const orders = useStore(s => s.orders)
-  const workers = useStore(s => s.workers)
-  const outbox = useStore(s => s.outbox)
-  const leads = useStore(s => s.leads)
   const studios = useStudioStore(s => s.studios)
   return useMemo(() => {
     const pending = studios.filter(x => deriveStatus(x) === 'pending').length
     return {
-      orders: orders.filter(o => o.status === 'ENQUIRY' && isOpenOrder(o)).length,
-      team: workers.filter(w => w.available).length,
-      messages: outbox.length,
-      leads: leads.length,
       studios: pending + studios.filter(x => deriveStatus(x) === 'paused').length,
       approvals: pending,
     }
-  }, [orders, workers, outbox, leads, studios])
+  }, [studios])
 }
 
 // ─── Sidebar ─────────────────────────────────────────────────────────────────
@@ -151,7 +125,7 @@ function SidebarContent({ onNavigate, layoutKey }: { onNavigate?: () => void; la
                       <Icon name={item.icon} size={18} className={`relative transition-colors ${isActive ? 'text-ruby-bright' : 'text-white/45 group-hover:text-white/80'}`} />
                       <span className="relative flex-1 truncate">{item.label[lang]}</span>
                       {item.count && n > 0 && (
-                        <span className={`relative min-w-[22px] rounded-full px-1.5 py-0.5 text-center text-[11px] font-semibold tabular-nums ${item.count === 'orders' || item.count === 'approvals' ? 'bg-ruby text-white' : 'bg-white/10 text-white/60'}`}>{n}</span>
+                        <span className={`relative min-w-[22px] rounded-full px-1.5 py-0.5 text-center text-[11px] font-semibold tabular-nums ${item.count === 'approvals' ? 'bg-ruby text-white' : 'bg-white/10 text-white/60'}`}>{n}</span>
                       )}
                     </>
                     )
@@ -189,121 +163,6 @@ function SidebarContent({ onNavigate, layoutKey }: { onNavigate?: () => void; la
           </div>
         ))}
       </div>
-    </div>
-  )
-}
-
-// ─── Global search ───────────────────────────────────────────────────────────
-
-function GlobalSearch() {
-  const t = useT(copy)
-  const lang = useLang()
-  const orders = useStore(s => s.orders)
-  const navigate = useNavigate()
-  const phone = useIsPhone()
-  const [q, setQ] = useState('')
-  const [open, setOpen] = useState(false)
-  const [hi, setHi] = useState(0)
-  const inputRef = useRef<HTMLInputElement>(null)
-  const boxRef = useRef<HTMLDivElement>(null)
-
-  const results = useMemo(() => {
-    const s = q.trim().toLowerCase()
-    if (!s) return []
-    const d = s.replace(/\D/g, '')
-    return orders
-      .filter(o => o.id.toLowerCase().includes(s) || o.client.name.toLowerCase().includes(s) || (d.length >= 3 && normalizePhone(o.client.contact).includes(d)))
-      .slice(0, 6)
-  }, [q, orders])
-
-  useEffect(() => setHi(0), [q])
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement))) {
-        e.preventDefault()
-        inputRef.current?.focus()
-      }
-    }
-    const onDown = (e: MouseEvent) => {
-      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false)
-    }
-    window.addEventListener('keydown', onKey)
-    window.addEventListener('mousedown', onDown)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      window.removeEventListener('mousedown', onDown)
-    }
-  }, [])
-
-  const go = (id: string) => {
-    navigate(`/admin/orders/${id}`)
-    setQ('')
-    setOpen(false)
-    inputRef.current?.blur()
-  }
-
-  return (
-    <div ref={boxRef} className="relative min-w-0 flex-1 md:max-w-[440px]">
-      <label className="group flex h-10 items-center rounded-full border border-ink/[0.08] bg-white/80 pl-3.5 pr-2 shadow-[0_1px_2px_rgba(10,10,11,0.04)] transition focus-within:border-ruby focus-within:bg-white focus-within:ring-4 focus-within:ring-ruby/10">
-        <Icon name="search" size={16} className="shrink-0 text-ink/35 transition group-focus-within:text-ruby" />
-        <span className="sr-only">{AC.search[lang]}</span>
-        <input
-          ref={inputRef}
-          value={q}
-          onChange={e => { setQ(e.target.value); setOpen(true) }}
-          onFocus={() => setOpen(true)}
-          onKeyDown={e => {
-            if (e.key === 'ArrowDown') { e.preventDefault(); setHi(h => Math.min(h + 1, results.length - 1)) }
-            if (e.key === 'ArrowUp') { e.preventDefault(); setHi(h => Math.max(h - 1, 0)) }
-            if (e.key === 'Enter' && results[hi]) go(results[hi].id)
-            if (e.key === 'Escape') { setOpen(false); inputRef.current?.blur() }
-          }}
-          placeholder={phone ? t.searchShort : t.searchPh}
-          role="combobox"
-          aria-expanded={open && !!q}
-          aria-controls="admin-search-list"
-          className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-[16px] outline-none placeholder:text-ink/35 md:pointer-fine:text-[14px]"
-        />
-        <kbd className="hidden shrink-0 rounded-md border border-ink/10 bg-fg/[0.03] px-1.5 py-0.5 font-sans text-[11px] font-medium text-ink/40 md:block">⌘K</kbd>
-      </label>
-
-      <AnimatePresence>
-        {open && q.trim() && (
-          <motion.div
-            id="admin-search-list"
-            role="listbox"
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: 0.25, ease: EASE }}
-            className="glass-strong absolute left-0 right-0 top-12 z-50 overflow-hidden rounded-3xl p-2 max-md:fixed max-md:left-3 max-md:right-3 max-md:top-[60px] max-md:max-h-[calc(100svh-80px)] max-md:overflow-y-auto"
-          >
-            <p className="t-label px-3 pb-1 pt-2 text-ink/40">{t.ordersHdr}</p>
-            {results.length === 0 && <p className="px-3 py-4 text-[13.5px] text-ink/50">{t.noMatch} “{q}”</p>}
-            {results.map((o, i) => (
-              <button
-                key={o.id}
-                type="button"
-                role="option"
-                aria-selected={i === hi}
-                onMouseEnter={() => setHi(i)}
-                onClick={() => go(o.id)}
-                className={`flex min-h-[52px] w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition cursor-pointer ${i === hi ? 'bg-fg/[0.05]' : ''}`}
-              >
-                <Avatar name={o.client.name} size={34} tone={i === hi ? 'ink' : 'muted'} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-semibold text-ink">{o.client.name}</span>
-                  <span className="block truncate text-[12px] text-ink/50">
-                    <span className="font-mono">{o.id}</span> · {eventByKey(o.eventType)?.name[lang]} · {o.client.contact}
-                  </span>
-                </span>
-                <StatusPill status={o.status} eventType={o.eventType} className="hidden sm:inline-flex" />
-                <Icon name="arrowRight" size={15} className={`text-ink/30 transition ${i === hi ? 'translate-x-0.5 text-ruby' : ''}`} />
-              </button>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   )
 }
@@ -356,7 +215,7 @@ function AccountMenu({ onReset }: { onReset?: () => void }) {
               </div>
             </div>
             <div className="h-px bg-fg/[0.06]" />
-            <MenuRow icon="external" label={t.viewSite} onClick={() => { setOpen(false); navigate('/') }} />
+            <MenuRow icon="external" label={t.viewSite} onClick={() => { setOpen(false); navigate('/studio') }} />
             <MenuRow icon={theme.dark ? 'sun' : 'moon'} label={theme.dark ? t.lightMode : t.darkMode} onClick={theme.toggle} />
             {onReset && <MenuRow icon="refresh" label={t.reset} onClick={() => { setOpen(false); onReset() }} />}
             <MenuRow
@@ -463,9 +322,9 @@ export default function AdminLayout() {
             <Link to="/admin" className="shrink-0 lg:hidden" aria-label={COMMON.brand[lang]}>
               <LogoMark size={28} />
             </Link>
-            <GlobalSearch />
+            <div className="min-w-0 flex-1" />
             <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-              <Link to="/" className="hidden h-10 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-ink/60 transition hover:bg-fg/[0.05] hover:text-ink md:flex">
+              <Link to="/studio" className="hidden h-10 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-ink/60 transition hover:bg-fg/[0.05] hover:text-ink md:flex">
                 <Icon name="external" size={15} />
                 {t.viewSite}
               </Link>
@@ -494,7 +353,7 @@ export default function AdminLayout() {
                     {isActive && <motion.span layoutId="admin-tab" className="absolute inset-x-3 top-0 h-[2.5px] rounded-b-full bg-ruby" transition={{ type: 'spring', stiffness: 420, damping: 38 }} />}
                     <span className="relative">
                       <Icon name={item.icon} size={21} className={isActive ? 'text-ruby' : ''} />
-                      {item.count === 'orders' && n > 0 && <span className="absolute -right-2.5 -top-1.5 min-w-[17px] rounded-full bg-ruby px-1 text-center text-[10px] font-semibold leading-[17px] text-white ring-2 ring-white tabular-nums">{n}</span>}
+                      {item.count === 'approvals' && n > 0 && <span className="absolute -right-2.5 -top-1.5 min-w-[17px] rounded-full bg-ruby px-1 text-center text-[10px] font-semibold leading-[17px] text-white ring-2 ring-white tabular-nums">{n}</span>}
                     </span>
                     <span className={`max-w-full truncate text-[10.5px] leading-tight ${isActive ? 'font-semibold' : 'font-medium'}`}>{item.label[lang]}</span>
                   </>

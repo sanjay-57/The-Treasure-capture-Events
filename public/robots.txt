@@ -1,9 +1,7 @@
 User-agent: *
 Disallow: /admin
-Disallow: /dashboard
-Disallow: /book/
-Disallow: /i/
-Disallow: /e/
-Disallow: /login
-
-Sitemap: https://treasurecaptureevents.in/sitemap.xml
+Disallow: /studio/
+Disallow: /s/
+Disallow: /p/
+Disallow: /poses/
+Disallow: /gallery/

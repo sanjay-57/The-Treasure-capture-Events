@@ -4,7 +4,6 @@ import { useLang, type Lang } from './i18n'
 import { useStore } from './store'
 import { useLocation } from 'react-router'
 import { langUrl } from './seo'
-import { collectSsrHead } from './ssrHead'
 import { morphLanguage } from './langMorph'
 
 /** Transient UI state that must never be persisted. */
@@ -56,7 +55,6 @@ export function requestLang(target: Lang) {
 /** Sets the document title for the page in the current language. */
 export function useTitle(title: { en: string; ta: string }) {
   const lang = useLang()
-  if (import.meta.env.SSR) collectSsrHead({ title: `${title[lang]} · The Treasure Captures Events`, lang })
   useEffect(() => {
     document.title = `${title[lang]} · The Treasure Captures Events`
   }, [lang, title.en, title.ta])
@@ -76,7 +74,6 @@ export function useSeo(description: { en: string; ta: string }) {
     { hreflang: 'ta', href: langUrl(pathname, 'ta') },
     { hreflang: 'x-default', href: langUrl(pathname, 'en') },
   ]
-  if (import.meta.env.SSR) collectSsrHead({ description: description[lang], canonical: url, alternates })
   useEffect(() => {
     const meta = (attr: 'name' | 'property', key: string, content: string) => {
       let m = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)

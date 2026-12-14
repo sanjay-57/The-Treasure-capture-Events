@@ -4,10 +4,12 @@ import type { Slice } from '../engine/slice'
 import { STORES, bumpStage } from '../engine/stores'
 import { phone10 } from '../util'
 import { ALBUM, DISTRICTS, EVENTS, STATUS_ORDER, type OrderStatus } from '../../../src/lib/data'
-import { LEAD_DAYS } from '../../../src/lib/muhurtham'
 import { poseById } from '../../../src/lib/poses'
 import { MAX_POSE_REFS } from '../../../src/lib/store'
 import type { Scope } from './scope'
+
+/** Days of notice an online booking enquiry needs (was src/lib/muhurtham, removed with the booking pages). */
+const LEAD_DAYS = 15
 import { HOUSE_STUDIO_ID } from '../../../src/saas/house'
 
 type Args = any[]

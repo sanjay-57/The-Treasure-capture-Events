@@ -30,7 +30,7 @@ const copy = {
 export default function ServicePage() {
   const { service } = useParams()
   const s = studioServiceBySlug(service)
-  if (!s) return <Navigate to="/for-photographers" replace />
+  if (!s) return <Navigate to="/studio" replace />
   return <Body key={s.slug} s={s} />
 }
 
@@ -45,7 +45,7 @@ function Body({ s }: { s: StudioService }) {
     <div className="pb-24 pt-28 md:pt-36">
       <Container>
         <Reveal>
-          <Link to="/for-photographers" className="inline-flex items-center gap-2 text-[13px] text-ink/55 transition hover:text-ink">
+          <Link to="/studio" className="inline-flex items-center gap-2 text-[13px] text-ink/55 transition hover:text-ink">
             <Icon name="arrowLeft" size={14} />{t.back}
           </Link>
         </Reveal>

@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom'
 import { useNavigate, useParams } from 'react-router'
 import { Icon } from '../../../components/Icon'
 import { BackLink, Button, EmptyState } from '../../../components/ui'
-import { PRINT_CSS } from '../../../components/InvoiceDoc'
 import { formatDate, formatINR, useLang, useT } from '../../../lib/i18n'
 import { toast, useTitle } from '../../../lib/ui'
 import { PRODUCT } from '../../../saas/brand'
@@ -17,6 +16,18 @@ import { MarkPaidModal, PH, PlanPrice, StudioStatusPill, notifyWa, useWingData }
 import { ControlsPanel, CustomersPanel } from './StudioControls'
 import { nextReminder, type ReminderPoint } from '../../../saas/reminders'
 import { useStudioReminders } from '../../../api/whatsapp'
+
+/** Print only the #ttc-print block (the plan receipt). */
+const PRINT_CSS = `
+#ttc-print { display: none; }
+@media print {
+  @page { margin: 12mm; }
+  html, body { background: #fff !important; }
+  body > *:not(#ttc-print) { display: none !important; }
+  #ttc-print { display: block !important; }
+  #ttc-print * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.ttc-receipt #ttc-print:not(.ttc-receipt) { display: none !important; }
+}`
 
 const copy = {
   back: { en: 'All studios', ta: 'அனைத்து ஸ்டுடியோக்களும்' },

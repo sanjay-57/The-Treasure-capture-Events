@@ -8,10 +8,6 @@
     <meta name="color-scheme" content="light" />
     <!-- Sets dark mode before first paint so the page never flashes white. Keep in step with src/lib/theme.ts. -->
     <script>(function(){try{var p=localStorage.getItem("ttc-theme"),d=p==="dark",own=/\/(i|s|p|poses)\/[^\/]+|\/gallery\/[^\/]+/.test(location.pathname);if(d&&!own){document.documentElement.setAttribute("data-theme","dark");document.querySelector('meta[name="color-scheme"]').setAttribute("content","dark")}}catch(e){}})()</script>
-    <!-- Opening intro: once per visit, on the public site only. Covers the page until src/components/layout/BrandIntro.tsx takes over
-         (it drops data-intro); the 6s fade is a fallback so the site can never stay hidden. Keep the colour in step with INTRO_BG there. -->
-    <script>(function(){try{if(sessionStorage.getItem("ttc-intro"))return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(/\/(admin|studio|login|book|dashboard|i|s|p|e|poses)(\/|$)|\/gallery\/[^\/]+/.test(location.pathname))return;document.documentElement.setAttribute("data-intro","")}catch(e){}})()</script>
-    <style>html[data-intro] body::after{content:"";position:fixed;inset:0;z-index:2147483000;background:#3d0213;animation:ttc-intro-off .5s 6s forwards}@keyframes ttc-intro-off{to{opacity:0;visibility:hidden}}</style>
     <meta name="format-detection" content="telephone=no" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

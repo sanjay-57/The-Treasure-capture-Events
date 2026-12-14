@@ -84,7 +84,7 @@ export default function AdminLogin() {
       </AnimatePresence>
 
       <header className="relative z-10 flex items-center justify-between gap-3 px-4 pb-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:px-5 sm:py-5 md:px-8">
-        <Link to="/" className="group inline-flex min-h-10 min-w-0 items-center gap-2 rounded-full py-2 pr-3 text-[13px] font-medium text-white/60 transition hover:text-white">
+        <Link to="/studio" className="group inline-flex min-h-10 min-w-0 items-center gap-2 rounded-full py-2 pr-3 text-[13px] font-medium text-white/60 transition hover:text-white">
           <Icon name="arrowLeft" size={16} className="transition-transform group-hover:-translate-x-0.5" />
           {t.back}
         </Link>

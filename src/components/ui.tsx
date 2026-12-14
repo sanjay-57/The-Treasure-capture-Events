@@ -8,7 +8,6 @@ import { EASE, RevealText, Reveal } from './motion'
 import { IMG, photoSrcSet, photoUrl, type ImgKey } from '../lib/images'
 import { useLang, type Bi } from '../lib/i18n'
 import { quickDates } from '../lib/dates'
-import { useSpeaker } from '../lib/speech'
 import { useStore } from '../lib/store'
 
 // ─── Layout ──────────────────────────────────────────────────────────────────
@@ -431,26 +430,6 @@ export function Modal({ open, onClose, children, className = '', label }: { open
 
 // ─── Misc ────────────────────────────────────────────────────────────────────
 
-/** Reads text aloud in the current language (Gemini TTS stand-in). */
-export function ListenButton({ text, dark = false, className = '' }: { text: Bi; dark?: boolean; className?: string }) {
-  const lang = useLang()
-  const { speak, stop, speaking, supported } = useSpeaker(lang)
-  if (!supported) return null
-  return (
-    <button
-      type="button"
-      onClick={() => (speaking ? stop() : speak(text[lang]))}
-      className={`inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition cursor-pointer ${dark ? 'glass-dark hover:bg-white/10' : 'glass hover:bg-white'} ${className}`}
-      aria-label={speaking ? 'Stop' : 'Listen'}
-    >
-      <span className="relative flex h-4 w-4 items-center justify-center">
-        {speaking && <span className="absolute inset-0 rounded-full bg-ruby/40 animate-pulse-ring" />}
-        <Icon name={speaking ? 'pause' : 'volume'} size={15} className={speaking ? 'text-ruby' : ''} />
-      </span>
-      {speaking ? (lang === 'ta' ? 'நிறுத்து' : 'Stop') : lang === 'ta' ? 'குரலில் கேளுங்கள்' : 'Listen'}
-    </button>
-  )
-}
 
 export function EmptyState({ icon, title, body, action }: { icon: IconName; title: string; body?: string; action?: ReactNode }) {
   return (

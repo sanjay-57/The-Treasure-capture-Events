@@ -1,5 +1,4 @@
 import type { EventKey } from '../../lib/data'
-import type { InviteTheme } from '../../lib/invite'
 import { poseById, posesFor, type Faith, type PoseDef } from '../../lib/poses'
 import type { PosePlan } from '../os/types'
 
@@ -50,12 +49,3 @@ export function moveId(ids: string[], id: string, dir: -1 | 1): string[] {
   return out
 }
 
-/**
- * Invite designs suggested for a customer's religion. ❓ Content decision for
- * the client: a sensible default until they confirm the mapping. No religion = all.
- */
-export const INVITE_THEMES_FOR: Record<Faith, InviteTheme[]> = {
-  hindu: ['kolam', 'marigold', 'jasmine', 'pattu', 'turmeric', 'lamp', 'kanjivaram', 'rangoli', 'athangudi', 'lotus'],
-  christian: ['ivory', 'rose', 'blush', 'mono', 'deco', 'aurora', 'terrazzo'],
-  muslim: ['emerald', 'moonlit', 'lantern', 'paisley', 'seigaiha', 'mono'],
-}
