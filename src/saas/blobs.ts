@@ -107,6 +107,20 @@ async function blobUrl(key: string): Promise<string | undefined> {
   return url
 }
 
+const warmed = new Set<string>()
+
+/** Starts downloading a proof's full preview ahead of time (the lightbox warms the photos either side). */
+export function preloadProof(proof: Proof | undefined): void {
+  if (!proof) return
+  if (proof.url) {
+    if (warmed.has(proof.url)) return
+    warmed.add(proof.url)
+    const img = new Image()
+    img.decoding = 'async'
+    img.src = proof.url
+  } else if (proof.previewKey) void blobUrl(proof.previewKey).catch(() => undefined)
+}
+
 /** Resolves a proof's image source: remote URL if it has one, else the IndexedDB blob. */
 export function useProofSrc(proof: Proof | undefined, size: 'thumb' | 'full' = 'full'): string | undefined {
   const remote = proof ? (size === 'thumb' ? proof.thumbUrl ?? proof.url : proof.url) : undefined

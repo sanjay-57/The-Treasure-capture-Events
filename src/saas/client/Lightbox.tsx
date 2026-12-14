@@ -10,6 +10,7 @@ import type { Pick as ProofPick, Proof } from '../types'
 import { lightboxCopy } from './copy'
 import { proofName } from './logic'
 import { ProofImg } from './ui'
+import { preloadProof } from '../blobs'
 
 /**
  * Full-screen viewer: swipe / arrow keys to browse, pinch or double-tap to zoom
@@ -41,6 +42,13 @@ export function Lightbox({ proofs, index, onIndex, picks, picked, readOnly, onTo
   const [zoom, setZoom] = useState({ s: 1, x: 0, y: 0 })
   // Compare keeps the current photo on the left; browsing changes only the right one.
   const compare = compareId && compareId !== proof?.id ? proofs.find(p => p.id === compareId) : undefined
+
+  // Download the photos either side ahead of time, so a swipe shows them at once.
+  useEffect(() => {
+    if (!open || proofs.length < 2) return
+    const n = proofs.length
+    for (const d of [1, -1, 2]) preloadProof(proofs[(i + d + n) % n])
+  }, [open, i, proofs])
 
   useScrollLock(open)
   useEffect(() => {

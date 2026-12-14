@@ -34,17 +34,34 @@ export function AccentButton({ icon, variant = 'accent', className = '', childre
 /** Proof image with soft protection: no right-click save, no drag, no iOS long-press callout. */
 export function ProofImg({ proof, size = 'thumb', className = '', alt = '' }: { proof: Proof; size?: 'thumb' | 'full'; className?: string; alt?: string }) {
   const src = useProofSrc(proof, size)
-  if (!src) return <span className={`block animate-pulse bg-fg/[0.06] ${className}`} aria-hidden="true" />
+  // Full-size views show the (already downloaded) thumbnail underneath until the big photo arrives.
+  const thumb = useProofSrc(proof, 'thumb')
+  const under = size === 'full' && thumb && thumb !== src ? thumb : undefined
+  if (!src) {
+    if (under) return <img src={under} alt={alt} width={proof.w} height={proof.h} draggable={false} onContextMenu={e => e.preventDefault()} style={{ WebkitTouchCallout: 'none' }} className={`select-none ${className}`} />
+    return <span className={`block animate-pulse bg-fg/[0.06] ${className}`} aria-hidden="true" />
+  }
   return (
     <img
+      key={src}
       src={src}
       alt={alt}
+      width={size === 'full' ? proof.w : undefined}
+      height={size === 'full' ? proof.h : undefined}
       loading={size === 'thumb' ? 'lazy' : 'eager'}
       decoding="async"
       draggable={false}
       onContextMenu={e => e.preventDefault()}
       onDragStart={e => e.preventDefault()}
-      style={{ WebkitTouchCallout: 'none' }}
+      style={{
+        WebkitTouchCallout: 'none',
+        ...(under && {
+          backgroundImage: `url("${under}")`,
+          backgroundSize: className.includes('object-cover') ? 'cover' : 'contain',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+        }),
+      }}
       className={`select-none ${className}`}
     />
   )
